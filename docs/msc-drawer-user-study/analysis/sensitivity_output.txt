@@ -1,0 +1,63 @@
+== Effect of Tool (OR for ZAP vs MSC Drawer) ==
+All questions (main model)                       n=342/378  acc MSC 76.6%  ZAP 62.4%  OR 0.44 [0.28, 0.67]  p=0.0002  singular=FALSE
+boundary (singular) fit: see help('isSingular')
+Role and endpoint questions (Q1-Q4)              n=152/168  acc MSC 69.1%  ZAP 54.8%  OR 0.42 [0.23, 0.76]  p=0.0039  singular=TRUE
+Vulnerability questions (Q5-Q9)                  n=190/210  acc MSC 82.6%  ZAP 68.6%  OR 0.51 [0.20, 1.28]  p=0.1495  singular=FALSE
+All questions without Q5                         n=304/336  acc MSC 77.0%  ZAP 61.0%  OR 0.37 [0.24, 0.59]  p=0.0000  singular=FALSE
+boundary (singular) fit: see help('isSingular')
+Without Q5, Q7-Q8 as one task                    n=266/294  acc MSC 74.8%  ZAP 58.8%  OR 0.39 [0.24, 0.62]  p=0.0001  singular=TRUE
+boundary (singular) fit: see help('isSingular')
+Vulnerability questions, without Q5, Q7-Q8 one task n=114/126  acc MSC 82.5%  ZAP 64.3%  OR 0.42 [0.16, 1.11]  p=0.0798  singular=TRUE
+
+== Same subsets with a random intercept only (AGQ 20) ==
+Role and endpoint questions (Q1-Q4)                  OR 0.42 [0.23, 0.78]  p=0.0053
+Vulnerability questions (Q5-Q9)                      OR 0.39 [0.21, 0.73]  p=0.0028
+Without Q5, Q7-Q8 as one task                        OR 0.38 [0.23, 0.60]  p=0.0001
+Vulnerability questions, without Q5, Q7-Q8 one task  OR 0.22 [0.09, 0.55]  p=0.0011
+
+== Q5-Q9: does the random slope improve on the random intercept? (LRT, Laplace) ==
+Data: d
+Models:
+a: correct ~ tool + lab + item + (1 | participant)
+b: correct ~ tool + lab + item + (1 + tool | participant)
+  npar    AIC    BIC  logLik -2*log(L) Chisq Df Pr(>Chisq)  
+a   13 381.67 433.56 -177.83    355.67                      
+b   15 379.48 439.36 -174.74    349.48 6.184  2    0.04541 *
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+ Groups      Name        Variance Corr  
+ participant (Intercept) 1.8243         
+             toolZAP     2.3929   0.194 
+
+== Q5 (expected answer Yes on both systems): accuracy by tool ==
+MSCDrawer       ZAP 
+0.7368421 0.7380952 
+
+== Session duration field ==
+sessions: 84  completed: 80  completed with duration: 80 
+       tool duration_min.n duration_min.median duration_min.mean
+1 MSCDrawer       38.00000            10.50000          12.81579
+2       ZAP       42.00000            14.00000          15.19048
+  duration_min.min duration_min.max
+1          6.00000         37.00000
+2          5.00000         28.00000
+
+== Duration: linear mixed model on log(duration), completed sessions ==
+ratio ZAP/MSC 1.19 [1.04, 1.35]
+Data: cs
+Models:
+m0: log(duration_min) ~ lab + system + (1 | participant)
+md: log(duration_min) ~ tool + lab + system + (1 | participant)
+   npar    AIC    BIC  logLik -2*log(L)  Chisq Df Pr(>Chisq)  
+m0    5 77.386 89.296 -33.693    67.386                       
+md    6 72.919 87.211 -30.459    60.919 6.4674  1    0.01099 *
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+paired: 38  longer with ZAP/shorter/equal: 24 14 0  median diff: 3.5 
+
+	Wilcoxon signed rank test with continuity correction
+
+data:  w$duration_min.ZAP and w$duration_min.MSCDrawer
+V = 476.5, p-value = 0.1257
+alternative hypothesis: true location shift is not equal to 0
+
