@@ -84,7 +84,7 @@ checks = {
         lambda r: ('constraint:C7' in r['checker']) == (r['oracle']['token'] and r['scenario'] in FORGED),
     'Client rejected the callback iff T4 is missing after C3 or a missing state':
         lambda r: r['oracle']['rejected'] == ('missing:T4' in r['checker'] and ('constraint:C3' in r['checker'] or 'field:T3.state' in r['checker'])),
-    'C1 with an AuthResponse (T2 present) iff the AS redirected the browser to the out-of-list test URI':
+    'C1 with an AuthResponse (T2 present) iff the authorization response named the out-of-list test URI':
         lambda r: ('constraint:C1' in r['checker'] and 'missing:T2' not in r['checker']) == r['oracle']['redirected_to_test_uri'],
     'C1 with T2 missing iff the AS refused the request with an error page':
         lambda r: ('constraint:C1' in r['checker'] and 'missing:T2' in r['checker']) == r['oracle']['as_error'],
@@ -109,7 +109,7 @@ applies = {k: (lambda r: True) for k in checks}
 keys = list(checks)
 applies[keys[4]] = lambda r: r['oracle']['token'] and r['scenario'] in FORGED + DROPPED_STATE
 applies[keys[5]] = lambda r: r['scenario'] == 'http-drop-code'
-lines += ['', '| Agreement check | Runs in agreement / runs to which the check applies |', '|---|---|']
+lines += ['', '| Agreement check | Runs in agreement / runs considered (iff checks: whole suite, including runs where both sides are false; one-way checks: runs that satisfy the premise) |', '|---|---|']
 for k, f in checks.items():
     app = [r for r in runs if applies[k](r)]
     lines.append(f'| {k} | {sum(bool(f(r)) for r in app)}/{len(app)} |')
