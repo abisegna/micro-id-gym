@@ -5,6 +5,24 @@ Traces* (Computers & Security submission), with the command that regenerates it 
 `docs/`. The checker is `frontend/msc-logger-2/msc-logger-2.jar` (build with `./build.sh`, JDK 11+); the R analyses need
 R with `lme4` (versions in `msc-drawer-user-study/analysis/sessionInfo.txt`).
 
+Layout of the material (paths relative to the repository root):
+
+```
+frontend/
+  msc-drawer/                         MSC Drawer web app (original, used in the 2019 study; renders the current events too)
+  pentesting-tools/                   original MSC Logger (Burp extension, 2019 study)
+  msc-logger-2/                       current MSC Logger: capture, Phases 1-2, conformance checker (Phase 4), tests
+    config/reference-oidc-code-confidential.json   reference model of the paper (Table 8)
+docs/
+  msc-drawer-user-study/              Section 6: data/ (anonymized answers), analysis/ (R scripts and outputs),
+                                      rubric.md, study-material.md
+  msc-drawer-conformance-keycloak/    Sections 7.2, 7.3, 7.5, 7.6: Keycloak 26 (docker-compose*.yml, tls/),
+                                      mig-s1/ (vulnerable Keycloak 7), webapp/ (MSC Drawer web app), rp/ (test
+                                      Client), drivers (run_scenario*.sh, verify_flow.py), runs/ (captured events),
+                                      evaluation/ (scripts, expected deviations, results, per-run reports)
+  msc-drawer-conformance-dex/         Section 7.4: frozen model v1, configuration, runs, results
+```
+
 | Paper | What | Command (run from the folder) | Output |
 |---|---|---|---|
 | §6.4, Tables 5–6 (first eight rows) | user study: main model, robustness, paired test, feedback | `msc-drawer-user-study`: `Rscript analysis/analysis.R` | `analysis/analysis_output.txt` |
