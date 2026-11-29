@@ -15,6 +15,7 @@ R with `lme4` (versions in `msc-drawer-user-study/analysis/sessionInfo.txt`).
 | §7.4, Table 10 | frozen model v1 on Dex: 5 scenarios × 5 runs | `msc-drawer-conformance-dex`: `python3 evaluate.py` | `results.md`, `report.json`, `model.sha256` |
 | §7.5, outcome table | 9 live scenarios × 5 runs on Keycloak 26, reports vs observed outcome | `msc-drawer-conformance-keycloak`: `python3 evaluation/oracle_eval.py` (`--reuse` recomputes from `runs/oracle-*`) | `evaluation/oracle-results.md`, `evaluation/oracle-report.json` (per run: oracle and checker codes) |
 | §7.5, capture fidelity | 380 reference messages: sender, receiver, protocol role | `msc-drawer-conformance-keycloak`: `python3 evaluation/fidelity_eval.py` | `evaluation/fidelity-results.md`, `evaluation/fidelity-report.json` (per run) |
+| §7.5 (HTTPS) | the same 45 live runs over HTTPS, with TLS interception by the standalone proxy | `msc-drawer-conformance-keycloak`: see README, then `python3 evaluation/oracle_eval.py --tls && python3 evaluation/fidelity_eval.py --tls` | `evaluation/oracle-results-tls.md`, `evaluation/fidelity-results-tls.md` |
 | §7.5, Table 11 | 316 traces: whole trace vs browser-visible part vs single-message baseline; 328 expected deviations | `msc-drawer-conformance-keycloak`: `python3 evaluation/channels_baseline.py` | `evaluation/channels-baseline.md`, `evaluation/channels-baseline.json` (per trace: expected and reported codes of the three checks) |
 
 Recorded inputs: `msc-drawer-conformance-keycloak/runs/*/events.jsonl` (captured events; `runs/oracle-*/browser.log` holds

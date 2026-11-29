@@ -9,7 +9,8 @@ import json, os
 
 env = dict(l.strip().split('=', 1) for l in open(os.path.join(os.path.dirname(__file__), '.env'))
            if '=' in l and not l.startswith('#'))
-RP = 'http://localhost:5050'
+RP = os.environ.get('RP_BASE', 'http://localhost:5050')   # https://localhost:5050 for the TLS runs
+OUTDIR = os.environ.get('REALM_DIR', 'realm')
 
 def client(cid, secret, redirects):
     return {
@@ -33,7 +34,7 @@ realm = {
         'credentials': [{'type': 'password', 'value': env['TEST_USER_PASSWORD'], 'temporary': False}],
     }],
 }
-os.makedirs(os.path.join(os.path.dirname(__file__), 'realm'), exist_ok=True)
-with open(os.path.join(os.path.dirname(__file__), 'realm', 'msc-study-realm.json'), 'w') as f:
+os.makedirs(os.path.join(os.path.dirname(__file__), OUTDIR), exist_ok=True)
+with open(os.path.join(os.path.dirname(__file__), OUTDIR, 'msc-study-realm.json'), 'w') as f:
     json.dump(realm, f, indent=2)
 print('realm written')

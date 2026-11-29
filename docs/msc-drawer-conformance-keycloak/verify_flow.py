@@ -7,7 +7,7 @@ Usage: python3 verify_flow.py [--proxy URL] [--tamper-state] [--drop-param NAME]
   --drop-param NAME  remove the parameter NAME (e.g. code, state) from the callback before it reaches the Client
 Prints only status lines, never credentials or tokens.
 """
-import argparse, html.parser, http.cookiejar, os, re, urllib.parse, urllib.request
+import argparse, html.parser, http.cookiejar, os, re, ssl, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ENV = dict(l.strip().split('=', 1) for l in open(os.path.join(HERE, '.env')) if '=' in l and not l.startswith('#'))
@@ -32,8 +32,10 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 jar = http.cookiejar.CookieJar()
+RP_BASE = os.environ.get('RP_BASE', 'http://localhost:5050')   # https://localhost:5050 for the TLS runs
 opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar), NoRedirect(),
-                                     urllib.request.ProxyHandler({'http': args.proxy} if args.proxy else {}))
+                                     urllib.request.ProxyHandler({'http': args.proxy, 'https': args.proxy} if args.proxy else {}),
+                                     urllib.request.HTTPSHandler(context=ssl.create_default_context(cafile=os.environ.get('CA_FILE'))))
 
 
 def fetch(url, data=None):
@@ -68,7 +70,7 @@ def follow(url, data=None, max_hops=6):
 
 
 print('start login')
-status, url, page = follow('http://localhost:5050/login')
+status, url, page = follow(RP_BASE + '/login')
 p = FormParser(); p.feed(page)
 if not p.action:
     print('outcome: no login form (', status, re.sub(r'<[^>]+>', ' ', page)[:160].strip(), ')')
