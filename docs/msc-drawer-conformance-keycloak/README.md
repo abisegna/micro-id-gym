@@ -44,7 +44,7 @@ The expected deviations are fixed in `mutate.py` before the checker runs. `runs/
 
 ```
 python3 evaluation/oracle_eval.py        # 9 live scenarios x 5 runs on Keycloak 26, with the outcome seen by the browser and the Client
-python3 evaluation/fidelity_eval.py      # captured events vs the messages rebuilt from the browser driver and the Client outcome
+python3 evaluation/fidelity_eval.py      # captured events vs the messages rebuilt from the browser driver and the token log of the Client
 python3 evaluation/channels_baseline.py  # recorded traces: whole trace vs browser-visible part, and a single-message baseline
 ```
 
