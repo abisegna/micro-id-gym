@@ -8,12 +8,12 @@ submit credentials
   502 /cb
 outcome: 502 Token request failed: HTTP 400
  1. User-Agent -> Client     LoginInit     GET /login                                                 {}
- 2.     Client -> User-Agent AuthRedirect  302 -> https://localhost:8443/realms/msc-study/protocol/op {'redirect_uri': 'https://localhost:5050/c', 'state': '-EziRoBFTpVLHH1SPFSI6w'}
- 3. User-Agent -> AS         AuthRequest   GET /realms/msc-study/protocol/openid-connect/auth         {'redirect_uri': 'https://localhost:5050/c', 'state': '-EziRoBFTpVLHH1SPFSI6w'}
+ 2.     Client -> User-Agent AuthRedirect  302 -> https://localhost:8443/realms/msc-study/protocol/op {'redirect_uri': 'https://localhost:5050/c', 'state': 'ym9CAd57tnIkz8LLjXp2OQ'}
+ 3. User-Agent -> AS         AuthRequest   GET /realms/msc-study/protocol/openid-connect/auth         {'redirect_uri': 'https://localhost:5050/c', 'state': 'ym9CAd57tnIkz8LLjXp2OQ'}
  4.         AS -> User-Agent Response      200                                                        {}
  5. User-Agent -> AS         Request       POST /realms/msc-study/login-actions/authenticate          {}
- 6.         AS -> User-Agent AuthResponse  302 -> https://localhost:5050/cb                           {'state': '-EziRoBFTpVLHH1SPFSI6w', 'code': '1a43ec55-9138-35fd-75b2-'}
- 7. User-Agent -> Client     Request       GET /cb                                                    {'state': '-EziRoBFTpVLHH1SPFSI6w'}
+ 6.         AS -> User-Agent AuthResponse  302 -> https://localhost:5050/cb                           {'state': 'ym9CAd57tnIkz8LLjXp2OQ', 'code': '1780c47a-e03f-ad49-bd5a-'}
+ 7. User-Agent -> Client     Request       GET /cb                                                    {'state': 'ym9CAd57tnIkz8LLjXp2OQ'}
  8.     Client -> AS         TokenRequest  POST /realms/msc-study/protocol/openid-connect/token       {'code': '', 'redirect_uri': 'https://localhost:5050/c'}
  9.         AS -> Client     Error         400                                                        {'error': 'invalid_grant'}
 10.     Client -> User-Agent Error         502                                                        {}

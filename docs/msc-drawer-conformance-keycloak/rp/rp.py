@@ -24,6 +24,13 @@ SECRET = ENV['RP_LAX_CLIENT_SECRET'] if CLIENT_ID == 'msc-rp-lax' else ENV['RP_C
 RP_BASE = os.environ.get('RP_BASE', 'http://localhost:5050')   # https://localhost:5050 for the TLS runs
 REDIRECT_URI = os.environ.get('REDIRECT_URI', RP_BASE + '/cb')
 TLS_CERT, TLS_KEY, CA_FILE = os.environ.get('TLS_CERT'), os.environ.get('TLS_KEY'), os.environ.get('CA_FILE')
+TOKEN_LOG = os.environ.get('TOKEN_LOG')   # if set, one line per token request sent, with its HTTP status (no values)
+
+
+def log_token_request(status):
+    if TOKEN_LOG:
+        with open(TOKEN_LOG, 'a') as f:
+            f.write(f'token request {status}\n')
 CHECK_STATE = os.environ.get('CHECK_STATE', '1') == '1'
 CLIENT_AUTH = os.environ.get('CLIENT_AUTH', 'basic')   # basic (client_secret_basic) or post (client_secret_post)
 PROXY = os.environ.get('HTTP_PROXY') or os.environ.get('http_proxy')
@@ -72,11 +79,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
             req = urllib.request.Request(TOKEN, data=urllib.parse.urlencode(form).encode(), headers=headers)
             try:
                 with opener.open(req, timeout=15) as r:
+                    log_token_request(r.status)
                     tok = json.load(r)
                 ok = 'access_token' in tok
                 self._send(200 if ok else 502, f"<p>Login {'completed' if ok else 'failed'} "
                            f"(token_type={tok.get('token_type')}, id_token={'yes' if 'id_token' in tok else 'no'}).</p>")
             except urllib.error.HTTPError as e:
+                log_token_request(e.code)
                 self._send(502, f'<p>Token request failed: HTTP {e.code}</p>')
         else:
             self._send(200, f'<p>MSC study RP ({CLIENT_ID}, CHECK_STATE={int(CHECK_STATE)}). '

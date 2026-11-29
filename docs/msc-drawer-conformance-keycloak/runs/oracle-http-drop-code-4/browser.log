@@ -1,4 +1,4 @@
-== scenario oracle-http-drop-code-4 (RP:  ISSUER=http://localhost:8080/realms/msc-study; browser: --drop-param code)
+== scenario oracle-http-drop-code-4 (RP:  ISSUER=http://localhost:8080/realms/msc-study TOKEN_LOG=runs/oracle-http-drop-code-4/token.log; browser: --drop-param code)
 start login
   302 /login -> localhost:8080/realms/msc-study/protocol/openid-connect/auth
   200 /realms/msc-study/protocol/openid-connect/auth
@@ -8,12 +8,12 @@ submit credentials
   502 /cb
 outcome: 502 Token request failed: HTTP 400
  1. User-Agent -> Client     LoginInit     GET /login                                                 {}
- 2.     Client -> User-Agent AuthRedirect  302 -> http://localhost:8080/realms/msc-study/protocol/ope {'redirect_uri': 'http://localhost:5050/cb', 'state': 'nosnAs9xJiY5iL7nDJUn1w'}
- 3. User-Agent -> AS         AuthRequest   GET /realms/msc-study/protocol/openid-connect/auth         {'redirect_uri': 'http://localhost:5050/cb', 'state': 'nosnAs9xJiY5iL7nDJUn1w'}
+ 2.     Client -> User-Agent AuthRedirect  302 -> http://localhost:8080/realms/msc-study/protocol/ope {'redirect_uri': 'http://localhost:5050/cb', 'state': 'WO-belg0AhhnpDDwMBHhFA'}
+ 3. User-Agent -> AS         AuthRequest   GET /realms/msc-study/protocol/openid-connect/auth         {'redirect_uri': 'http://localhost:5050/cb', 'state': 'WO-belg0AhhnpDDwMBHhFA'}
  4.         AS -> User-Agent Response      200                                                        {}
  5. User-Agent -> AS         Request       POST /realms/msc-study/login-actions/authenticate          {}
- 6.         AS -> User-Agent AuthResponse  302 -> http://localhost:5050/cb                            {'state': 'nosnAs9xJiY5iL7nDJUn1w', 'code': '28b0b4ad-4559-1caa-111c-'}
- 7. User-Agent -> Client     Request       GET /cb                                                    {'state': 'nosnAs9xJiY5iL7nDJUn1w'}
+ 6.         AS -> User-Agent AuthResponse  302 -> http://localhost:5050/cb                            {'state': 'WO-belg0AhhnpDDwMBHhFA', 'code': '6c65a785-a96f-e530-013b-'}
+ 7. User-Agent -> Client     Request       GET /cb                                                    {'state': 'WO-belg0AhhnpDDwMBHhFA'}
  8.     Client -> AS         TokenRequest  POST /realms/msc-study/protocol/openid-connect/token       {'code': '', 'redirect_uri': 'http://localhost:5050/cb'}
  9.         AS -> Client     Error         400                                                        {'error': 'invalid_grant'}
 10.     Client -> User-Agent Error         502                                                        {}

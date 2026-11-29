@@ -1,4 +1,4 @@
-== scenario oracle-http-drop-state-4 (RP:  ISSUER=http://localhost:8080/realms/msc-study; browser: --drop-param state)
+== scenario oracle-http-drop-state-4 (RP:  ISSUER=http://localhost:8080/realms/msc-study TOKEN_LOG=runs/oracle-http-drop-state-4/token.log; browser: --drop-param state)
 start login
   302 /login -> localhost:8080/realms/msc-study/protocol/openid-connect/auth
   200 /realms/msc-study/protocol/openid-connect/auth
@@ -8,10 +8,10 @@ submit credentials
   400 /cb
 outcome: 400 Invalid state: request rejected.
  1. User-Agent -> Client     LoginInit     GET /login                                                 {}
- 2.     Client -> User-Agent AuthRedirect  302 -> http://localhost:8080/realms/msc-study/protocol/ope {'redirect_uri': 'http://localhost:5050/cb', 'state': 'oN2J6LecfJOPLH5GKaNm7A'}
- 3. User-Agent -> AS         AuthRequest   GET /realms/msc-study/protocol/openid-connect/auth         {'redirect_uri': 'http://localhost:5050/cb', 'state': 'oN2J6LecfJOPLH5GKaNm7A'}
+ 2.     Client -> User-Agent AuthRedirect  302 -> http://localhost:8080/realms/msc-study/protocol/ope {'redirect_uri': 'http://localhost:5050/cb', 'state': 'IkKNOXKB48K-G1Jykgtq1g'}
+ 3. User-Agent -> AS         AuthRequest   GET /realms/msc-study/protocol/openid-connect/auth         {'redirect_uri': 'http://localhost:5050/cb', 'state': 'IkKNOXKB48K-G1Jykgtq1g'}
  4.         AS -> User-Agent Response      200                                                        {}
  5. User-Agent -> AS         Request       POST /realms/msc-study/login-actions/authenticate          {}
- 6.         AS -> User-Agent AuthResponse  302 -> http://localhost:5050/cb                            {'state': 'oN2J6LecfJOPLH5GKaNm7A', 'code': '2de0d414-6cf8-48d2-fc2c-'}
- 7. User-Agent -> Client     Callback      GET /cb                                                    {'code': '2de0d414-6cf8-48d2-fc2c-'}
+ 6.         AS -> User-Agent AuthResponse  302 -> http://localhost:5050/cb                            {'state': 'IkKNOXKB48K-G1Jykgtq1g', 'code': '97ee3b44-0568-fbd1-fd8d-'}
+ 7. User-Agent -> Client     Callback      GET /cb                                                    {'code': '97ee3b44-0568-fbd1-fd8d-'}
  8.     Client -> User-Agent Error         400                                                        {}
