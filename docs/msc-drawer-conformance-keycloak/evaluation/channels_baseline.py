@@ -196,9 +196,13 @@ json.dump(rows_ledger, open(os.path.join(HERE, 'channels-ledger.json'), 'w'), in
 out = ['', '## Ledger of the expected deviations by the evidence they need', '',
        '| Evidence needed | Expected | Checker, whole trace | Checker, browser only | Single-message baseline |',
        '|---|---|---|---|---|']
+CONTROL = 'inside the ID Token (neither check decodes it)'
 for k, c in ledger.items():
-    out.append(f"| {k} | {c['n']} | {c['full']} | {c['browser']} | {c['baseline']} |")
-t = sum(ledger.values(), collections.Counter())
-out.append(f"| **All** | {t['n']} | {t['full']} | {t['browser']} | {t['baseline']} |")
+    if k != CONTROL:
+        out.append(f"| {k} | {c['n']} | {c['full']} | {c['browser']} | {c['baseline']} |")
+t = sum((c for k, c in ledger.items() if k != CONTROL), collections.Counter())
+out.append(f"| **All expected deviations of the profile** | {t['n']} | {t['full']} | {t['browser']} | {t['baseline']} |")
+c = ledger[CONTROL]
+out.append(f"| Coverage control: {CONTROL} (not a deviation of the profile) | {c['n']} | {c['full']} | {c['browser']} | {c['baseline']} |")
 open(os.path.join(HERE, 'channels-baseline.md'), 'a').write('\n'.join(out) + '\n')
 print('\n'.join(out))
