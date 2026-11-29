@@ -27,6 +27,7 @@ docs/
 |---|---|---|---|
 | §6.4, Tables 6–7 (first eight rows of Table 7) | user study: main model, robustness, paired test, feedback | `msc-drawer-user-study`: `Rscript analysis/analysis.R` | `analysis/analysis_output.txt` |
 | §6.4, Table 7 (subset rows), Fig. 6, durations | question subsets, Q7–Q8 merged, random-slope test, session duration | `msc-drawer-user-study`: `Rscript analysis/sensitivity.R` | `analysis/sensitivity_output.txt` (Fig. 6 plots the Table 7 values) |
+| §6.4, item exclusion | main model without question 1 on S2 and without question 3 | `msc-drawer-user-study`: `Rscript analysis/item_exclusion.R` | `analysis/item_exclusion_output.txt` |
 | §6.3 | grading consistency 700/720 | — | `msc-drawer-user-study/rubric.md` |
 | §7.2, Table 10 | 10 conforming runs, 27 operators × 10 = 270 mutated runs, 6 live scenarios, limit cases | `msc-drawer-conformance-keycloak`: `python3 evaluation/mutate.py && python3 evaluation/evaluate.py` | `evaluation/results.md`, `evaluation/report.json` |
 | §7.3 | vulnerable Keycloak 7: 6 scenarios × 5 runs | `msc-drawer-conformance-keycloak`: `python3 evaluation/mig_eval.py` | `evaluation/mig-results.md` |
