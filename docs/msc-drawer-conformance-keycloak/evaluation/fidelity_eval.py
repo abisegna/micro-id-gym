@@ -58,9 +58,9 @@ def reference(run):
             req = role_request(path, True)
             seq.append(('User-Agent', actor, req))
             if req == 'Callback':
-                for status in token_requests:   # back channel, from the Client's own log
+                for token_status in token_requests:   # back channel, from the Client's own log
                     seq.append(('Client', 'AS', 'TokenRequest'))
-                    seq.append(('AS', 'Client', 'TokenResponse' if status == 200 else 'Error'))
+                    seq.append(('AS', 'Client', 'TokenResponse' if token_status == 200 else 'Error'))
             if status:
                 seq.append((actor, 'User-Agent', role_response(req, status, nxt)))
         if nxt:

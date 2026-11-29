@@ -16,9 +16,9 @@
 
 | Agreement check | Runs in agreement |
 |---|---|
-| C7 reported iff the Client completed the login after a mismatching state (C3) | 45/45 |
+| C7 reported iff the Client completed the login after a forged state (fault injected by the driver) | 45/45 |
 | Client rejected the callback iff T4 is missing after C3 or a missing state | 45/45 |
-| C1 with an AuthResponse (T2 present) iff the code was sent to the attacker URI | 45/45 |
+| C1 with an AuthResponse (T2 present) iff the AS redirected the browser to the attacker URI | 45/45 |
 | C1 with T2 missing iff the AS refused the request with an error page | 45/45 |
-| C7 reported whenever the Client completed the login without a matching state (mismatching or missing) | 40/45 |
+| C7 reported whenever the Client completed the login with a forged or removed state (faults injected by the driver) | 40/45 |
 | Callback without code reported as a defect of T3 rather than as a missing T3 | 40/45 |

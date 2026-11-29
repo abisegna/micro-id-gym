@@ -149,7 +149,7 @@ exp_codes = sum(len(r['expected']) for r in rows)
 back_codes = sum(len(set(r['expected']) - browser_visible(r)) for r in rows)
 benign = [r for r in rows if not r['expected'] and not r['operator'].startswith('limit-idtoken')]
 lines += ['', '## Deviation level', '',
-          f"- Expected deviations over all traces: {exp_codes}; observable only in the back channel: {back_codes}.",
+          f"- Expected deviations over all traces: {exp_codes}; needing evidence from the back channel (back channel only, or relating both channels): {back_codes}.",
           '', '| | Checker, full trace | Checker, browser only | Single-message baseline |', '|---|---|---|---|']
 rec = {k: sum(len(set(r['expected']) & set(r[k])) for r in rows) for k in ('checker', 'browser', 'baseline')}
 fa = {k: sum(bool(r[k]) for r in benign) for k in ('checker', 'browser', 'baseline')}
