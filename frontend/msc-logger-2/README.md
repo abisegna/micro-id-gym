@@ -14,7 +14,7 @@ differed from the paper in four ways:
 | Semantic labels | `METHOD host/path` or status code | Request, Response, Notification, Error, refined per protocol (e.g. AuthRequest, TokenRequest) |
 | Sender of a request | Always `User Agent` | Actor bound to the proxy listener that received it (e.g. browser vs. Client back-channel) |
 | Metadata | All parameters, no location | Configured protocol parameters, with their location (query, body, JSON, redirect, header); the `Authorization` header is masked, but codes, `state` values, tokens, and credentials sent in a request body can be kept: treat the event log and the web app data as sensitive |
-| Event log | None | Optional JSONL log of the event tuples |
+| Event log | None | Optional JSONL projection of the enriched events for the checker (no raw headers or body) |
 
 ## Automated conformance check (Phase 4)
 
@@ -57,7 +57,7 @@ This needs JDK 11 or later. The legacy Burp Extender API interfaces are taken fr
 - **`labels`:** protocol-specific refinements of the generic labels. The first matching rule applies, matched by generic label, path, and required parameters.
 - **`metadata`:** the protocol parameters to extract.
 - **`webapp` and `sessionId`:** where to send the events. The session is the one entered in the web app.
-- **`eventLog`:** optional JSONL file of the event tuples.
+- **`eventLog`:** optional JSONL projection of the enriched events for the checker: identifier, actors, labels, HTTP summary, timestamp, direction, relevance failures, and configured metadata (it can contain codes, `state` values, and tokens).
 
 ## Run
 

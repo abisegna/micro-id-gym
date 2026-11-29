@@ -93,15 +93,16 @@ checks = {
     'Callback without code reported as a defect of T3 rather than as a missing T3':
         lambda r: r['scenario'] != 'http-drop-code' or ('field:T3.code' in r['checker'] and 'missing:T3' not in r['checker']),
 }
-lines = ['# Live scenarios on Keycloak 26' + (' over HTTPS' if TLS else '') + ' with an independent outcome oracle', '',
-         f'{len(SCENARIOS)} scenarios, {REPS} runs each. Oracle: outcome observed by the browser driver and the test Client, '
-         'independently of the checker.', '',
-         '| Scenario | Runs | Observed outcome (oracle) | Deviations reported by the checker |', '|---|---|---|---|']
+lines = ['# Live scenarios on Keycloak 26' + (' over HTTPS' if TLS else '') + ' with an outcome classified without the checker', '',
+         f'{len(SCENARIOS)} scenarios, {REPS} runs each. Outcome: classified from the log of the browser driver, with the response markers of the test Client and of the AS, '
+         'without reading the findings of the checker.', '',
+         '| Scenario | Runs | Interpreted outcome | Recorded response marker | Deviations reported by the checker |', '|---|---|---|---|---|']
 for name, _, _ in SCENARIOS:
     rs = [r for r in runs if r['scenario'] == name]
     outs = sorted({r['oracle']['outcome'] for r in rs})
     devs = sorted({', '.join(r['checker']) or 'none' for r in rs})
-    lines.append(f"| {name} | {len(rs)} | {' / '.join(outs)} | {' / '.join(devs)} |")
+    interp = sorted({', '.join(k for k in ('token', 'rejected', 'token_failed', 'as_error', 'leaked') if r['oracle'][k]) or 'none' for r in rs})
+    lines.append(f"| {name} | {len(rs)} | {' / '.join(interp)} | {' / '.join(outs)} | {' / '.join(devs)} |")
 # runs to which each check applies: the iff checks apply to all runs; the two one-way checks only to the runs
 # that satisfy their premise
 applies = {k: (lambda r: True) for k in checks}
