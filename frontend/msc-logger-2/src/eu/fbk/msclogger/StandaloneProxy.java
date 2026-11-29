@@ -160,9 +160,11 @@ public final class StandaloneProxy {
             uo.flush();
             response = up.getInputStream().readAllBytes();
         }
+        // Each event is logged before its message is forwarded (the request above, the response here), so a message
+        // that a party sends after receiving another one through the proxy is always logged after it.
+        p.process(new HttpExchange(listener, System.currentTimeMillis(), request.toByteArray(), response, host), Pipeline.Emit.RESPONSE);
         out.write(response);
         out.flush();
-        p.process(new HttpExchange(listener, System.currentTimeMillis(), request.toByteArray(), response, host), Pipeline.Emit.RESPONSE);
     }
 
     private static byte[] readHead(InputStream in) throws IOException {
