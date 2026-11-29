@@ -145,16 +145,24 @@ for g, rs in groups.items():
     tot.update(n=n, c=c, b=b, s=s, v=v)
     lines.append(f"| {g} | {n} | {', '.join(rs[0]['expected']) or 'none'} | {c} | {b} | {s} |")
 lines.append(f"| **All** | {tot['n']} | | {tot['c']} | {tot['b']} | {tot['s']} |")
-exp_codes = sum(len(r['expected']) for r in rows)
-back_codes = sum(len(set(r['expected']) - browser_visible(r)) for r in rows)
+controls = [r for r in rows if r['operator'].startswith('limit-idtoken')]   # coverage controls inside the ID Token
+profile = [r for r in rows if r not in controls]
+ctrl_codes = sum(len(r['expected']) for r in controls)
+exp_codes = sum(len(r['expected']) for r in profile)
+back_codes = sum(len(set(r['expected']) - browser_visible(r)) for r in profile)
 benign = [r for r in rows if not r['expected'] and not r['operator'].startswith('limit-idtoken')]
 lines += ['', '## Deviation level', '',
-          f"- Expected deviations over all traces: {exp_codes}; needing evidence from the back channel (back channel only, or relating both channels): {back_codes}.",
+          f"- Expected deviations of the profile: {exp_codes}; needing evidence from the back channel (back channel only, or relating both channels): {back_codes}.",
+          f"- Coverage controls inside the ID Token (not deviations of the profile; neither check decodes the token): {ctrl_codes}.",
           '', '| | Checker, full trace | Checker, browser only | Single-message baseline |', '|---|---|---|---|']
-rec = {k: sum(len(set(r['expected']) & set(r[k])) for r in rows) for k in ('checker', 'browser', 'baseline')}
+rec = {k: sum(len(set(r['expected']) & set(r[k])) for r in profile) for k in ('checker', 'browser', 'baseline')}
 fa = {k: sum(bool(r[k]) for r in benign) for k in ('checker', 'browser', 'baseline')}
 lines.append(f"| Expected deviations reported (of {exp_codes}) | {rec['checker']} | {rec['browser']} | {rec['baseline']} |")
-lines.append(f"| Traces without deviations with a false alert (of {len(benign)}: conforming runs, two logins, reloaded login) | {fa['checker']} | {fa['browser']} | {fa['baseline']} |")
+for label, sub in (('in-profile runs', [r for r in benign if not r['operator'].startswith('limit-')]),
+                   ('legitimate repetitions outside the linear profile: two logins, reloaded login',
+                    [r for r in benign if r['operator'].startswith('limit-')])):
+    fa = {k: sum(bool(r[k]) for r in sub) for k in ('checker', 'browser', 'baseline')}
+    lines.append(f"| Traces without expected deviations with an alert: {label} (of {len(sub)}) | {fa['checker']} | {fa['browser']} | {fa['baseline']} |")
 open(os.path.join(HERE, 'channels-baseline.md'), 'w').write('\n'.join(lines) + '\n')
 print('\n'.join(lines))
 

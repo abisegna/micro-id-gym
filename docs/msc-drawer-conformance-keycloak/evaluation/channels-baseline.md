@@ -45,12 +45,14 @@ For each group of traces: number of traces in which every expected deviation is 
 
 ## Deviation level
 
-- Expected deviations over all traces: 328; needing evidence from the back channel (back channel only, or relating both channels): 189.
+- Expected deviations of the profile: 318; needing evidence from the back channel (back channel only, or relating both channels): 189.
+- Coverage controls inside the ID Token (not deviations of the profile; neither check decodes the token): 10.
 
 | | Checker, full trace | Checker, browser only | Single-message baseline |
 |---|---|---|---|
-| Expected deviations reported (of 328) | 318 | 129 | 94 |
-| Traces without deviations with a false alert (of 31: conforming runs, two logins, reloaded login) | 20 | 20 | 0 |
+| Expected deviations reported (of 318) | 318 | 129 | 94 |
+| Traces without expected deviations with an alert: in-profile runs (of 11) | 0 | 0 | 0 |
+| Traces without expected deviations with an alert: legitimate repetitions outside the linear profile: two logins, reloaded login (of 20) | 20 | 20 | 0 |
 
 ## Ledger of the expected deviations by the evidence they need
 

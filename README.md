@@ -11,7 +11,7 @@ frontend/
   msc-drawer/                         MSC Drawer web app (original, used in the 2019 study; renders the current events too)
   pentesting-tools/                   original MSC Logger (Burp extension, 2019 study)
   msc-logger-2/                       current MSC Logger: capture, Phases 1-2, conformance checker (Phase 4), tests
-    config/reference-oidc-code-confidential.json   reference model of the paper (Table 8)
+    config/reference-oidc-code-confidential.json   reference model of the paper (Table 9)
 docs/
   msc-drawer-replication.md           manifest: each table and figure -> command -> output
   msc-drawer-user-study/              Section 6: data/ (anonymized answers), analysis/ (R scripts and outputs),
