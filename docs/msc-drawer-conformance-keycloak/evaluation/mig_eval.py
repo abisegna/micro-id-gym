@@ -45,8 +45,8 @@ for name, host, rpenv, vopts, vulnerable, attack in SCENARIOS:
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         out = subprocess.run([JAVA, '-cp', os.path.join(TOOL, 'msc-logger-2.jar'), 'eu.fbk.msclogger.conformance.Checker',
                               os.path.join(TOOL, 'config', 'reference-oidc-code-confidential.json'),
-                              os.path.join(ROOT, 'runs', run, 'events.jsonl'), '--json', os.path.join(ROOT, 'runs', run, 'check.json')],
-                             capture_output=True, text=True)
+                              os.path.join('runs', run, 'events.jsonl'), '--json', os.path.join(ROOT, 'runs', run, 'check.json')],
+                             capture_output=True, text=True, cwd=ROOT)   # run paths relative to ROOT
         res = json.load(open(os.path.join(ROOT, 'runs', run, 'check.json')))[0]
         codes = sorted({v['code'] for v in res['violations']})
         report[run] = codes

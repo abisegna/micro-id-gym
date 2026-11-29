@@ -24,7 +24,7 @@ for name, (rpenv, vopts) in ARGS.items():
             subprocess.run([os.path.join(HERE, 'run_scenario.sh'), run, rpenv, vopts], cwd=HERE, stdout=f, stderr=subprocess.STDOUT)
         out = os.path.join(HERE, 'runs', run, 'check.json')
         subprocess.run([JAVA, '-cp', os.path.join(TOOL, 'msc-logger-2.jar'), 'eu.fbk.msclogger.conformance.Checker', MODEL,
-                        os.path.join(HERE, 'runs', run, 'events.jsonl'), '--json', out], capture_output=True)
+                        os.path.join('runs', run, 'events.jsonl'), '--json', out], capture_output=True, cwd=HERE)   # run paths relative to HERE
         got = sorted({v['code'] for v in json.load(open(out))[0]['violations']})
         report[run] = got; got_all.append(got)
     ok = sum(g == sorted(exp[name]['expected']) for g in got_all)

@@ -18,9 +18,9 @@ expected = json.load(open(os.path.join(HERE, 'expected.json')))
 report_path = os.path.join(HERE, 'report.json')
 subprocess.run([JAVA, '-cp', os.path.join(TOOL, 'msc-logger-2.jar'), 'eu.fbk.msclogger.conformance.Checker',
                 os.path.join(TOOL, 'config', 'reference-oidc-code-confidential.json')]
-               + [os.path.join(ROOT, t) for t in expected] + ['--json', report_path], check=True,
+               + list(expected) + ['--json', report_path], check=True, cwd=ROOT,
                stdout=subprocess.DEVNULL)
-reports = {os.path.relpath(r['run'], ROOT): r for r in json.load(open(report_path))}
+reports = {r['run']: r for r in json.load(open(report_path))}   # run paths relative to ROOT
 
 rows = []
 for trace, info in expected.items():
