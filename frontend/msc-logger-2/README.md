@@ -13,7 +13,7 @@ differed from the paper in four ways:
 | Messages that fail filtering | Discarded | Retained (`keepAnomalous`, default true) and marked anomalous, with the reasons: a message to a known endpoint keeps its label and is reported by the checker as malformed; a message to an endpoint not in the list is `Unclassified` |
 | Semantic labels | `METHOD host/path` or status code | Request, Response, Notification, Error, refined per protocol (e.g. AuthRequest, TokenRequest) |
 | Sender of a request | Always `User Agent` | Actor bound to the proxy listener that received it (e.g. browser vs. Client back-channel) |
-| Metadata | All parameters, no location | Configured protocol parameters, with their location (query, body, JSON, redirect, header); credentials not stored |
+| Metadata | All parameters, no location | Configured protocol parameters, with their location (query, body, JSON, redirect, header); the `Authorization` header is masked, but codes, `state` values, tokens, and credentials sent in a request body can be kept: treat the event log and the web app data as sensitive |
 | Event log | None | Optional JSONL log of the event tuples |
 
 ## Automated conformance check (Phase 4)
