@@ -6,7 +6,7 @@ The study was run at the University of Trento on 27 November and 17 December 201
 
 ## Design
 
-Each participant performed two labs, each on a different system with a different tool.
+Each participant was assigned two labs, each on a different system with a different tool; 38 completed both.
 
 | Group | Lab 1 | Lab 2 | Participants |
 |---|---|---|---|
@@ -24,7 +24,7 @@ Each participant performed two labs, each on a different system with a different
 
 | File | Content |
 |---|---|
-| `answers.csv` | One row per participant × lab × question (756 rows), with `correct` coded 1/0/NA |
+| `answers.csv` | One row per participant × lab × question (756 rows), with `correct` coded 1/0/NA (the grade, not the original answer text) |
 | `sessions.csv` | One row per participant × lab (84 rows), with `completed`, `duration_min`, `n_correct`, `consulted_internet` |
 | `questionnaire_lab1_intermediate.csv` | Feedback after Lab 1 (38 responses) |
 | `questionnaire_lab2_final.csv` | Feedback after Lab 2 (36 responses) |
