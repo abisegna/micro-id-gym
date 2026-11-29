@@ -4,7 +4,7 @@ For each run, the oracle records what actually happened, from the browser driver
   - token:     the Client received a token response containing an access token (its page says "Login completed");
                this does not establish ID Token validation or an application session;
   - rejected:  the Client rejected the callback ("Invalid state");
-  - leaked:    the AS redirected the browser to the attacker's redirection URI (destination only: the driver
+  - redirected_to_test_uri: the AS redirected the browser to the attacker's redirection URI (destination only: the driver
                does not record the query, so whether the redirection carried a code is not part of the oracle);
   - as_error:  the AS refused the authorization request and showed an error page.
 The checker report of the same run is then compared with these outcomes.
@@ -45,7 +45,7 @@ def oracle(log):
     out = out.group(1) if out else ''
     return {'token': 'Login completed' in out,
             'rejected': 'Invalid state' in out,
-            'leaked': bool(re.search(r'-> attacker\.localhost:6060/cb', log)),
+            'redirected_to_test_uri': bool(re.search(r'-> attacker\.localhost:6060/cb', log)),
             'as_error': out.startswith('no login form (') and not re.search(r'-> attacker\.localhost', log),
             'token_failed': 'Token request failed' in out,
             'outcome': out[:120]}
@@ -84,8 +84,8 @@ checks = {
         lambda r: ('constraint:C7' in r['checker']) == (r['oracle']['token'] and r['scenario'] in FORGED),
     'Client rejected the callback iff T4 is missing after C3 or a missing state':
         lambda r: r['oracle']['rejected'] == ('missing:T4' in r['checker'] and ('constraint:C3' in r['checker'] or 'field:T3.state' in r['checker'])),
-    'C1 with an AuthResponse (T2 present) iff the AS redirected the browser to the attacker URI':
-        lambda r: ('constraint:C1' in r['checker'] and 'missing:T2' not in r['checker']) == r['oracle']['leaked'],
+    'C1 with an AuthResponse (T2 present) iff the AS redirected the browser to the out-of-list test URI':
+        lambda r: ('constraint:C1' in r['checker'] and 'missing:T2' not in r['checker']) == r['oracle']['redirected_to_test_uri'],
     'C1 with T2 missing iff the AS refused the request with an error page':
         lambda r: ('constraint:C1' in r['checker'] and 'missing:T2' in r['checker']) == r['oracle']['as_error'],
     'C7 reported whenever the Client obtained an access token with a forged or removed state (faults injected by the driver)':
@@ -101,7 +101,7 @@ for name, _, _ in SCENARIOS:
     rs = [r for r in runs if r['scenario'] == name]
     outs = sorted({r['oracle']['outcome'] for r in rs})
     devs = sorted({', '.join(r['checker']) or 'none' for r in rs})
-    interp = sorted({', '.join(k for k in ('token', 'rejected', 'token_failed', 'as_error', 'leaked') if r['oracle'][k]) or 'none' for r in rs})
+    interp = sorted({', '.join(k for k in ('token', 'rejected', 'token_failed', 'as_error', 'redirected_to_test_uri') if r['oracle'][k]) or 'none' for r in rs})
     lines.append(f"| {name} | {len(rs)} | {' / '.join(interp)} | {' / '.join(outs)} | {' / '.join(devs)} |")
 # runs to which each check applies: the iff checks apply to all runs; the two one-way checks only to the runs
 # that satisfy their premise
