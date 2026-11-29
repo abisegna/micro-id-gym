@@ -18,7 +18,7 @@ Each participant was assigned two labs, each on a different system with a differ
 - **S1:** a missing check of `redirect_uri`. **S2:** a missing check of `state`.
 - Groups were formed to balance the background reported in the profiling survey.
 - Four participants (three in Group A, one in Group C) left before Lab 2. Their Lab 2 answers are `NA`.
-- Questions 1–4 ask for the roles and the authorization endpoint, and are identical for both systems. Questions 5–9 ask for the evidence of the vulnerability. The accepted answers are in [rubric.md](rubric.md).
+- Questions 1–4 ask for the roles and the authorization endpoint, and are identical for both systems. Questions 5–9 ask for the evidence of the vulnerability. The wording of the questions and the description of the training are in [study-material.md](study-material.md); the accepted answers are in [rubric.md](rubric.md).
 
 ## Data (`data/`)
 
