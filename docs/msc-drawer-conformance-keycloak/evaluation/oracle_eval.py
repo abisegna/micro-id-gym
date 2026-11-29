@@ -1,0 +1,100 @@
+"""Live scenarios on Keycloak 26 with an outcome oracle that does not depend on the checker.
+
+For each run, the oracle records what actually happened, from the browser driver and the test Client:
+  - session:   the Client completed the login (its page says "Login completed", i.e. it obtained an access token);
+  - rejected:  the Client rejected the callback ("Invalid state");
+  - leaked:    the AS redirected the browser, with a code, to the attacker's redirection URI;
+  - as_error:  the AS refused the authorization request and showed an error page.
+The checker report of the same run is then compared with these outcomes.
+
+Usage: python3 evaluation/oracle_eval.py [--reuse]   (needs Keycloak 26 from docker-compose.yml and JAVA_HOME)
+Writes evaluation/oracle-results.md and evaluation/oracle-report.json.
+"""
+import json, os, re, subprocess
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+TOOL = os.path.join(ROOT, '..', '..', 'frontend', 'msc-logger-2')
+JAVA = os.path.join(os.environ['JAVA_HOME'], 'bin', 'java')
+MODEL = os.path.join(TOOL, 'config', 'reference-oidc-code-confidential.json')
+REPS = 5
+ATTACKER = 'REDIRECT_URI=http://attacker.localhost:6060/cb'
+SCENARIOS = [  # name, Client env, browser options
+    ('conforming', '', ''),
+    ('state-checked', '', '--tamper-state'),
+    ('csrf', 'CHECK_STATE=0', '--tamper-state'),
+    ('redirect-strict', ATTACKER, ''),
+    ('redirect-lax', 'CLIENT_ID=msc-rp-lax ' + ATTACKER, ''),
+    ('client-secret-post', 'CLIENT_AUTH=post', ''),
+    # faults injected in the HTTP messages, before capture (not in the recorded events)
+    ('http-drop-code', '', '--drop-param code'),
+    ('http-drop-state', '', '--drop-param state'),
+    ('http-drop-state-unchecked', 'CHECK_STATE=0', '--drop-param state'),
+]
+
+
+def oracle(log):
+    out = re.search(r'^outcome: (.*)$', log, re.M)
+    out = out.group(1) if out else ''
+    return {'session': 'Login completed' in out,
+            'rejected': 'Invalid state' in out,
+            'leaked': bool(re.search(r'-> attacker\.localhost:6060/cb', log)),
+            'as_error': out.startswith('no login form (') and not re.search(r'-> attacker\.localhost', log),
+            'token_failed': 'Token request failed' in out,
+            'outcome': out[:120]}
+
+
+import sys
+REUSE = '--reuse' in sys.argv   # recompute the comparison from the browser logs of the recorded runs
+runs = []
+for name, env, opts in SCENARIOS:
+    for k in range(1, REPS + 1):
+        run = f'oracle-{name}-{k}'
+        blog = os.path.join(ROOT, 'runs', run, 'browser.log')
+        if REUSE and os.path.exists(blog):
+            log = open(blog).read()
+        else:
+            log = subprocess.run([os.path.join(ROOT, 'run_scenario.sh'), run, env, opts], capture_output=True,
+                                 text=True, cwd=ROOT).stdout
+            open(blog, 'w').write(log)
+        runs.append(dict(scenario=name, run=run, oracle=oracle(log)))
+
+report = os.path.join(HERE, 'oracle-checker.json')
+subprocess.run([JAVA, '-cp', os.path.join(TOOL, 'msc-logger-2.jar'), 'eu.fbk.msclogger.conformance.Checker', MODEL]
+               + [os.path.join(ROOT, 'runs', r['run'], 'events.jsonl') for r in runs] + ['--json', report],
+               check=True, stdout=subprocess.DEVNULL)
+codes = {os.path.basename(os.path.dirname(r['run'])): sorted({v['code'] for v in r['violations']})
+         for r in json.load(open(report))}
+for r in runs:
+    r['checker'] = codes[r['run']]
+json.dump(runs, open(os.path.join(HERE, 'oracle-report.json'), 'w'), indent=1)
+
+# agreement between reported constraints and the observed outcomes
+checks = {
+    'C7 reported iff the Client completed the login after a mismatching state (C3)':
+        lambda r: ('constraint:C7' in r['checker']) == (r['oracle']['session'] and 'constraint:C3' in r['checker']),
+    'Client rejected the callback iff T4 is missing after C3 or a missing state':
+        lambda r: r['oracle']['rejected'] == ('missing:T4' in r['checker'] and ('constraint:C3' in r['checker'] or 'field:T3.state' in r['checker'])),
+    'C1 with an AuthResponse (T2 present) iff the code was sent to the attacker URI':
+        lambda r: ('constraint:C1' in r['checker'] and 'missing:T2' not in r['checker']) == r['oracle']['leaked'],
+    'C1 with T2 missing iff the AS refused the request with an error page':
+        lambda r: ('constraint:C1' in r['checker'] and 'missing:T2' in r['checker']) == r['oracle']['as_error'],
+    'C7 reported whenever the Client completed the login without a matching state (mismatching or missing)':
+        lambda r: not (r['oracle']['session'] and ('constraint:C3' in r['checker'] or 'field:T3.state' in r['checker'])) or 'constraint:C7' in r['checker'],
+    'Callback without code reported as a defect of T3 rather than as a missing T3':
+        lambda r: r['scenario'] != 'http-drop-code' or ('field:T3.code' in r['checker'] and 'missing:T3' not in r['checker']),
+}
+lines = ['# Live scenarios on Keycloak 26 with an independent outcome oracle', '',
+         f'{len(SCENARIOS)} scenarios, {REPS} runs each. Oracle: outcome observed by the browser driver and the test Client, '
+         'independently of the checker.', '',
+         '| Scenario | Runs | Observed outcome (oracle) | Deviations reported by the checker |', '|---|---|---|---|']
+for name, _, _ in SCENARIOS:
+    rs = [r for r in runs if r['scenario'] == name]
+    outs = sorted({r['oracle']['outcome'] for r in rs})
+    devs = sorted({', '.join(r['checker']) or 'none' for r in rs})
+    lines.append(f"| {name} | {len(rs)} | {' / '.join(outs)} | {' / '.join(devs)} |")
+lines += ['', '| Agreement check | Runs in agreement |', '|---|---|']
+for k, f in checks.items():
+    lines.append(f'| {k} | {sum(bool(f(r)) for r in runs)}/{len(runs)} |')
+open(os.path.join(HERE, 'oracle-results.md'), 'w').write('\n'.join(lines) + '\n')
+print('\n'.join(lines))

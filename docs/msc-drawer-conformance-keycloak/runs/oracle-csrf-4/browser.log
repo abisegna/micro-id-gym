@@ -1,0 +1,19 @@
+== scenario oracle-csrf-4 (RP: CHECK_STATE=0 ISSUER=http://localhost:8080/realms/msc-study; browser: --tamper-state)
+start login
+  302 /login -> localhost:8080/realms/msc-study/protocol/openid-connect/auth
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> localhost:5050/cb
+  (state replaced in the callback)
+  200 /cb
+outcome: 200 Login completed (token_type=Bearer, id_token=yes).
+ 1. User-Agent -> Client     LoginInit     GET /login                                                 {}
+ 2.     Client -> User-Agent AuthRedirect  302 -> http://localhost:8080/realms/msc-study/protocol/ope {'redirect_uri': 'http://localhost:5050/cb', 'state': '7_gBtPqW1qeaMfy9IzCyJw'}
+ 3. User-Agent -> AS         AuthRequest   GET /realms/msc-study/protocol/openid-connect/auth         {'redirect_uri': 'http://localhost:5050/cb', 'state': '7_gBtPqW1qeaMfy9IzCyJw'}
+ 4.         AS -> User-Agent Response      200                                                        {}
+ 5. User-Agent -> AS         Request       POST /realms/msc-study/login-actions/authenticate          {}
+ 6.         AS -> User-Agent AuthResponse  302 -> http://localhost:5050/cb                            {'state': '7_gBtPqW1qeaMfy9IzCyJw', 'code': 'dba82326-3862-4151-ecc5-'}
+ 7. User-Agent -> Client     Callback      GET /cb                                                    {'state': 'attacker-chosen-state', 'code': 'dba82326-3862-4151-ecc5-'}
+ 8.     Client -> AS         TokenRequest  POST /realms/msc-study/protocol/openid-connect/token       {'code': 'dba82326-3862-4151-ecc5-', 'redirect_uri': 'http://localhost:5050/cb'}
+ 9.         AS -> Client     TokenResponse 200                                                        {}
+10.     Client -> User-Agent Response      200                                                        {}

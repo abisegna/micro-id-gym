@@ -1,0 +1,19 @@
+== scenario oracle-http-drop-state-unchecked-5 (RP: CHECK_STATE=0 ISSUER=http://localhost:8080/realms/msc-study; browser: --drop-param state)
+start login
+  302 /login -> localhost:8080/realms/msc-study/protocol/openid-connect/auth
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> localhost:5050/cb
+  (state removed from the callback)
+  200 /cb
+outcome: 200 Login completed (token_type=Bearer, id_token=yes).
+ 1. User-Agent -> Client     LoginInit     GET /login                                                 {}
+ 2.     Client -> User-Agent AuthRedirect  302 -> http://localhost:8080/realms/msc-study/protocol/ope {'redirect_uri': 'http://localhost:5050/cb', 'state': 'MtnOagEtL4uyp64O5fITlQ'}
+ 3. User-Agent -> AS         AuthRequest   GET /realms/msc-study/protocol/openid-connect/auth         {'redirect_uri': 'http://localhost:5050/cb', 'state': 'MtnOagEtL4uyp64O5fITlQ'}
+ 4.         AS -> User-Agent Response      200                                                        {}
+ 5. User-Agent -> AS         Request       POST /realms/msc-study/login-actions/authenticate          {}
+ 6.         AS -> User-Agent AuthResponse  302 -> http://localhost:5050/cb                            {'state': 'MtnOagEtL4uyp64O5fITlQ', 'code': 'eb69cf79-7459-64f9-e436-'}
+ 7. User-Agent -> Client     Callback      GET /cb                                                    {'code': 'eb69cf79-7459-64f9-e436-'}
+ 8.     Client -> AS         TokenRequest  POST /realms/msc-study/protocol/openid-connect/token       {'code': 'eb69cf79-7459-64f9-e436-', 'redirect_uri': 'http://localhost:5050/cb'}
+ 9.         AS -> Client     TokenResponse 200                                                        {}
+10.     Client -> User-Agent Response      200                                                        {}

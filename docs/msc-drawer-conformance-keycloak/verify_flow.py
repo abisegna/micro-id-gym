@@ -1,9 +1,10 @@
 """Drive one Authorization Code Flow end to end, like a browser, and report the outcome.
 
-Usage: python3 verify_flow.py [--proxy URL] [--tamper-state]
+Usage: python3 verify_flow.py [--proxy URL] [--tamper-state] [--drop-param NAME]
   --proxy URL      send the browser (front-channel) traffic through this proxy, e.g. http://127.0.0.1:8081
   --tamper-state   replace the state in the authorization response before it reaches the Client
                    (simulates an attacker-controlled callback, as in a login CSRF attack)
+  --drop-param NAME  remove the parameter NAME (e.g. code, state) from the callback before it reaches the Client
 Prints only status lines, never credentials or tokens.
 """
 import argparse, html.parser, http.cookiejar, os, re, urllib.parse, urllib.request
@@ -13,6 +14,7 @@ ENV = dict(l.strip().split('=', 1) for l in open(os.path.join(HERE, '.env')) if 
 ap = argparse.ArgumentParser()
 ap.add_argument('--proxy')
 ap.add_argument('--tamper-state', action='store_true')
+ap.add_argument('--drop-param')
 args = ap.parse_args()
 
 
@@ -58,6 +60,9 @@ def follow(url, data=None, max_hops=6):
         if args.tamper_state and urllib.parse.urlparse(loc).path == '/cb' and 'state=' in loc:
             loc = re.sub(r'state=[^&]*', 'state=attacker-chosen-state', loc)
             print('  (state replaced in the callback)')
+        if args.drop_param and urllib.parse.urlparse(loc).path == '/cb':
+            loc = re.sub(r'([?&])' + re.escape(args.drop_param) + r'=[^&]*&?', r'\1', loc).rstrip('&?')
+            print(f'  ({args.drop_param} removed from the callback)')
         url = urllib.parse.urljoin(url, loc)
     return status, url, body
 
