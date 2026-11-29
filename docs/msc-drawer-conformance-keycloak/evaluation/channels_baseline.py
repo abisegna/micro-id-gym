@@ -157,3 +157,40 @@ lines.append(f"| Expected deviations reported (of {exp_codes}) | {rec['checker']
 lines.append(f"| Traces without deviations with a false alert (of {len(benign)}: conforming runs, two logins, reloaded login) | {fa['checker']} | {fa['browser']} | {fa['baseline']} |")
 open(os.path.join(HERE, 'channels-baseline.md'), 'w').write('\n'.join(lines) + '\n')
 print('\n'.join(lines))
+
+
+# Ledger: each expected deviation by the evidence it needs, and whether each check reports it.
+FRONT_T, BACK_T_IDS = ('T1', 'T2', 'T3'), ('T4', 'T5')
+BOTH = ('constraint:C5', 'constraint:C6', 'constraint:C7', 'order:T3<T4')
+
+
+def evidence(code, r):
+    if code == 'nonce-mismatch':
+        return 'inside the ID Token (neither check decodes it)'
+    if code in BOTH:
+        return 'both channels'
+    if r['operator'] in BACK_OPS or any(t in code for t in BACK_T_IDS) or 'TokenRequest' in code:
+        return 'back channel only'
+    return 'browser only'
+
+
+ledger = collections.OrderedDict((k, collections.Counter()) for k in
+                                 ('browser only', 'back channel only', 'both channels',
+                                  'inside the ID Token (neither check decodes it)'))
+rows_ledger = []
+for r in rows:
+    for c in r['expected']:
+        k = evidence(c, r)
+        ledger[k].update(n=1, full=c in r['checker'], browser=c in r['browser'], baseline=c in r['baseline'])
+        rows_ledger.append(dict(trace=r['trace'], code=c, evidence=k, checker=c in r['checker'],
+                                browser=c in r['browser'], baseline=c in r['baseline']))
+json.dump(rows_ledger, open(os.path.join(HERE, 'channels-ledger.json'), 'w'), indent=1)
+out = ['', '## Ledger of the expected deviations by the evidence they need', '',
+       '| Evidence needed | Expected | Checker, whole trace | Checker, browser only | Single-message baseline |',
+       '|---|---|---|---|---|']
+for k, c in ledger.items():
+    out.append(f"| {k} | {c['n']} | {c['full']} | {c['browser']} | {c['baseline']} |")
+t = sum(ledger.values(), collections.Counter())
+out.append(f"| **All** | {t['n']} | {t['full']} | {t['browser']} | {t['baseline']} |")
+open(os.path.join(HERE, 'channels-baseline.md'), 'a').write('\n'.join(out) + '\n')
+print('\n'.join(out))
