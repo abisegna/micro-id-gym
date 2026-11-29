@@ -2,6 +2,30 @@ This repository has been migrated to a new URL. Please visit the following link 
 
 # Micro-Id-Gym (MIG)
 
+## MSC Drawer paper (Computers & Security submission)
+
+The material of the paper *MSC Drawer: Visual and Automated Conformance Analysis of Identity Management Protocol Traces* is on this branch (`msc-logger-2`). Start from the manifest [`docs/msc-drawer-replication.md`](docs/msc-drawer-replication.md), which maps each table and figure to the command and the output that regenerate it. Layout:
+
+```
+frontend/
+  msc-drawer/                         MSC Drawer web app (original, used in the 2019 study; renders the current events too)
+  pentesting-tools/                   original MSC Logger (Burp extension, 2019 study)
+  msc-logger-2/                       current MSC Logger: capture, Phases 1-2, conformance checker (Phase 4), tests
+    config/reference-oidc-code-confidential.json   reference model of the paper (Table 8)
+docs/
+  msc-drawer-replication.md           manifest: each table and figure -> command -> output
+  msc-drawer-user-study/              Section 6: data/ (anonymized answers), analysis/ (R scripts and outputs),
+                                      rubric.md, study-material.md
+  msc-drawer-conformance-keycloak/    Sections 7.2, 7.3, 7.5, 7.6: Keycloak 26 (docker-compose*.yml, tls/),
+                                      mig-s1/ (vulnerable Keycloak 7), webapp/ (MSC Drawer web app), rp/ (test
+                                      Client), drivers (run_scenario*.sh, verify_flow.py), runs/ (captured events),
+                                      evaluation/ (scripts, expected deviations, results, per-run reports)
+  msc-drawer-conformance-dex/         Section 7.4: frozen model v1, configuration, runs, results
+```
+
+Test credentials are generated locally in `.env` and are never committed.
+
+
 Micro-Id-Gym (MIG) aims to assist system administrators and testers in the deployment and pen-testing of IdM protocol instances.
 
 ## Features
