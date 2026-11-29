@@ -45,7 +45,7 @@ For each group of traces: number of traces in which every expected deviation is 
 
 ## Deviation level
 
-- Expected deviations over all traces: 328; observable only in the back channel: 189.
+- Expected deviations over all traces: 328; needing evidence from the back channel (back channel only, or relating both channels): 189.
 
 | | Checker, full trace | Checker, browser only | Single-message baseline |
 |---|---|---|---|
