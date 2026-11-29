@@ -1,18 +1,18 @@
-# Live scenarios on Keycloak 26 with an independent outcome oracle
+# Live scenarios on Keycloak 26 with an outcome classified without the checker
 
-9 scenarios, 5 runs each. Oracle: outcome observed by the browser driver and the test Client, independently of the checker.
+9 scenarios, 5 runs each. Outcome: classified from the log of the browser driver, with the response markers of the test Client and of the AS, without reading the findings of the checker.
 
-| Scenario | Runs | Observed outcome (oracle) | Deviations reported by the checker |
-|---|---|---|---|
-| conforming | 5 | 200 Login completed (token_type=Bearer, id_token=yes). | none |
-| state-checked | 5 | 400 Invalid state: request rejected. | constraint:C3, missing:T4, missing:T5, unexpected:Error |
-| csrf | 5 | 200 Login completed (token_type=Bearer, id_token=yes). | constraint:C3, constraint:C7 |
-| redirect-strict | 5 | no login form ( 400 Sign in to msc-study  | constraint:C1, missing:T2, missing:T3, missing:T4, missing:T5, unexpected:Error |
-| redirect-lax | 5 | 0 connection failed (RemoteDisconnected) | constraint:C1, missing:T3, missing:T4, missing:T5 |
-| client-secret-post | 5 | 200 Login completed (token_type=Bearer, id_token=yes). | field:T4.Authorization, malformed:T4 |
-| http-drop-code | 5 | 502 Token request failed: HTTP 400 | missing:T3, missing:T5, unexpected:Error |
-| http-drop-state | 5 | 400 Invalid state: request rejected. | field:T3.state, missing:T4, missing:T5, unexpected:Error |
-| http-drop-state-unchecked | 5 | 200 Login completed (token_type=Bearer, id_token=yes). | field:T3.state |
+| Scenario | Runs | Interpreted outcome | Recorded response marker | Deviations reported by the checker |
+|---|---|---|---|---|
+| conforming | 5 | token | 200 Login completed (token_type=Bearer, id_token=yes). | none |
+| state-checked | 5 | rejected | 400 Invalid state: request rejected. | constraint:C3, missing:T4, missing:T5, unexpected:Error |
+| csrf | 5 | token | 200 Login completed (token_type=Bearer, id_token=yes). | constraint:C3, constraint:C7 |
+| redirect-strict | 5 | as_error | no login form ( 400 Sign in to msc-study  | constraint:C1, missing:T2, missing:T3, missing:T4, missing:T5, unexpected:Error |
+| redirect-lax | 5 | leaked | 0 connection failed (RemoteDisconnected) | constraint:C1, missing:T3, missing:T4, missing:T5 |
+| client-secret-post | 5 | token | 200 Login completed (token_type=Bearer, id_token=yes). | field:T4.Authorization, malformed:T4 |
+| http-drop-code | 5 | token_failed | 502 Token request failed: HTTP 400 | missing:T3, missing:T5, unexpected:Error |
+| http-drop-state | 5 | rejected | 400 Invalid state: request rejected. | field:T3.state, missing:T4, missing:T5, unexpected:Error |
+| http-drop-state-unchecked | 5 | token | 200 Login completed (token_type=Bearer, id_token=yes). | field:T3.state |
 
 | Agreement check | Runs in agreement / runs to which the check applies |
 |---|---|
