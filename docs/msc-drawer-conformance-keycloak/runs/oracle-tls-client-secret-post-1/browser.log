@@ -1,0 +1,18 @@
+== scenario oracle-tls-client-secret-post-1 over TLS (RP: CLIENT_AUTH=post; browser: plain)
+start login
+  302 /login -> localhost:8443/realms/msc-study/protocol/openid-connect/auth
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> localhost:5050/cb
+  200 /cb
+outcome: 200 Login completed (token_type=Bearer, id_token=yes).
+ 1. User-Agent -> Client     LoginInit     GET /login                                                 {}
+ 2.     Client -> User-Agent AuthRedirect  302 -> https://localhost:8443/realms/msc-study/protocol/op {'redirect_uri': 'https://localhost:5050/c', 'state': '__qQwy2Y1Ynslm4O2WBGdQ'}
+ 3. User-Agent -> AS         AuthRequest   GET /realms/msc-study/protocol/openid-connect/auth         {'redirect_uri': 'https://localhost:5050/c', 'state': '__qQwy2Y1Ynslm4O2WBGdQ'}
+ 4.         AS -> User-Agent Response      200                                                        {}
+ 5. User-Agent -> AS         Request       POST /realms/msc-study/login-actions/authenticate          {}
+ 6.         AS -> User-Agent AuthResponse  302 -> https://localhost:5050/cb                           {'state': '__qQwy2Y1Ynslm4O2WBGdQ', 'code': '939a13af-c50c-6081-ca4f-'}
+ 7. User-Agent -> Client     Callback      GET /cb                                                    {'state': '__qQwy2Y1Ynslm4O2WBGdQ', 'code': '939a13af-c50c-6081-ca4f-'}
+ 8.     Client -> AS         TokenRequest  POST /realms/msc-study/protocol/openid-connect/token       {'code': '939a13af-c50c-6081-ca4f-', 'redirect_uri': 'https://localhost:5050/c'}  ANOMALOUS: ['missing header Authorization']
+ 9.         AS -> Client     TokenResponse 200                                                        {}
+10.     Client -> User-Agent Response      200                                                        {}

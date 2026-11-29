@@ -1,0 +1,17 @@
+== scenario oracle-tls-http-drop-state-2 over TLS (RP: defaults; browser: --drop-param state)
+start login
+  302 /login -> localhost:8443/realms/msc-study/protocol/openid-connect/auth
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> localhost:5050/cb
+  (state removed from the callback)
+  400 /cb
+outcome: 400 Invalid state: request rejected.
+ 1. User-Agent -> Client     LoginInit     GET /login                                                 {}
+ 2.     Client -> User-Agent AuthRedirect  302 -> https://localhost:8443/realms/msc-study/protocol/op {'redirect_uri': 'https://localhost:5050/c', 'state': 'KSYeTVmk6gJJG5b847iz0w'}
+ 3. User-Agent -> AS         AuthRequest   GET /realms/msc-study/protocol/openid-connect/auth         {'redirect_uri': 'https://localhost:5050/c', 'state': 'KSYeTVmk6gJJG5b847iz0w'}
+ 4.         AS -> User-Agent Response      200                                                        {}
+ 5. User-Agent -> AS         Request       POST /realms/msc-study/login-actions/authenticate          {}
+ 6.         AS -> User-Agent AuthResponse  302 -> https://localhost:5050/cb                           {'state': 'KSYeTVmk6gJJG5b847iz0w', 'code': 'dca2b7a5-2055-f725-4168-'}
+ 7. User-Agent -> Client     Callback      GET /cb                                                    {'code': 'dca2b7a5-2055-f725-4168-'}
+ 8.     Client -> User-Agent Error         400                                                        {}

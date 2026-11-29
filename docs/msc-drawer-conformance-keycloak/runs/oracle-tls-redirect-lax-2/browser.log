@@ -1,0 +1,14 @@
+== scenario oracle-tls-redirect-lax-2 over TLS (RP: CLIENT_ID=msc-rp-lax REDIRECT_URI=https://attacker.localhost:6060/cb; browser: plain)
+start login
+  302 /login -> localhost:8443/realms/msc-study/protocol/openid-connect/auth
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> attacker.localhost:6060/cb
+  0 /cb
+outcome: 0 connection failed (RemoteDisconnected)
+ 1. User-Agent -> Client     LoginInit     GET /login                                                 {}
+ 2.     Client -> User-Agent AuthRedirect  302 -> https://localhost:8443/realms/msc-study/protocol/op {'redirect_uri': 'https://attacker.localho', 'state': 'mpmX_NfuvUGchacIpEMlHg'}
+ 3. User-Agent -> AS         AuthRequest   GET /realms/msc-study/protocol/openid-connect/auth         {'redirect_uri': 'https://attacker.localho', 'state': 'mpmX_NfuvUGchacIpEMlHg'}
+ 4.         AS -> User-Agent Response      200                                                        {}
+ 5. User-Agent -> AS         Request       POST /realms/msc-study/login-actions/authenticate          {}
+ 6.         AS -> User-Agent AuthResponse  302 -> https://attacker.localhost:6060/cb                  {'state': 'mpmX_NfuvUGchacIpEMlHg', 'code': 'd08e8bd2-ed3c-c3e7-6585-'}

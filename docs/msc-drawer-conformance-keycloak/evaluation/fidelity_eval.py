@@ -6,15 +6,19 @@ callback. Each reference message gets its sender, receiver, and protocol role fr
 status code, by rules written from the OIDC flow and independent of the logger's labeling configuration.
 The captured events are then compared with the reference sequence, position by position.
 
-Usage: python3 evaluation/fidelity_eval.py   (after oracle_eval.py)
+Usage: python3 evaluation/fidelity_eval.py [--tls]   (after oracle_eval.py [--tls])
 Writes evaluation/fidelity-results.md and evaluation/fidelity-report.json.
 """
 import collections, json, os, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-ACTOR = {'localhost:5050': 'Client', 'localhost:8080': 'AS'}
-runs = json.load(open(os.path.join(HERE, 'oracle-report.json')))
+import sys
+TLS = '--tls' in sys.argv
+SUFFIX = '-tls' if TLS else ''
+AS_HOST = 'localhost:8443' if TLS else 'localhost:8080'
+ACTOR = {'localhost:5050': 'Client', AS_HOST: 'AS'}
+runs = json.load(open(os.path.join(HERE, f'oracle-report{SUFFIX}.json')))
 
 
 def role_request(path, has_code):
@@ -44,7 +48,7 @@ def reference(run):
         m = re.match(r'^  (\d+) (\S+)(?: -> (\S+))?$', line)
         if not m:
             if line.startswith('submit credentials'):
-                host = 'localhost:8080'
+                host = AS_HOST
             continue
         status, path, nxt = int(m.group(1)), m.group(2), m.group(3)
         actor = ACTOR.get(host)
@@ -74,9 +78,9 @@ for run in runs:
             mism[f'{a[2]} -> {b[2]}' if a[:2] == b[:2] else f'{a} -> {b}'] += 1
     rows.append(dict(run=run['run'], scenario=run['scenario'], reference=len(ref), captured=len(got),
                      same_length=same_len, actors=actors, labels=labels))
-json.dump(rows, open(os.path.join(HERE, 'fidelity-report.json'), 'w'), indent=1)
+json.dump(rows, open(os.path.join(HERE, f'fidelity-report{SUFFIX}.json'), 'w'), indent=1)
 
-lines = ['# Capture fidelity of MSC Logger 2 on the live runs', '',
+lines = ['# Capture fidelity of MSC Logger 2 on the live runs' + (' over HTTPS' if TLS else ''), '',
          '| Scenario | Runs | Reference messages per run | Captured events per run | Sender and receiver as reference | Protocol role as reference |',
          '|---|---|---|---|---|---|']
 tot = collections.Counter()
@@ -88,5 +92,5 @@ for sc in dict.fromkeys(r['scenario'] for r in rows):
     lines.append(f"| {sc} | {len(rs)} | {ref // len(rs)} | {got // len(rs)} | {a}/{ref} | {l}/{ref} |")
 lines.append(f"| **All** | {tot['n']} | | | {tot['a']}/{tot['ref']} | {tot['l']}/{tot['ref']} |")
 lines += ['', 'Disagreements (reference -> captured):', ''] + [f'- {k}: {v}' for k, v in mism.most_common()]
-open(os.path.join(HERE, 'fidelity-results.md'), 'w').write('\n'.join(lines) + '\n')
+open(os.path.join(HERE, f'fidelity-results{SUFFIX}.md'), 'w').write('\n'.join(lines) + '\n')
 print('\n'.join(lines))

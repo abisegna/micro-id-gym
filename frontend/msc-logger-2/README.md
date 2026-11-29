@@ -29,7 +29,7 @@ The reference model has three parts:
 
 - **`transitions`:** the mandated messages, each with its label, sender, receiver, required fields, expected values, and field locations.
 - **`auxiliary`:** the labels of implementation-specific messages that are allowed but not mandated, such as the login page.
-- **`constraints`:** single-event constraints (`oneOf`), cross-event constraints (`equal`), and `absentIfViolated`. The last one states that a transition must not occur after a given constraint is violated; for example, the Client must not redeem the code after receiving a mismatching `state`.
+- **`constraints`:** single-event constraints (`oneOf`), cross-event constraints (`equal`), and `absentIfViolated`. The last one states that a transition must not occur in a run in which a given constraint is violated; for example, no token request in a run whose callback has a mismatching `state`. It does not check the order of the two: order is checked separately. A constraint whose operands are missing is not evaluated.
 
 The checker verifies four things:
 
@@ -66,7 +66,14 @@ This needs JDK 11 or later. The legacy Burp Extender API interfaces are taken fr
 2. Set `MSC_LOGGER_CONFIG` to the configuration file before starting Burp, or place it at `~/msc-logger.json`.
 3. Add one proxy listener per entry of `listeners`, e.g. `127.0.0.1:8081` and `127.0.0.1:8082`.
 
-**Standalone:** a plain-HTTP proxy, with no Burp and no TLS.
+**Standalone:** a forward proxy for HTTP and, with a `tls` section in the configuration, for HTTPS. For HTTPS the
+proxy answers `CONNECT`, terminates TLS towards the client with the certificate of a PKCS#12 test keystore (which the
+clients must trust), and connects to the server over TLS, trusting the configured CA certificate and checking the host
+name. The keystore password is read from the environment variable `MSC_LOGGER_TLS_PASSWORD`.
+
+```
+"tls": { "keystore": "tls/certs/leaf.p12", "trust": "tls/certs/ca.pem" }
+```
 
 ```
 java -cp msc-logger-2.jar eu.fbk.msclogger.StandaloneProxy config/oidc-example.json

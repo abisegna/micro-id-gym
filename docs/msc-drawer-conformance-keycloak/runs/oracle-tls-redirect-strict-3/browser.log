@@ -1,0 +1,16 @@
+== scenario oracle-tls-redirect-strict-3 over TLS (RP: REDIRECT_URI=https://attacker.localhost:6060/cb; browser: plain)
+start login
+  302 /login -> localhost:8443/realms/msc-study/protocol/openid-connect/auth
+  400 /realms/msc-study/protocol/openid-connect/auth
+outcome: no login form ( 400 Sign in to msc-study 
+     
+             
+             
+             
+     
+        {
+            "imports": { )
+ 1. User-Agent -> Client     LoginInit     GET /login                                                 {}
+ 2.     Client -> User-Agent AuthRedirect  302 -> https://localhost:8443/realms/msc-study/protocol/op {'redirect_uri': 'https://attacker.localho', 'state': 'KdsVpEa5rbbqvqPwJi0COA'}
+ 3. User-Agent -> AS         AuthRequest   GET /realms/msc-study/protocol/openid-connect/auth         {'redirect_uri': 'https://attacker.localho', 'state': 'KdsVpEa5rbbqvqPwJi0COA'}
+ 4.         AS -> User-Agent Error         400                                                        {}

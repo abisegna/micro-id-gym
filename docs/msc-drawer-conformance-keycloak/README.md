@@ -53,7 +53,20 @@ python3 evaluation/channels_baseline.py  # recorded traces: whole trace vs brows
 - `fidelity_eval.py`: `evaluation/fidelity-results.md` (sender, receiver, and protocol role of every message).
 - `channels_baseline.py`: `evaluation/channels-baseline.md`; the browser-visible model is `evaluation/reference-browser-only.json`.
 
-The runs use plain HTTP; `.env` and `realm/` hold test-only values and are not committed.
+The runs above use plain HTTP; `.env` and `realm/` hold test-only values and are not committed.
+
+**Over HTTPS:** the same nine scenarios with Keycloak on `https://localhost:8443`, the test Client on
+`https://localhost:5050`, and the standalone proxy intercepting TLS with local test certificates:
+
+```
+./tls/make_certs.sh                                               # test CA and certificate (tls/certs/, not committed)
+RP_BASE=https://localhost:5050 REALM_DIR=realm-tls python3 make_realm.py
+docker compose -f docker-compose-tls.yml up -d                    # Keycloak 26 over HTTPS
+python3 evaluation/oracle_eval.py --tls && python3 evaluation/fidelity_eval.py --tls
+```
+
+The model of the HTTPS runs, `evaluation/reference-oidc-code-confidential-tls.json`, differs from the current model only
+in the registered redirection URI of C1. Results: `evaluation/oracle-results-tls.md`, `evaluation/fidelity-results-tls.md`.
 
 ## Keycloak 7 of the user study
 

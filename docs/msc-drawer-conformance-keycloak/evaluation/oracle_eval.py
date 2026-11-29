@@ -7,7 +7,7 @@ For each run, the oracle records what actually happened, from the browser driver
   - as_error:  the AS refused the authorization request and showed an error page.
 The checker report of the same run is then compared with these outcomes.
 
-Usage: python3 evaluation/oracle_eval.py [--reuse]   (needs Keycloak 26 from docker-compose.yml and JAVA_HOME)
+Usage: python3 evaluation/oracle_eval.py [--reuse] [--tls]   (needs Keycloak 26 from docker-compose.yml and JAVA_HOME)
 Writes evaluation/oracle-results.md and evaluation/oracle-report.json.
 """
 import json, os, re, subprocess
@@ -16,9 +16,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 TOOL = os.path.join(ROOT, '..', '..', 'frontend', 'msc-logger-2')
 JAVA = os.path.join(os.environ['JAVA_HOME'], 'bin', 'java')
-MODEL = os.path.join(TOOL, 'config', 'reference-oidc-code-confidential.json')
+import sys
+TLS = '--tls' in sys.argv   # HTTPS runs: run_scenario_tls.sh, Keycloak on https://localhost:8443, model with the https URI
+MODEL = (os.path.join(HERE, 'reference-oidc-code-confidential-tls.json') if TLS
+         else os.path.join(TOOL, 'config', 'reference-oidc-code-confidential.json'))
+SCRIPT = 'run_scenario_tls.sh' if TLS else 'run_scenario.sh'
+PREFIX, SUFFIX = ('oracle-tls-', '-tls') if TLS else ('oracle-', '')
 REPS = 5
-ATTACKER = 'REDIRECT_URI=http://attacker.localhost:6060/cb'
+ATTACKER = 'REDIRECT_URI=' + ('https' if TLS else 'http') + '://attacker.localhost:6060/cb'
 SCENARIOS = [  # name, Client env, browser options
     ('conforming', '', ''),
     ('state-checked', '', '--tamper-state'),
@@ -44,22 +49,21 @@ def oracle(log):
             'outcome': out[:120]}
 
 
-import sys
 REUSE = '--reuse' in sys.argv   # recompute the comparison from the browser logs of the recorded runs
 runs = []
 for name, env, opts in SCENARIOS:
     for k in range(1, REPS + 1):
-        run = f'oracle-{name}-{k}'
+        run = f'{PREFIX}{name}-{k}'
         blog = os.path.join(ROOT, 'runs', run, 'browser.log')
         if REUSE and os.path.exists(blog):
             log = open(blog).read()
         else:
-            log = subprocess.run([os.path.join(ROOT, 'run_scenario.sh'), run, env, opts], capture_output=True,
+            log = subprocess.run([os.path.join(ROOT, SCRIPT), run, env, opts], capture_output=True,
                                  text=True, cwd=ROOT).stdout
             open(blog, 'w').write(log)
         runs.append(dict(scenario=name, run=run, oracle=oracle(log)))
 
-report = os.path.join(HERE, 'oracle-checker.json')
+report = os.path.join(HERE, f'oracle-checker{SUFFIX}.json')
 subprocess.run([JAVA, '-cp', os.path.join(TOOL, 'msc-logger-2.jar'), 'eu.fbk.msclogger.conformance.Checker', MODEL]
                + [os.path.join(ROOT, 'runs', r['run'], 'events.jsonl') for r in runs] + ['--json', report],
                check=True, stdout=subprocess.DEVNULL)
@@ -67,7 +71,7 @@ codes = {os.path.basename(os.path.dirname(r['run'])): sorted({v['code'] for v in
          for r in json.load(open(report))}
 for r in runs:
     r['checker'] = codes[r['run']]
-json.dump(runs, open(os.path.join(HERE, 'oracle-report.json'), 'w'), indent=1)
+json.dump(runs, open(os.path.join(HERE, f'oracle-report{SUFFIX}.json'), 'w'), indent=1)
 
 # agreement between reported constraints and the observed outcomes
 checks = {
@@ -84,7 +88,7 @@ checks = {
     'Callback without code reported as a defect of T3 rather than as a missing T3':
         lambda r: r['scenario'] != 'http-drop-code' or ('field:T3.code' in r['checker'] and 'missing:T3' not in r['checker']),
 }
-lines = ['# Live scenarios on Keycloak 26 with an independent outcome oracle', '',
+lines = ['# Live scenarios on Keycloak 26' + (' over HTTPS' if TLS else '') + ' with an independent outcome oracle', '',
          f'{len(SCENARIOS)} scenarios, {REPS} runs each. Oracle: outcome observed by the browser driver and the test Client, '
          'independently of the checker.', '',
          '| Scenario | Runs | Observed outcome (oracle) | Deviations reported by the checker |', '|---|---|---|---|']
@@ -96,5 +100,5 @@ for name, _, _ in SCENARIOS:
 lines += ['', '| Agreement check | Runs in agreement |', '|---|---|']
 for k, f in checks.items():
     lines.append(f'| {k} | {sum(bool(f(r)) for r in runs)}/{len(runs)} |')
-open(os.path.join(HERE, 'oracle-results.md'), 'w').write('\n'.join(lines) + '\n')
+open(os.path.join(HERE, f'oracle-results{SUFFIX}.md'), 'w').write('\n'.join(lines) + '\n')
 print('\n'.join(lines))

@@ -12,7 +12,7 @@ Environment variables:
   HTTP_PROXY       if set (e.g. http://127.0.0.1:8081), back-channel requests go through this proxy,
                    so that an interception proxy can capture the token request
 """
-import base64, http.cookies, http.server, json, os, secrets, sys, urllib.parse, urllib.request
+import base64, http.cookies, http.server, json, os, secrets, ssl, sys, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ENV = dict(l.strip().split('=', 1) for l in open(os.path.join(HERE, '..', '.env')) if '=' in l and not l.startswith('#'))
@@ -21,12 +21,15 @@ AUTH = ISSUER + '/protocol/openid-connect/auth'
 TOKEN = ISSUER + '/protocol/openid-connect/token'
 CLIENT_ID = os.environ.get('CLIENT_ID', 'msc-rp')
 SECRET = ENV['RP_LAX_CLIENT_SECRET'] if CLIENT_ID == 'msc-rp-lax' else ENV['RP_CLIENT_SECRET']
-REDIRECT_URI = os.environ.get('REDIRECT_URI', 'http://localhost:5050/cb')
+RP_BASE = os.environ.get('RP_BASE', 'http://localhost:5050')   # https://localhost:5050 for the TLS runs
+REDIRECT_URI = os.environ.get('REDIRECT_URI', RP_BASE + '/cb')
+TLS_CERT, TLS_KEY, CA_FILE = os.environ.get('TLS_CERT'), os.environ.get('TLS_KEY'), os.environ.get('CA_FILE')
 CHECK_STATE = os.environ.get('CHECK_STATE', '1') == '1'
 CLIENT_AUTH = os.environ.get('CLIENT_AUTH', 'basic')   # basic (client_secret_basic) or post (client_secret_post)
 PROXY = os.environ.get('HTTP_PROXY') or os.environ.get('http_proxy')
 SESSIONS = {}
-opener = urllib.request.build_opener(urllib.request.ProxyHandler({'http': PROXY} if PROXY else {}))
+opener = urllib.request.build_opener(urllib.request.ProxyHandler({'http': PROXY, 'https': PROXY} if PROXY else {}),
+                                     urllib.request.HTTPSHandler(context=ssl.create_default_context(cafile=CA_FILE)))
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -85,4 +88,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', '5050'))
-    http.server.ThreadingHTTPServer(('127.0.0.1', port), Handler).serve_forever()
+    server = http.server.ThreadingHTTPServer(('127.0.0.1', port), Handler)
+    if TLS_CERT:   # serve HTTPS with the test certificate
+        ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        ctx.load_cert_chain(TLS_CERT, TLS_KEY)
+        server.socket = ctx.wrap_socket(server.socket, server_side=True)
+    server.serve_forever()

@@ -49,6 +49,11 @@ public final class Config {
     public List<Endpoint> endpoints = new ArrayList<>();
     public List<LabelRule> labels = new ArrayList<>();
     public List<String> metadata = new ArrayList<>();
+    // Optional TLS interception for the standalone proxy (CONNECT): PKCS#12 keystore with the certificate presented
+    // to the clients, and PEM certificate of the CA trusted for the upstream connections. The keystore password is
+    // read from the environment variable MSC_LOGGER_TLS_PASSWORD, so that it never appears in a configuration file.
+    public String tlsKeystore = "";
+    public String tlsTrust = "";
 
     @SuppressWarnings("unchecked")
     public static Config load(Path file) throws java.io.IOException {
@@ -85,6 +90,11 @@ public final class Config {
             c.labels.add(r);
         }
         c.metadata = strings(j, "metadata");
+        if (j.get("tls") instanceof Map) {
+            Map<String, Object> t = (Map<String, Object>) j.get("tls");
+            c.tlsKeystore = str(t, "keystore", "");
+            c.tlsTrust = str(t, "trust", "");
+        }
         return c;
     }
 
