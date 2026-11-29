@@ -37,7 +37,7 @@ The scripts need R with `lme4`. The `coin` package is optional and enables the e
 
 | Script | Paper | Content |
 |---|---|---|
-| `analysis.R` | Tables 6–7, Table 8 | Main model `correct ~ tool + lab + item + (1 + tool \| participant)`, likelihood-ratio tests, robustness variants, per-participant Wilcoxon test, feedback counts |
+| `analysis.R` | Tables 6–7, `feedback.md` | Main model `correct ~ tool + lab + item + (1 + tool \| participant)`, likelihood-ratio tests, robustness variants, per-participant Wilcoxon test, feedback counts |
 | `sensitivity.R` | Section 6.4, Table 7, Fig. 6 | Effect of Tool on roles (Q1–Q4) vs. vulnerability (Q5–Q9) questions, without Q5, with Q7–Q8 as one task, and session duration |
 | `glmm_check.py`, `robustness_check.py` | Table 7 | Independent Python 3 implementation of the random-intercept variants, with no dependencies |
 | `item_exclusion.R` | Section 6.4 | Main model without question 1 on S2 (tool-specific scoring rule) and without question 3 |
