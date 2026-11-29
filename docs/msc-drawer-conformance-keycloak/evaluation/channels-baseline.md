@@ -51,3 +51,13 @@ For each group of traces: number of traces in which every expected deviation is 
 |---|---|---|---|
 | Expected deviations reported (of 328) | 318 | 129 | 94 |
 | Traces without deviations with a false alert (of 31: conforming runs, two logins, reloaded login) | 20 | 20 | 0 |
+
+## Ledger of the expected deviations by the evidence they need
+
+| Evidence needed | Expected | Checker, whole trace | Checker, browser only | Single-message baseline |
+|---|---|---|---|---|
+| browser only | 129 | 129 | 129 | 32 |
+| back channel only | 128 | 128 | 0 | 62 |
+| both channels | 61 | 61 | 0 | 0 |
+| inside the ID Token (neither check decodes it) | 10 | 0 | 0 | 0 |
+| **All** | 328 | 318 | 129 | 94 |
