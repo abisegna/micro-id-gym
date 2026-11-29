@@ -1,0 +1,159 @@
+"""Two additional analyses of the recorded traces, run with the same checker and the same expected deviations.
+
+1. Browser only: the trace without the back-channel events (Client <-> AS), checked against the reference model
+   restricted to what the browser can observe (T1-T3 and the constraints among them). It measures which expected
+   deviations can still be reported when only the browser traffic is captured.
+2. Single-message baseline: a passive monitor that checks each labeled event on its own against the fields,
+   values, and locations of its transition, and the single-event constraint C1, with no completeness, order,
+   cross-message, or absence check, in the style of the passive tests of the testing tool of Micro-Id-Gym.
+
+Usage: python3 evaluation/channels_baseline.py
+Writes evaluation/channels-baseline.md and evaluation/channels-baseline.json.
+"""
+import collections, copy, json, os, subprocess, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+TOOL = os.path.join(ROOT, '..', '..', 'frontend', 'msc-logger-2')
+JAVA = os.path.join(os.environ.get('JAVA_HOME', '/usr'), 'bin', 'java')
+MODEL = os.path.join(TOOL, 'config', 'reference-oidc-code-confidential.json')
+expected = json.load(open(os.path.join(HERE, 'expected.json')))
+model = json.load(open(MODEL))
+
+BACK = {('Client', 'AS'), ('AS', 'Client')}
+BACK_T = {t['id'] for t in model['transitions'] if (t['src'], t['dst']) in BACK}
+
+
+def refs(c):
+    return {v.split('.')[0] for k, v in c.items() if k in ('field', 'other', 'transition', 'target') and isinstance(v, str)}
+
+
+browser_model = copy.deepcopy(model)
+browser_model['name'] += ' (browser-visible part)'
+browser_model['transitions'] = [t for t in model['transitions'] if t['id'] not in BACK_T]
+browser_model['constraints'] = [c for c in model['constraints'] if not (refs(c) & BACK_T)]
+
+
+def run_checker(model_path, traces):
+    out = tempfile.NamedTemporaryFile(suffix='.json', delete=False).name
+    subprocess.run([JAVA, '-cp', os.path.join(TOOL, 'msc-logger-2.jar'), 'eu.fbk.msclogger.conformance.Checker',
+                    model_path] + traces + ['--json', out], check=True, stdout=subprocess.DEVNULL)
+    return {r['run']: sorted({v['code'] for v in r['violations']}) for r in json.load(open(out))}
+
+
+def baseline(events):
+    """Checks each event alone against its transition, as a single-message passive test would."""
+    codes = set()
+    by_label = {t['label']: t for t in model['transitions']}
+    one_of = [c for c in model['constraints'] if c.get('type') == 'oneOf']
+    for e in events:
+        t = by_label.get(e['label'])
+        if not t or (e['src'], e['dst']) != (t['src'], t['dst']):
+            continue
+        md = e.get('metadata', {})
+        for f in t.get('required', []):
+            if f not in md:
+                codes.add(f"field:{t['id']}.{f}")
+        for f, v in t.get('values', {}).items():
+            if f in md:
+                a, b = md[f]['value'], v
+                if f in model.get('caseInsensitive', []):
+                    a, b = a.lower(), b.lower()
+                if a != b:
+                    codes.add(f"value:{t['id']}.{f}")
+        for f, loc in t.get('locations', {}).items():
+            if f in md and md[f].get('location') != loc:
+                codes.add(f"location:{t['id']}.{f}")
+        if e.get('anomalous'):
+            codes.add(f"malformed:{t['id']}")
+        for c in one_of:
+            tid, f = c['field'].split('.')
+            if tid == t['id'] and f in md and md[f]['value'] not in c['values']:
+                codes.add(f"constraint:{c['id']}")
+    return sorted(codes)
+
+
+tmp = tempfile.mkdtemp()
+bm_path = os.path.join(HERE, 'reference-browser-only.json')
+json.dump(browser_model, open(bm_path, 'w'), indent=1)
+full_paths, browser_paths = [], []
+for trace in expected:
+    p = os.path.join(ROOT, trace)
+    full_paths.append(p)
+    q = os.path.join(tmp, trace.replace('/', '__'))
+    with open(q, 'w') as out:
+        for line in open(p):
+            e = json.loads(line)
+            if (e['src'], e['dst']) not in BACK:
+                out.write(line)
+    browser_paths.append(q)
+full = run_checker(MODEL, full_paths)
+browser = run_checker(bm_path, browser_paths)
+
+rows = []
+for trace, info, p, q in zip(expected, expected.values(), full_paths, browser_paths):
+    exp = set(info['expected'])
+    events = [json.loads(l) for l in open(p)]
+    rows.append(dict(trace=trace, base=info['base'], operator=info['operator'], category=info['category'],
+                     expected=sorted(exp), checker=full[p], browser=browser[q], baseline=baseline(events)))
+
+json.dump(rows, open(os.path.join(HERE, 'channels-baseline.json'), 'w'), indent=1)
+
+
+BACK_CODES = ('T4', 'T5', 'C5', 'C6', 'C7', 'TokenRequest')
+BACK_OPS = ('insert-error', 'insert-anomalous')  # both insert a back-channel event (see mutate.py)
+
+
+def browser_visible(r):
+    if r['operator'] in BACK_OPS:
+        return set()
+    return {c for c in r['expected'] if not any(k in c for k in BACK_CODES)}
+
+
+def verdict(r, key):
+    got = set(r[key])
+    exp = set(r['expected'])
+    return dict(all=exp <= got, any=bool(exp & got) if exp else not got, clean=not (got - exp))
+
+
+groups = collections.OrderedDict()
+for r in rows:
+    if r['operator'] == 'none':
+        g = 'conforming runs'
+    elif r['operator'] == 'live':
+        g = 'live: ' + r['base']
+    elif r['operator'].startswith('limit-'):
+        g = 'limit: ' + r['operator'][6:]
+    else:
+        g = r['operator']
+    groups.setdefault(g, []).append(r)
+
+lines = ['# Browser-only capture and single-message baseline', '',
+         'For each group of traces: number of traces in which every expected deviation is reported '
+         '(for conforming runs: no deviation reported), by the run-level checker on the full trace, by the same '
+         'checker on the browser-visible part of the trace with the browser-visible model, and by the single-message '
+         'baseline on the full trace.', '',
+         '| Traces | n | Expected deviations | Checker, full trace | Checker, browser only | Single-message baseline |',
+         '|---|---|---|---|---|---|']
+tot = collections.Counter()
+for g, rs in groups.items():
+    n = len(rs)
+    c = sum(bool(verdict(r, 'checker')['all'] and (r['expected'] or not r['checker'])) for r in rs)
+    b = sum(bool(verdict(r, 'browser')['all'] and (r['expected'] or not r['browser'])) for r in rs)
+    s = sum(bool(verdict(r, 'baseline')['all'] and (r['expected'] or not r['baseline'])) for r in rs)
+    v = sum(bool(browser_visible(r) <= set(r['browser']) and (browser_visible(r) or not r['browser'] or not r['expected'] or set(r['browser']) <= set(r['expected'])) and (r['expected'] or not r['browser'])) for r in rs)
+    tot.update(n=n, c=c, b=b, s=s, v=v)
+    lines.append(f"| {g} | {n} | {', '.join(rs[0]['expected']) or 'none'} | {c} | {b} | {s} |")
+lines.append(f"| **All** | {tot['n']} | | {tot['c']} | {tot['b']} | {tot['s']} |")
+exp_codes = sum(len(r['expected']) for r in rows)
+back_codes = sum(len(set(r['expected']) - browser_visible(r)) for r in rows)
+benign = [r for r in rows if not r['expected'] and not r['operator'].startswith('limit-idtoken')]
+lines += ['', '## Deviation level', '',
+          f"- Expected deviations over all traces: {exp_codes}; observable only in the back channel: {back_codes}.",
+          '', '| | Checker, full trace | Checker, browser only | Single-message baseline |', '|---|---|---|---|']
+rec = {k: sum(len(set(r['expected']) & set(r[k])) for r in rows) for k in ('checker', 'browser', 'baseline')}
+fa = {k: sum(bool(r[k]) for r in benign) for k in ('checker', 'browser', 'baseline')}
+lines.append(f"| Expected deviations reported (of {exp_codes}) | {rec['checker']} | {rec['browser']} | {rec['baseline']} |")
+lines.append(f"| Traces without deviations with a false alert (of {len(benign)}: conforming runs, two logins, reloaded login) | {fa['checker']} | {fa['browser']} | {fa['baseline']} |")
+open(os.path.join(HERE, 'channels-baseline.md'), 'w').write('\n'.join(lines) + '\n')
+print('\n'.join(lines))

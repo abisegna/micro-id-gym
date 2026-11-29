@@ -1,0 +1,14 @@
+== scenario oracle-redirect-lax-4 (RP: CLIENT_ID=msc-rp-lax REDIRECT_URI=http://attacker.localhost:6060/cb ISSUER=http://localhost:8080/realms/msc-study; browser: plain)
+start login
+  302 /login -> localhost:8080/realms/msc-study/protocol/openid-connect/auth
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> attacker.localhost:6060/cb
+  0 /cb
+outcome: 0 connection failed (RemoteDisconnected)
+ 1. User-Agent -> Client     LoginInit     GET /login                                                 {}
+ 2.     Client -> User-Agent AuthRedirect  302 -> http://localhost:8080/realms/msc-study/protocol/ope {'redirect_uri': 'http://attacker.localhos', 'state': 'nSYO6wRUwgG-QdHRQI02pQ'}
+ 3. User-Agent -> AS         AuthRequest   GET /realms/msc-study/protocol/openid-connect/auth         {'redirect_uri': 'http://attacker.localhos', 'state': 'nSYO6wRUwgG-QdHRQI02pQ'}
+ 4.         AS -> User-Agent Response      200                                                        {}
+ 5. User-Agent -> AS         Request       POST /realms/msc-study/login-actions/authenticate          {}
+ 6.         AS -> User-Agent AuthResponse  302 -> http://attacker.localhost:6060/cb                   {'state': 'nSYO6wRUwgG-QdHRQI02pQ', 'code': 'bdb51361-af2a-5957-9ae5-'}

@@ -1,0 +1,17 @@
+== scenario oracle-state-checked-4 (RP:  ISSUER=http://localhost:8080/realms/msc-study; browser: --tamper-state)
+start login
+  302 /login -> localhost:8080/realms/msc-study/protocol/openid-connect/auth
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> localhost:5050/cb
+  (state replaced in the callback)
+  400 /cb
+outcome: 400 Invalid state: request rejected.
+ 1. User-Agent -> Client     LoginInit     GET /login                                                 {}
+ 2.     Client -> User-Agent AuthRedirect  302 -> http://localhost:8080/realms/msc-study/protocol/ope {'redirect_uri': 'http://localhost:5050/cb', 'state': 'ajLS45mLULJQJcfnz5Fomg'}
+ 3. User-Agent -> AS         AuthRequest   GET /realms/msc-study/protocol/openid-connect/auth         {'redirect_uri': 'http://localhost:5050/cb', 'state': 'ajLS45mLULJQJcfnz5Fomg'}
+ 4.         AS -> User-Agent Response      200                                                        {}
+ 5. User-Agent -> AS         Request       POST /realms/msc-study/login-actions/authenticate          {}
+ 6.         AS -> User-Agent AuthResponse  302 -> http://localhost:5050/cb                            {'state': 'ajLS45mLULJQJcfnz5Fomg', 'code': 'a538c635-3a8f-06ad-fdb6-'}
+ 7. User-Agent -> Client     Callback      GET /cb                                                    {'state': 'attacker-chosen-state', 'code': 'a538c635-3a8f-06ad-fdb6-'}
+ 8.     Client -> User-Agent Error         400                                                        {}
