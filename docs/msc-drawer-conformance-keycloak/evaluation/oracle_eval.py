@@ -65,8 +65,8 @@ for name, env, opts in SCENARIOS:
 
 report = os.path.join(HERE, f'oracle-checker{SUFFIX}.json')
 subprocess.run([JAVA, '-cp', os.path.join(TOOL, 'msc-logger-2.jar'), 'eu.fbk.msclogger.conformance.Checker', MODEL]
-               + [os.path.join(ROOT, 'runs', r['run'], 'events.jsonl') for r in runs] + ['--json', report],
-               check=True, stdout=subprocess.DEVNULL)
+               + [os.path.join('runs', r['run'], 'events.jsonl') for r in runs] + ['--json', report],
+               check=True, stdout=subprocess.DEVNULL, cwd=ROOT)   # run paths relative to ROOT
 codes = {os.path.basename(os.path.dirname(r['run'])): sorted({v['code'] for v in r['violations']})
          for r in json.load(open(report))}
 for r in runs:
