@@ -8,10 +8,10 @@ submit credentials
   400 /cb
 outcome: 400 Invalid state: request rejected.
  1. User-Agent -> Client     LoginInit     GET /login                                                 {}
- 2.     Client -> User-Agent AuthRedirect  302 -> https://localhost:8443/realms/msc-study/protocol/op {'redirect_uri': 'https://localhost:5050/c', 'state': '8TBXz0yegx-BwVBl3uLhfQ'}
- 3. User-Agent -> AS         AuthRequest   GET /realms/msc-study/protocol/openid-connect/auth         {'redirect_uri': 'https://localhost:5050/c', 'state': '8TBXz0yegx-BwVBl3uLhfQ'}
+ 2.     Client -> User-Agent AuthRedirect  302 -> https://localhost:8443/realms/msc-study/protocol/op {'redirect_uri': 'https://localhost:5050/c', 'state': 'jDEK6PQuSp_AQzu05JwqWg'}
+ 3. User-Agent -> AS         AuthRequest   GET /realms/msc-study/protocol/openid-connect/auth         {'redirect_uri': 'https://localhost:5050/c', 'state': 'jDEK6PQuSp_AQzu05JwqWg'}
  4.         AS -> User-Agent Response      200                                                        {}
  5. User-Agent -> AS         Request       POST /realms/msc-study/login-actions/authenticate          {}
- 6.         AS -> User-Agent AuthResponse  302 -> https://localhost:5050/cb                           {'state': '8TBXz0yegx-BwVBl3uLhfQ', 'code': '293fadb1-6bc8-53d1-28cc-'}
- 7. User-Agent -> Client     Callback      GET /cb                                                    {'state': 'attacker-chosen-state', 'code': '293fadb1-6bc8-53d1-28cc-'}
+ 6.         AS -> User-Agent AuthResponse  302 -> https://localhost:5050/cb                           {'state': 'jDEK6PQuSp_AQzu05JwqWg', 'code': '607f87ca-b155-a546-244f-'}
+ 7. User-Agent -> Client     Callback      GET /cb                                                    {'state': 'attacker-chosen-state', 'code': '607f87ca-b155-a546-244f-'}
  8.     Client -> User-Agent Error         400                                                        {}

@@ -8,12 +8,12 @@ submit credentials
   200 /cb
 outcome: 200 Login completed (token_type=Bearer, id_token=yes).
  1. User-Agent -> Client     LoginInit     GET /login                                                 {}
- 2.     Client -> User-Agent AuthRedirect  302 -> https://localhost:8443/realms/msc-study/protocol/op {'redirect_uri': 'https://localhost:5050/c', 'state': 'yyzo2Es4nymj1ViJl78mEw'}
- 3. User-Agent -> AS         AuthRequest   GET /realms/msc-study/protocol/openid-connect/auth         {'redirect_uri': 'https://localhost:5050/c', 'state': 'yyzo2Es4nymj1ViJl78mEw'}
+ 2.     Client -> User-Agent AuthRedirect  302 -> https://localhost:8443/realms/msc-study/protocol/op {'redirect_uri': 'https://localhost:5050/c', 'state': 'qjivbzccngbGcL_D8hxfaQ'}
+ 3. User-Agent -> AS         AuthRequest   GET /realms/msc-study/protocol/openid-connect/auth         {'redirect_uri': 'https://localhost:5050/c', 'state': 'qjivbzccngbGcL_D8hxfaQ'}
  4.         AS -> User-Agent Response      200                                                        {}
  5. User-Agent -> AS         Request       POST /realms/msc-study/login-actions/authenticate          {}
- 6.         AS -> User-Agent AuthResponse  302 -> https://localhost:5050/cb                           {'state': 'yyzo2Es4nymj1ViJl78mEw', 'code': 'fb9fe342-9f74-9b6e-1a6d-'}
- 7. User-Agent -> Client     Callback      GET /cb                                                    {'code': 'fb9fe342-9f74-9b6e-1a6d-'}
- 8.     Client -> AS         TokenRequest  POST /realms/msc-study/protocol/openid-connect/token       {'code': 'fb9fe342-9f74-9b6e-1a6d-', 'redirect_uri': 'https://localhost:5050/c'}
+ 6.         AS -> User-Agent AuthResponse  302 -> https://localhost:5050/cb                           {'state': 'qjivbzccngbGcL_D8hxfaQ', 'code': '8c704f0d-523a-c2ab-0435-'}
+ 7. User-Agent -> Client     Callback      GET /cb                                                    {'code': '8c704f0d-523a-c2ab-0435-'}
+ 8.     Client -> AS         TokenRequest  POST /realms/msc-study/protocol/openid-connect/token       {'code': '8c704f0d-523a-c2ab-0435-', 'redirect_uri': 'https://localhost:5050/c'}
  9.         AS -> Client     TokenResponse 200                                                        {}
 10.     Client -> User-Agent Response      200                                                        {}

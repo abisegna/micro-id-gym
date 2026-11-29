@@ -1,15 +1,15 @@
 """Capture fidelity of MSC Logger 2 on the live runs of oracle_eval.py.
 
-The reference sequence of each run is built without the logger: from the requests made by the browser driver
-(browser.log) and from the outcome of the test Client, which sends a token request only after accepting the
-callback. Each reference message gets its sender, receiver, and protocol role from the request path and the
+The reference sequence of each run is built without the logger: the front-channel messages from the requests made by
+the browser driver (browser.log), and the back-channel messages from the log of the token requests that the test Client
+writes itself (token.log, one line per token request with the HTTP status of its response). Each reference message gets its sender, receiver, and protocol role from the request path and the
 status code, by rules written from the OIDC flow and independent of the logger's labeling configuration.
 The captured events are then compared with the reference sequence, position by position.
 
 Usage: python3 evaluation/fidelity_eval.py [--tls]   (after oracle_eval.py [--tls])
 Writes evaluation/fidelity-results.md and evaluation/fidelity-report.json.
 """
-import collections, json, os, re
+import collections, itertools, json, os, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -43,6 +43,8 @@ def role_response(req_role, status, loc):
 
 def reference(run):
     log = open(os.path.join(ROOT, 'runs', run['run'], 'browser.log')).read()
+    tl = os.path.join(ROOT, 'runs', run['run'], 'token.log')
+    token_requests = [int(l.split()[-1]) for l in open(tl)] if os.path.exists(tl) else []
     host, seq = 'localhost:5050', []
     for line in log.splitlines():
         m = re.match(r'^  (\d+) (\S+)(?: -> (\S+))?$', line)
@@ -55,9 +57,10 @@ def reference(run):
         if actor:
             req = role_request(path, True)
             seq.append(('User-Agent', actor, req))
-            if req == 'Callback' and (run['oracle']['session'] or run['oracle']['token_failed']):
-                seq.append(('Client', 'AS', 'TokenRequest'))
-                seq.append(('AS', 'Client', 'TokenResponse' if run['oracle']['session'] else 'Error'))
+            if req == 'Callback':
+                for status in token_requests:   # back channel, from the Client's own log
+                    seq.append(('Client', 'AS', 'TokenRequest'))
+                    seq.append(('AS', 'Client', 'TokenResponse' if status == 200 else 'Error'))
             if status:
                 seq.append((actor, 'User-Agent', role_response(req, status, nxt)))
         if nxt:
@@ -77,7 +80,9 @@ for run in runs:
         if a != b:
             mism[f'{a[2]} -> {b[2]}' if a[:2] == b[:2] else f'{a} -> {b}'] += 1
     rows.append(dict(run=run['run'], scenario=run['scenario'], reference=len(ref), captured=len(got),
-                     same_length=same_len, actors=actors, labels=labels))
+                     same_length=same_len, actors=actors, labels=labels,
+                     alignment=[dict(reference=list(a) if a else None, captured=list(b) if b else None)
+                                for a, b in itertools.zip_longest(ref, got)]))
 json.dump(rows, open(os.path.join(HERE, f'fidelity-report{SUFFIX}.json'), 'w'), indent=1)
 
 lines = ['# Capture fidelity of MSC Logger 2 on the live runs' + (' over HTTPS' if TLS else ''), '',

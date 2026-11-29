@@ -9,7 +9,7 @@ NAME=$1; RPENV=${2:-}; VOPTS=${3:-}
 JAVA="${JAVA_HOME:-$(/usr/libexec/java_home)}/bin/java"
 JAR=../../frontend/msc-logger-2/msc-logger-2.jar
 CERTS=$(pwd)/tls/certs
-RUN=runs/$NAME; mkdir -p "$RUN"; rm -f "$RUN/events.jsonl"
+RUN=runs/$NAME; mkdir -p "$RUN"; rm -f "$RUN/events.jsonl" "$RUN/token.log"
 python3 -I - "$RUN" "$CERTS" <<'PY'
 import json, sys
 run, certs = sys.argv[1], sys.argv[2]
@@ -21,7 +21,7 @@ c.update(sessionId='kc-' + run.split('/')[-1], eventLog=run + '/events.jsonl', w
 json.dump(c, open(run + '/config.json', 'w'), indent=1)
 PY
 export MSC_LOGGER_TLS_PASSWORD=$(grep '^MSC_LOGGER_TLS_PASSWORD=' .env | cut -d= -f2)
-TLSENV="RP_BASE=https://localhost:5050 TLS_CERT=$CERTS/leaf.pem TLS_KEY=$CERTS/leaf.key CA_FILE=$CERTS/ca.pem ISSUER=https://localhost:8443/realms/msc-study"
+TLSENV="TOKEN_LOG=$RUN/token.log RP_BASE=https://localhost:5050 TLS_CERT=$CERTS/leaf.pem TLS_KEY=$CERTS/leaf.key CA_FILE=$CERTS/ca.pem ISSUER=https://localhost:8443/realms/msc-study"
 pkill -f 'eu.fbk.msclogger.StandaloneProxy' ; pkill -f 'rp/rp.py' ; sleep 1
 nohup "$JAVA" -cp "$JAR" eu.fbk.msclogger.StandaloneProxy "$RUN/config.json" > "$RUN/proxy.log" 2>&1 &
 env $TLSENV $RPENV HTTP_PROXY=http://127.0.0.1:8082 nohup python3 -I rp/rp.py > "$RUN/rp.log" 2>&1 &

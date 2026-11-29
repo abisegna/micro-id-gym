@@ -1,4 +1,4 @@
-== scenario oracle-redirect-lax-2 (RP: CLIENT_ID=msc-rp-lax REDIRECT_URI=http://attacker.localhost:6060/cb ISSUER=http://localhost:8080/realms/msc-study; browser: plain)
+== scenario oracle-redirect-lax-2 (RP: CLIENT_ID=msc-rp-lax REDIRECT_URI=http://attacker.localhost:6060/cb ISSUER=http://localhost:8080/realms/msc-study TOKEN_LOG=runs/oracle-redirect-lax-2/token.log; browser: plain)
 start login
   302 /login -> localhost:8080/realms/msc-study/protocol/openid-connect/auth
   200 /realms/msc-study/protocol/openid-connect/auth
@@ -7,8 +7,8 @@ submit credentials
   0 /cb
 outcome: 0 connection failed (RemoteDisconnected)
  1. User-Agent -> Client     LoginInit     GET /login                                                 {}
- 2.     Client -> User-Agent AuthRedirect  302 -> http://localhost:8080/realms/msc-study/protocol/ope {'redirect_uri': 'http://attacker.localhos', 'state': '_yT5Lzdlv4Uay5Q01riIVw'}
- 3. User-Agent -> AS         AuthRequest   GET /realms/msc-study/protocol/openid-connect/auth         {'redirect_uri': 'http://attacker.localhos', 'state': '_yT5Lzdlv4Uay5Q01riIVw'}
+ 2.     Client -> User-Agent AuthRedirect  302 -> http://localhost:8080/realms/msc-study/protocol/ope {'redirect_uri': 'http://attacker.localhos', 'state': 'xKi44Ilz9EYrVk1dRzAFeQ'}
+ 3. User-Agent -> AS         AuthRequest   GET /realms/msc-study/protocol/openid-connect/auth         {'redirect_uri': 'http://attacker.localhos', 'state': 'xKi44Ilz9EYrVk1dRzAFeQ'}
  4.         AS -> User-Agent Response      200                                                        {}
  5. User-Agent -> AS         Request       POST /realms/msc-study/login-actions/authenticate          {}
- 6.         AS -> User-Agent AuthResponse  302 -> http://attacker.localhost:6060/cb                   {'state': '_yT5Lzdlv4Uay5Q01riIVw', 'code': 'aa4b149f-dad5-b134-d81f-'}
+ 6.         AS -> User-Agent AuthResponse  302 -> http://attacker.localhost:6060/cb                   {'state': 'xKi44Ilz9EYrVk1dRzAFeQ', 'code': 'c9cf9c0c-277f-0e9c-bc1e-'}

@@ -1,4 +1,4 @@
-== scenario oracle-redirect-strict-5 (RP: REDIRECT_URI=http://attacker.localhost:6060/cb ISSUER=http://localhost:8080/realms/msc-study; browser: plain)
+== scenario oracle-redirect-strict-5 (RP: REDIRECT_URI=http://attacker.localhost:6060/cb ISSUER=http://localhost:8080/realms/msc-study TOKEN_LOG=runs/oracle-redirect-strict-5/token.log; browser: plain)
 start login
   302 /login -> localhost:8080/realms/msc-study/protocol/openid-connect/auth
   400 /realms/msc-study/protocol/openid-connect/auth
@@ -11,6 +11,6 @@ outcome: no login form ( 400 Sign in to msc-study
         {
             "imports": { )
  1. User-Agent -> Client     LoginInit     GET /login                                                 {}
- 2.     Client -> User-Agent AuthRedirect  302 -> http://localhost:8080/realms/msc-study/protocol/ope {'redirect_uri': 'http://attacker.localhos', 'state': '6iekgPoeQZ2Xq8sD6UabyA'}
- 3. User-Agent -> AS         AuthRequest   GET /realms/msc-study/protocol/openid-connect/auth         {'redirect_uri': 'http://attacker.localhos', 'state': '6iekgPoeQZ2Xq8sD6UabyA'}
+ 2.     Client -> User-Agent AuthRedirect  302 -> http://localhost:8080/realms/msc-study/protocol/ope {'redirect_uri': 'http://attacker.localhos', 'state': 'c5LqIQCGX0pcg8SjboMDVw'}
+ 3. User-Agent -> AS         AuthRequest   GET /realms/msc-study/protocol/openid-connect/auth         {'redirect_uri': 'http://attacker.localhos', 'state': 'c5LqIQCGX0pcg8SjboMDVw'}
  4.         AS -> User-Agent Error         400                                                        {}
