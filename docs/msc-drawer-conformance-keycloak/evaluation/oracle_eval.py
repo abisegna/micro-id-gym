@@ -1,7 +1,8 @@
 """Live scenarios on Keycloak 26 with an outcome oracle that does not depend on the checker.
 
 For each run, the oracle records what actually happened, from the browser driver and the test Client:
-  - session:   the Client completed the login (its page says "Login completed", i.e. it obtained an access token);
+  - token:     the Client received a token response containing an access token (its page says "Login completed");
+               this does not establish ID Token validation or an application session;
   - rejected:  the Client rejected the callback ("Invalid state");
   - leaked:    the AS redirected the browser to the attacker's redirection URI (destination only: the driver
                does not record the query, so whether the redirection carried a code is not part of the oracle);
@@ -42,7 +43,7 @@ SCENARIOS = [  # name, Client env, browser options
 def oracle(log):
     out = re.search(r'^outcome: (.*)$', log, re.M)
     out = out.group(1) if out else ''
-    return {'session': 'Login completed' in out,
+    return {'token': 'Login completed' in out,
             'rejected': 'Invalid state' in out,
             'leaked': bool(re.search(r'-> attacker\.localhost:6060/cb', log)),
             'as_error': out.startswith('no login form (') and not re.search(r'-> attacker\.localhost', log),
@@ -79,16 +80,16 @@ json.dump(runs, open(os.path.join(HERE, f'oracle-report{SUFFIX}.json'), 'w'), in
 FORGED = ('state-checked', 'csrf')
 DROPPED_STATE = ('http-drop-state', 'http-drop-state-unchecked')
 checks = {
-    'C7 reported iff the Client completed the login after a forged state (fault injected by the driver)':
-        lambda r: ('constraint:C7' in r['checker']) == (r['oracle']['session'] and r['scenario'] in FORGED),
+    'C7 reported iff the Client obtained an access token after a forged state (fault injected by the driver)':
+        lambda r: ('constraint:C7' in r['checker']) == (r['oracle']['token'] and r['scenario'] in FORGED),
     'Client rejected the callback iff T4 is missing after C3 or a missing state':
         lambda r: r['oracle']['rejected'] == ('missing:T4' in r['checker'] and ('constraint:C3' in r['checker'] or 'field:T3.state' in r['checker'])),
     'C1 with an AuthResponse (T2 present) iff the AS redirected the browser to the attacker URI':
         lambda r: ('constraint:C1' in r['checker'] and 'missing:T2' not in r['checker']) == r['oracle']['leaked'],
     'C1 with T2 missing iff the AS refused the request with an error page':
         lambda r: ('constraint:C1' in r['checker'] and 'missing:T2' in r['checker']) == r['oracle']['as_error'],
-    'C7 reported whenever the Client completed the login with a forged or removed state (faults injected by the driver)':
-        lambda r: not (r['oracle']['session'] and r['scenario'] in FORGED + DROPPED_STATE) or 'constraint:C7' in r['checker'],
+    'C7 reported whenever the Client obtained an access token with a forged or removed state (faults injected by the driver)':
+        lambda r: not (r['oracle']['token'] and r['scenario'] in FORGED + DROPPED_STATE) or 'constraint:C7' in r['checker'],
     'Callback without code reported as a defect of T3 rather than as a missing T3':
         lambda r: r['scenario'] != 'http-drop-code' or ('field:T3.code' in r['checker'] and 'missing:T3' not in r['checker']),
 }
