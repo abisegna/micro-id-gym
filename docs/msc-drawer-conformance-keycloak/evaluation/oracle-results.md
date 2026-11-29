@@ -14,11 +14,11 @@
 | http-drop-state | 5 | 400 Invalid state: request rejected. | field:T3.state, missing:T4, missing:T5, unexpected:Error |
 | http-drop-state-unchecked | 5 | 200 Login completed (token_type=Bearer, id_token=yes). | field:T3.state |
 
-| Agreement check | Runs in agreement |
+| Agreement check | Runs in agreement / runs to which the check applies |
 |---|---|
 | C7 reported iff the Client obtained an access token after a forged state (fault injected by the driver) | 45/45 |
 | Client rejected the callback iff T4 is missing after C3 or a missing state | 45/45 |
 | C1 with an AuthResponse (T2 present) iff the AS redirected the browser to the attacker URI | 45/45 |
 | C1 with T2 missing iff the AS refused the request with an error page | 45/45 |
-| C7 reported whenever the Client obtained an access token with a forged or removed state (faults injected by the driver) | 40/45 |
-| Callback without code reported as a defect of T3 rather than as a missing T3 | 40/45 |
+| C7 reported whenever the Client obtained an access token with a forged or removed state (faults injected by the driver) | 5/10 |
+| Callback without code reported as a defect of T3 rather than as a missing T3 | 0/5 |

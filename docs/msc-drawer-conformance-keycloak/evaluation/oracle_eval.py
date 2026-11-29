@@ -102,8 +102,15 @@ for name, _, _ in SCENARIOS:
     outs = sorted({r['oracle']['outcome'] for r in rs})
     devs = sorted({', '.join(r['checker']) or 'none' for r in rs})
     lines.append(f"| {name} | {len(rs)} | {' / '.join(outs)} | {' / '.join(devs)} |")
-lines += ['', '| Agreement check | Runs in agreement |', '|---|---|']
+# runs to which each check applies: the iff checks apply to all runs; the two one-way checks only to the runs
+# that satisfy their premise
+applies = {k: (lambda r: True) for k in checks}
+keys = list(checks)
+applies[keys[4]] = lambda r: r['oracle']['token'] and r['scenario'] in FORGED + DROPPED_STATE
+applies[keys[5]] = lambda r: r['scenario'] == 'http-drop-code'
+lines += ['', '| Agreement check | Runs in agreement / runs to which the check applies |', '|---|---|']
 for k, f in checks.items():
-    lines.append(f'| {k} | {sum(bool(f(r)) for r in runs)}/{len(runs)} |')
+    app = [r for r in runs if applies[k](r)]
+    lines.append(f'| {k} | {sum(bool(f(r)) for r in app)}/{len(app)} |')
 open(os.path.join(HERE, f'oracle-results{SUFFIX}.md'), 'w').write('\n'.join(lines) + '\n')
 print('\n'.join(lines))

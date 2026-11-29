@@ -61,5 +61,5 @@ For each group of traces: number of traces in which every expected deviation is 
 | browser only | 129 | 129 | 129 | 32 |
 | back channel only | 128 | 128 | 0 | 62 |
 | both channels | 61 | 61 | 0 | 0 |
-| inside the ID Token (neither check decodes it) | 10 | 0 | 0 | 0 |
-| **All** | 328 | 318 | 129 | 94 |
+| **All expected deviations of the profile** | 318 | 318 | 129 | 94 |
+| Coverage control: inside the ID Token (neither check decodes it) (not a deviation of the profile) | 10 | 0 | 0 | 0 |
