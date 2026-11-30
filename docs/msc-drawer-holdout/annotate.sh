@@ -1,7 +1,7 @@
 #!/bin/bash
 # Chiede, per ogni traccia non ancora annotata, cosa e' stato fatto e cosa il checker deve segnalare,
 # e aggiunge la riga in annotations.csv. Non apre le tracce e non esegue il checker.
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/${HOLDOUT_ROUND:-round-2}"
 cat <<'EOF'
 Codici possibili (separali con ; oppure scrivi none):
   none                              nessuna deviazione

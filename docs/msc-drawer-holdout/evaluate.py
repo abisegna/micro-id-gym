@@ -1,17 +1,19 @@
-"""Holdout evaluation: manual traces, annotated before the checker runs, checked with the frozen checker (a62743d).
+"""Holdout evaluation of one round: manual traces, annotated before the checker runs, checked with the checker frozen
+for that round (round-1: a62743d; round-2: 672f470).
 
 Run only once all traces are annotated. The script refuses to run if a trace has no annotation, or if the frozen jar
 or model differ from checker/SHA256SUMS. It records the SHA-256 of annotations.csv in the results, so that the
 annotations used can be shown to be those written before the check.
 
 Expected findings in annotations.csv: codes separated by ';' (e.g. constraint:C3;constraint:C7), or 'none'.
-Usage: python3 evaluate.py   (needs JAVA_HOME)
-Writes results.md and results.json.
+Usage: python3 evaluate.py [round-2]   (needs JAVA_HOME)
+Writes <round>/results.md, <round>/results.json and <round>/checker-report.json.
 """
-import csv, hashlib, json, os, subprocess, sys
+import csv, glob, hashlib, json, os, subprocess, sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-JAR = os.path.join(HERE, 'checker', 'msc-logger-2-a62743d.jar')
+ROUND = sys.argv[1] if len(sys.argv) > 1 else 'round-2'
+HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), ROUND)
+JAR = glob.glob(os.path.join(HERE, 'checker', '*.jar'))[0]
 MODEL = os.path.join(HERE, 'checker', 'reference-model.json')
 JAVA = os.path.join(os.environ['JAVA_HOME'], 'bin', 'java')
 
@@ -65,7 +67,7 @@ res = dict(checker_jar_sha256=sha(JAR), model_sha256=sha(MODEL), annotations_sha
            exact_match=exact, alert_agreement=alert_agree, constraint_agreement=cons_agree, findings_tp=tp, findings_fp=fp, findings_fn=fn,
            per_code={c: dict(zip(('tp', 'fp', 'fn'), v)) for c, v in sorted(per_code.items())}, rows=rows)
 json.dump(res, open(os.path.join(HERE, 'results.json'), 'w'), indent=1)
-L = ['# Holdout: manual traces annotated before the check, frozen checker a62743d', '',
+L = [f'# Holdout {ROUND}: manual traces annotated before the check, frozen checker {os.path.basename(JAR)}', '',
      f'annotations.csv SHA-256: `{res["annotations_sha256"]}`', '',
      '| Trace | Client | What was done | Expected | Reported | Match |', '|---|---|---|---|---|---|']
 for r in rows:
