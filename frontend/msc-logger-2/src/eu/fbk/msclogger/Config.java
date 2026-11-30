@@ -52,11 +52,14 @@ public final class Config {
     public List<Endpoint> endpoints = new ArrayList<>();
     public List<LabelRule> labels = new ArrayList<>();
     public List<String> metadata = new ArrayList<>();
-    // Parameters whose values are replaced, before any output, by a tag derived from their SHA-256 digest, so that
-    // equal values still compare equal; "redact": [] in the configuration turns redaction off.
+    // Parameters whose values are replaced, before any output, by an HMAC-SHA256 tag under a key kept in memory for
+    // one capture, so that equal values still compare equal; "redact": [] in the configuration turns redaction off.
     public static final List<String> DEFAULT_REDACT = java.util.Arrays.asList("code", "access_token", "id_token",
             "refresh_token", "client_secret", "client_assertion", "password", "code_verifier");
     public List<String> redact = new ArrayList<>(DEFAULT_REDACT);
+    // Allowlist of what leaves the logger: by default the web app receives only the configured metadata parameters
+    // and headers, without the body; "exportAll": true also sends the other parameters, headers, and the body
+    public boolean exportAll = false;
     // Optional TLS interception for the standalone proxy (CONNECT): PKCS#12 keystore with the certificate presented
     // to the clients, and PEM certificate of the CA trusted for the upstream connections. The keystore password is
     // read from the environment variable MSC_LOGGER_TLS_PASSWORD, so that it never appears in a configuration file.
@@ -100,6 +103,7 @@ public final class Config {
         }
         c.metadata = strings(j, "metadata");
         if (j.get("redact") instanceof List) c.redact = strings(j, "redact");
+        if (j.get("exportAll") instanceof Boolean) c.exportAll = (Boolean) j.get("exportAll");
         if (j.get("tls") instanceof Map) {
             Map<String, Object> t = (Map<String, Object>) j.get("tls");
             c.tlsKeystore = str(t, "keystore", "");

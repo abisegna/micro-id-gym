@@ -133,14 +133,22 @@ public final class Pipeline {
         }
     }
 
-    /** Tag that replaces a secret value: equal values give equal tags, so constraints across messages still hold. */
-    static String tag(String value) {
+    // key of the HMAC that pseudonymizes secrets: random, kept in memory for the lifetime of this pipeline, and never
+    // written, so that tags cannot be recomputed offline from guessed values or linked across captures
+    private final byte[] tagKey = new byte[32];
+    { new java.security.SecureRandom().nextBytes(tagKey); }
+
+    /** Tag that replaces a secret value: HMAC-SHA256 under the key of this pipeline; equal values in the same
+     *  capture give equal tags, so constraints across messages still hold. */
+    String tag(String value) {
         try {
-            byte[] d = java.security.MessageDigest.getInstance("SHA-256").digest(value.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA256");
+            mac.init(new javax.crypto.spec.SecretKeySpec(tagKey, "HmacSHA256"));
+            byte[] d = mac.doFinal(value.getBytes(java.nio.charset.StandardCharsets.UTF_8));
             StringBuilder s = new StringBuilder("redacted:");
-            for (int i = 0; i < 6; i++) s.append(String.format("%02x", d[i]));
+            for (int i = 0; i < 8; i++) s.append(String.format("%02x", d[i]));
             return s.toString();
-        } catch (java.security.NoSuchAlgorithmException ex) { throw new IllegalStateException(ex); }
+        } catch (java.security.GeneralSecurityException ex) { throw new IllegalStateException(ex); }
     }
 
     /** Replaces the values of the configured secret parameters in the metadata, the parameters, the body, and the

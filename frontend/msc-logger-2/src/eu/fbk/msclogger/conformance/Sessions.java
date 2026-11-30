@@ -9,7 +9,8 @@ import java.util.Map;
  * Splits a capture into login sessions before the check.
  *
  * An event is assigned, in this order: (1) to the session in which its state was issued; (2) to the session in which
- * its authorization code was first observed; (3) for a response, to the session of its request (the inResponseTo
+ * its authorization code was issued (only the transition that issues the code binds it, so that a code injected
+ * into another message cannot move later messages to the wrong session); (3) for a response, to the session of its request (the inResponseTo
  * link written by the logger); (4) otherwise, to the session of the latest assigned event. A new session is opened
  * only by the first transition of the model (the authorization request) carrying a state not seen before; other
  * messages never open a session, so that a forged or tampered state stays in the session it attacks, and a state
@@ -21,6 +22,10 @@ final class Sessions {
     @SuppressWarnings("unchecked")
     static List<List<Map<String, Object>>> split(List<Map<String, Object>> events, List<Map<String, Object>> transitions) {
         String first = transitions.isEmpty() ? null : String.valueOf(transitions.get(0).get("label"));
+        // the transition that issues the authorization code: the first one that requires a code
+        String issuer = null;
+        for (Map<String, Object> t : transitions)
+            if (t.get("required") instanceof List && ((List<Object>) t.get("required")).contains("code")) { issuer = String.valueOf(t.get("label")); break; }
         List<List<Map<String, Object>>> sessions = new ArrayList<>();
         Map<String, Integer> byState = new HashMap<>(), byCode = new HashMap<>(), byId = new HashMap<>();
         int current = -1;
@@ -38,7 +43,7 @@ final class Sessions {
             if (s < 0) { sessions.add(new ArrayList<>()); s = sessions.size() - 1; }
             sessions.get(s).add(e);
             if (opener) byState.put(state, s);
-            if (code != null) byCode.putIfAbsent(code, s);
+            if (code != null && label.equals(issuer)) byCode.putIfAbsent(code, s);   // only the issuer binds a code
             if (e.get("exchange") != null) byId.put(String.valueOf(e.get("exchange")), s);
             current = s;
         }
