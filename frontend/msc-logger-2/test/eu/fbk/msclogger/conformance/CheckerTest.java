@@ -146,6 +146,19 @@ public final class CheckerTest {
         for (int i = 0; i < r.size(); i++) { mixed.add(r.get(i)); mixed.add(second.get(i)); }
         expect(c, mixed, "two interleaved logins, token responses linked to their requests -> no deviation");
 
+
+        r = conforming(); second = conforming();
+        for (Map<String, Object> e : second) for (String f : new String[]{"state", "code"})
+            if (((Map<String, Object>) e.get("metadata")).containsKey(f)) set(e, f, f.equals("state") ? "S2" : "C2");
+        ((Map<String, Object>) second.get(4).get("metadata")).remove("state"); ((Map<String, Object>) second.get(4).get("metadata")).remove("code");
+        r.get(5).put("exchange", "a4"); r.get(6).put("inResponseTo", "a4"); second.get(5).put("exchange", "b4"); second.get(6).put("inResponseTo", "b4");
+        mixed = new ArrayList<>();
+        for (int i = 0; i < r.size(); i++) { mixed.add(r.get(i)); mixed.add(second.get(i)); }
+        expect(c, mixed, "callback without correlators between two open sessions -> unbound, not attributed, no missing T3", "unbound:Callback");
+        boolean unb = c.assignment.get(9) == 0;
+        System.out.println((unb ? "PASS " : "FAIL ") + "unbound callback has no session in the assignment");
+        if (!unb) failures++;
+
         System.out.println(failures == 0 ? "ALL CHECKER TESTS PASSED" : failures + " CHECKER TEST(S) FAILED");
         System.exit(failures == 0 ? 0 : 1);
     }

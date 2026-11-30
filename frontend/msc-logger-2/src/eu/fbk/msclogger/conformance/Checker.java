@@ -25,7 +25,8 @@ import java.util.Map;
  * Sessions: the events of a capture are first split into login sessions, correlated by the state of the
  * authorization request (a new state opens a session), by the authorization code (a callback or token request carrying a code
  * issued in a session belongs to it), and by the request-response link of the logger; events without a correlator
- * belong to the session of the latest correlated event. Each session is then checked on its own.
+ * belong to the only open session, or are left unbound and reported if several are open (see {@link Sessions}).
+ * Each session is then checked on its own.
  *
  * Matching within a session is linear: each observed event is matched to the first not yet matched reference
  * transition with the same label. A repetition of the first transition with the same values, before the second
@@ -83,13 +84,26 @@ public final class Checker {
     public final List<Map<String, Object>> evaluations = new ArrayList<>();
     /** Number of sessions found by the last call to {@link #check}. */
     public int sessions;
+    /** Session of each event in the last call to {@link #check}: 1-based index, or 0 if the event was left unbound. */
+    public final List<Integer> assignment = new ArrayList<>();
+    private final List<String> unboundLabels = new ArrayList<>();
 
     /** Splits the capture into sessions and checks each of them; codes are not prefixed, messages are. */
     public List<Violation> check(List<Map<String, Object>> events) {
         evaluations.clear();
-        List<List<Map<String, Object>>> ss = Sessions.split(events, transitions);
+        assignment.clear();
+        unboundLabels.clear();
+        Sessions.Result split = Sessions.split(events, transitions);
+        List<List<Map<String, Object>>> ss = split.sessions;
         sessions = ss.size();
+        for (int a : split.assignment) assignment.add(a + 1);
         List<Violation> v = new ArrayList<>();
+        for (Map<String, Object> e : split.unbound) {
+            String label = String.valueOf(e.get("label"));
+            unboundLabels.add(label);
+            v.add(new Violation("unbound:" + label, "sessions", label + " (" + e.get("src") + " -> " + e.get("dst")
+                    + ") carries no correlator while several sessions are open: its session cannot be determined"));
+        }
         for (int s = 0; s < ss.size(); s++) {
             List<Violation> vs = checkSession(ss.get(s), ss.size() > 1 ? s + 1 : 0);
             if (ss.size() == 1) v.addAll(vs);
@@ -148,9 +162,15 @@ public final class Checker {
         }
 
         // ---- (i) completeness ------------------------------------------------------------------------------
-        for (int k = 0; k < n; k++)
-            if (matched[k] == null) v.add(new Violation("missing:" + transitions.get(k).get("id"), "completeness",
+        for (int k = 0; k < n; k++) {
+            if (matched[k] != null) continue;
+            if (session > 0 && unboundLabels.contains(String.valueOf(transitions.get(k).get("label")))) {
+                record(session, String.valueOf(transitions.get(k).get("id")), "not evaluable", "an unbound " + transitions.get(k).get("label") + " may belong to this session");
+                continue;   // not reported as missing: the unbound message may be the one of this session
+            }
+            v.add(new Violation("missing:" + transitions.get(k).get("id"), "completeness",
                     transitions.get(k).get("id") + " (" + transitions.get(k).get("label") + ") was not observed"));
+        }
 
         // ---- (ii) order preservation ------------------------------------------------------------------------
         for (int a = 0; a < observedOrder.size(); a++)
@@ -282,6 +302,7 @@ public final class Checker {
             r.put("conforms", v.isEmpty());
             r.put("sessions", c.sessions);
             r.put("constraints", new ArrayList<Object>(c.evaluations));
+            r.put("assignment", new ArrayList<Object>(c.assignment));
             List<Object> vs = new ArrayList<>();
             for (Violation x : v) vs.add(x.toMap());
             r.put("violations", vs);
