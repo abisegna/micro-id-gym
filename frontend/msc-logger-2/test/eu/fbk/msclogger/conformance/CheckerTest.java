@@ -205,6 +205,18 @@ public final class CheckerTest {
         r.add(ev("Callback", "User-Agent", "Client", "code", "C", "query", "state", "S", "query"));
         expect(c, r, "callback repeated with the same values -> duplicate only", "unexpected:duplicate:Callback");
 
+        r = conforming();
+        Map<String, Object> reload = ev("AuthRequest", "User-Agent", "AS", "response_type", "code", "query", "client_id", "msc-rp", "query",
+                "redirect_uri", "http://localhost:5050/cb", "query", "scope", "openid", "query", "state", "S", "query", "nonce", "N", "query",
+                "Cache-Control", "max-age=0", "header");
+        r.add(2, reload);
+        expect(c, r, "reloaded authorization request with an added Cache-Control header -> retry, no deviation");
+        r = conforming();
+        Map<String, Object> rescoped = ev("AuthRequest", "User-Agent", "AS", "response_type", "code", "query", "client_id", "msc-rp", "query",
+                "redirect_uri", "http://localhost:5050/cb", "query", "scope", "openid email", "query", "state", "S", "query", "nonce", "N", "query");
+        r.add(2, rescoped);
+        expect(c, r, "repeated authorization request with another scope -> duplicate", "unexpected:duplicate:AuthRequest");
+
         System.out.println(failures == 0 ? "ALL CHECKER TESTS PASSED" : failures + " CHECKER TEST(S) FAILED");
         System.exit(failures == 0 ? 0 : 1);
     }
