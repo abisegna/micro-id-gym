@@ -13,7 +13,7 @@ checked once with the checker and reference model frozen for the round (`<round>
   outside the Endpoint List, and which carries no state, code, token, error or client secret, is auxiliary. All
   evaluations on recorded traces gave the same results as before the change (mutations, baselines, live runs over
   HTTP and HTTPS, fidelity, concurrency, adversarial cases, Keycloak 7, Dex replay).
-- `round-2`: checker 672f470, 30 new traces (r2-01 recorded by the user in Chrome with `capture.sh`; r2-02 to r2-30
+- `round-2`: checker 672f470, 30 new traces, 9 conforming and 21 with a deviation (r2-01 recorded by the user in Chrome with `capture.sh`; r2-02 to r2-30
   recorded by the agent in the browser pane of the desktop app with `agent/capture.sh`, which routes the pane through
   the unchanged logger with `agent/shim.py`), annotated by the agent before the check. Alert/no-alert agreement 30 of 30;
   same violated constraints 19 of 30; all findings equal 14 of 30. The checker checked only the first occurrence of
@@ -31,7 +31,13 @@ checked once with the checker and reference model frozen for the round (`<round>
   expected, 0 missed). The disagreement is a false alarm: a reload of the login page of Keycloak repeats the
   authorization request with the header Cache-Control: max-age=0, so the repetition does not have the same metadata
   and is reported as unexpected:duplicate:AuthRequest instead of being accepted as a retry. Not fixed: a change would
-  need a new round on new traces.
+  need a new round on new traces. Alert/no-alert confusion matrix: 20 true positives, 9 true negatives, 1 false
+  positive, 0 false negatives.
+- After round 3, the retry was changed (commit 9ae6822): a repetition of the authorization request is a retry when it
+  has the same values of the fields that the model uses for T1, so that a header added by a reload is ignored. All
+  evaluations on recorded traces gave the same results as before. Rechecked with this version, the round-3 traces
+  (already seen, not a validation) agree on all 30 at every level; the round-2 traces on alert in 30, constraints in
+  24, all findings in 17. No round tests this version prospectively.
 
 ## Annotation conventions (fixed before round 3)
 - T1 in C2, C3 and C6 is the authorization request issued by the Client (the one its redirection carries); a request
