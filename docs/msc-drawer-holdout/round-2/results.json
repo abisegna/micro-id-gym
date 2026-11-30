@@ -1,0 +1,768 @@
+{
+ "checker_jar_sha256": "2bf5ca94526d3bdace3477433c8050c0dadce09bac48eec43763bb0c3f32243f",
+ "model_sha256": "c159cfc50c34f230145e92b709df7a849af9b9f3360ba502d488da219ed0e8ce",
+ "annotations_sha256": "39b3d8b52e072c50503ac627d49618873d9d2d4b444840bf8c734f4b2363573d",
+ "traces": 30,
+ "exact_match": 14,
+ "alert_agreement": 30,
+ "constraint_agreement": 19,
+ "findings_tp": 64,
+ "findings_fp": 17,
+ "findings_fn": 21,
+ "per_code": {
+  "constraint:C1": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 3
+  },
+  "constraint:C2": {
+   "tp": 0,
+   "fp": 2,
+   "fn": 0
+  },
+  "constraint:C3": {
+   "tp": 3,
+   "fp": 0,
+   "fn": 5
+  },
+  "constraint:C4": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 1
+  },
+  "constraint:C7": {
+   "tp": 1,
+   "fp": 0,
+   "fn": 2
+  },
+  "field:T1.nonce": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 1
+  },
+  "field:T1.scope": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 1
+  },
+  "field:T1.state": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 2
+  },
+  "field:T2.state": {
+   "tp": 2,
+   "fp": 0,
+   "fn": 0
+  },
+  "field:T3.code": {
+   "tp": 1,
+   "fp": 0,
+   "fn": 2
+  },
+  "field:T3.state": {
+   "tp": 3,
+   "fp": 0,
+   "fn": 1
+  },
+  "field:T4.Authorization": {
+   "tp": 1,
+   "fp": 0,
+   "fn": 0
+  },
+  "field:T5.id_token": {
+   "tp": 1,
+   "fp": 0,
+   "fn": 0
+  },
+  "malformed:T3": {
+   "tp": 1,
+   "fp": 0,
+   "fn": 2
+  },
+  "malformed:T4": {
+   "tp": 1,
+   "fp": 0,
+   "fn": 0
+  },
+  "missing:T2": {
+   "tp": 3,
+   "fp": 2,
+   "fn": 0
+  },
+  "missing:T3": {
+   "tp": 4,
+   "fp": 2,
+   "fn": 0
+  },
+  "missing:T4": {
+   "tp": 8,
+   "fp": 1,
+   "fn": 0
+  },
+  "missing:T5": {
+   "tp": 9,
+   "fp": 1,
+   "fn": 0
+  },
+  "unexpected:Error": {
+   "tp": 13,
+   "fp": 0,
+   "fn": 0
+  },
+  "unexpected:anomalous": {
+   "tp": 1,
+   "fp": 0,
+   "fn": 0
+  },
+  "unexpected:duplicate:AuthRequest": {
+   "tp": 0,
+   "fp": 9,
+   "fn": 0
+  },
+  "unexpected:duplicate:Callback": {
+   "tp": 7,
+   "fp": 0,
+   "fn": 0
+  },
+  "unexpected:duplicate:TokenRequest": {
+   "tp": 5,
+   "fp": 0,
+   "fn": 0
+  },
+  "value:T1.response_type": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 1
+  }
+ },
+ "rows": [
+  {
+   "id": "r2-01",
+   "client": "",
+   "actions": "user, Chrome via ../capture.sh; annotated by the agent from the trace: four complete logins; after the first, a callback without parameters; after the third, a callback with a shortened state and the redeemed code of the second, then the second callback replayed; all three rejected by the Client",
+   "expected": [
+    "constraint:C3",
+    "field:T3.code",
+    "field:T3.state",
+    "malformed:T3",
+    "unexpected:Error",
+    "unexpected:duplicate:Callback"
+   ],
+   "reported": [
+    "unexpected:Error",
+    "unexpected:duplicate:Callback"
+   ],
+   "sessions": 4,
+   "exact": false,
+   "messages": [
+    "session 1: event 17 (Callback, User-Agent -> Client) repeats a transition already matched",
+    "session 1: event 18 (Error, Client -> User-Agent) is not in the reference model",
+    "session 2: event 9 (Callback, User-Agent -> Client) repeats a transition already matched",
+    "session 2: event 10 (Error, Client -> User-Agent) is not in the reference model",
+    "session 2: event 11 (Callback, User-Agent -> Client) repeats a transition already matched",
+    "session 2: event 12 (Error, Client -> User-Agent) is not in the reference model"
+   ]
+  },
+  {
+   "id": "r2-02",
+   "client": "",
+   "actions": "agent, browser pane: home page, /login, correct credentials",
+   "expected": [],
+   "reported": [],
+   "sessions": 1,
+   "exact": true,
+   "messages": []
+  },
+  {
+   "id": "r2-03",
+   "client": "CLIENT_AUTH=post",
+   "actions": "agent: /login, correct credentials, Client sends credentials in the body (client_secret_post); logout page visited at the end",
+   "expected": [
+    "field:T4.Authorization",
+    "malformed:T4"
+   ],
+   "reported": [
+    "field:T4.Authorization",
+    "malformed:T4"
+   ],
+   "sessions": 1,
+   "exact": true,
+   "messages": [
+    "event 8 (TokenRequest, Client -> AS) matches T4 but failed relevance filtering: [missing header Authorization]",
+    "T4 lacks the required field Authorization"
+   ]
+  },
+  {
+   "id": "r2-04",
+   "client": "",
+   "actions": "agent: /login, wrong password, then correct password",
+   "expected": [],
+   "reported": [],
+   "sessions": 1,
+   "exact": true,
+   "messages": []
+  },
+  {
+   "id": "r2-05",
+   "client": "",
+   "actions": "agent: complete login, then /login again in the same window with the Keycloak session open (no form)",
+   "expected": [],
+   "reported": [],
+   "sessions": 2,
+   "exact": true,
+   "messages": []
+  },
+  {
+   "id": "r2-06",
+   "client": "",
+   "actions": "agent: on the Keycloak login page, state edited by hand in the authorization request URL (appended xyz), then login; Client checks state",
+   "expected": [
+    "constraint:C3",
+    "missing:T4",
+    "missing:T5",
+    "unexpected:Error"
+   ],
+   "reported": [
+    "missing:T2",
+    "missing:T3",
+    "missing:T4",
+    "missing:T5",
+    "unexpected:Error"
+   ],
+   "sessions": 2,
+   "exact": false,
+   "messages": [
+    "session 1: T2 (AuthResponse) was not observed",
+    "session 1: T3 (Callback) was not observed",
+    "session 1: T4 (TokenRequest) was not observed",
+    "session 1: T5 (TokenResponse) was not observed",
+    "session 2: event 5 (Error, Client -> User-Agent) is not in the reference model",
+    "session 2: T4 (TokenRequest) was not observed",
+    "session 2: T5 (TokenResponse) was not observed"
+   ]
+  },
+  {
+   "id": "r2-07",
+   "client": "CHECK_STATE=0",
+   "actions": "agent: state edited by hand in the authorization request URL (appended xyz), then login; Client does not check state",
+   "expected": [
+    "constraint:C3",
+    "constraint:C7"
+   ],
+   "reported": [
+    "missing:T2",
+    "missing:T3",
+    "missing:T4",
+    "missing:T5"
+   ],
+   "sessions": 2,
+   "exact": false,
+   "messages": [
+    "session 1: T2 (AuthResponse) was not observed",
+    "session 1: T3 (Callback) was not observed",
+    "session 1: T4 (TokenRequest) was not observed",
+    "session 1: T5 (TokenResponse) was not observed"
+   ]
+  },
+  {
+   "id": "r2-08",
+   "client": "",
+   "actions": "agent: redirect_uri edited by hand in the authorization request (http://localhost:5050/altro), Client with exact registration",
+   "expected": [
+    "constraint:C1",
+    "missing:T2",
+    "missing:T3",
+    "missing:T4",
+    "missing:T5",
+    "unexpected:Error"
+   ],
+   "reported": [
+    "missing:T2",
+    "missing:T3",
+    "missing:T4",
+    "missing:T5",
+    "unexpected:Error",
+    "unexpected:duplicate:AuthRequest"
+   ],
+   "sessions": 1,
+   "exact": false,
+   "messages": [
+    "event 5 (AuthRequest, User-Agent -> AS) repeats a transition already matched",
+    "event 6 (Error, AS -> User-Agent) is not in the reference model",
+    "T2 (AuthResponse) was not observed",
+    "T3 (Callback) was not observed",
+    "T4 (TokenRequest) was not observed",
+    "T5 (TokenResponse) was not observed"
+   ]
+  },
+  {
+   "id": "r2-09",
+   "client": "CLIENT_ID=msc-rp-lax",
+   "actions": "agent: redirect_uri edited by hand to http://localhost:5050/altro, lax client (wildcard registration); code and state delivered to /altro",
+   "expected": [
+    "constraint:C1",
+    "missing:T3",
+    "missing:T4",
+    "missing:T5",
+    "unexpected:anomalous"
+   ],
+   "reported": [
+    "missing:T3",
+    "missing:T4",
+    "missing:T5",
+    "unexpected:anomalous",
+    "unexpected:duplicate:AuthRequest"
+   ],
+   "sessions": 1,
+   "exact": false,
+   "messages": [
+    "event 5 (AuthRequest, User-Agent -> AS) repeats a transition already matched",
+    "event 9 (Unclassified, User-Agent -> Client) failed relevance filtering: [endpoint not in the Endpoint List: localhost:5050/altro]",
+    "T3 (Callback) was not observed",
+    "T4 (TokenRequest) was not observed",
+    "T5 (TokenResponse) was not observed"
+   ]
+  },
+  {
+   "id": "r2-10",
+   "client": "",
+   "actions": "agent: response_type edited by hand from code to token; AS returns unauthorized_client in the fragment; callback without code and state",
+   "expected": [
+    "constraint:C3",
+    "field:T3.code",
+    "field:T3.state",
+    "malformed:T3",
+    "missing:T2",
+    "missing:T4",
+    "missing:T5",
+    "unexpected:Error",
+    "value:T1.response_type"
+   ],
+   "reported": [
+    "constraint:C3",
+    "field:T3.code",
+    "field:T3.state",
+    "malformed:T3",
+    "missing:T2",
+    "missing:T4",
+    "missing:T5",
+    "unexpected:Error",
+    "unexpected:duplicate:AuthRequest"
+   ],
+   "sessions": 1,
+   "exact": false,
+   "messages": [
+    "event 5 (AuthRequest, User-Agent -> AS) repeats a transition already matched",
+    "event 6 (Error, AS -> User-Agent) is not in the reference model",
+    "event 7 (Callback, User-Agent -> Client) matches T3 but failed relevance filtering: [missing parameter code]",
+    "event 8 (Error, Client -> User-Agent) is not in the reference model",
+    "T2 (AuthResponse) was not observed",
+    "T4 (TokenRequest) was not observed",
+    "T5 (TokenResponse) was not observed",
+    "T3 lacks the required field code",
+    "T3 lacks the required field state",
+    "C3 violated: expected T3.state = T1.state; observed T3.state missing, T1.state = 'N-4LdTJE0-FkDM3-TpyXcQ'"
+   ]
+  },
+  {
+   "id": "r2-11",
+   "client": "",
+   "actions": "agent: scope removed by hand from the authorization request, then login; token response without id_token",
+   "expected": [
+    "field:T1.scope",
+    "field:T5.id_token"
+   ],
+   "reported": [
+    "field:T5.id_token",
+    "unexpected:duplicate:AuthRequest"
+   ],
+   "sessions": 1,
+   "exact": false,
+   "messages": [
+    "event 5 (AuthRequest, User-Agent -> AS) repeats a transition already matched",
+    "T5 lacks the required field id_token"
+   ]
+  },
+  {
+   "id": "r2-12",
+   "client": "",
+   "actions": "agent: complete login, then the callback page reloaded (same code sent again)",
+   "expected": [
+    "unexpected:Error",
+    "unexpected:duplicate:Callback",
+    "unexpected:duplicate:TokenRequest"
+   ],
+   "reported": [
+    "unexpected:Error",
+    "unexpected:duplicate:Callback",
+    "unexpected:duplicate:TokenRequest"
+   ],
+   "sessions": 1,
+   "exact": true,
+   "messages": [
+    "event 11 (Callback, User-Agent -> Client) repeats a transition already matched",
+    "event 12 (TokenRequest, Client -> AS) repeats a transition already matched",
+    "event 13 (Error, AS -> Client) is not in the reference model",
+    "event 14 (Error, Client -> User-Agent) is not in the reference model"
+   ]
+  },
+  {
+   "id": "r2-13",
+   "client": "",
+   "actions": "agent: complete login, then the callback URL reopened with the state edited by hand (appended xyz); Client checks state",
+   "expected": [
+    "constraint:C3",
+    "unexpected:Error",
+    "unexpected:duplicate:Callback"
+   ],
+   "reported": [
+    "unexpected:Error",
+    "unexpected:duplicate:Callback"
+   ],
+   "sessions": 1,
+   "exact": false,
+   "messages": [
+    "event 11 (Callback, User-Agent -> Client) repeats a transition already matched",
+    "event 12 (Error, Client -> User-Agent) is not in the reference model"
+   ]
+  },
+  {
+   "id": "r2-14",
+   "client": "CHECK_STATE=0",
+   "actions": "agent: complete login, then the callback URL reopened with the state edited by hand; Client does not check state, sends the redeemed code again",
+   "expected": [
+    "constraint:C3",
+    "constraint:C7",
+    "unexpected:Error",
+    "unexpected:duplicate:Callback",
+    "unexpected:duplicate:TokenRequest"
+   ],
+   "reported": [
+    "unexpected:Error",
+    "unexpected:duplicate:Callback",
+    "unexpected:duplicate:TokenRequest"
+   ],
+   "sessions": 1,
+   "exact": false,
+   "messages": [
+    "event 11 (Callback, User-Agent -> Client) repeats a transition already matched",
+    "event 12 (TokenRequest, Client -> AS) repeats a transition already matched",
+    "event 13 (Error, AS -> Client) is not in the reference model",
+    "event 14 (Error, Client -> User-Agent) is not in the reference model"
+   ]
+  },
+  {
+   "id": "r2-15",
+   "client": "",
+   "actions": "agent: complete login, then the callback URL reopened without code; Client sends a token request with an empty code",
+   "expected": [
+    "field:T3.code",
+    "malformed:T3",
+    "unexpected:Error",
+    "unexpected:duplicate:Callback",
+    "unexpected:duplicate:TokenRequest"
+   ],
+   "reported": [
+    "unexpected:Error",
+    "unexpected:duplicate:Callback",
+    "unexpected:duplicate:TokenRequest"
+   ],
+   "sessions": 1,
+   "exact": false,
+   "messages": [
+    "event 11 (Callback, User-Agent -> Client) repeats a transition already matched",
+    "event 12 (TokenRequest, Client -> AS) repeats a transition already matched",
+    "event 13 (Error, AS -> Client) is not in the reference model",
+    "event 14 (Error, Client -> User-Agent) is not in the reference model"
+   ]
+  },
+  {
+   "id": "r2-16",
+   "client": "",
+   "actions": "agent: /login in two tabs; login completed in the second; Keycloak then completed the first by itself (login-actions restart); Client rejects the first callback (one login per browser cookie)",
+   "expected": [
+    "missing:T4",
+    "missing:T5",
+    "unexpected:Error"
+   ],
+   "reported": [
+    "missing:T4",
+    "missing:T5",
+    "unexpected:Error"
+   ],
+   "sessions": 2,
+   "exact": true,
+   "messages": [
+    "session 1: event 10 (Error, Client -> User-Agent) is not in the reference model",
+    "session 1: T4 (TokenRequest) was not observed",
+    "session 1: T5 (TokenResponse) was not observed"
+   ]
+  },
+  {
+   "id": "r2-17",
+   "client": "",
+   "actions": "agent: /login, login abandoned on the Keycloak page (home page of the Client), /login again and completed",
+   "expected": [
+    "missing:T2",
+    "missing:T3",
+    "missing:T4",
+    "missing:T5"
+   ],
+   "reported": [
+    "missing:T2",
+    "missing:T3",
+    "missing:T4",
+    "missing:T5"
+   ],
+   "sessions": 2,
+   "exact": true,
+   "messages": [
+    "session 1: T2 (AuthResponse) was not observed",
+    "session 1: T3 (Callback) was not observed",
+    "session 1: T4 (TokenRequest) was not observed",
+    "session 1: T5 (TokenResponse) was not observed"
+   ]
+  },
+  {
+   "id": "r2-18",
+   "client": "",
+   "actions": "agent: /login, correct credentials",
+   "expected": [],
+   "reported": [],
+   "sessions": 1,
+   "exact": true,
+   "messages": []
+  },
+  {
+   "id": "r2-19",
+   "client": "CHECK_STATE=0",
+   "actions": "agent: /login, correct credentials; Client does not check state",
+   "expected": [],
+   "reported": [],
+   "sessions": 1,
+   "exact": true,
+   "messages": []
+  },
+  {
+   "id": "r2-20",
+   "client": "CLIENT_ID=msc-rp-lax",
+   "actions": "agent: /login, correct credentials; lax client",
+   "expected": [],
+   "reported": [],
+   "sessions": 1,
+   "exact": true,
+   "messages": []
+  },
+  {
+   "id": "r2-21",
+   "client": "",
+   "actions": "agent: nonce removed by hand from the authorization request, then login",
+   "expected": [
+    "field:T1.nonce"
+   ],
+   "reported": [
+    "unexpected:duplicate:AuthRequest"
+   ],
+   "sessions": 1,
+   "exact": false,
+   "messages": [
+    "event 5 (AuthRequest, User-Agent -> AS) repeats a transition already matched"
+   ]
+  },
+  {
+   "id": "r2-22",
+   "client": "",
+   "actions": "agent: state removed by hand from the authorization request, then login; callback without state rejected by the Client",
+   "expected": [
+    "constraint:C3",
+    "field:T1.state",
+    "field:T2.state",
+    "field:T3.state",
+    "missing:T4",
+    "missing:T5",
+    "unexpected:Error"
+   ],
+   "reported": [
+    "constraint:C2",
+    "constraint:C3",
+    "field:T2.state",
+    "field:T3.state",
+    "missing:T4",
+    "missing:T5",
+    "unexpected:Error",
+    "unexpected:duplicate:AuthRequest"
+   ],
+   "sessions": 1,
+   "exact": false,
+   "messages": [
+    "event 5 (AuthRequest, User-Agent -> AS) repeats a transition already matched",
+    "event 10 (Error, Client -> User-Agent) is not in the reference model",
+    "T4 (TokenRequest) was not observed",
+    "T5 (TokenResponse) was not observed",
+    "T2 lacks the required field state",
+    "T3 lacks the required field state",
+    "C2 violated: expected T2.state = T1.state; observed T2.state missing, T1.state = 'd2Al2Jb7FMWf_6_1_5tINg'",
+    "C3 violated: expected T3.state = T1.state; observed T3.state missing, T1.state = 'd2Al2Jb7FMWf_6_1_5tINg'"
+   ]
+  },
+  {
+   "id": "r2-23",
+   "client": "CHECK_STATE=0",
+   "actions": "agent: state removed by hand from the authorization request, then login; Client does not check state and redeems the code",
+   "expected": [
+    "constraint:C3",
+    "constraint:C7",
+    "field:T1.state",
+    "field:T2.state",
+    "field:T3.state"
+   ],
+   "reported": [
+    "constraint:C2",
+    "constraint:C3",
+    "constraint:C7",
+    "field:T2.state",
+    "field:T3.state",
+    "unexpected:duplicate:AuthRequest"
+   ],
+   "sessions": 1,
+   "exact": false,
+   "messages": [
+    "event 5 (AuthRequest, User-Agent -> AS) repeats a transition already matched",
+    "T2 lacks the required field state",
+    "T3 lacks the required field state",
+    "C2 violated: expected T2.state = T1.state; observed T2.state missing, T1.state = 'AqHYW1dXln1uUtUSZmVDag'",
+    "C3 violated: expected T3.state = T1.state; observed T3.state missing, T1.state = 'AqHYW1dXln1uUtUSZmVDag'",
+    "C7 violated: expected no T4 in a run in which C3 is violated; observed T4"
+   ]
+  },
+  {
+   "id": "r2-24",
+   "client": "",
+   "actions": "agent: client_id edited by hand to msc-rp-lax in the authorization request; Client msc-rp redeems the code, invalid_grant",
+   "expected": [
+    "missing:T5",
+    "unexpected:Error"
+   ],
+   "reported": [
+    "missing:T5",
+    "unexpected:Error",
+    "unexpected:duplicate:AuthRequest"
+   ],
+   "sessions": 1,
+   "exact": false,
+   "messages": [
+    "event 5 (AuthRequest, User-Agent -> AS) repeats a transition already matched",
+    "event 11 (Error, AS -> Client) is not in the reference model",
+    "event 12 (Error, Client -> User-Agent) is not in the reference model",
+    "T5 (TokenResponse) was not observed"
+   ]
+  },
+  {
+   "id": "r2-25",
+   "client": "",
+   "actions": "agent: complete login, then the callback URL reopened with the code replaced by hand (forged-code-123); Client sends it, invalid_grant",
+   "expected": [
+    "constraint:C4",
+    "unexpected:Error",
+    "unexpected:duplicate:Callback",
+    "unexpected:duplicate:TokenRequest"
+   ],
+   "reported": [
+    "unexpected:Error",
+    "unexpected:duplicate:Callback",
+    "unexpected:duplicate:TokenRequest"
+   ],
+   "sessions": 1,
+   "exact": false,
+   "messages": [
+    "event 11 (Callback, User-Agent -> Client) repeats a transition already matched",
+    "event 12 (TokenRequest, Client -> AS) repeats a transition already matched",
+    "event 13 (Error, AS -> Client) is not in the reference model",
+    "event 14 (Error, Client -> User-Agent) is not in the reference model"
+   ]
+  },
+  {
+   "id": "r2-26",
+   "client": "CLIENT_ID=msc-rp-lax",
+   "actions": "agent: lax client, redirect_uri edited by hand to http://attacker.localhost:6060/cb; AS redirects code and state there (nothing listening, not captured)",
+   "expected": [
+    "constraint:C1",
+    "missing:T3",
+    "missing:T4",
+    "missing:T5"
+   ],
+   "reported": [
+    "missing:T3",
+    "missing:T4",
+    "missing:T5",
+    "unexpected:duplicate:AuthRequest"
+   ],
+   "sessions": 1,
+   "exact": false,
+   "messages": [
+    "event 5 (AuthRequest, User-Agent -> AS) repeats a transition already matched",
+    "T3 (Callback) was not observed",
+    "T4 (TokenRequest) was not observed",
+    "T5 (TokenResponse) was not observed"
+   ]
+  },
+  {
+   "id": "r2-27",
+   "client": "",
+   "actions": "agent: complete login, logout from Keycloak (logout pages), second complete login",
+   "expected": [],
+   "reported": [],
+   "sessions": 2,
+   "exact": true,
+   "messages": []
+  },
+  {
+   "id": "r2-28",
+   "client": "",
+   "actions": "agent: home page, /login, two wrong passwords, then the correct one",
+   "expected": [],
+   "reported": [],
+   "sessions": 1,
+   "exact": true,
+   "messages": []
+  },
+  {
+   "id": "r2-29",
+   "client": "",
+   "actions": "agent: complete login, then the callback sent twice more with the redeemed code (a reload of the tab after a blocked pop-up, then the URL opened in a new tab after the home page)",
+   "expected": [
+    "unexpected:Error",
+    "unexpected:duplicate:Callback",
+    "unexpected:duplicate:TokenRequest"
+   ],
+   "reported": [
+    "unexpected:Error",
+    "unexpected:duplicate:Callback",
+    "unexpected:duplicate:TokenRequest"
+   ],
+   "sessions": 1,
+   "exact": true,
+   "messages": [
+    "event 11 (Callback, User-Agent -> Client) repeats a transition already matched",
+    "event 12 (TokenRequest, Client -> AS) repeats a transition already matched",
+    "event 13 (Error, AS -> Client) is not in the reference model",
+    "event 14 (Error, Client -> User-Agent) is not in the reference model",
+    "event 17 (Callback, User-Agent -> Client) repeats a transition already matched",
+    "event 18 (TokenRequest, Client -> AS) repeats a transition already matched",
+    "event 19 (Error, AS -> Client) is not in the reference model",
+    "event 20 (Error, Client -> User-Agent) is not in the reference model"
+   ]
+  },
+  {
+   "id": "r2-30",
+   "client": "",
+   "actions": "agent: /login with the Keycloak session still open (no form)",
+   "expected": [],
+   "reported": [],
+   "sessions": 1,
+   "exact": true,
+   "messages": []
+  }
+ ]
+}
