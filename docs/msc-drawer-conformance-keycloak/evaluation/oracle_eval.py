@@ -80,8 +80,8 @@ json.dump(runs, open(os.path.join(HERE, f'oracle-report{SUFFIX}.json'), 'w'), in
 FORGED = ('state-checked', 'csrf')
 DROPPED_STATE = ('http-drop-state', 'http-drop-state-unchecked')
 checks = {
-    'C7 reported iff the Client obtained an access token after a forged state (fault injected by the driver)':
-        lambda r: ('constraint:C7' in r['checker']) == (r['oracle']['token'] and r['scenario'] in FORGED),
+    'C7 reported iff the Client obtained an access token after a forged or removed state (faults injected by the driver)':
+        lambda r: ('constraint:C7' in r['checker']) == (r['oracle']['token'] and r['scenario'] in FORGED + DROPPED_STATE),
     'Client rejected the callback iff T4 is missing after C3 or a missing state':
         lambda r: r['oracle']['rejected'] == ('missing:T4' in r['checker'] and ('constraint:C3' in r['checker'] or 'field:T3.state' in r['checker'])),
     'C1 with an AuthResponse (T2 present) iff the authorization response named the out-of-list test URI':

@@ -31,8 +31,15 @@ public final class PipelineTest {
         // Login form submission, answered with a redirect carrying the code
         ev = p.process(new HttpExchange("8081", 2, b("POST /authenticate?session_code=x HTTP/1.1\nHost: localhost:8080\nContent-Type: application/x-www-form-urlencoded\nContent-Length: 10\n\nusername=a"),
                 b("HTTP/1.1 302 Found\nLocation: http://localhost:5050/cb?state=S1&session_state=z&iss=http%3A%2F%2Flocalhost%3A8080&code=C1\nContent-Length: 0\n\n"), "localhost:8080"));
-        check(ev.get(1).label.equals("AuthResponse") && "C1".equals(ev.get(1).metadata.get("code")[0]), "AuthResponse carries the code in the Location header");
+        check(ev.get(1).label.equals("AuthResponse") && Pipeline.tag("C1").equals(ev.get(1).metadata.get("code")[0]), "AuthResponse carries the code in the Location header, redacted");
+        check(!ev.get(1).body.contains("code=C1") && ev.get(1).headers.stream().noneMatch(h -> h[1].contains("code=C1&")), "the code does not reach the outputs");
+        check(ev.get(1).inResponseTo != null && ev.get(1).inResponseTo.equals(ev.get(0).exchange), "response linked to its request");
         check("location query".equals(ev.get(1).metadata.get("code")[1]), "code location is the redirect query string");
+
+        // Secrets in a form body are redacted before any output
+        ev = p.process(new HttpExchange("8081", 21, b("POST /authenticate HTTP/1.1\nHost: localhost:8080\nContent-Type: application/x-www-form-urlencoded\nContent-Length: 23\n\nusername=a&password=pw"),
+                b("HTTP/1.1 200 OK\n\n"), "localhost:8080"));
+        check(!ev.get(0).body.contains("password=pw") && ev.get(0).body.contains("password=" + Pipeline.tag("pw")), "password in a form body redacted");
 
         // Back-channel token request from the Client (listener 8082)
         ev = p.process(new HttpExchange("8082", 3, b("POST /token HTTP/1.1\nHost: localhost:8080\nAuthorization: Basic c2VjcmV0\nContent-Type: application/x-www-form-urlencoded\nContent-Length: 42\n\ngrant_type=authorization_code&code=C1&x=1"),
@@ -49,6 +56,10 @@ public final class PipelineTest {
         check(!ev.get(1).anomalous, "response to a malformed request on a known endpoint is not anomalous");
         check(ev.get(1).genericLabel.equals("Error"), "401 with error field -> Error");
 
+        // A callback without its code keeps its label and is marked as malformed
+        ev = p.process(new HttpExchange("8081", 22, b("GET /cb?state=S1 HTTP/1.1\nHost: localhost:5050\n\n"), b("HTTP/1.1 400 Bad Request\n\n"), "localhost:5050"));
+        check(ev.get(0).label.equals("Callback") && ev.get(0).anomalous && ev.get(0).anomalies.contains("missing parameter code"), "callback without code -> labeled Callback, marked malformed");
+
         // Request to an endpoint of a known actor that is not in the Endpoint List
         ev = p.process(new HttpExchange("8081", 5, b("GET /logout HTTP/1.1\nHost: localhost:8080\n\n"),
                 b("HTTP/1.1 200 OK\n\n"), "localhost:8080"));
@@ -64,6 +75,11 @@ public final class PipelineTest {
         check(ev.size() == 1 && ev.get(0).label.equals("Callback"), "request event emitted alone when the request is seen");
         ev = p.process(new HttpExchange("8081", 10, cbReq, b("HTTP/1.1 200 OK\n\n"), "localhost:5050"), Pipeline.Emit.RESPONSE);
         check(ev.size() == 1 && ev.get(0).status.equals("received") && ev.get(0).src.equals("Client"), "response event emitted alone when the response arrives");
+        HttpExchange seen = new HttpExchange("8081", 11, cbReq, null, "localhost:5050");
+        String reqExchange = p.process(seen, Pipeline.Emit.REQUEST).get(0).exchange;
+        HttpExchange done = new HttpExchange("8081", 12, cbReq, b("HTTP/1.1 200 OK\n\n"), "localhost:5050");
+        done.exchangeId = seen.exchangeId;
+        check(reqExchange.equals(p.process(done, Pipeline.Emit.RESPONSE).get(0).inResponseTo), "response emitted in a second call linked to the request emitted in the first");
 
         // keepAnomalous = false reproduces the original discard behaviour
         cfg.keepAnomalous = false;

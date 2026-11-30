@@ -58,6 +58,7 @@ public final class Pipeline {
 
         // ---- Phase 2, steps 2-3: semantic labeling and structural enrichment ----------------------------------
         Event req = new Event();
+        req.exchange = x.exchangeId;
         req.src = srcActor;
         req.dst = dstActor;
         req.timestamp = x.timestamp;
@@ -76,6 +77,7 @@ public final class Pipeline {
 
         if (x.status != 0) {
             Event res = new Event();
+            res.inResponseTo = x.exchangeId;
             res.src = dstActor;
             res.dst = srcActor;
             res.timestamp = x.timestamp;
@@ -99,6 +101,7 @@ public final class Pipeline {
             finish(res, x.path, ep == null ? anomalies : new ArrayList<>(), ep != null);
             out.add(res);
         }
+        for (Event e : out) redact(e);
         List<Event> emitted = new ArrayList<>();
         for (Event e : out)
             if (emit == Emit.BOTH || (emit == Emit.REQUEST) == e.status.equals("sent")) emitted.add(e);
@@ -119,6 +122,8 @@ public final class Pipeline {
             if (r.path != null && !(r.path.endsWith("*") ? path.startsWith(r.path.substring(0, r.path.length() - 1)) : r.path.equals(path))) continue;
             if (!e.metadata.keySet().containsAll(r.requiredParams)) continue;
             e.label = r.label;
+            for (String m : r.mandatoryParams)          // a missing field marks the message as malformed, keeping its label
+                if (!e.metadata.containsKey(m)) { e.anomalous = true; e.anomalies.add("missing parameter " + m); }
             break;
         }
         if (!anomalies.isEmpty()) {
@@ -126,6 +131,48 @@ public final class Pipeline {
             e.anomalies.addAll(anomalies);
             if (!knownEndpoint) e.label = "Unclassified";
         }
+    }
+
+    /** Tag that replaces a secret value: equal values give equal tags, so constraints across messages still hold. */
+    static String tag(String value) {
+        try {
+            byte[] d = java.security.MessageDigest.getInstance("SHA-256").digest(value.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder s = new StringBuilder("redacted:");
+            for (int i = 0; i < 6; i++) s.append(String.format("%02x", d[i]));
+            return s.toString();
+        } catch (java.security.NoSuchAlgorithmException ex) { throw new IllegalStateException(ex); }
+    }
+
+    /** Replaces the values of the configured secret parameters in the metadata, the parameters, the body, and the
+     *  headers of the event, before the event reaches any sink. */
+    private void redact(Event e) {
+        if (cfg.redact.isEmpty()) return;
+        java.util.Map<String, String> secrets = new java.util.LinkedHashMap<>();
+        for (String[] p : e.payload) if (cfg.redact.contains(p[1]) && !p[2].isEmpty()) secrets.put(p[2], tag(p[2]));
+        for (Map.Entry<String, String[]> m : e.metadata.entrySet())
+            if (cfg.redact.contains(m.getKey()) && !m.getValue()[0].isEmpty()) secrets.put(m.getValue()[0], tag(m.getValue()[0]));
+        if (secrets.isEmpty()) return;
+        for (String[] p : e.payload) if (cfg.redact.contains(p[1])) p[2] = secrets.getOrDefault(p[2], p[2]);
+        for (Map.Entry<String, String[]> m : e.metadata.entrySet())
+            if (cfg.redact.contains(m.getKey())) m.getValue()[0] = secrets.getOrDefault(m.getValue()[0], m.getValue()[0]);
+        String body = e.body == null ? "" : e.body;
+        for (String name : cfg.redact)               // name=value pairs of form bodies and query strings
+            for (Map.Entry<String, String> s : secrets.entrySet()) {
+                String enc = urlEncode(s.getKey());
+                body = body.replace(name + "=" + enc + "&", name + "=" + s.getValue() + "&");
+                if (body.endsWith(name + "=" + enc)) body = body.substring(0, body.length() - enc.length()) + s.getValue();
+            }
+        for (Map.Entry<String, String> s : secrets.entrySet()) {
+            if (s.getKey().length() < 8) continue;   // short values are replaced only as name=value pairs above
+            String enc = urlEncode(s.getKey());
+            body = body.replace(s.getKey(), s.getValue()).replace(enc, s.getValue());
+            for (String[] h : e.headers) h[1] = h[1].replace(s.getKey(), s.getValue()).replace(enc, s.getValue());
+        }
+        e.body = body;
+    }
+
+    private static String urlEncode(String s) {
+        try { return java.net.URLEncoder.encode(s, "UTF-8"); } catch (java.io.UnsupportedEncodingException ex) { return s; }
     }
 
     private void addParams(Event e, Map<String, String> params, String location) {

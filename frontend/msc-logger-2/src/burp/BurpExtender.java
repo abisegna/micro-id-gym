@@ -58,6 +58,7 @@ public class BurpExtender implements IBurpExtender, IProxyListener {
             // request event when the request is seen, response event when the response arrives (real order)
             HttpExchange x = new HttpExchange(listener, System.currentTimeMillis(), rr.getRequest(),
                     messageIsRequest ? null : rr.getResponse(), host);
+            x.exchangeId = "burp-" + message.getMessageReference();   // same reference for request and response
             for (Event e : pipeline.process(x, messageIsRequest ? Pipeline.Emit.REQUEST : Pipeline.Emit.RESPONSE))
                 if (e.anomalous) out.println("MSC Logger 2: anomalous event " + e.httpSummary + " " + e.anomalies);
         } catch (RuntimeException e) {

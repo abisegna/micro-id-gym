@@ -32,8 +32,8 @@ For each group of traces: number of traces in which every expected deviation is 
 | drop-T4-authorization | 10 | field:T4.Authorization | 10 | 0 | 10 |
 | drop-T5-id_token | 10 | field:T5.id_token | 10 | 0 | 10 |
 | move-T4-code-query | 10 | location:T4.code | 10 | 0 | 10 |
-| limit: two-logins | 10 | none | 0 | 0 | 10 |
-| limit: reload-auth | 10 | none | 0 | 0 | 10 |
+| limit: two-logins | 10 | none | 10 | 10 | 10 |
+| limit: reload-auth | 10 | none | 10 | 10 | 10 |
 | limit: idtoken-nonce | 10 | nonce-mismatch | 0 | 0 | 0 |
 | live: conforming | 1 | none | 1 | 1 | 1 |
 | live: state-checked | 1 | constraint:C3, missing:T4, missing:T5, unexpected:Error | 1 | 0 | 0 |
@@ -41,7 +41,7 @@ For each group of traces: number of traces in which every expected deviation is 
 | live: redirect-strict | 1 | constraint:C1, missing:T2, missing:T3, missing:T4, missing:T5, unexpected:Error | 1 | 0 | 0 |
 | live: redirect-lax | 1 | constraint:C1, missing:T3, missing:T4, missing:T5 | 1 | 0 | 0 |
 | live: client-secret-post | 1 | field:T4.Authorization, malformed:T4 | 1 | 0 | 1 |
-| **All** | 316 | | 286 | 101 | 112 |
+| **All** | 316 | | 306 | 121 | 112 |
 
 ## Deviation level
 
@@ -52,7 +52,7 @@ For each group of traces: number of traces in which every expected deviation is 
 |---|---|---|---|
 | Expected deviations reported (of 318) | 318 | 129 | 94 |
 | Traces without expected deviations with an alert: in-profile runs (of 11) | 0 | 0 | 0 |
-| Traces without expected deviations with an alert: legitimate repetitions outside the linear profile: two logins, reloaded login (of 20) | 20 | 20 | 0 |
+| Traces without expected deviations with an alert: legitimate repetitions outside the linear profile: two logins, reloaded login (of 20) | 0 | 0 | 0 |
 
 ## Ledger of the expected deviations by the evidence they need
 

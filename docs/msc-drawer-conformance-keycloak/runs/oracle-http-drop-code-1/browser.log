@@ -8,12 +8,12 @@ submit credentials
   502 /cb
 outcome: 502 Token request failed: HTTP 400
  1. User-Agent -> Client     LoginInit     GET /login                                                 {}
- 2.     Client -> User-Agent AuthRedirect  302 -> http://localhost:8080/realms/msc-study/protocol/ope {'redirect_uri': 'http://localhost:5050/cb', 'state': '8Tk7G6YnXPmngCVw5uRkPA'}
- 3. User-Agent -> AS         AuthRequest   GET /realms/msc-study/protocol/openid-connect/auth         {'redirect_uri': 'http://localhost:5050/cb', 'state': '8Tk7G6YnXPmngCVw5uRkPA'}
+ 2.     Client -> User-Agent AuthRedirect  302 -> http://localhost:8080/realms/msc-study/protocol/ope {'redirect_uri': 'http://localhost:5050/cb', 'state': 'hV2kYgJjZzCmnV49budhDg'}
+ 3. User-Agent -> AS         AuthRequest   GET /realms/msc-study/protocol/openid-connect/auth         {'redirect_uri': 'http://localhost:5050/cb', 'state': 'hV2kYgJjZzCmnV49budhDg'}
  4.         AS -> User-Agent Response      200                                                        {}
  5. User-Agent -> AS         Request       POST /realms/msc-study/login-actions/authenticate          {}
- 6.         AS -> User-Agent AuthResponse  302 -> http://localhost:5050/cb                            {'state': '8Tk7G6YnXPmngCVw5uRkPA', 'code': '4eeddfb7-69a4-687e-380b-'}
- 7. User-Agent -> Client     Request       GET /cb                                                    {'state': '8Tk7G6YnXPmngCVw5uRkPA'}
+ 6.         AS -> User-Agent AuthResponse  302 -> http://localhost:5050/cb                            {'state': 'hV2kYgJjZzCmnV49budhDg', 'code': 'redacted:fb8005e9755f'}
+ 7. User-Agent -> Client     Callback      GET /cb                                                    {'state': 'hV2kYgJjZzCmnV49budhDg'}  ANOMALOUS: ['missing parameter code']
  8.     Client -> AS         TokenRequest  POST /realms/msc-study/protocol/openid-connect/token       {'code': '', 'redirect_uri': 'http://localhost:5050/cb'}
  9.         AS -> Client     Error         400                                                        {'error': 'invalid_grant'}
 10.     Client -> User-Agent Error         502                                                        {}

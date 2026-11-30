@@ -7,12 +7,12 @@ submit credentials
   200 /cb
 outcome: 200 Login completed (token_type=Bearer, id_token=yes).
  1. User-Agent -> Client     LoginInit     GET /login                                                 {}
- 2.     Client -> User-Agent AuthRedirect  302 -> https://localhost:8443/realms/msc-study/protocol/op {'redirect_uri': 'https://localhost:5050/c', 'state': 'lmVOfLfoOJJhzguA--KoKg'}
- 3. User-Agent -> AS         AuthRequest   GET /realms/msc-study/protocol/openid-connect/auth         {'redirect_uri': 'https://localhost:5050/c', 'state': 'lmVOfLfoOJJhzguA--KoKg'}
+ 2.     Client -> User-Agent AuthRedirect  302 -> https://localhost:8443/realms/msc-study/protocol/op {'redirect_uri': 'https://localhost:5050/c', 'state': 'iDEyc4GAKx9-7J4oAr2bhQ'}
+ 3. User-Agent -> AS         AuthRequest   GET /realms/msc-study/protocol/openid-connect/auth         {'redirect_uri': 'https://localhost:5050/c', 'state': 'iDEyc4GAKx9-7J4oAr2bhQ'}
  4.         AS -> User-Agent Response      200                                                        {}
  5. User-Agent -> AS         Request       POST /realms/msc-study/login-actions/authenticate          {}
- 6.         AS -> User-Agent AuthResponse  302 -> https://localhost:5050/cb                           {'state': 'lmVOfLfoOJJhzguA--KoKg', 'code': '78c66246-6cdf-20cc-9983-'}
- 7. User-Agent -> Client     Callback      GET /cb                                                    {'state': 'lmVOfLfoOJJhzguA--KoKg', 'code': '78c66246-6cdf-20cc-9983-'}
- 8.     Client -> AS         TokenRequest  POST /realms/msc-study/protocol/openid-connect/token       {'code': '78c66246-6cdf-20cc-9983-', 'redirect_uri': 'https://localhost:5050/c'}  ANOMALOUS: ['missing header Authorization']
+ 6.         AS -> User-Agent AuthResponse  302 -> https://localhost:5050/cb                           {'state': 'iDEyc4GAKx9-7J4oAr2bhQ', 'code': 'redacted:f14c08f0e2fc'}
+ 7. User-Agent -> Client     Callback      GET /cb                                                    {'state': 'iDEyc4GAKx9-7J4oAr2bhQ', 'code': 'redacted:f14c08f0e2fc'}
+ 8.     Client -> AS         TokenRequest  POST /realms/msc-study/protocol/openid-connect/token       {'code': 'redacted:f14c08f0e2fc', 'redirect_uri': 'https://localhost:5050/c'}  ANOMALOUS: ['missing header Authorization']
  9.         AS -> Client     TokenResponse 200                                                        {}
 10.     Client -> User-Agent Response      200                                                        {}

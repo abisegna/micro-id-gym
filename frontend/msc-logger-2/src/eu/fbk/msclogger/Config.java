@@ -36,7 +36,10 @@ public final class Config {
         public String label;                 // e.g. "AuthRequest"
         public String generic;               // generic label it refines: Request, Response, Notification, Error
         public String path;                  // endpoint path (exact, or prefix with '*'); null = any
-        public List<String> requiredParams = new ArrayList<>(); // metadata keys that must be present
+        public List<String> requiredParams = new ArrayList<>(); // metadata keys that identify the message
+        // metadata keys the message must carry; if one is missing, the message keeps its label and is marked as
+        // malformed, so that a missing field does not change the type of the message
+        public List<String> mandatoryParams = new ArrayList<>();
     }
 
     public String protocol = "HTTP";
@@ -49,6 +52,11 @@ public final class Config {
     public List<Endpoint> endpoints = new ArrayList<>();
     public List<LabelRule> labels = new ArrayList<>();
     public List<String> metadata = new ArrayList<>();
+    // Parameters whose values are replaced, before any output, by a tag derived from their SHA-256 digest, so that
+    // equal values still compare equal; "redact": [] in the configuration turns redaction off.
+    public static final List<String> DEFAULT_REDACT = java.util.Arrays.asList("code", "access_token", "id_token",
+            "refresh_token", "client_secret", "client_assertion", "password", "code_verifier");
+    public List<String> redact = new ArrayList<>(DEFAULT_REDACT);
     // Optional TLS interception for the standalone proxy (CONNECT): PKCS#12 keystore with the certificate presented
     // to the clients, and PEM certificate of the CA trusted for the upstream connections. The keystore password is
     // read from the environment variable MSC_LOGGER_TLS_PASSWORD, so that it never appears in a configuration file.
@@ -87,9 +95,11 @@ public final class Config {
             r.generic = str(m, "generic", "Request");
             r.path = (String) m.get("path");
             r.requiredParams = strings(m, "requiredParams");
+            r.mandatoryParams = strings(m, "mandatoryParams");
             c.labels.add(r);
         }
         c.metadata = strings(j, "metadata");
+        if (j.get("redact") instanceof List) c.redact = strings(j, "redact");
         if (j.get("tls") instanceof Map) {
             Map<String, Object> t = (Map<String, Object>) j.get("tls");
             c.tlsKeystore = str(t, "keystore", "");

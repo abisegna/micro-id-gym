@@ -24,6 +24,8 @@ public final class Event {
     public final Map<String, String[]> metadata = new LinkedHashMap<>(); // protocol parameter -> {value, location}
     public String body = "";
     public boolean anomalous;
+    public String exchange;                // identifier of the HTTP exchange, on request events
+    public String inResponseTo;            // on response events, the identifier of the exchange of their request
     public final List<String> anomalies = new ArrayList<>();
 
     public Map<String, Object> toMap() {
@@ -36,6 +38,8 @@ public final class Event {
         m.put("http", httpSummary);
         m.put("timestamp", timestamp);
         m.put("status", status);
+        if (exchange != null) m.put("exchange", exchange);
+        if (inResponseTo != null) m.put("inResponseTo", inResponseTo);
         Map<String, Object> md = new LinkedHashMap<>();
         for (Map.Entry<String, String[]> e : metadata.entrySet()) {
             Map<String, Object> v = new LinkedHashMap<>();

@@ -146,7 +146,8 @@ public final class StandaloneProxy {
         ByteArrayOutputStream request = new ByteArrayOutputStream();
         request.write(fwd.getBytes(StandardCharsets.ISO_8859_1));
         request.write(body);
-        p.process(new HttpExchange(listener, System.currentTimeMillis(), request.toByteArray(), null, host), Pipeline.Emit.REQUEST);
+        HttpExchange seen = new HttpExchange(listener, System.currentTimeMillis(), request.toByteArray(), null, host);
+        p.process(seen, Pipeline.Emit.REQUEST);
         byte[] response;
         try (Socket up = tls ? upstreamTls.createSocket(h, port) : new Socket(h, port)) {
             if (up instanceof SSLSocket) {   // verify that the server certificate matches the host
@@ -162,7 +163,9 @@ public final class StandaloneProxy {
         }
         // Each event is logged before its message is forwarded (the request above, the response here), so a message
         // that a party sends after receiving another one through the proxy is always logged after it.
-        p.process(new HttpExchange(listener, System.currentTimeMillis(), request.toByteArray(), response, host), Pipeline.Emit.RESPONSE);
+        HttpExchange done = new HttpExchange(listener, System.currentTimeMillis(), request.toByteArray(), response, host);
+        done.exchangeId = seen.exchangeId;
+        p.process(done, Pipeline.Emit.RESPONSE);
         out.write(response);
         out.flush();
     }

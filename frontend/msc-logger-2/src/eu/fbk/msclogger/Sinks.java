@@ -61,7 +61,7 @@ public final class Sinks {
         };
     }
 
-    /** Appends each enriched event as one JSON line (the event tuple with its metadata; it can contain codes and tokens). */
+    /** Appends each enriched event as one JSON line (the event tuple with its metadata, after the redaction of the configured secrets). */
     public static Pipeline.Sink eventLog(Config cfg, PrintStream err) {
         return e -> {
             if (cfg.eventLog == null || cfg.eventLog.isEmpty()) return;
