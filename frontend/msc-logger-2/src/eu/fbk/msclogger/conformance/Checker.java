@@ -378,12 +378,30 @@ public final class Checker {
         return true;
     }
 
+    /**
+     * A retry repeats the first transition with the same values of the fields that the model uses for it (required
+     * fields, expected values and locations, fields named in constraints); other captured fields, such as a
+     * Cache-Control header added by a reload, do not make it a different request.
+     */
     @SuppressWarnings("unchecked")
-    private static boolean sameMetadata(Map<String, Object> a, Map<String, Object> b) {
+    private boolean sameMetadata(Map<String, Object> a, Map<String, Object> b) {
         if (a == null) return false;
         Map<String, Object> ma = (Map<String, Object>) a.getOrDefault("metadata", new LinkedHashMap<>());
         Map<String, Object> mb = (Map<String, Object>) b.getOrDefault("metadata", new LinkedHashMap<>());
-        return Json.write(ma).equals(Json.write(mb));
+        Map<String, Object> t0 = transitions.get(0);
+        String id = String.valueOf(t0.get("id"));
+        java.util.Set<String> fields = new java.util.LinkedHashSet<>();
+        for (Object f : (List<Object>) t0.getOrDefault("required", new ArrayList<>())) fields.add(String.valueOf(f));
+        fields.addAll(((Map<String, Object>) t0.getOrDefault("values", new LinkedHashMap<>())).keySet());
+        fields.addAll(((Map<String, Object>) t0.getOrDefault("locations", new LinkedHashMap<>())).keySet());
+        for (Map<String, Object> c : constraints)
+            for (String k : new String[]{"field", "other"}) {
+                Object r = c.get(k);
+                if (r != null && String.valueOf(r).startsWith(id + ".")) fields.add(String.valueOf(r).substring(id.length() + 1));
+            }
+        for (String f : fields)
+            if (!Json.write(ma.get(f)).equals(Json.write(mb.get(f)))) return false;
+        return true;
     }
 
     private int index(String id) {
