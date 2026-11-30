@@ -7,12 +7,12 @@ submit credentials
   200 /cb
 outcome: 200 Login completed (token_type=Bearer, id_token=yes).
  1. User-Agent -> Client     LoginInit     GET /login                                                 {}
- 2.     Client -> User-Agent AuthRedirect  302 -> http://localhost:8080/realms/msc-study/protocol/ope {'redirect_uri': 'http://localhost:5050/cb', 'state': 't0kNcW9RRfWhAYx7Uaj7xw'}
- 3. User-Agent -> AS         AuthRequest   GET /realms/msc-study/protocol/openid-connect/auth         {'redirect_uri': 'http://localhost:5050/cb', 'state': 't0kNcW9RRfWhAYx7Uaj7xw'}
+ 2.     Client -> User-Agent AuthRedirect  302 -> http://localhost:8080/realms/msc-study/protocol/ope {'redirect_uri': 'http://localhost:5050/cb', 'state': 'zyO9ZDJHU8L6b8hHDcnk_w'}
+ 3. User-Agent -> AS         AuthRequest   GET /realms/msc-study/protocol/openid-connect/auth         {'redirect_uri': 'http://localhost:5050/cb', 'state': 'zyO9ZDJHU8L6b8hHDcnk_w'}
  4.         AS -> User-Agent Response      200                                                        {}
  5. User-Agent -> AS         Request       POST /realms/msc-study/login-actions/authenticate          {}
- 6.         AS -> User-Agent AuthResponse  302 -> http://localhost:5050/cb                            {'state': 't0kNcW9RRfWhAYx7Uaj7xw', 'code': '0d83123f-a1ef-8643-5cc8-'}
- 7. User-Agent -> Client     Callback      GET /cb                                                    {'state': 't0kNcW9RRfWhAYx7Uaj7xw', 'code': '0d83123f-a1ef-8643-5cc8-'}
- 8.     Client -> AS         TokenRequest  POST /realms/msc-study/protocol/openid-connect/token       {'code': '0d83123f-a1ef-8643-5cc8-', 'redirect_uri': 'http://localhost:5050/cb'}
+ 6.         AS -> User-Agent AuthResponse  302 -> http://localhost:5050/cb                            {'state': 'zyO9ZDJHU8L6b8hHDcnk_w', 'code': 'redacted:09b1cd024b08'}
+ 7. User-Agent -> Client     Callback      GET /cb                                                    {'state': 'zyO9ZDJHU8L6b8hHDcnk_w', 'code': 'redacted:09b1cd024b08'}
+ 8.     Client -> AS         TokenRequest  POST /realms/msc-study/protocol/openid-connect/token       {'code': 'redacted:09b1cd024b08', 'redirect_uri': 'http://localhost:5050/cb'}
  9.         AS -> Client     TokenResponse 200                                                        {}
 10.     Client -> User-Agent Response      200                                                        {}

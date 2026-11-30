@@ -22,8 +22,19 @@ import java.util.Map;
  * and cross-event constraints. A labeled event that failed relevance filtering (e.g. a token request without the
  * expected client authentication header) is matched to its transition and reported as malformed, not as missing.
  *
- * Matching is linear: each observed event is matched to the first not yet matched reference transition with the
- * same label. Branching, loops and concurrency are not supported.
+ * Sessions: the events of a capture are first split into login sessions, correlated by the state of the
+ * authorization request (a new state opens a session), by the authorization code (a callback or token request carrying a code
+ * issued in a session belongs to it), and by the request-response link of the logger; events without a correlator
+ * belong to the session of the latest correlated event. Each session is then checked on its own.
+ *
+ * Matching within a session is linear: each observed event is matched to the first not yet matched reference
+ * transition with the same label. A repetition of the first transition with the same values, before the second
+ * transition is observed (e.g. a reloaded authorization request), is accepted as a retry. Other branches and loops
+ * are not supported.
+ *
+ * Constraints are three-valued: pass, fail, or not evaluable. An equality constraint fails if its field is missing
+ * from an observed transition while the field it is compared with is present (e.g. a callback without the state
+ * that the Client sent); it is not evaluable if a transition is not observed or the compared field is missing.
  *
  * Usage: java -cp msc-logger-2.jar eu.fbk.msclogger.conformance.Checker model.json run1.jsonl [run2.jsonl ...]
  *        [--json report.json]
@@ -68,8 +79,27 @@ public final class Checker {
         return events;
     }
 
-    @SuppressWarnings("unchecked")
+    /** Constraint outcomes of the last call to {@link #check}: id -> "pass", "fail" or "not evaluable: reason". */
+    public final List<Map<String, Object>> evaluations = new ArrayList<>();
+    /** Number of sessions found by the last call to {@link #check}. */
+    public int sessions;
+
+    /** Splits the capture into sessions and checks each of them; codes are not prefixed, messages are. */
     public List<Violation> check(List<Map<String, Object>> events) {
+        evaluations.clear();
+        List<List<Map<String, Object>>> ss = Sessions.split(events, transitions);
+        sessions = ss.size();
+        List<Violation> v = new ArrayList<>();
+        for (int s = 0; s < ss.size(); s++) {
+            List<Violation> vs = checkSession(ss.get(s), ss.size() > 1 ? s + 1 : 0);
+            if (ss.size() == 1) v.addAll(vs);
+            else for (Violation x : vs) v.add(new Violation(x.code, x.check, "session " + (s + 1) + ": " + x.message));
+        }
+        return v;
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<Violation> checkSession(List<Map<String, Object>> events, int session) {
         List<Violation> v = new ArrayList<>();
         int n = transitions.size();
         Map<String, Object>[] matched = new Map[n];
@@ -107,6 +137,9 @@ public final class Checker {
                 if (anomalous)        // the transition occurred, but its message is malformed
                     v.add(new Violation("malformed:" + tr.get("id"), "fields", where + " matches " + tr.get("id")
                             + " but failed relevance filtering: " + e.get("anomalies")));
+            } else if (knownLabel && n > 1 && transitions.get(0).get("label").equals(label) && matched[1] == null
+                    && sameMetadata(matched[0], e)) {
+                // a repetition of the first transition with the same values before the second: a retry, not a deviation
             } else if (knownLabel) {
                 v.add(new Violation("unexpected:duplicate:" + label, "unauthorized", where + " repeats a transition already matched"));
             } else if (!auxiliary.contains(label)) {
@@ -157,33 +190,68 @@ public final class Checker {
 
         // ---- (iv) single- and cross-event constraints --------------------------------------------------------
         List<String> violatedConstraints = new ArrayList<>();
+        List<String> unevaluable = new ArrayList<>();
         for (Map<String, Object> c : constraints) {
             String id = (String) c.get("id");
             String type = (String) c.get("type");
-            String desc = String.valueOf(c.getOrDefault("description", ""));
             if (type.equals("absentIfViolated")) continue;               // evaluated after the others
-            String a = field(matched, (String) c.get("field"));
-            if (a == null) continue;                                     // not evaluable: reported by completeness/fields
-            boolean ok;
+            String fa = (String) c.get("field");
+            String a = field(matched, fa);
+            String status, detail;
             if (type.equals("equal")) {
-                String b = field(matched, (String) c.get("other"));
-                if (b == null) continue;
-                ok = a.equals(b);
+                String fb = (String) c.get("other");
+                String b = field(matched, fb);
+                if (!observed(matched, fa) || !observed(matched, fb)) { status = "not evaluable"; detail = "a transition was not observed"; }
+                else if (b == null) { status = "not evaluable"; detail = fb + " is missing"; }
+                else if (a == null) { status = "fail"; detail = "expected " + fa + " = " + fb + "; observed " + fa + " missing, " + fb + " = '" + b + "'"; }
+                else if (a.equals(b)) { status = "pass"; detail = fa + " = " + fb; }
+                else { status = "fail"; detail = "expected " + fa + " = " + fb + "; observed " + fa + " = '" + a + "', " + fb + " = '" + b + "'"; }
             } else if (type.equals("oneOf")) {
-                ok = ((List<Object>) c.get("values")).stream().anyMatch(x -> String.valueOf(x).equals(a));
+                List<Object> vals = (List<Object>) c.get("values");
+                if (!observed(matched, fa)) { status = "not evaluable"; detail = "a transition was not observed"; }
+                else if (a == null) { status = "not evaluable"; detail = fa + " is missing"; }
+                else if (vals.stream().anyMatch(x -> String.valueOf(x).equals(a))) { status = "pass"; detail = fa + " in " + vals; }
+                else { status = "fail"; detail = "expected " + fa + " in " + vals + "; observed '" + a + "'"; }
             } else continue;
-            if (!ok) {
+            record(session, id, status, detail);
+            if (status.equals("fail")) {
                 violatedConstraints.add(id);
-                v.add(new Violation("constraint:" + id, "constraints", id + " violated: " + desc));
-            }
+                v.add(new Violation("constraint:" + id, "constraints", id + " violated: " + detail));
+            } else if (status.equals("not evaluable")) unevaluable.add(id);
         }
         for (Map<String, Object> c : constraints) {
             if (!"absentIfViolated".equals(c.get("type"))) continue;
-            int t = index((String) c.get("transition"));
-            if (violatedConstraints.contains((String) c.get("violated")) && t >= 0 && matched[t] != null)
-                v.add(new Violation("constraint:" + c.get("id"), "constraints", c.get("id") + " violated: " + c.getOrDefault("description", "")));
+            String id = (String) c.get("id"), tr = (String) c.get("transition"), dep = (String) c.get("violated");
+            int t = index(tr);
+            String status, detail;
+            if (violatedConstraints.contains(dep) && t >= 0 && matched[t] != null) {
+                status = "fail"; detail = "expected no " + tr + " in a run in which " + dep + " is violated; observed " + tr;
+                v.add(new Violation("constraint:" + id, "constraints", id + " violated: " + detail));
+            } else if (unevaluable.contains(dep)) { status = "not evaluable"; detail = dep + " is not evaluable"; }
+            else { status = "pass"; detail = violatedConstraints.contains(dep) ? "no " + tr + " observed" : dep + " holds"; }
+            record(session, id, status, detail);
         }
         return v;
+    }
+
+    private void record(int session, String id, String status, String detail) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        if (session > 0) m.put("session", session);
+        m.put("id", id); m.put("status", status); m.put("detail", detail);
+        evaluations.add(m);
+    }
+
+    private boolean observed(Map<String, Object>[] matched, String ref) {
+        int t = index(ref.substring(0, ref.indexOf('.')));
+        return t >= 0 && matched[t] != null;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static boolean sameMetadata(Map<String, Object> a, Map<String, Object> b) {
+        if (a == null) return false;
+        Map<String, Object> ma = (Map<String, Object>) a.getOrDefault("metadata", new LinkedHashMap<>());
+        Map<String, Object> mb = (Map<String, Object>) b.getOrDefault("metadata", new LinkedHashMap<>());
+        return Json.write(ma).equals(Json.write(mb));
     }
 
     private int index(String id) {
@@ -212,6 +280,8 @@ public final class Checker {
             Map<String, Object> r = new LinkedHashMap<>();
             r.put("run", args[i]);
             r.put("conforms", v.isEmpty());
+            r.put("sessions", c.sessions);
+            r.put("constraints", new ArrayList<Object>(c.evaluations));
             List<Object> vs = new ArrayList<>();
             for (Violation x : v) vs.add(x.toMap());
             r.put("violations", vs);
@@ -219,6 +289,10 @@ public final class Checker {
             if (jsonOut == null || args.length <= 4) {
                 System.out.println(args[i] + ": " + (v.isEmpty() ? "CONFORMS" : v.size() + " deviation(s)"));
                 for (Violation x : v) System.out.println("  [" + x.check + "] " + x.message);
+                for (Map<String, Object> ev : c.evaluations)
+                    if ("not evaluable".equals(ev.get("status")))
+                        System.out.println("  (not evaluable) " + (ev.containsKey("session") ? "session " + ev.get("session") + ": " : "")
+                                + ev.get("id") + ": " + ev.get("detail"));
             }
         }
         if (jsonOut != null) Files.write(Paths.get(jsonOut), Json.write(all).getBytes(StandardCharsets.UTF_8));

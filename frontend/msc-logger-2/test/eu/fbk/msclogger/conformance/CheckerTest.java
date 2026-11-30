@@ -112,6 +112,40 @@ public final class CheckerTest {
         r = conforming(); ((Map<String, Object>) ((Map<String, Object>) r.get(5).get("metadata")).get("code")).put("location", "query");
         expect(c, r, "code in the query string of the token request -> location", "location:T4.code");
 
+
+        r = conforming(); ((Map<String, Object>) r.get(4).get("metadata")).remove("state");
+        expect(c, r, "callback without state, Client continues -> C3 (missing) and C7", "field:T3.state", "constraint:C3", "constraint:C7");
+
+        r = conforming(); ((Map<String, Object>) r.get(4).get("metadata")).remove("state"); r.remove(6); r.remove(5);
+        expect(c, r, "callback without state, Client rejects -> C3 (missing), no C7", "field:T3.state", "constraint:C3", "missing:T4", "missing:T5");
+
+        r = conforming(); set(r.get(4), "state", "X");
+        String msg = "";
+        for (Checker.Violation v : c.check(r)) msg += v.message + "\n";
+        boolean ok = msg.contains("expected T3.state = T1.state; observed T3.state = 'X', T1.state = 'S'") && msg.contains("expected no T4 in a run in which C3 is violated; observed T4");
+        System.out.println((ok ? "PASS " : "FAIL ") + "messages state what was expected and what was observed" + (ok ? "" : "\n" + msg));
+        if (!ok) failures++;
+
+        r = conforming(); List<Map<String, Object>> second = conforming();
+        for (Map<String, Object> e : second) for (String f : new String[]{"state", "code"})
+            if (((Map<String, Object>) e.get("metadata")).containsKey(f)) set(e, f, f.equals("state") ? "S2" : "C2");
+        r.addAll(second);
+        expect(c, r, "two consecutive logins -> two sessions, no deviation");
+        boolean two = c.sessions == 2;
+        System.out.println((two ? "PASS " : "FAIL ") + "two consecutive logins split into two sessions");
+        if (!two) failures++;
+
+        r = conforming(); r.add(2, r.get(1));
+        expect(c, r, "reloaded authorization request (same values, before the response) -> retry, no deviation");
+
+        r = conforming(); second = conforming();
+        for (Map<String, Object> e : second) for (String f : new String[]{"state", "code"})
+            if (((Map<String, Object>) e.get("metadata")).containsKey(f)) set(e, f, f.equals("state") ? "S2" : "C2");
+        r.get(5).put("exchange", "a4"); r.get(6).put("inResponseTo", "a4"); second.get(5).put("exchange", "b4"); second.get(6).put("inResponseTo", "b4");
+        List<Map<String, Object>> mixed = new ArrayList<>();
+        for (int i = 0; i < r.size(); i++) { mixed.add(r.get(i)); mixed.add(second.get(i)); }
+        expect(c, mixed, "two interleaved logins, token responses linked to their requests -> no deviation");
+
         System.out.println(failures == 0 ? "ALL CHECKER TESTS PASSED" : failures + " CHECKER TEST(S) FAILED");
         System.exit(failures == 0 ? 0 : 1);
     }

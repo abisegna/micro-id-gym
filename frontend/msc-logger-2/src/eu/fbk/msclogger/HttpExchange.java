@@ -24,6 +24,9 @@ public final class HttpExchange {
     public final int status;            // 0 if no response
     public final List<String[]> responseHeaders;
     public final String responseBody;
+    // identifier shared by the request and the response events of this exchange, also when the capture back-end
+    // processes the request and the response in two calls; set by the back-end, otherwise generated
+    public String exchangeId = java.util.UUID.randomUUID().toString();
 
     public HttpExchange(String listener, long timestamp, byte[] rawRequest, byte[] rawResponse, String defaultHost) {
         this.listener = listener;

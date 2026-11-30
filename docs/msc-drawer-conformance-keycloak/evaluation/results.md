@@ -51,8 +51,8 @@
 
 | Case | Category | Ground truth | Correct verdict | Reported deviations (example) |
 |---|---|---|---|---|
-| two-logins | legitimate variant | no deviation | 0/10 | unexpected:duplicate:AuthRequest, unexpected:duplicate:AuthResponse, unexpected:duplicate:Callback, unexpected:duplicate:TokenRequest, unexpected:duplicate:TokenResponse |
-| reload-auth | legitimate variant | no deviation | 0/10 | unexpected:duplicate:AuthRequest |
+| two-logins | legitimate variant | no deviation | 10/10 | none |
+| reload-auth | legitimate variant | no deviation | 10/10 | none |
 | idtoken-nonce | deviation inside a token | nonce-mismatch | 0/10 | none |
 
 ## Traces not matching expectations
