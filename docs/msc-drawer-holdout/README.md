@@ -13,7 +13,9 @@ checked once with the checker and reference model frozen for the round (`<round>
   outside the Endpoint List, and which carries no state, code, token, error or client secret, is auxiliary. All
   evaluations on recorded traces gave the same results as before the change (mutations, baselines, live runs over
   HTTP and HTTPS, fidelity, concurrency, adversarial cases, Keycloak 7, Dex replay).
-- `round-2`: checker 672f470, new traces never seen before; h01 and h02 are not reused. None of these traces was used to develop or tune the logger, the labeling rules, the model
+- `round-2`: checker 672f470, new traces never seen before; h01 and h02 are not reused.
+
+None of the holdout traces was used to develop or tune the logger, the labeling rules, the model
 or the checker, and none comes from the scripted driver or the mutation operators.
 
 ## Rules
