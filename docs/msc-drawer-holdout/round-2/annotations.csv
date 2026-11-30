@@ -1,1 +1,31 @@
 id,client_settings,actions,expected_findings,annotated_at
+r2-02,,"agent, browser pane: home page, /login, correct credentials",none,2026-11-30T20:55:54Z
+r2-03,CLIENT_AUTH=post,"agent: /login, correct credentials, Client sends credentials in the body (client_secret_post); logout page visited at the end",field:T4.Authorization;malformed:T4,2026-11-30T20:56:18Z
+r2-04,,"agent: /login, wrong password, then correct password",none,2026-11-30T20:56:45Z
+r2-05,,"agent: complete login, then /login again in the same window with the Keycloak session open (no form)",none,2026-11-30T20:57:17Z
+r2-06,,"agent: on the Keycloak login page, state edited by hand in the authorization request URL (appended xyz), then login; Client checks state",constraint:C3;missing:T4;missing:T5;unexpected:Error,2026-11-30T20:57:46Z
+r2-07,CHECK_STATE=0,"agent: state edited by hand in the authorization request URL (appended xyz), then login; Client does not check state",constraint:C3;constraint:C7,2026-11-30T20:58:13Z
+r2-08,,"agent: redirect_uri edited by hand in the authorization request (http://localhost:5050/altro), Client with exact registration",constraint:C1;missing:T2;missing:T3;missing:T4;missing:T5;unexpected:Error,2026-11-30T20:58:38Z
+r2-09,CLIENT_ID=msc-rp-lax,"agent: redirect_uri edited by hand to http://localhost:5050/altro, lax client (wildcard registration); code and state delivered to /altro",constraint:C1;missing:T3;missing:T4;missing:T5;unexpected:anomalous,2026-11-30T20:59:07Z
+r2-10,,agent: response_type edited by hand from code to token; AS returns unauthorized_client in the fragment; callback without code and state,value:T1.response_type;missing:T2;field:T3.code;field:T3.state;malformed:T3;constraint:C3;missing:T4;missing:T5;unexpected:Error,2026-11-30T20:59:32Z
+r2-11,,"agent: scope removed by hand from the authorization request, then login; token response without id_token",field:T1.scope;field:T5.id_token,2026-11-30T21:00:03Z
+r2-12,,"agent: complete login, then the callback page reloaded (same code sent again)",unexpected:duplicate:Callback;unexpected:duplicate:TokenRequest;unexpected:Error,2026-11-30T21:00:40Z
+r2-13,,"agent: complete login, then the callback URL reopened with the state edited by hand (appended xyz); Client checks state",constraint:C3;unexpected:duplicate:Callback;unexpected:Error,2026-11-30T21:01:08Z
+r2-14,CHECK_STATE=0,"agent: complete login, then the callback URL reopened with the state edited by hand; Client does not check state, sends the redeemed code again",constraint:C3;constraint:C7;unexpected:duplicate:Callback;unexpected:duplicate:TokenRequest;unexpected:Error,2026-11-30T21:01:34Z
+r2-15,,"agent: complete login, then the callback URL reopened without code; Client sends a token request with an empty code",unexpected:duplicate:Callback;field:T3.code;malformed:T3;unexpected:duplicate:TokenRequest;unexpected:Error,2026-11-30T21:01:57Z
+r2-16,,agent: /login in two tabs; login completed in the second; Keycloak then completed the first by itself (login-actions restart); Client rejects the first callback (one login per browser cookie),missing:T4;missing:T5;unexpected:Error,2026-11-30T21:02:38Z
+r2-17,,"agent: /login, login abandoned on the Keycloak page (home page of the Client), /login again and completed",missing:T2;missing:T3;missing:T4;missing:T5,2026-11-30T21:03:09Z
+r2-18,,"agent: /login, correct credentials",none,2026-11-30T21:03:28Z
+r2-19,CHECK_STATE=0,"agent: /login, correct credentials; Client does not check state",none,2026-11-30T21:03:56Z
+r2-20,CLIENT_ID=msc-rp-lax,"agent: /login, correct credentials; lax client",none,2026-11-30T21:04:17Z
+r2-21,,"agent: nonce removed by hand from the authorization request, then login",field:T1.nonce,2026-11-30T21:04:45Z
+r2-22,,"agent: state removed by hand from the authorization request, then login; callback without state rejected by the Client",field:T1.state;field:T2.state;field:T3.state;constraint:C3;missing:T4;missing:T5;unexpected:Error,2026-11-30T21:05:09Z
+r2-23,CHECK_STATE=0,"agent: state removed by hand from the authorization request, then login; Client does not check state and redeems the code",field:T1.state;field:T2.state;field:T3.state;constraint:C3;constraint:C7,2026-11-30T21:05:34Z
+r2-24,,"agent: client_id edited by hand to msc-rp-lax in the authorization request; Client msc-rp redeems the code, invalid_grant",missing:T5;unexpected:Error,2026-11-30T21:06:00Z
+r2-25,,"agent: complete login, then the callback URL reopened with the code replaced by hand (forged-code-123); Client sends it, invalid_grant",constraint:C4;unexpected:duplicate:Callback;unexpected:duplicate:TokenRequest;unexpected:Error,2026-11-30T21:06:27Z
+r2-26,CLIENT_ID=msc-rp-lax,"agent: lax client, redirect_uri edited by hand to http://attacker.localhost:6060/cb; AS redirects code and state there (nothing listening, not captured)",constraint:C1;missing:T3;missing:T4;missing:T5,2026-11-30T21:07:01Z
+r2-27,,"agent: complete login, logout from Keycloak (logout pages), second complete login",none,2026-11-30T21:07:29Z
+r2-28,,"agent: home page, /login, two wrong passwords, then the correct one",none,2026-11-30T21:07:55Z
+r2-29,,"agent: complete login, then the callback sent twice more with the redeemed code (a reload of the tab after a blocked pop-up, then the URL opened in a new tab after the home page)",unexpected:duplicate:Callback;unexpected:duplicate:TokenRequest;unexpected:Error,2026-11-30T21:08:30Z
+r2-30,,agent: /login with the Keycloak session still open (no form),none,2026-11-30T21:08:59Z
+r2-01,,"user, Chrome via ../capture.sh; annotated by the agent from the trace: four complete logins; after the first, a callback without parameters; after the third, a callback with a shortened state and the redeemed code of the second, then the second callback replayed; all three rejected by the Client",unexpected:duplicate:Callback;field:T3.code;field:T3.state;malformed:T3;constraint:C3;unexpected:Error,2026-11-30T21:08:59Z
