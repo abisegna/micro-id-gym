@@ -25,7 +25,7 @@ checked once with the checker and reference model frozen for the round (`<round>
   evaluations on recorded traces gave the same results as before. Rechecked with this version, the round-2 traces
   (already seen, not a validation) agree on the violated constraints in 24 of 30; the six differences are the
   conventions below, which the round-2 annotations did not follow.
-- `round-3`: checker b3902f2, 30 new traces recorded by the agent in the browser pane (11 conforming, 19 with a
+- `round-3`: checker b3902f2, 30 new traces recorded by the agent in the browser pane (10 conforming, 20 with a
   manual deviation), annotated with the conventions below before the check. Alert/no-alert agreement 29 of 30; same
   violated constraints 30 of 30; all findings equal 29 of 30 (93 findings expected and reported, 1 reported and not
   expected, 0 missed). The disagreement is a false alarm: a reload of the login page of Keycloak repeats the
