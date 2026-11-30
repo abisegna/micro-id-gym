@@ -8,12 +8,12 @@ submit credentials
   200 /cb
 outcome: 200 Login completed (token_type=Bearer, id_token=yes).
  1. User-Agent -> Client     LoginInit     GET /login                                                 {}
- 2.     Client -> User-Agent AuthRedirect  302 -> https://localhost:8443/realms/msc-study/protocol/op {'redirect_uri': 'https://localhost:5050/c', 'state': 'neN-AGQrQPigZuuYShEMuQ'}
- 3. User-Agent -> AS         AuthRequest   GET /realms/msc-study/protocol/openid-connect/auth         {'redirect_uri': 'https://localhost:5050/c', 'state': 'neN-AGQrQPigZuuYShEMuQ'}
+ 2.     Client -> User-Agent AuthRedirect  302 -> https://localhost:8443/realms/msc-study/protocol/op {'redirect_uri': 'https://localhost:5050/c', 'state': 'Fuq2ztNfzbzxqrKZFOQPBg'}
+ 3. User-Agent -> AS         AuthRequest   GET /realms/msc-study/protocol/openid-connect/auth         {'redirect_uri': 'https://localhost:5050/c', 'state': 'Fuq2ztNfzbzxqrKZFOQPBg'}
  4.         AS -> User-Agent Response      200                                                        {}
  5. User-Agent -> AS         Request       POST /realms/msc-study/login-actions/authenticate          {}
- 6.         AS -> User-Agent AuthResponse  302 -> https://localhost:5050/cb                           {'state': 'neN-AGQrQPigZuuYShEMuQ', 'code': 'redacted:e4565ba5ce04'}
- 7. User-Agent -> Client     Callback      GET /cb                                                    {'code': 'redacted:e4565ba5ce04'}
- 8.     Client -> AS         TokenRequest  POST /realms/msc-study/protocol/openid-connect/token       {'code': 'redacted:e4565ba5ce04', 'redirect_uri': 'https://localhost:5050/c'}
+ 6.         AS -> User-Agent AuthResponse  302 -> https://localhost:5050/cb                           {'state': 'Fuq2ztNfzbzxqrKZFOQPBg', 'code': 'redacted:cba130e1f385e56'}
+ 7. User-Agent -> Client     Callback      GET /cb                                                    {'code': 'redacted:cba130e1f385e56'}
+ 8.     Client -> AS         TokenRequest  POST /realms/msc-study/protocol/openid-connect/token       {'code': 'redacted:cba130e1f385e56', 'redirect_uri': 'https://localhost:5050/c'}
  9.         AS -> Client     TokenResponse 200                                                        {}
 10.     Client -> User-Agent Response      200                                                        {}

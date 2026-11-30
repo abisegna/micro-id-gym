@@ -31,7 +31,7 @@ public final class PipelineTest {
         // Login form submission, answered with a redirect carrying the code
         ev = p.process(new HttpExchange("8081", 2, b("POST /authenticate?session_code=x HTTP/1.1\nHost: localhost:8080\nContent-Type: application/x-www-form-urlencoded\nContent-Length: 10\n\nusername=a"),
                 b("HTTP/1.1 302 Found\nLocation: http://localhost:5050/cb?state=S1&session_state=z&iss=http%3A%2F%2Flocalhost%3A8080&code=C1\nContent-Length: 0\n\n"), "localhost:8080"));
-        check(ev.get(1).label.equals("AuthResponse") && Pipeline.tag("C1").equals(ev.get(1).metadata.get("code")[0]), "AuthResponse carries the code in the Location header, redacted");
+        check(ev.get(1).label.equals("AuthResponse") && p.tag("C1").equals(ev.get(1).metadata.get("code")[0]), "AuthResponse carries the code in the Location header, redacted");
         check(!ev.get(1).body.contains("code=C1") && ev.get(1).headers.stream().noneMatch(h -> h[1].contains("code=C1&")), "the code does not reach the outputs");
         check(ev.get(1).inResponseTo != null && ev.get(1).inResponseTo.equals(ev.get(0).exchange), "response linked to its request");
         check("location query".equals(ev.get(1).metadata.get("code")[1]), "code location is the redirect query string");
@@ -39,7 +39,7 @@ public final class PipelineTest {
         // Secrets in a form body are redacted before any output
         ev = p.process(new HttpExchange("8081", 21, b("POST /authenticate HTTP/1.1\nHost: localhost:8080\nContent-Type: application/x-www-form-urlencoded\nContent-Length: 23\n\nusername=a&password=pw"),
                 b("HTTP/1.1 200 OK\n\n"), "localhost:8080"));
-        check(!ev.get(0).body.contains("password=pw") && ev.get(0).body.contains("password=" + Pipeline.tag("pw")), "password in a form body redacted");
+        check(!ev.get(0).body.contains("password=pw") && ev.get(0).body.contains("password=" + p.tag("pw")), "password in a form body redacted");
 
         // Back-channel token request from the Client (listener 8082)
         ev = p.process(new HttpExchange("8082", 3, b("POST /token HTTP/1.1\nHost: localhost:8080\nAuthorization: Basic c2VjcmV0\nContent-Type: application/x-www-form-urlencoded\nContent-Length: 42\n\ngrant_type=authorization_code&code=C1&x=1"),

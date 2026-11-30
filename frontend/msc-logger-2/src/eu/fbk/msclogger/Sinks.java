@@ -33,12 +33,14 @@ public final class Sinks {
             all.addAll(e.headers);
             for (String[] h : all) {
                 if (h[0].equalsIgnoreCase("Authorization") || h[0].equalsIgnoreCase("Cookie") || h[0].equalsIgnoreCase("Set-Cookie")) continue;
+                if (!cfg.exportAll && !h[0].startsWith("(MSC Logger)") && cfg.metadata.stream().noneMatch(m -> m.equalsIgnoreCase(h[0]))) continue;
                 Map<String, Object> m = new LinkedHashMap<>();
                 m.put("name", h[0]); m.put("value", h[1]);
                 headers.add(m);
             }
             List<Object> params = new ArrayList<>();
             for (String[] p : e.payload) {
+                if (!cfg.exportAll && !cfg.metadata.contains(p[1])) continue;   // allowlist: configured parameters only
                 Map<String, Object> m = new LinkedHashMap<>();
                 m.put("type", enc(p[0])); m.put("name", enc(p[1])); m.put("value", enc(p[2]));
                 params.add(m);
@@ -46,7 +48,7 @@ public final class Sinks {
             // short label for the arrow (the web app appends the parameter names); HTTP details stay in the message page
             String label = counter[0] + ". " + e.label + (e.anomalous ? " [anomalous: " + String.join("; ", e.anomalies) + "]" : "");            String form = "sessionId=" + enc(cfg.sessionId) + "&from=" + enc(e.src) + "&to=" + enc(e.dst)
                     + "&label=" + enc(label) + "&headers=" + enc(Json.write(headers)) + "&params=" + enc(Json.write(params))
-                    + "&body=" + enc(e.body.length() > 4000 ? e.body.substring(0, 4000) + "..." : e.body);
+                    + "&body=" + enc(!cfg.exportAll ? "" : e.body.length() > 4000 ? e.body.substring(0, 4000) + "..." : e.body);
             try {
                 HttpURLConnection c = (HttpURLConnection) new URL(cfg.webapp + "/api/message").openConnection(java.net.Proxy.NO_PROXY);
                 c.setRequestMethod("POST");

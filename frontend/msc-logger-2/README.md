@@ -13,7 +13,7 @@ differed from the paper in four ways:
 | Messages that fail filtering | Discarded | Retained (`keepAnomalous`, default true) and marked anomalous, with the reasons: a message to a known endpoint keeps its label and is reported by the checker as malformed; a message to an endpoint not in the list is `Unclassified` |
 | Semantic labels | `METHOD host/path` or status code | Request, Response, Notification, Error, refined per protocol (e.g. AuthRequest, TokenRequest) |
 | Sender of a request | Always `User Agent` | Actor bound to the proxy listener that received it (e.g. browser vs. Client back-channel) |
-| Metadata | All parameters, no location | Configured protocol parameters, with their location (query, body, JSON, redirect, header); the `Authorization` header is masked, and the values of the parameters listed in `redact` (by default codes, tokens, client secrets and assertions, passwords, and PKCE verifiers) are replaced, before any output, by a tag derived from their SHA-256 digest, so that equal values still compare equal; other values, such as `state`, and secrets under other names are kept: treat the outputs as sensitive |
+| Metadata | All parameters, no location | Configured protocol parameters, with their location (query, body, JSON, redirect, header); the `Authorization` header is masked, and the values of the parameters listed in `redact` (by default codes, tokens, client secrets and assertions, passwords, and PKCE verifiers) are replaced, before any output, by an HMAC-SHA256 tag under a random key kept in memory for one capture only, so that equal values in a capture still compare equal while tags cannot be recomputed from guessed values or linked across captures; by default the web app receives only the configured metadata parameters and headers, without the body (`exportAll` lifts this allowlist); other values, such as `state`, and secrets under other names are kept: treat the outputs as sensitive |
 | Event log | None | Optional JSONL projection of the enriched events for the checker (no raw headers or body); each response carries the identifier of its request (`inResponseTo`) |
 
 ## Automated conformance check (Phase 4)
@@ -38,7 +38,7 @@ The checker verifies four things:
 - **Absence of unauthorized transitions:** events that are unknown, duplicated, sent between the wrong actors, anomalous, or errors are reported.
 - **Fields and constraints:** required fields, expected values and locations, and the constraints above hold.
 
-Before matching, the capture is split into login sessions: an authorization request with a `state` not seen before opens a session; an event joins the session of its `state`, otherwise of its authorization code, otherwise (for a response) of its request, otherwise of the latest event. Consecutive or concurrent logins are therefore checked separately. Within a session, matching is linear: each event is matched to the first unmatched transition with the same label, and a repetition of the first transition with the same values before the second (a reloaded authorization request) is accepted as a retry. Other branches and loops, and the content of opaque tokens such as the claims of the ID Token, are not handled.
+Before matching, the capture is split into login sessions: an authorization request with a `state` not seen before opens a session; an event joins the session of its `state`, otherwise the session whose authorization response issued its code, otherwise (for a response) the session of its request, otherwise the session of the latest event. Only the authorization request binds a `state` and only the authorization response binds a code, so a forged `state` or an injected code stays in the session it attacks, and a reused `state` or code is reported as a repetition; an event without correlators may join the wrong session. Consecutive or concurrent logins are therefore checked separately. Within a session, matching is linear: each event is matched to the first unmatched transition with the same label, and a repetition of the first transition with the same values before the second (a reloaded authorization request) is accepted as a retry. Other branches and loops, and the content of opaque tokens such as the claims of the ID Token, are not handled.
 
 ## Build and test
 
@@ -58,7 +58,8 @@ This needs JDK 11 or later. The legacy Burp Extender API interfaces are taken fr
 - **`metadata`:** the protocol parameters to extract.
 - **`webapp` and `sessionId`:** where to send the events. The session is the one entered in the web app.
 - **`eventLog`:** optional JSONL projection of the enriched events for the checker: identifier, actors, labels, HTTP summary, timestamp, direction, relevance failures, and configured metadata, after redaction (see `redact`).
-- **`redact`:** the parameters whose values are replaced by a digest tag before any output; `[]` turns redaction off.
+- **`redact`:** the parameters whose values are replaced by a keyed tag before any output; `[]` turns redaction off.
+- **`exportAll`:** `false` by default: the web app receives only the parameters and headers listed in `metadata`, without the body; `true` also sends the other parameters, the headers except `Authorization` and cookies, and up to 4,000 characters of the body.
 
 ## Run
 

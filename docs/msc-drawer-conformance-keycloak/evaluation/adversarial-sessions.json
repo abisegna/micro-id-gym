@@ -1,0 +1,74 @@
+[
+ {
+  "case": "three concurrent conforming logins",
+  "ideal": "three sessions, no deviation",
+  "sessions": [
+   3
+  ],
+  "findings": [
+   "none"
+  ],
+  "ok": 5,
+  "misattributed": 0
+ },
+ {
+  "case": "second login reuses the state of the first",
+  "ideal": "the reuse reported: both logins in one session, repeated transitions",
+  "sessions": [
+   1
+  ],
+  "findings": [
+   "unexpected:duplicate:AuthRequest, unexpected:duplicate:AuthResponse, unexpected:duplicate:Callback, unexpected:duplicate:TokenRequest, unexpected:duplicate:TokenResponse"
+  ],
+  "ok": 5,
+  "misattributed": 0
+ },
+ {
+  "case": "token request replayed with a redeemed code",
+  "ideal": "the replay reported as a repeated token request",
+  "sessions": [
+   1
+  ],
+  "findings": [
+   "unexpected:duplicate:TokenRequest"
+  ],
+  "ok": 5,
+  "misattributed": 0
+ },
+ {
+  "case": "callback without state and code, two concurrent logins",
+  "ideal": "the defect reported (missing fields); the session of the callback cannot be established",
+  "sessions": [
+   2
+  ],
+  "findings": [
+   "constraint:C3, constraint:C4, constraint:C7, field:T3.code, field:T3.state"
+  ],
+  "ok": 5,
+  "misattributed": 0
+ },
+ {
+  "case": "callback with the code of another concurrent login",
+  "ideal": "the injected code reported in the session of the callback (C4)",
+  "sessions": [
+   2
+  ],
+  "findings": [
+   "constraint:C4, constraint:C5"
+  ],
+  "ok": 5,
+  "misattributed": 0
+ },
+ {
+  "case": "two concurrent logins with the same state",
+  "ideal": "the collision reported: both logins in one session, repeated transitions",
+  "sessions": [
+   1
+  ],
+  "findings": [
+   "unexpected:duplicate:AuthRequest, unexpected:duplicate:AuthResponse, unexpected:duplicate:Callback, unexpected:duplicate:TokenRequest, unexpected:duplicate:TokenResponse"
+  ],
+  "ok": 5,
+  "misattributed": 0
+ }
+]
