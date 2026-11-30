@@ -47,13 +47,27 @@ final class Sessions {
         List<List<Map<String, Object>>> sessions = res.sessions;
         final int UNBOUND = -2;
         Map<String, Integer> byState = new HashMap<>(), byCode = new HashMap<>(), byId = new HashMap<>();
+        // states issued by the Client: carried by an event outside the model (its redirection to the authorization
+        // endpoint) before an authorization request with the same state. If the capture contains such a redirection,
+        // an authorization request whose state the Client never issued (e.g., edited in the browser) does not open a
+        // new session: it stays in the session in progress, where the checker compares it with the Client's request.
+        java.util.Set<String> issued = new java.util.HashSet<>(), t1States = new java.util.HashSet<>(), outside = new java.util.HashSet<>();
+        for (Map<String, Object> e : events) {
+            String st = value(e, "state"), lb = String.valueOf(e.get("label"));
+            if (st == null) continue;
+            if (lb.equals(first)) { if (outside.contains(st)) t1States.add(st); }
+            else if (!modelLabels.contains(lb)) outside.add(st);
+        }
+        boolean clientRedirectCaptured = !t1States.isEmpty();
         int current = -1;
         for (int i = 0; i < events.size(); i++) {
             Map<String, Object> e = events.get(i);
             Map<String, Object> md = e.get("metadata") instanceof Map ? (Map<String, Object>) e.get("metadata") : new HashMap<>();
             String state = value(md, "state"), code = value(md, "code"), label = String.valueOf(e.get("label"));
             Object irt = e.get("inResponseTo");
-            boolean opener = state != null && !byState.containsKey(state) && label.equals(first);
+            if (state != null && !modelLabels.contains(label)) issued.add(state);
+            boolean opener = state != null && !byState.containsKey(state) && label.equals(first)
+                    && (!clientRedirectCaptured || issued.contains(state) || current < 0);
             int s;
             if (state != null && byState.containsKey(state)) s = byState.get(state);
             else if (code != null && byCode.containsKey(code)) s = byCode.get(code);

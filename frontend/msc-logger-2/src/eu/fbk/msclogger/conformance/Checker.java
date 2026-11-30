@@ -118,6 +118,7 @@ public final class Checker {
         int n = transitions.size();
         Map<String, Object>[] matched = new Map[n];
         List<Integer> observedOrder = new ArrayList<>();
+        List<int[]> repeats = new ArrayList<>();   // {transition index, event index} of each repeated occurrence
 
         // ---- matching and (iii) unauthorized transitions -------------------------------------------------
         for (int i = 0; i < events.size(); i++) {
@@ -157,6 +158,7 @@ public final class Checker {
                 // a repetition of the first transition with the same values before the second: a retry, not a deviation
             } else if (knownLabel) {
                 v.add(new Violation("unexpected:duplicate:" + label, "unauthorized", where + " repeats a transition already matched"));
+                for (int k = 0; k < n; k++) if (transitions.get(k).get("label").equals(label)) { repeats.add(new int[]{k, i}); break; }
             } else if (!auxiliary.contains(label)) {
                 v.add(new Violation("unexpected:" + label, "unauthorized", where + " is not in the reference model"));
             }
@@ -252,7 +254,96 @@ public final class Checker {
             else { status = "pass"; detail = violatedConstraints.contains(dep) ? "no " + tr + " observed" : dep + " holds"; }
             record(session, id, status, detail);
         }
+        checkRepeats(events, matched, repeats, v, session);
         return v;
+    }
+
+    /**
+     * Repeated occurrences of a transition (reported as duplicates) are checked as the first one: required fields,
+     * values and locations, and the constraints in which the transition is on the left. The right operand is the
+     * authorization request issued by the Client (the first occurrence) when it refers to the first transition of
+     * the model, and otherwise the latest occurrence of its transition before the repeated one. A constraint of type
+     * absentIfViolated fails if its transition occurs after an occurrence that violates the constraint it depends on.
+     */
+    @SuppressWarnings("unchecked")
+    private void checkRepeats(List<Map<String, Object>> events, Map<String, Object>[] matched, List<int[]> repeats,
+                              List<Violation> v, int session) {
+        List<Integer> violating = new ArrayList<>();   // event indexes of repeated occurrences that violate a constraint
+        List<String> violatingIds = new ArrayList<>();
+        for (int[] r : repeats) {
+            int k = r[0], i = r[1];
+            Map<String, Object> e = events.get(i), tr = transitions.get(k);
+            String id = (String) tr.get("id"), where = "repeated " + id + " (event " + (i + 1) + ")";
+            Map<String, Object> md = (Map<String, Object>) e.getOrDefault("metadata", new LinkedHashMap<>());
+            if (Boolean.TRUE.equals(e.get("anomalous")))
+                v.add(new Violation("malformed:" + id, "fields", where + " failed relevance filtering: " + e.get("anomalies")));
+            for (Object f : (List<Object>) tr.getOrDefault("required", new ArrayList<>()))
+                if (!md.containsKey(String.valueOf(f)))
+                    v.add(new Violation("field:" + id + "." + f, "fields", where + " lacks the required field " + f));
+            List<Object> ci = (List<Object>) model.getOrDefault("caseInsensitive", new ArrayList<>());
+            for (Map.Entry<String, Object> ev : ((Map<String, Object>) tr.getOrDefault("values", new LinkedHashMap<>())).entrySet()) {
+                Object got = md.containsKey(ev.getKey()) ? ((Map<String, Object>) md.get(ev.getKey())).get("value") : null;
+                boolean same = got == null || (ci.contains(ev.getKey())
+                        ? String.valueOf(got).equalsIgnoreCase(String.valueOf(ev.getValue()))
+                        : String.valueOf(got).equals(String.valueOf(ev.getValue())));
+                if (!same)
+                    v.add(new Violation("value:" + id + "." + ev.getKey(), "fields", where + ": " + ev.getKey() + " is '" + got
+                            + "', expected '" + ev.getValue() + "'"));
+            }
+            for (Map<String, Object> c : constraints) {
+                String cid = (String) c.get("id"), type = (String) c.get("type"), fa = (String) c.get("field");
+                if (fa == null || !fa.startsWith(id + ".")) continue;
+                String a = value(e, fa.substring(fa.indexOf('.') + 1)), detail = null;
+                if (type.equals("equal")) {
+                    String fb = (String) c.get("other");
+                    int rt = index(fb.substring(0, fb.indexOf('.')));
+                    Map<String, Object> ref = rt == 0 ? matched[0] : latestBefore(events, rt, i, matched);
+                    String b = ref == null ? null : value(ref, fb.substring(fb.indexOf('.') + 1));
+                    if (b != null && (a == null || !a.equals(b)))
+                        detail = "expected " + fa + " = " + fb + "; observed in " + where + " " + fa + " = "
+                                + (a == null ? "missing" : "'" + a + "'") + ", " + fb + " = '" + b + "'";
+                } else if (type.equals("oneOf") && a != null) {
+                    List<Object> vals = (List<Object>) c.get("values");
+                    if (vals.stream().noneMatch(x -> String.valueOf(x).equals(a)))
+                        detail = "expected " + fa + " in " + vals + "; observed in " + where + " '" + a + "'";
+                }
+                if (detail != null) {
+                    v.add(new Violation("constraint:" + cid, "constraints", cid + " violated: " + detail));
+                    record(session, cid, "fail", detail);
+                    violating.add(i); violatingIds.add(cid);
+                }
+            }
+        }
+        for (Map<String, Object> c : constraints) {
+            if (!"absentIfViolated".equals(c.get("type"))) continue;
+            String cid = (String) c.get("id"), label = String.valueOf(transitions.get(index((String) c.get("transition"))).get("label"));
+            for (int j = 0; j < violating.size(); j++) {
+                if (!violatingIds.get(j).equals(c.get("violated"))) continue;
+                for (int x = violating.get(j) + 1; x < events.size(); x++)
+                    if (label.equals(String.valueOf(events.get(x).get("label")))) {
+                        String detail = "expected no " + c.get("transition") + " after an occurrence that violates " + c.get("violated")
+                                + "; observed " + c.get("transition") + " (event " + (x + 1) + ")";
+                        v.add(new Violation("constraint:" + cid, "constraints", cid + " violated: " + detail));
+                        record(session, cid, "fail", detail);
+                        x = events.size();
+                    }
+            }
+        }
+    }
+
+    private Map<String, Object> latestBefore(List<Map<String, Object>> events, int t, int before, Map<String, Object>[] matched) {
+        Object label = transitions.get(t).get("label");
+        for (int x = before - 1; x >= 0; x--) if (label.equals(events.get(x).get("label"))) return events.get(x);
+        return matched[t];
+    }
+
+    @SuppressWarnings("unchecked")
+    private static String value(Map<String, Object> e, String f) {
+        Map<String, Object> md = (Map<String, Object>) e.getOrDefault("metadata", new LinkedHashMap<>());
+        Object x = md.get(f);
+        if (!(x instanceof Map)) return null;
+        Object val = ((Map<String, Object>) x).get("value");
+        return val == null ? null : String.valueOf(val);
     }
 
     private void record(int session, String id, String status, String detail) {
