@@ -175,6 +175,36 @@ public final class CheckerTest {
         r.add(5, get);
         expect(c, r, "protocol endpoint with a wrong method -> still reported", "unexpected:anomalous");
 
+        // authorization request edited in the browser: state the Client never issued (its redirection is captured)
+        r = conforming();
+        r.add(0, ev("AuthRedirect", "Client", "User-Agent", "state", "S", "location query"));
+        Map<String, Object> edited = ev("AuthRequest", "User-Agent", "AS", "response_type", "code", "query", "client_id", "msc-rp", "query",
+                "redirect_uri", "http://localhost:5050/cb", "query", "scope", "openid", "query", "state", "S2", "query", "nonce", "N", "query");
+        r.add(3, edited);
+        for (Map<String, Object> e : r) {
+            String l = String.valueOf(e.get("label"));
+            if ((l.equals("AuthResponse") || l.equals("Callback")) && e != edited) set(e, "state", "S2");
+        }
+        expect(c, r, "state edited in the authorization request, Client continues -> one session, C2, C3, C7",
+                "constraint:C2", "constraint:C3", "constraint:C7", "unexpected:duplicate:AuthRequest");
+        r = conforming();
+        r.add(0, ev("AuthRedirect", "Client", "User-Agent", "state", "S", "location query"));
+        edited = ev("AuthRequest", "User-Agent", "AS", "response_type", "code", "query", "client_id", "msc-rp", "query",
+                "redirect_uri", "http://localhost:5050/other", "query", "scope", "openid", "query", "state", "S", "query");
+        r.add(3, edited);
+        expect(c, r, "redirect_uri and nonce changed in a repeated authorization request -> C1 and field on the repetition",
+                "constraint:C1", "field:T1.nonce", "unexpected:duplicate:AuthRequest");
+        r = conforming();
+        Map<String, Object> cb2 = ev("Callback", "User-Agent", "Client", "code", "C", "query", "state", "X", "query");
+        r.add(cb2);
+        r.add(ev("TokenRequest", "Client", "AS", "grant_type", "authorization_code", "body", "code", "C", "body",
+                "redirect_uri", "http://localhost:5050/cb", "body", "Authorization", "Basic ...", "header"));
+        expect(c, r, "callback repeated with another state, Client sends a token request after it -> C3 and C7",
+                "constraint:C3", "constraint:C7", "unexpected:duplicate:Callback", "unexpected:duplicate:TokenRequest");
+        r = conforming();
+        r.add(ev("Callback", "User-Agent", "Client", "code", "C", "query", "state", "S", "query"));
+        expect(c, r, "callback repeated with the same values -> duplicate only", "unexpected:duplicate:Callback");
+
         System.out.println(failures == 0 ? "ALL CHECKER TESTS PASSED" : failures + " CHECKER TEST(S) FAILED");
         System.exit(failures == 0 ? 0 : 1);
     }
