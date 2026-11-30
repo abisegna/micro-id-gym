@@ -3,7 +3,7 @@
 # that sends all traffic (localhost included) through the proxy, and waits. Do the login by hand, including any
 # tampering, then press Enter here. The checker is NOT run: only the number of logged events is printed.
 #
-# Usage: ./capture.sh <trace-id> ["<Client settings>"]
+# Usage: ./capture.sh <trace-id> ["<Client settings>"]   (round: HOLDOUT_ROUND, default round-2)
 #   Client settings (optional), as in run_scenario.sh: CHECK_STATE=0, CLIENT_ID=msc-rp-lax, CLIENT_AUTH=post,
 #   REDIRECT_URI=http://attacker.localhost:6060/cb
 # Needs Keycloak 26 running (docker compose up -d in ../msc-drawer-conformance-keycloak).
@@ -12,8 +12,9 @@ cd "$(dirname "$0")"
 ID=$1; RPENV=${2:-}
 KC=../msc-drawer-conformance-keycloak
 JAVA="${JAVA_HOME:-$(/usr/libexec/java_home)}/bin/java"
-JAR=checker/msc-logger-2-a62743d.jar
-OUT=traces/$ID
+ROUND=${HOLDOUT_ROUND:-round-2}
+JAR=$(ls $ROUND/checker/*.jar | head -1)
+OUT=$ROUND/traces/$ID
 if [ -e "$OUT/events.jsonl" ]; then echo "trace $ID already exists"; exit 1; fi
 mkdir -p "$OUT"
 sed -e "s#\"sessionId\": \"keycloak-study\"#\"sessionId\": \"holdout-$ID\"#" \
@@ -36,4 +37,4 @@ read -r -p "Press Enter when the trace is complete... " _
 pkill -f "user-data-dir=$PROFILE"; pkill -f 'eu.fbk.msclogger.StandaloneProxy'; pkill -f 'rp/rp.py'
 rm -rf "$PROFILE"
 echo "$(grep -c . "$OUT/events.jsonl" 2>/dev/null || echo 0) events saved in $OUT/events.jsonl"
-echo "Now write what you did and the findings you expect in annotations.csv (before running evaluate.py)."
+echo "Now write what you did and the findings you expect with ./annotate.sh (before running evaluate.py)."

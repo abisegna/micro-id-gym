@@ -1,14 +1,25 @@
 # Holdout: manual traces annotated before the check
 
 Traces recorded by hand in a browser, on the Keycloak 26 deployment of `../msc-drawer-conformance-keycloak`, and
-checked once with the checker and reference model frozen at commit a62743d (`checker/`, hashes in
-`checker/SHA256SUMS`). None of these traces was used to develop or tune the logger, the labeling rules, the model
+checked once with the checker and reference model frozen for the round (`<round>/checker/`, hashes in
+`<round>/checker/SHA256SUMS`).
+
+## Rounds
+- `round-1`: checker a62743d; two conforming manual logins (h01, h02), annotated `none`. The checker reported
+  `unexpected:anomalous` on both: the visit to the home page of the Client, an endpoint outside the Endpoint List,
+  was treated as an unauthorized transition (alert/no-alert agreement 0 of 2; same violated constraints 2 of 2).
+  Results kept as they are in `round-1/results.md`.
+- After round 1, the checker was changed (commit 672f470): an unlabeled event whose only anomaly is an endpoint
+  outside the Endpoint List, and which carries no state, code, token, error or client secret, is auxiliary. All
+  evaluations on recorded traces gave the same results as before the change (mutations, baselines, live runs over
+  HTTP and HTTPS, fidelity, concurrency, adversarial cases, Keycloak 7, Dex replay).
+- `round-2`: checker 672f470, new traces never seen before; h01 and h02 are not reused. None of these traces was used to develop or tune the logger, the labeling rules, the model
 or the checker, and none comes from the scripted driver or the mutation operators.
 
 ## Rules
 1. The checker and the model are frozen: `evaluate.py` refuses to run if their hashes change. No change to the
    logger, the configuration, the model or the checker is made between the first capture and the evaluation.
-2. Each trace is annotated in `annotations.csv` right after its capture, from what was done in the browser and from
+2. Each trace is annotated in `<round>/annotations.csv` right after its capture, from what was done in the browser and from
    the definitions of the model (Table 8 of the paper), without running the checker or opening the trace in the web app.
 3. `evaluate.py` runs once, after all traces are annotated. It records the SHA-256 of `annotations.csv`. An
    annotation is not changed after the evaluation; disagreements are analyzed and reported as they are.
@@ -17,10 +28,11 @@ or the checker, and none comes from the scripted driver or the mutation operator
 ## Recording a trace
 ```
 cd ../msc-drawer-conformance-keycloak && docker compose up -d && cd -
-./capture.sh h01                          # Client with default settings
-./capture.sh h02 "CHECK_STATE=0"          # Client that does not check the state
+./capture.sh r2-01                        # Client with default settings
+./capture.sh r2-02 "CHECK_STATE=0"        # Client that does not check the state
+./annotate.sh                             # annotate the new traces right away
 ```
-A clean Chrome profile opens with all traffic sent through the logger. Start the login at
+Traces go to `round-2/traces/` (set `HOLDOUT_ROUND` for another round). A clean Chrome profile opens with all traffic sent through the logger. Start the login at
 `http://localhost:5050/login`, use the test user in `../msc-drawer-conformance-keycloak/.env`, do the actions of the
 trace, then press Enter in the terminal.
 
@@ -56,6 +68,6 @@ Choose and vary them freely; they are suggestions, not a script.
 
 ## Evaluation
 ```
-python3 evaluate.py
+python3 evaluate.py round-2
 ```
-Writes `results.md`, `results.json` and `checker-report.json`.
+Writes `round-2/results.md`, `round-2/results.json` and `round-2/checker-report.json`.
