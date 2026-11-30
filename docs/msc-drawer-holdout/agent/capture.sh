@@ -39,6 +39,6 @@ stop)
   pkill -f 'rp/rp.py'; nohup env PORT=5051 python3 -I "$KC/rp/rp.py" > /dev/null 2>&1 &
   echo "$(grep -c . $HOLD/$ROUND/traces/$ID/events.jsonl 2>/dev/null || echo 0) events in $ID" ;;
 teardown)
-  rm -f capturing; pkill -f 'python3 -I shim.py'; pkill -f 'eu.fbk.msclogger.StandaloneProxy'; pkill -f 'rp/rp.py'
+  rm -f capturing; kill $(lsof -tiTCP:5050 -sTCP:LISTEN) $(lsof -tiTCP:8080 -sTCP:LISTEN -c Python) 2>/dev/null; pkill -f 'eu.fbk.msclogger.StandaloneProxy'; pkill -f 'rp/rp.py'
   (cd $KC && docker compose up -d) ;;
 esac
