@@ -159,6 +159,22 @@ public final class CheckerTest {
         System.out.println((unb ? "PASS " : "FAIL ") + "unbound callback has no session in the assignment");
         if (!unb) failures++;
 
+        r = conforming();
+        Map<String, Object> home = ev("Unclassified", "User-Agent", "Client");
+        home.put("anomalous", true); home.put("anomalies", List.of("endpoint not in the Endpoint List: localhost:5050/"));
+        r.add(0, home);
+        expect(c, r, "page of the Client outside the protocol, no correlator -> no deviation");
+        r = conforming();
+        Map<String, Object> leak = ev("Unclassified", "User-Agent", "Client", "code", "C", "query");
+        leak.put("anomalous", true); leak.put("anomalies", List.of("endpoint not in the Endpoint List: localhost:5050/other"));
+        r.add(5, leak);
+        expect(c, r, "endpoint outside the list carrying a code -> still reported", "unexpected:anomalous");
+        r = conforming();
+        Map<String, Object> get = ev("Unclassified", "Client", "AS");
+        get.put("anomalous", true); get.put("anomalies", List.of("unexpected method GET (expected [POST])"));
+        r.add(5, get);
+        expect(c, r, "protocol endpoint with a wrong method -> still reported", "unexpected:anomalous");
+
         System.out.println(failures == 0 ? "ALL CHECKER TESTS PASSED" : failures + " CHECKER TEST(S) FAILED");
         System.exit(failures == 0 ? 0 : 1);
     }

@@ -127,6 +127,7 @@ public final class Checker {
             boolean anomalous = Boolean.TRUE.equals(e.get("anomalous"));
             boolean modelLabel = false;
             for (Map<String, Object> tr : transitions) if (tr.get("label").equals(label)) modelLabel = true;
+            if (anomalous && !modelLabel && !auxiliary.contains(label) && outsideProtocol(e)) continue;
             if (anomalous && !modelLabel && !auxiliary.contains(label)) {
                 // unknown endpoint, or a message that could not be labeled: an unauthorized transition
                 v.add(new Violation("unexpected:anomalous", "unauthorized", where + " failed relevance filtering: " + e.get("anomalies")));
@@ -264,6 +265,26 @@ public final class Checker {
     private boolean observed(Map<String, Object>[] matched, String ref) {
         int t = index(ref.substring(0, ref.indexOf('.')));
         return t >= 0 && matched[t] != null;
+    }
+
+    /** Protocol correlators and secrets: an event carrying one of them is never ignored as outside the protocol. */
+    private static final List<String> PROTOCOL_FIELDS = List.of("state", "code", "access_token", "id_token",
+            "refresh_token", "error", "client_secret", "client_assertion", "code_verifier");
+
+    /**
+     * An unlabeled event whose only anomaly is an endpoint outside the Endpoint List, and which carries no protocol
+     * correlator or secret (e.g., the home page of the Client, a static resource), is outside the protocol: it is
+     * treated as auxiliary, not as an unauthorized transition.
+     */
+    @SuppressWarnings("unchecked")
+    private static boolean outsideProtocol(Map<String, Object> e) {
+        Object an = e.get("anomalies");
+        if (!(an instanceof List) || ((List<Object>) an).isEmpty()) return false;
+        for (Object a : (List<Object>) an)
+            if (!String.valueOf(a).startsWith("endpoint not in the Endpoint List")) return false;
+        Map<String, Object> md = e.get("metadata") instanceof Map ? (Map<String, Object>) e.get("metadata") : Map.of();
+        for (String f : PROTOCOL_FIELDS) if (md.containsKey(f)) return false;
+        return true;
     }
 
     @SuppressWarnings("unchecked")
