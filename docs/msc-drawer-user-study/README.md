@@ -1,6 +1,6 @@
 # MSC Drawer vs. ZAP: user study replication package
 
-Data and analysis scripts of the controlled user study (Section 6) in *MSC Drawer: Visual and Automated Conformance Analysis of Identity Management Protocol Traces*. A preliminary account appeared at ETAA 2020.
+Data and analysis scripts of the controlled user study (Section 5) in *MSC Drawer: Visual and Automated Conformance Analysis of Identity Management Protocol Traces*. A preliminary account appeared at ETAA 2020.
 
 The study was run at the University of Trento on 27 November and 17 December 2019, with 42 students and the 2019 version of MSC Drawer. Participation was voluntary, and all participants gave their informed consent, which covered the public release of the anonymized data. Participants are identified only as `P01`–`P42`.
 
@@ -38,9 +38,9 @@ The scripts need R with `lme4`. The `coin` package is optional and enables the e
 | Script | Paper | Content |
 |---|---|---|
 | `analysis.R` | Tables 6–7, `feedback.md` | Main model `correct ~ tool + lab + item + (1 + tool \| participant)`, likelihood-ratio tests, robustness variants, per-participant Wilcoxon test, feedback counts |
-| `sensitivity.R` | Section 6.4, Table 7 | Effect of Tool on roles (Q1–Q4) vs. vulnerability (Q5–Q9) questions, without Q5, with Q7–Q8 as one task, and session duration |
-| `glmm_check.py`, `robustness_check.py` | Table 7 | Independent Python 3 implementation of the random-intercept variants, with no dependencies |
-| `item_exclusion.R` | Section 6.4 | Main model without question 1 on S2 (tool-specific scoring rule) and without question 3 |
+| `sensitivity.R` | Section 5.2, Table 6 | Effect of Tool on roles (Q1–Q4) vs. vulnerability (Q5–Q9) questions, without Q5, with Q7–Q8 as one task, and session duration |
+| `glmm_check.py`, `robustness_check.py` | Table 6 | Independent Python 3 implementation of the random-intercept variants, with no dependencies |
+| `item_exclusion.R` | Section 5.2 | Main model without question 1 on S2 (tool-specific scoring rule) and without question 3 |
 
 Each R script has its output in a `*_output.txt` file with the same name.
 
