@@ -1,4 +1,4 @@
-# Cost of the check and of the capture (Section 8 of the paper, "Effort and cost")
+# Cost of the check and of the capture (Section 7 of the paper, "Effort and cost")
 
 Measured on an Apple M1 laptop, 2 December 2026, with the logger and checker of commit 9ae6822.
 
