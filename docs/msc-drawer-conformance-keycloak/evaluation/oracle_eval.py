@@ -9,7 +9,9 @@ For each run, the oracle records what actually happened, from the browser driver
   - as_error:  the AS refused the authorization request and showed an error page.
 The checker report of the same run is then compared with these outcomes.
 
-Usage: python3 evaluation/oracle_eval.py [--reuse] [--tls]   (needs Keycloak 26 from docker-compose.yml and JAVA_HOME)
+Usage: python3 evaluation/oracle_eval.py [--reuse] [--tls] [--oauth]
+  --oauth: plain OAuth 2.0 (RFC 6749) runs: the test Client sends no openid scope and no nonce, and the runs are
+           checked against evaluation/reference-oauth-code-confidential.json   (needs Keycloak 26 from docker-compose.yml and JAVA_HOME)
 Writes evaluation/oracle-results.md and evaluation/oracle-report.json.
 """
 import json, os, re, subprocess
@@ -24,6 +26,10 @@ MODEL = (os.path.join(HERE, 'reference-oidc-code-confidential-tls.json') if TLS
          else os.path.join(TOOL, 'config', 'reference-oidc-code-confidential.json'))
 SCRIPT = 'run_scenario_tls.sh' if TLS else 'run_scenario.sh'
 PREFIX, SUFFIX = ('oracle-tls-', '-tls') if TLS else ('oracle-', '')
+OAUTH = '--oauth' in sys.argv
+if OAUTH:
+    MODEL = os.path.join(HERE, 'reference-oauth-code-confidential.json')
+    PREFIX, SUFFIX = PREFIX.replace('oracle-', 'oracle-oauth-'), SUFFIX + '-oauth'
 REPS = 5
 ATTACKER = 'REDIRECT_URI=' + ('https' if TLS else 'http') + '://attacker.localhost:6060/cb'
 SCENARIOS = [  # name, Client env, browser options
@@ -60,7 +66,7 @@ for name, env, opts in SCENARIOS:
         if REUSE and os.path.exists(blog):
             log = open(blog).read()
         else:
-            log = subprocess.run([os.path.join(ROOT, SCRIPT), run, env, opts], capture_output=True,
+            log = subprocess.run([os.path.join(ROOT, SCRIPT), run, ('PROTOCOL=oauth ' + env).strip() if OAUTH else env, opts], capture_output=True,
                                  text=True, cwd=ROOT).stdout
             open(blog, 'w').write(log)
         runs.append(dict(scenario=name, run=run, oracle=oracle(log)))
@@ -93,7 +99,7 @@ checks = {
     'Callback without code reported as a defect of T3 rather than as a missing T3':
         lambda r: r['scenario'] != 'http-drop-code' or ('field:T3.code' in r['checker'] and 'missing:T3' not in r['checker']),
 }
-lines = ['# Live scenarios on Keycloak 26' + (' over HTTPS' if TLS else '') + ' with an outcome classified without the checker', '',
+lines = ['# Live scenarios on Keycloak 26' + (' over HTTPS' if TLS else '') + (', plain OAuth 2.0' if OAUTH else '') + ' with an outcome classified without the checker', '',
          f'{len(SCENARIOS)} scenarios, {REPS} runs each. Outcome: classified from the log of the browser driver, with the response markers of the test Client and of the AS, '
          'without reading the findings of the checker.', '',
          '| Scenario | Runs | Interpreted outcome | Recorded response marker | Deviations reported by the checker |', '|---|---|---|---|---|']

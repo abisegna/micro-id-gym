@@ -1,0 +1,20 @@
+== scenario unsigned-3 (SP: SP_ENTITY_ID=msc-sp-unsigned OUTCOME_LOG=runs/unsigned-3/outcome.log; browser: plain)
+start login
+  302 localhost:5060/login -> localhost:8080/realms/msc-study/protocol/saml
+  200 localhost:8080/realms/msc-study/protocol/saml
+submit credentials
+  200 localhost:8080/realms/msc-study/login-actions/authenticate
+post SAML form to localhost:5060/acs
+  302 localhost:5060/acs -> /app
+  200 localhost:5060/app
+outcome: 200 Login completed (SAML).
+ 1. User-Agent -> SP         LoginInit     GET /login                                         {}
+ 2.         SP -> User-Agent AuthnRedirect 302 -> http://localhost:8080/realms/msc-study/prot {'ID': 'id-6bf6622a0f4be7586ba', 'AssertionConsumerServiceURL': 'http://localhost:5060/', 'RelayState': 'MiwF-Cc7mxldp90g'}
+ 3. User-Agent -> IdP        AuthnRequest  GET /realms/msc-study/protocol/saml                {'ID': 'id-6bf6622a0f4be7586ba', 'AssertionConsumerServiceURL': 'http://localhost:5060/', 'RelayState': 'MiwF-Cc7mxldp90g'}
+ 4.        IdP -> User-Agent Response      200                                                {}
+ 5. User-Agent -> IdP        Request       POST /realms/msc-study/login-actions/authenticate  {}
+ 6.        IdP -> User-Agent SAMLResponse  200                                                {'ID': 'ID_47b3e4fd-263c-4519-', 'InResponseTo': 'id-6bf6622a0f4be7586ba', 'StatusCode': 'Success', 'RelayState': 'MiwF-Cc7mxldp90g'}
+ 7. User-Agent -> SP         ACS           POST /acs                                          {'ID': 'ID_47b3e4fd-263c-4519-', 'InResponseTo': 'id-6bf6622a0f4be7586ba', 'StatusCode': 'Success', 'RelayState': 'MiwF-Cc7mxldp90g'}
+ 8.         SP -> User-Agent Response      302 -> /app                                        {}
+ 9. User-Agent -> SP         AppAccess     GET /app                                           {}
+10.         SP -> User-Agent Response      200                                                {}

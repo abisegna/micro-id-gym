@@ -1,0 +1,155 @@
+package eu.fbk.msclogger;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.util.Base64;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.zip.Inflater;
+import javax.xml.XMLConstants;
+import javax.xml.parsers.DocumentBuilderFactory;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
+
+/**
+ * Structural enrichment of SAML 2.0 messages (Phase 2): decodes the value of a SAMLRequest or SAMLResponse parameter
+ * (Base64, and raw DEFLATE for the HTTP-Redirect binding) and extracts the fields that a reference model can
+ * constrain. The XML is parsed with DTDs and external entities disabled; signatures are not verified, only their
+ * presence is recorded.
+ */
+final class Saml {
+    static final String PROTOCOL_NS = "urn:oasis:names:tc:SAML:2.0:protocol";
+    static final String ASSERTION_NS = "urn:oasis:names:tc:SAML:2.0:assertion";
+    static final String DSIG_NS = "http://www.w3.org/2000/09/xmldsig#";
+
+    private Saml() {}
+
+    static boolean isSamlParameter(String name) {
+        return name.equals("SAMLRequest") || name.equals("SAMLResponse");
+    }
+
+    /** Fields of the encoded SAML message; {"SAMLMessage": "undecodable"} if it cannot be decoded. */
+    static Map<String, String> fields(String encoded, boolean redirectBinding) {
+        Map<String, String> out = new LinkedHashMap<>();
+        byte[] raw;
+        try {
+            raw = Base64.getMimeDecoder().decode(encoded.trim());
+        } catch (IllegalArgumentException ex) {
+            out.put("SAMLMessage", "undecodable");
+            return out;
+        }
+        Document d = redirectBinding ? parse(inflate(raw)) : null;
+        if (d == null) d = parse(raw);
+        if (d == null && !redirectBinding) d = parse(inflate(raw));
+        if (d == null) {
+            out.put("SAMLMessage", "undecodable");
+            return out;
+        }
+        Element root = d.getDocumentElement();
+        out.put("SAMLMessage", root.getLocalName());
+        for (String a : new String[]{"ID", "InResponseTo", "Destination", "AssertionConsumerServiceURL", "ProtocolBinding"})
+            if (root.hasAttribute(a)) out.put(a, root.getAttribute(a));
+        Element issuer = child(root, ASSERTION_NS, "Issuer");
+        if (issuer != null) out.put("Issuer", issuer.getTextContent().trim());
+        Element status = child(root, PROTOCOL_NS, "Status");
+        Element code = status == null ? null : child(status, PROTOCOL_NS, "StatusCode");
+        if (code != null) {
+            String v = code.getAttribute("Value");
+            out.put("StatusCode", v.substring(v.lastIndexOf(':') + 1));
+        }
+        if (child(root, DSIG_NS, "Signature") != null) out.put("ResponseSignature", "present");
+        Element assertion = child(root, ASSERTION_NS, "Assertion");
+        if (assertion != null) {
+            out.put("Assertion", "present");
+            if (child(assertion, DSIG_NS, "Signature") != null) out.put("AssertionSignature", "present");
+            Element audience = first(assertion, ASSERTION_NS, "Audience");
+            if (audience != null) out.put("Audience", audience.getTextContent().trim());
+            Element scd = first(assertion, ASSERTION_NS, "SubjectConfirmationData");
+            if (scd != null) {
+                if (scd.hasAttribute("Recipient")) out.put("Recipient", scd.getAttribute("Recipient"));
+                if (scd.hasAttribute("InResponseTo")) out.put("SubjectInResponseTo", scd.getAttribute("InResponseTo"));
+            }
+        } else if (child(root, ASSERTION_NS, "EncryptedAssertion") != null) {
+            out.put("Assertion", "encrypted");
+        }
+        return out;
+    }
+
+    private static final Pattern INPUT = Pattern.compile("<input\\b[^>]*>", Pattern.CASE_INSENSITIVE);
+    private static final Pattern NAME = Pattern.compile("\\bname\\s*=\\s*\"([^\"]*)\"", Pattern.CASE_INSENSITIVE);
+    private static final Pattern VALUE = Pattern.compile("\\bvalue\\s*=\\s*\"([^\"]*)\"", Pattern.CASE_INSENSITIVE);
+
+    /** Hidden fields of an HTML form that posts a SAML message (HTTP-POST binding), name to unescaped value. */
+    static Map<String, String> formFields(String html) {
+        Map<String, String> out = new LinkedHashMap<>();
+        if (html == null || !(html.contains("SAMLResponse") || html.contains("SAMLRequest"))) return out;
+        Matcher m = INPUT.matcher(html);
+        while (m.find()) {
+            Matcher n = NAME.matcher(m.group()), v = VALUE.matcher(m.group());
+            if (n.find() && v.find()) out.put(n.group(1), unescape(v.group(1)));
+        }
+        return out;
+    }
+
+    private static String unescape(String s) {
+        Matcher m = Pattern.compile("&#(x?)([0-9a-fA-F]+);").matcher(s);
+        StringBuffer b = new StringBuffer();
+        while (m.find())
+            m.appendReplacement(b, Matcher.quoteReplacement(
+                    String.valueOf((char) Integer.parseInt(m.group(2), m.group(1).isEmpty() ? 10 : 16))));
+        m.appendTail(b);
+        return b.toString().replace("&quot;", "\"").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&");
+    }
+
+    private static byte[] inflate(byte[] raw) {
+        try {
+            Inflater inf = new Inflater(true);
+            inf.setInput(raw);
+            ByteArrayOutputStream b = new ByteArrayOutputStream();
+            byte[] buf = new byte[4096];
+            while (!inf.finished()) {
+                int n = inf.inflate(buf);
+                if (n == 0 && (inf.needsInput() || inf.needsDictionary())) break;
+                b.write(buf, 0, n);
+            }
+            inf.end();
+            return b.toByteArray();
+        } catch (java.util.zip.DataFormatException ex) {
+            return new byte[0];
+        }
+    }
+
+    private static Document parse(byte[] xml) {
+        if (xml.length == 0) return null;
+        try {
+            DocumentBuilderFactory f = DocumentBuilderFactory.newInstance();
+            f.setNamespaceAware(true);
+            f.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+            f.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+            f.setXIncludeAware(false);
+            f.setExpandEntityReferences(false);
+            javax.xml.parsers.DocumentBuilder db = f.newDocumentBuilder();
+            db.setErrorHandler(new org.xml.sax.helpers.DefaultHandler());   // rejected documents are not printed
+            Document d = db.parse(new ByteArrayInputStream(xml));
+            String ns = d.getDocumentElement().getNamespaceURI();
+            return PROTOCOL_NS.equals(ns) ? d : null;
+        } catch (Exception ex) {
+            return null;
+        }
+    }
+
+    private static Element child(Element parent, String ns, String name) {
+        for (Node c = parent.getFirstChild(); c != null; c = c.getNextSibling())
+            if (c instanceof Element && ns.equals(c.getNamespaceURI()) && name.equals(c.getLocalName())) return (Element) c;
+        return null;
+    }
+
+    private static Element first(Element parent, String ns, String name) {
+        NodeList l = parent.getElementsByTagNameNS(ns, name);
+        return l.getLength() == 0 ? null : (Element) l.item(0);
+    }
+}

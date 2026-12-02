@@ -55,7 +55,7 @@ public final class Config {
     // Parameters whose values are replaced, before any output, by an HMAC-SHA256 tag under a key kept in memory for
     // one capture, so that equal values still compare equal; "redact": [] in the configuration turns redaction off.
     public static final List<String> DEFAULT_REDACT = java.util.Arrays.asList("code", "access_token", "id_token",
-            "refresh_token", "client_secret", "client_assertion", "password", "code_verifier");
+            "refresh_token", "client_secret", "client_assertion", "password", "code_verifier", "SAMLResponse");
     public List<String> redact = new ArrayList<>(DEFAULT_REDACT);
     // Allowlist of what leaves the logger: by default the web app receives only the configured metadata parameters
     // and headers, without the body; "exportAll": true also sends the other parameters, headers, and the body

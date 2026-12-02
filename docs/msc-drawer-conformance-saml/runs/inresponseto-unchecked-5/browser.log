@@ -1,0 +1,21 @@
+== scenario inresponseto-unchecked-5 (SP: CHECK_INRESPONSETO=0 OUTCOME_LOG=runs/inresponseto-unchecked-5/outcome.log; browser: --tamper-inresponseto)
+start login
+  302 localhost:5060/login -> localhost:8080/realms/msc-study/protocol/saml
+  200 localhost:8080/realms/msc-study/protocol/saml
+submit credentials
+  200 localhost:8080/realms/msc-study/login-actions/authenticate
+  (InResponseTo replaced in the Response)
+post SAML form to localhost:5060/acs
+  302 localhost:5060/acs -> /app
+  200 localhost:5060/app
+outcome: 200 Login completed (SAML).
+ 1. User-Agent -> SP         LoginInit     GET /login                                         {}
+ 2.         SP -> User-Agent AuthnRedirect 302 -> http://localhost:8080/realms/msc-study/prot {'ID': 'id-8c0602affc6d5f473b0', 'AssertionConsumerServiceURL': 'http://localhost:5060/', 'RelayState': 'HFw_PkktHphqcs6Z'}
+ 3. User-Agent -> IdP        AuthnRequest  GET /realms/msc-study/protocol/saml                {'ID': 'id-8c0602affc6d5f473b0', 'AssertionConsumerServiceURL': 'http://localhost:5060/', 'RelayState': 'HFw_PkktHphqcs6Z'}
+ 4.        IdP -> User-Agent Response      200                                                {}
+ 5. User-Agent -> IdP        Request       POST /realms/msc-study/login-actions/authenticate  {}
+ 6.        IdP -> User-Agent SAMLResponse  200                                                {'ID': 'ID_437a7eca-4ac8-4aed-', 'InResponseTo': 'id-8c0602affc6d5f473b0', 'StatusCode': 'Success', 'ResponseSignature': 'present', 'RelayState': 'HFw_PkktHphqcs6Z'}
+ 7. User-Agent -> SP         ACS           POST /acs                                          {'ID': 'ID_437a7eca-4ac8-4aed-', 'InResponseTo': 'id-attacker-chosen', 'StatusCode': 'Success', 'ResponseSignature': 'present', 'RelayState': 'HFw_PkktHphqcs6Z'}
+ 8.         SP -> User-Agent Response      302 -> /app                                        {}
+ 9. User-Agent -> SP         AppAccess     GET /app                                           {}
+10.         SP -> User-Agent Response      200                                                {}

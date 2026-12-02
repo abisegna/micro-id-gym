@@ -9,6 +9,7 @@ Environment variables:
   CLIENT_ID        msc-rp (default) or msc-rp-lax
   CHECK_STATE      1 (default) verifies state; 0 skips the check (deliberately vulnerable, CSRF scenario)
   REDIRECT_URI     redirect_uri sent in the authorization request (default http://localhost:5050/cb)
+  PROTOCOL         oidc (default) or oauth: plain OAuth 2.0 (RFC 6749), scope without openid and no nonce
   HTTP_PROXY       if set (e.g. http://127.0.0.1:8081), back-channel requests go through this proxy,
                    so that an interception proxy can capture the token request
 """
@@ -32,6 +33,7 @@ def log_token_request(status):
         with open(TOKEN_LOG, 'a') as f:
             f.write(f'token request {status}\n')
 CHECK_STATE = os.environ.get('CHECK_STATE', '1') == '1'
+OAUTH = os.environ.get('PROTOCOL', 'oidc') == 'oauth'
 CLIENT_AUTH = os.environ.get('CLIENT_AUTH', 'basic')   # basic (client_secret_basic) or post (client_secret_post)
 PROXY = os.environ.get('HTTP_PROXY') or os.environ.get('http_proxy')
 SESSIONS = {}
@@ -62,6 +64,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             SESSIONS[sid] = {'state': state, 'nonce': nonce}
             params = {'response_type': 'code', 'client_id': CLIENT_ID, 'redirect_uri': REDIRECT_URI,
                       'scope': 'openid profile', 'state': state, 'nonce': nonce}
+            if OAUTH:                      # plain OAuth 2.0: no OIDC scope, no nonce
+                params['scope'] = 'profile'
+                del params['nonce']
             self._send(302, '', [('Location', AUTH + '?' + urllib.parse.urlencode(params)),
                                  ('Set-Cookie', f'sid={sid}; Path=/; HttpOnly')])
         elif u.path == '/cb':
