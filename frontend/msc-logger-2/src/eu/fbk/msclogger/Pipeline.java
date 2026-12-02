@@ -94,6 +94,7 @@ public final class Pipeline {
             }
             String sct = x.responseContentType();
             if (sct.contains("json")) addJson(res, x.responseBody, "json body");
+            else if (sct.contains("html")) addParams(res, Saml.formFields(x.responseBody), "html form");
             addHeaderMetadata(res, x.responseHeaders);
             res.genericLabel = (x.status >= 400 || res.metadata.containsKey("error")) ? "Error" : "Response";
             // the response to a malformed request on a known endpoint is a regular response; only the responses
@@ -174,6 +175,9 @@ public final class Pipeline {
             if (s.getKey().length() < 8) continue;   // short values are replaced only as name=value pairs above
             String enc = urlEncode(s.getKey());
             body = body.replace(s.getKey(), s.getValue()).replace(enc, s.getValue());
+            String html = s.getKey().replace("+", "&#43;").replace("/", "&#47;");   // value of a hidden HTML form field
+            body = body.replace(html, s.getValue()).replace(html.replace("=", "&#61;"), s.getValue())
+                    .replace(s.getKey().replace("+", "&#43;"), s.getValue()).replace(s.getKey().replace("+", "&#43;").replace("=", "&#61;"), s.getValue());
             for (String[] h : e.headers) h[1] = h[1].replace(s.getKey(), s.getValue()).replace(enc, s.getValue());
         }
         e.body = body;
@@ -187,6 +191,11 @@ public final class Pipeline {
         for (Map.Entry<String, String> p : params.entrySet()) {
             e.payload.add(new String[]{location, p.getKey(), p.getValue()});
             if (cfg.metadata.contains(p.getKey())) e.metadata.put(p.getKey(), new String[]{p.getValue(), location});
+            if (Saml.isSamlParameter(p.getKey()))       // SAML: the fields of the decoded message
+                for (Map.Entry<String, String> f : Saml.fields(p.getValue(), location.endsWith("query")).entrySet()) {
+                    e.payload.add(new String[]{location + " " + p.getKey(), f.getKey(), f.getValue()});
+                    if (cfg.metadata.contains(f.getKey())) e.metadata.put(f.getKey(), new String[]{f.getValue(), location + " " + p.getKey()});
+                }
         }
     }
 

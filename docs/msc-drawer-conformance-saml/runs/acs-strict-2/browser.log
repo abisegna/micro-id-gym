@@ -1,0 +1,16 @@
+== scenario acs-strict-2 (SP: ACS_URL=http://attacker.localhost:6060/acs OUTCOME_LOG=runs/acs-strict-2/outcome.log; browser: plain)
+start login
+  302 localhost:5060/login -> localhost:8080/realms/msc-study/protocol/saml
+  400 localhost:8080/realms/msc-study/protocol/saml
+outcome: no login form ( 400 Sign in to msc-study 
+     
+             
+             
+             
+     
+        {
+            "imports": { )
+ 1. User-Agent -> SP         LoginInit     GET /login                                         {}
+ 2.         SP -> User-Agent AuthnRedirect 302 -> http://localhost:8080/realms/msc-study/prot {'ID': 'id-e4a0fd9b381816353ef', 'AssertionConsumerServiceURL': 'http://attacker.localh', 'RelayState': 'jnEkEcgY20kfkC6J'}
+ 3. User-Agent -> IdP        AuthnRequest  GET /realms/msc-study/protocol/saml                {'ID': 'id-e4a0fd9b381816353ef', 'AssertionConsumerServiceURL': 'http://attacker.localh', 'RelayState': 'jnEkEcgY20kfkC6J'}
+ 4.        IdP -> User-Agent Error         400                                                {}

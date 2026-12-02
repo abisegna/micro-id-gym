@@ -22,6 +22,7 @@ pkill -f 'eu.fbk.msclogger.StandaloneProxy' ; pkill -f 'rp/rp.py' ; sleep 1
 nohup "$JAVA" -cp "$JAR" eu.fbk.msclogger.StandaloneProxy "$RUN/config.json" > "$RUN/proxy.log" 2>&1 &
 env $RPENV HTTP_PROXY=http://127.0.0.1:8082 nohup python3 -I rp/rp.py > "$RUN/rp.log" 2>&1 &
 sleep 2
+for i in 1 2 3 4 5 6 7 8; do curl -s -o /dev/null http://localhost:5050/ && break; sleep 1; done   # wait for the test Client
 echo "== scenario $NAME (RP: ${RPENV:-defaults}; browser: ${VOPTS:-plain})"
 python3 -I verify_flow.py --proxy http://127.0.0.1:8081 $VOPTS
 sleep 1

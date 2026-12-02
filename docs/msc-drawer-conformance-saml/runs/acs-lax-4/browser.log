@@ -1,0 +1,15 @@
+== scenario acs-lax-4 (SP: SP_ENTITY_ID=msc-sp-lax ACS_URL=http://attacker.localhost:6060/acs OUTCOME_LOG=runs/acs-lax-4/outcome.log; browser: plain)
+start login
+  302 localhost:5060/login -> localhost:8080/realms/msc-study/protocol/saml
+  200 localhost:8080/realms/msc-study/protocol/saml
+submit credentials
+  200 localhost:8080/realms/msc-study/login-actions/authenticate
+post SAML form to attacker.localhost:6060/acs
+  0 attacker.localhost:6060/acs
+outcome: 0 connection failed (RemoteDisconnected)
+ 1. User-Agent -> SP         LoginInit     GET /login                                         {}
+ 2.         SP -> User-Agent AuthnRedirect 302 -> http://localhost:8080/realms/msc-study/prot {'ID': 'id-5a79431c9e0e8064960', 'AssertionConsumerServiceURL': 'http://attacker.localh', 'RelayState': 'ijFfTeExCzIDxCrc'}
+ 3. User-Agent -> IdP        AuthnRequest  GET /realms/msc-study/protocol/saml                {'ID': 'id-5a79431c9e0e8064960', 'AssertionConsumerServiceURL': 'http://attacker.localh', 'RelayState': 'ijFfTeExCzIDxCrc'}
+ 4.        IdP -> User-Agent Response      200                                                {}
+ 5. User-Agent -> IdP        Request       POST /realms/msc-study/login-actions/authenticate  {}
+ 6.        IdP -> User-Agent SAMLResponse  200                                                {'ID': 'ID_55a8be2f-1d79-4fb6-', 'InResponseTo': 'id-5a79431c9e0e8064960', 'StatusCode': 'Success', 'ResponseSignature': 'present', 'RelayState': 'ijFfTeExCzIDxCrc'}

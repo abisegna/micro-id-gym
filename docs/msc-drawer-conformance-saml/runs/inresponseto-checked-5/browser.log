@@ -1,0 +1,18 @@
+== scenario inresponseto-checked-5 (SP:  OUTCOME_LOG=runs/inresponseto-checked-5/outcome.log; browser: --tamper-inresponseto)
+start login
+  302 localhost:5060/login -> localhost:8080/realms/msc-study/protocol/saml
+  200 localhost:8080/realms/msc-study/protocol/saml
+submit credentials
+  200 localhost:8080/realms/msc-study/login-actions/authenticate
+  (InResponseTo replaced in the Response)
+post SAML form to localhost:5060/acs
+  400 localhost:5060/acs
+outcome: 400 Invalid InResponseTo: request rejected.
+ 1. User-Agent -> SP         LoginInit     GET /login                                         {}
+ 2.         SP -> User-Agent AuthnRedirect 302 -> http://localhost:8080/realms/msc-study/prot {'ID': 'id-fa3c9eff4b7d0083d00', 'AssertionConsumerServiceURL': 'http://localhost:5060/', 'RelayState': 'RmOHoWqBVrloAmG3'}
+ 3. User-Agent -> IdP        AuthnRequest  GET /realms/msc-study/protocol/saml                {'ID': 'id-fa3c9eff4b7d0083d00', 'AssertionConsumerServiceURL': 'http://localhost:5060/', 'RelayState': 'RmOHoWqBVrloAmG3'}
+ 4.        IdP -> User-Agent Response      200                                                {}
+ 5. User-Agent -> IdP        Request       POST /realms/msc-study/login-actions/authenticate  {}
+ 6.        IdP -> User-Agent SAMLResponse  200                                                {'ID': 'ID_0116e956-8b75-4e00-', 'InResponseTo': 'id-fa3c9eff4b7d0083d00', 'StatusCode': 'Success', 'ResponseSignature': 'present', 'RelayState': 'RmOHoWqBVrloAmG3'}
+ 7. User-Agent -> SP         ACS           POST /acs                                          {'ID': 'ID_0116e956-8b75-4e00-', 'InResponseTo': 'id-attacker-chosen', 'StatusCode': 'Success', 'ResponseSignature': 'present', 'RelayState': 'RmOHoWqBVrloAmG3'}
+ 8.         SP -> User-Agent Error         400                                                {}

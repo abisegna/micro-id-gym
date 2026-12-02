@@ -68,6 +68,18 @@ python3 evaluation/oracle_eval.py --tls && python3 evaluation/fidelity_eval.py -
 The model of the HTTPS runs, `evaluation/reference-oidc-code-confidential-tls.json`, differs from the current model only
 in the registered redirection URI of C1. Results: `evaluation/oracle-results-tls.md`, `evaluation/fidelity-results-tls.md`.
 
+## Plain OAuth 2.0 (RFC 6749)
+
+The same nine live scenarios with the test Client in OAuth mode (`PROTOCOL=oauth`: `scope=profile`, no `openid`, no
+`nonce`; Keycloak then returns no ID Token), checked against `evaluation/reference-oauth-code-confidential.json`, which
+differs from the OIDC model only in not requiring `scope`, `nonce`, and `id_token`:
+
+```
+python3 evaluation/oracle_eval.py --oauth    # writes evaluation/oracle-results-oauth.md and oracle-report-oauth.json
+```
+
+The SAML 2.0 runs on the same Keycloak are in `../msc-drawer-conformance-saml`.
+
 ## Keycloak 7 of the user study
 
 ```

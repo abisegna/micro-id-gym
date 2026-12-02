@@ -1,0 +1,18 @@
+== scenario drop-samlresponse-5 (SP:  OUTCOME_LOG=runs/drop-samlresponse-5/outcome.log; browser: --drop-param SAMLResponse)
+start login
+  302 localhost:5060/login -> localhost:8080/realms/msc-study/protocol/saml
+  200 localhost:8080/realms/msc-study/protocol/saml
+submit credentials
+  200 localhost:8080/realms/msc-study/login-actions/authenticate
+  (SAMLResponse removed from the form)
+post SAML form to localhost:5060/acs
+  400 localhost:5060/acs
+outcome: 400 Invalid SAMLResponse: request rejected.
+ 1. User-Agent -> SP         LoginInit     GET /login                                         {}
+ 2.         SP -> User-Agent AuthnRedirect 302 -> http://localhost:8080/realms/msc-study/prot {'ID': 'id-488db6a601c8ea1534d', 'AssertionConsumerServiceURL': 'http://localhost:5060/', 'RelayState': 'S8pF4wFzRyQ1v7rN'}
+ 3. User-Agent -> IdP        AuthnRequest  GET /realms/msc-study/protocol/saml                {'ID': 'id-488db6a601c8ea1534d', 'AssertionConsumerServiceURL': 'http://localhost:5060/', 'RelayState': 'S8pF4wFzRyQ1v7rN'}
+ 4.        IdP -> User-Agent Response      200                                                {}
+ 5. User-Agent -> IdP        Request       POST /realms/msc-study/login-actions/authenticate  {}
+ 6.        IdP -> User-Agent SAMLResponse  200                                                {'ID': 'ID_7ce63de2-7b05-4389-', 'InResponseTo': 'id-488db6a601c8ea1534d', 'StatusCode': 'Success', 'ResponseSignature': 'present', 'RelayState': 'S8pF4wFzRyQ1v7rN'}
+ 7. User-Agent -> SP         ACS           POST /acs                                          {'RelayState': 'S8pF4wFzRyQ1v7rN'}  ANOMALOUS: ['missing parameter SAMLResponse']
+ 8.         SP -> User-Agent Error         400                                                {}
