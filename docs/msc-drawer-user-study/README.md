@@ -1,6 +1,6 @@
 # MSC Drawer vs. ZAP: user study replication package
 
-Data and analysis scripts of the controlled user study (Section 5) in *MSC Drawer: Visual and Automated Conformance Analysis of Identity Management Protocol Traces*. A preliminary account appeared at ETAA 2020.
+Data and analysis scripts of the controlled user study (Section 5) in *MSC Drawer: Passive Conformance Testing of Identity Management Protocols*. A preliminary account appeared at ETAA 2020.
 
 The study was run at the University of Trento on 27 November and 17 December 2019, with 42 students and the 2019 version of MSC Drawer. Participation was voluntary, and all participants gave their informed consent, which covered the public release of the anonymized data. Participants are identified only as `P01`–`P42`.
 

@@ -1,7 +1,6 @@
 # MSC Drawer paper: replication manifest
 
-Each result of the paper *MSC Drawer: Visual and Automated Conformance Analysis of Identity Management Protocol
-Traces* (Computers & Security submission), with the command that regenerates it and its output. Section, table, and figure numbers refer to the paper; numbers with the prefix S refer to its Supplementary Material. Paths are relative to
+Each result of the paper *MSC Drawer: Passive Conformance Testing of Identity Management Protocols* (Computers & Security submission), with the command that regenerates it and its output. Section, table, and figure numbers refer to the paper; numbers with the prefix S refer to its Supplementary Material. Paths are relative to
 `docs/`. The checker is `frontend/msc-logger-2/msc-logger-2.jar` (build with `./build.sh`, JDK 11+); the R analyses need
 R with `lme4` (versions in `msc-drawer-user-study/analysis/sessionInfo.txt`).
 
