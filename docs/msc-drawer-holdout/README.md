@@ -55,7 +55,7 @@ or the checker, and none comes from the scripted driver or the mutation operator
 1. The checker and the model are frozen: `evaluate.py` refuses to run if their hashes change. No change to the
    logger, the configuration, the model or the checker is made between the first capture and the evaluation.
 2. Each trace is annotated in `<round>/annotations.csv` right after its capture, from what was done in the browser and from
-   the definitions of the model (Tables 7 and 8 of the paper), without running the checker or opening the trace in the web app.
+   the definitions of the model (Table 3 of the paper), without running the checker or opening the trace in the web app.
 3. `evaluate.py` runs once, after all traces are annotated. It records the SHA-256 of `annotations.csv`. An
    annotation is not changed after the evaluation; disagreements are analyzed and reported as they are.
 4. Every trace recorded is evaluated: no trace is discarded after the check.
@@ -78,7 +78,7 @@ trace, then press Enter in the terminal.
 
 | Code | Meaning |
 |---|---|
-| `constraint:C1` … `constraint:C7` | constraint violated (Table 8 of the paper) |
+| `constraint:C1` … `constraint:C7` | constraint violated (Table 3 of the paper) |
 | `missing:T2` … `missing:T5` | transition of the model never observed in the login |
 | `field:T3.state` | transition observed but lacking a required field |
 | `value:T1.response_type` | field with a value other than the required one |
