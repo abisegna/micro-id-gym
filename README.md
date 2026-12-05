@@ -15,7 +15,7 @@ frontend/
   msc-drawer/                         MSC Drawer web app: renders the MSC (used in the 2019 study and with MSC Logger 2)
   pentesting-tools/                   original MSC Logger (Burp extension), used in the 2019 study
   msc-logger-2/                       MSC Logger 2: capture, classification and enrichment, MSC Checker, tests
-    config/reference-oidc-code-confidential.json   reference model of the paper (Table 9)
+    config/reference-oidc-code-confidential.json   reference model of the paper (Table 1)
 docs/
   msc-drawer-replication.md           table/figure -> command -> output
   msc-drawer-user-study/              Section 6: data/ (anonymized answers), analysis/ (R scripts and outputs),
@@ -49,10 +49,10 @@ Recompute the results of the paper from the recorded runs, without new captures:
 
 ```
 cd docs/msc-drawer-conformance-keycloak
-python3 evaluation/mutate.py && python3 evaluation/evaluate.py        # Table 10
-python3 evaluation/oracle_eval.py --reuse                             # Table 12 (add --tls for HTTPS)
+python3 evaluation/mutate.py && python3 evaluation/evaluate.py        # Section 6.2
+python3 evaluation/oracle_eval.py --reuse                             # Table 4 (add --tls for HTTPS)
 python3 evaluation/fidelity_eval.py                                   # capture fidelity (add --tls for HTTPS)
-python3 evaluation/channels_baseline.py                               # Table 13
+python3 evaluation/channels_baseline.py                               # Table 6
 cd ../msc-drawer-user-study && Rscript analysis/analysis.R && Rscript analysis/sensitivity.R   # Tables 6-7, Fig. 6
 ```
 
