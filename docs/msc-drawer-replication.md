@@ -21,6 +21,7 @@ docs/
                                       evaluation/ (scripts, expected deviations, results, per-run reports)
   msc-drawer-conformance-dex/         Section 6.2: frozen model v1, configuration, runs, results
   msc-drawer-conformance-saml/        Section 6.4: SAML 2.0 test SP, model, configuration, runs, results
+  msc-drawer-conformance-clients/     Section 6.3: Clients built on third-party OIDC libraries, runs, results
   msc-drawer-holdout/                 Section 6.5: manual traces, annotations, results
 ```
 
@@ -44,6 +45,7 @@ docs/
 | §6.5; S3.7, manual traces | three rounds of logins recorded by hand, annotated and committed before a single check with MSC Checker frozen for the round (round 1: a62743d, 2 traces; round 2: 672f470, 30; round 3: b3902f2, 30) | `msc-drawer-holdout`: `python3 evaluate.py round-N` (record with `capture.sh` or `agent/capture.sh`, annotate with `annotate.sh`) | `round-N/results.md`, `round-N/results.json`, `round-N/annotations.csv` |
 | S3.5, deviations by rule | the 318 expected deviations by the rule of MSC Checker that reports them | `msc-drawer-conformance-keycloak`: `python3 evaluation/component_ablation.py` (after `channels_baseline.py`) | `evaluation/component-ablation.md` |
 | §6.4 | OAuth 2.0: the 9 live scenarios × 5 runs with the test Client in OAuth mode | `msc-drawer-conformance-keycloak`: `python3 evaluation/oracle_eval.py --oauth` (`--reuse` recomputes from `runs/oracle-oauth-*`) | `evaluation/oracle-results-oauth.md`, `evaluation/oracle-report-oauth.json` |
+| §6.3, Third-party Clients | 15 live scenarios × 5 runs with Clients built on Authlib, requests-oauthlib, and mozilla-django-oidc, reports vs Client log | `msc-drawer-conformance-clients`: `python3 evaluation/clients_eval.py` (`--reuse`) |
 | §6.4, Table 6 | SAML 2.0: 8 live scenarios × 5 runs, reports vs observed outcome | `msc-drawer-conformance-saml`: `python3 make_saml_clients.py && python3 oracle_eval.py` (`--reuse` recomputes from `runs/`) | `oracle-results.md`, `oracle-report.json` |
 | §6.5, production deployment | one login on a production web application with a commercial identity provider, browser-visible check | `frontend/msc-logger-2`: `java -cp msc-logger-2.jar eu.fbk.msclogger.HarImport <config.json> <capture.har>`, then MSC Checker with `evaluation/reference-browser-only.json` without C1 | not released: the capture comes from a production system |
 | §6.2, Fig. 5 | CSRF run on Keycloak 26 and its report | `frontend/msc-logger-2`: `java -cp msc-logger-2.jar eu.fbk.msclogger.conformance.Checker config/reference-oidc-code-confidential.json ../../docs/msc-drawer-conformance-keycloak/runs/fig-csrf/events.jsonl` | standard output (C3, C7); the chart is the web app rendering of the same events |

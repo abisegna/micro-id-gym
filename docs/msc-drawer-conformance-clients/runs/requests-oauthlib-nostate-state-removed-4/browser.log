@@ -1,0 +1,9 @@
+== scenario requests-oauthlib-nostate-state-removed-4 (Client: requests_oauthlib_client.py OMIT_STATE=1; browser: --drop-param state)
+start login
+  302 /login -> localhost:8080/realms/msc-study/protocol/openid-connect/auth
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> localhost:5050/cb
+  (state removed from the callback)
+  200 /cb
+outcome: 200 Login completed (id_token=yes).
