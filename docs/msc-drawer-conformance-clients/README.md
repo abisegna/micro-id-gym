@@ -41,5 +41,14 @@ the outcome of the run; it does not depend on MSC Logger or MSC Checker. The exp
 - With its default configuration, mozilla-django-oidc sends the client credentials in the body of the token request:
   MSC Checker reports T4 as malformed, without `Authorization` (5/5 runs).
 
+`python3 evaluation/browser_view.py` applies MSC Checker also to the browser-visible part of each trace, with the
+browser-visible part of the model, and groups the runs by the resulting report (`evaluation/browser-view.md`):
+
+- On the whole trace, T4 present or missing agrees with the Client log in 75/75 runs.
+- On the browser-visible part, the report is the same for runs with and without a token request in 10 runs: the five
+  in which mozilla-django-oidc rejects a callback without `state` with a redirection, and the five in which the
+  application that omits the `state` continues. In the other 65 runs, the runs with the same report agree on the
+  token request (in this corpus).
+
 Limits: the routing code and the expected deviations were written by the authors; the IdP is Keycloak only; no library
 continued after a suspicious callback by itself.
