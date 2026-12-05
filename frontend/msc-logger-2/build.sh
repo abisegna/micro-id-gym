@@ -12,4 +12,5 @@ rm -rf build && mkdir -p build/api build/classes build/test
 "$JAVA_HOME/bin/javac" --release 11 -d build/test -cp build/classes $(find test -name '*.java')
 "$JAVA_HOME/bin/java" -cp build/classes:build/test eu.fbk.msclogger.PipelineTest config/oidc-example.json
 "$JAVA_HOME/bin/java" -cp build/classes:build/test eu.fbk.msclogger.SamlTest
+"$JAVA_HOME/bin/java" -cp build/classes:build/test eu.fbk.msclogger.HarImportTest config/oidc-example.json
 "$JAVA_HOME/bin/java" -cp build/classes:build/test eu.fbk.msclogger.conformance.CheckerTest config/reference-oidc-code-confidential.json
