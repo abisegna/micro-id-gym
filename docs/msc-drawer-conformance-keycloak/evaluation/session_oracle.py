@@ -3,7 +3,7 @@
 Every event of a constructed capture carries, in the field "_login", the login it was taken from, and, in the field
 "_expect", the group it must be assigned to: the login itself, or a common group when a correct separation must merge
 logins (e.g., two logins that share their state). The
-checker ignores these fields. Given the assignment of the checker (session number per event, 0 if unbound), an event
+checker ignores these fields. Given the assignment of MSC Checker (session number per event, 0 if unbound), an event
 is correctly separated if it is in the session of its group (the session of most events of the group, if no other
 group shares it), or if it is unbound and carries neither a state nor a code; otherwise it is wrongly separated.
 """

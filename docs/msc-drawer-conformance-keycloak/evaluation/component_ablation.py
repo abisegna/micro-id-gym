@@ -1,7 +1,7 @@
-"""Expected deviations of the profile by the rule of the checker that reports them, and by the channels they need.
+"""Expected deviations of the profile by the rule of MSC Checker that reports them, and by the channels they need.
 
 Each expected deviation in channels-ledger.json (written by channels_baseline.py) is reported by exactly one rule of
-the checker, identified by its code: removing that rule removes exactly these reports. The table counts, for each rule,
+MSC Checker, identified by its code: removing that rule removes exactly these reports. The table counts, for each rule,
 the expected deviations, those that need evidence from the back channel, and those that the single-message baseline
 also reports. The coverage controls inside the ID Token are not deviations of the profile and are left out.
 
@@ -42,7 +42,7 @@ by = collections.OrderedDict((k, collections.Counter()) for k in RULES)
 for r in rows:
     by[rule(r['code'])].update(n=1, back=r['evidence'] != 'browser only', baseline=r['baseline'],
                                browser=r['browser'])
-lines = ['# Expected deviations by the rule of the checker that reports them', '',
+lines = ['# Expected deviations by the rule of MSC Checker that reports them', '',
          '| Rule | Expected deviations | Needing the back channel | Reported on the browser-visible part | Also reported by the single-message baseline |',
          '|---|---|---|---|---|']
 tot = collections.Counter()

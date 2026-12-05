@@ -1,4 +1,4 @@
-"""Runs the conformance checker on every trace in expected.json and compares the reported deviations
+"""Runs MSC Checker on every trace in expected.json and compares the reported deviations
 with the expected ones.
 
 Usage: python3 evaluation/evaluate.py
@@ -29,7 +29,7 @@ for trace, info in expected.items():
     rows.append(dict(info, trace=trace, got=got, detected=set(exp) <= set(got),
                      extra=sorted(set(got) - set(exp)), missed=sorted(set(exp) - set(got))))
 
-lines = ['# Conformance checker: evaluation on Keycloak traces', '']
+lines = ['# MSC Checker: evaluation on Keycloak traces', '']
 mut = [r for r in rows if r['operator'] not in ('none', 'live') and not r['operator'].startswith('limit-')]
 lim = [r for r in rows if r['operator'].startswith('limit-')]
 conf = [r for r in rows if r['operator'] == 'none']

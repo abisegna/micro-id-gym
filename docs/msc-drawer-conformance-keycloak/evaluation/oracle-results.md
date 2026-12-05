@@ -1,8 +1,8 @@
-# Live scenarios on Keycloak 26 with an outcome classified without the checker
+# Live scenarios on Keycloak 26 with an outcome classified without MSC Checker
 
-9 scenarios, 5 runs each. Outcome: classified from the log of the browser driver, with the response markers of the test Client and of the AS, without reading the findings of the checker.
+9 scenarios, 5 runs each. Outcome: classified from the log of the browser driver, with the response markers of the test Client and of the AS, without reading the findings of MSC Checker.
 
-| Scenario | Runs | Interpreted outcome | Recorded response marker | Deviations reported by the checker |
+| Scenario | Runs | Interpreted outcome | Recorded response marker | Deviations reported by MSC Checker |
 |---|---|---|---|---|
 | conforming | 5 | token | 200 Login completed (token_type=Bearer, id_token=yes). | none |
 | state-checked | 5 | rejected | 400 Invalid state: request rejected. | constraint:C3, missing:T4, missing:T5, unexpected:Error |

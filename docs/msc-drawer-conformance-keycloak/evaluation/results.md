@@ -1,4 +1,4 @@
-# Conformance checker: evaluation on Keycloak traces
+# MSC Checker: evaluation on Keycloak traces
 
 - Mutated traces: 270; with all expected deviations reported: 270; with additional (unexpected) deviations: 0
 - Unmodified conforming traces: 10; reported as conforming: 10

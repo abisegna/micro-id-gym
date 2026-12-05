@@ -1,4 +1,4 @@
-"""Holdout evaluation of one round: manual traces, annotated before the checker runs, checked with the checker frozen
+"""Holdout evaluation of one round: manual traces, annotated before MSC Checker runs, checked with MSC Checker frozen
 for that round (round-1: a62743d; round-2: 672f470).
 
 Run only once all traces are annotated. The script refuses to run if a trace has no annotation, or if the frozen jar
@@ -67,7 +67,7 @@ res = dict(checker_jar_sha256=sha(JAR), model_sha256=sha(MODEL), annotations_sha
            exact_match=exact, alert_agreement=alert_agree, constraint_agreement=cons_agree, findings_tp=tp, findings_fp=fp, findings_fn=fn,
            per_code={c: dict(zip(('tp', 'fp', 'fn'), v)) for c, v in sorted(per_code.items())}, rows=rows)
 json.dump(res, open(os.path.join(HERE, 'results.json'), 'w'), indent=1)
-L = [f'# Holdout {ROUND}: manual traces annotated before the check, frozen checker {os.path.basename(JAR)}', '',
+L = [f'# Holdout {ROUND}: manual traces annotated before the check, frozen MSC Checker {os.path.basename(JAR)}', '',
      f'annotations.csv SHA-256: `{res["annotations_sha256"]}`', '',
      '| Trace | Client | What was done | Expected | Reported | Match |', '|---|---|---|---|---|---|']
 for r in rows:

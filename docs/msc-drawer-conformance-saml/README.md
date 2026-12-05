@@ -45,12 +45,12 @@ Response, which carries the Assertion, never reaches the outputs; its decoded fi
 | `drop-samlresponse` | `--drop-param SAMLResponse` | T3 malformed; T4 missing; Error from the SP |
 
 The SAML flow has no back channel: with the HTTP-POST binding, every message of the model crosses the browser.
-Sessions are not correlated by a SAML field: each run contains one login, which the checker assigns to the single
+Sessions are not correlated by a SAML field: each run contains one login, which MSC Checker assigns to the single
 open session.
 
 ## Results
 
-`oracle-results.md`: in all 40 runs, the findings of the checker agree with the outcome classified without it (six
+`oracle-results.md`: in all 40 runs, the findings of MSC Checker agree with the outcome classified without it (six
 agreement checks, 40/40 each). The first classification of the IdP error page read the whole browser log, whose header
 line names the test ACS of the scenario, and classified the five `acs-strict` runs as having no outcome; restricted to
-the requests of the browser, it gives the error page. The findings of the checker were not changed.
+the requests of the browser, it gives the error page. The findings of MSC Checker were not changed.

@@ -1,4 +1,4 @@
-# Expected deviations by the rule of the checker that reports them
+# Expected deviations by the rule of MSC Checker that reports them
 
 | Rule | Expected deviations | Needing the back channel | Reported on the browser-visible part | Also reported by the single-message baseline |
 |---|---|---|---|---|

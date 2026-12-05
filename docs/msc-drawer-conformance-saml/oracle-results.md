@@ -1,8 +1,8 @@
-# Live SAML 2.0 scenarios on Keycloak 26 with an outcome classified without the checker
+# Live SAML 2.0 scenarios on Keycloak 26 with an outcome classified without MSC Checker
 
-8 scenarios, 5 runs each. Outcome: classified from the log of the browser driver, with the response markers of the test SP and of the IdP, without reading the findings of the checker.
+8 scenarios, 5 runs each. Outcome: classified from the log of the browser driver, with the response markers of the test SP and of the IdP, without reading the findings of MSC Checker.
 
-| Scenario | Runs | Interpreted outcome | Recorded response marker | Deviations reported by the checker |
+| Scenario | Runs | Interpreted outcome | Recorded response marker | Deviations reported by MSC Checker |
 |---|---|---|---|---|
 | conforming | 5 | completed | 200 Login completed (SAML). | none |
 | inresponseto-checked | 5 | rejected | 400 Invalid InResponseTo: request rejected. | constraint:C3, missing:T4, unexpected:Error |

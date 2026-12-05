@@ -1,8 +1,8 @@
 # Browser-only capture and single-message baseline
 
-For each group of traces: number of traces in which every expected deviation is reported (for conforming runs: no deviation reported), by the run-level checker on the full trace, by the same checker on the browser-visible part of the trace with the browser-visible model, and by the single-message baseline on the full trace.
+For each group of traces: number of traces in which every expected deviation is reported (for conforming runs: no deviation reported), by MSC Checker on the full trace, by the same checker on the browser-visible part of the trace with the browser-visible model, and by the single-message baseline on the full trace.
 
-| Traces | n | Expected deviations | Checker, full trace | Checker, browser only | Single-message baseline |
+| Traces | n | Expected deviations | MSC Checker, full trace | MSC Checker, browser only | Single-message baseline |
 |---|---|---|---|---|---|
 | conforming runs | 10 | none | 10 | 10 | 10 |
 | delete-T1 | 10 | missing:T1 | 10 | 10 | 0 |
@@ -48,7 +48,7 @@ For each group of traces: number of traces in which every expected deviation is 
 - Expected deviations of the profile: 318; needing evidence from the back channel (back channel only, or relating both channels): 189.
 - Coverage controls inside the ID Token (not deviations of the profile; neither check decodes the token): 10.
 
-| | Checker, full trace | Checker, browser only | Single-message baseline |
+| | MSC Checker, full trace | MSC Checker, browser only | Single-message baseline |
 |---|---|---|---|
 | Expected deviations reported (of 318) | 318 | 129 | 94 |
 | Traces without expected deviations with an alert: in-profile runs (of 11) | 0 | 0 | 0 |
@@ -56,7 +56,7 @@ For each group of traces: number of traces in which every expected deviation is 
 
 ## Ledger of the expected deviations by the evidence they need
 
-| Evidence needed | Expected | Checker, whole trace | Checker, browser only | Single-message baseline |
+| Evidence needed | Expected | MSC Checker, whole trace | MSC Checker, browser only | Single-message baseline |
 |---|---|---|---|---|
 | browser only | 129 | 129 | 129 | 32 |
 | back channel only | 128 | 128 | 0 | 62 |

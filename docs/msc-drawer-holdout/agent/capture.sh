@@ -4,7 +4,7 @@
 #   ./capture.sh start <id> ["<Client settings>"]   logger + Client for one trace, capture on
 #   ./capture.sh stop                       capture off, logger and Client stopped; prints the number of events
 #   ./capture.sh teardown                   shim stopped, Keycloak back on 8080
-# The checker is not run. Same logger, configuration and frozen jar as ../capture.sh.
+# MSC Checker is not run. Same logger, configuration and frozen jar as ../capture.sh.
 set -u
 cd "$(dirname "$0")"
 HOLD=..; KC=../../msc-drawer-conformance-keycloak

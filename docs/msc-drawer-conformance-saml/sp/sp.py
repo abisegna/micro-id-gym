@@ -4,7 +4,7 @@ Web Browser SSO profile, SP-initiated, AuthnRequest over the HTTP-Redirect bindi
   GET  /login -> 302 to the IdP with SAMLRequest (DEFLATE + Base64) and RelayState
   POST /acs   -> checks the Response, then 302 to /app (the login is completed)
   GET  /app   -> page shown after a completed login
-It is a test SP: it does not verify XML signatures (the checker records only whether they are present).
+It is a test SP: it does not verify XML signatures (MSC Checker records only whether they are present).
 
 Environment variables:
   SP_ENTITY_ID        Issuer of the AuthnRequest (default msc-sp; msc-sp-lax and msc-sp-unsigned select other clients)

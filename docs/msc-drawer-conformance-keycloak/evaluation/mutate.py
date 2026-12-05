@@ -5,7 +5,7 @@ Reads runs/base-*/events.jsonl; writes evaluation/traces/*.jsonl and evaluation/
 
 Each operator models one kind of deviation of an implementation (or of an attacker-influenced run) from the
 OIDC Authorization Code Flow. The expected deviations are fixed here, from the specification of the operator,
-before running the checker.
+before running MSC Checker.
 """
 import copy, glob, json, os
 
@@ -116,7 +116,7 @@ for b in bases:
             f.writelines(json.dumps(e) + '\n' for e in mutated)
         expected[os.path.relpath(out, ROOT)] = {'base': name, 'operator': op, 'category': cat, 'expected': sorted(exp)}
 
-# Limits of the checker. For these traces the ground truth differs from what a linear, field-level checker can
+# Limits of MSC Checker. For these traces the ground truth differs from what a linear, field-level checker can
 # report: legitimate variants that are not deviations, and a deviation hidden inside an opaque token.
 base_runs = [[json.loads(l) for l in open(b) if l.strip()] for b in bases]
 LIMITS = {
