@@ -1,0 +1,12 @@
+== scenario mozilla-django-oidc-state-forged-2 (Client: mozilla_django_oidc_client.py BASIC_AUTH=1; browser: --tamper-state)
+start login
+  302 /login -> localhost:8080/realms/msc-study/protocol/openid-connect/auth
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> localhost:5050/cb
+  (state replaced in the callback)
+  400 /cb
+outcome: 400 Bad Request (400) 
+ 
+ 
+   Bad Request (400)

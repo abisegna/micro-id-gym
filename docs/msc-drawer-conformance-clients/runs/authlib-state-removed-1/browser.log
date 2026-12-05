@@ -1,0 +1,9 @@
+== scenario authlib-state-removed-1 (Client: authlib_client.py defaults; browser: --drop-param state)
+start login
+  302 /login -> localhost:8080/realms/msc-study/protocol/openid-connect/auth
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> localhost:5050/cb
+  (state removed from the callback)
+  400 /cb
+outcome: 400 Callback rejected by the library (MismatchingStateError).

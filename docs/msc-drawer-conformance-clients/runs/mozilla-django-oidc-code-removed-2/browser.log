@@ -1,0 +1,10 @@
+== scenario mozilla-django-oidc-code-removed-2 (Client: mozilla_django_oidc_client.py BASIC_AUTH=1; browser: --drop-param code)
+start login
+  302 /login -> localhost:8080/realms/msc-study/protocol/openid-connect/auth
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> localhost:5050/cb
+  (code removed from the callback)
+  302 /cb -> /failed
+  400 /failed
+outcome: 400 Callback rejected by the library (login failure).
