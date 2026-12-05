@@ -1,7 +1,7 @@
 # Conformance check of MSC Logger 2 on Keycloak
 
-Material of the evaluation on Keycloak in the paper *MSC Drawer: Visual and Automated Conformance Analysis of
-Identity Management Protocol Traces*: Keycloak 26.4.0 (the official image `quay.io/keycloak/keycloak:26.4.0`) and
+Material of the evaluation on Keycloak in the paper *MSC Drawer: Passive Conformance Testing of
+Identity Management Protocols*: Keycloak 26.4.0 (the official image `quay.io/keycloak/keycloak:26.4.0`) and
 the vulnerable Keycloak 7 of Micro-Id-Gym used for system S1 of the 2019 user study, both with a minimal test Client,
 captured with MSC Logger 2 (`../../frontend/msc-logger-2`) and checked against its reference model.
 
