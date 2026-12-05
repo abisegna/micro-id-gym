@@ -1,7 +1,7 @@
 # MSC Drawer paper: replication manifest
 
 Each result of the paper *MSC Drawer: Passive Conformance Testing of Identity Management Protocols* (Computers & Security submission), with the command that regenerates it and its output. Section, table, and figure numbers refer to the paper; numbers with the prefix S refer to its Supplementary Material. Paths are relative to
-`docs/`. The checker is `frontend/msc-logger-2/msc-logger-2.jar` (build with `./build.sh`, JDK 11+); the R analyses need
+`docs/`. MSC Checker is `frontend/msc-logger-2/msc-logger-2.jar` (build with `./build.sh`, JDK 11+); the R analyses need
 R with `lme4` (versions in `msc-drawer-user-study/analysis/sessionInfo.txt`).
 
 Layout of the material (paths relative to the repository root):
@@ -10,7 +10,7 @@ Layout of the material (paths relative to the repository root):
 frontend/
   msc-drawer/                         MSC Drawer web app (used in the 2019 study; renders the current events too)
   pentesting-tools/                   first MSC Logger (Burp extension, 2019 study)
-  msc-logger-2/                       current MSC Logger: capture, Phases 1-2, conformance checker (Phase 4), tests
+  msc-logger-2/                       current MSC Logger: capture, Phases 1-2, MSC Checker (Phase 4), tests
     config/reference-oidc-code-confidential.json   reference model of the paper (Table 3; Tables S4 and S5)
 docs/
   msc-drawer-user-study/              Section 5: data/ (anonymized answers), analysis/ (R scripts and outputs),
@@ -41,11 +41,11 @@ docs/
 | §6.3, Table 5 | 316 traces: whole trace vs browser-visible part vs single-message baseline; 318 expected deviations of the profile, plus 10 coverage controls inside the ID Token | `msc-drawer-conformance-keycloak`: `python3 evaluation/channels_baseline.py` | `evaluation/channels-baseline.md`, `evaluation/channels-baseline.json` (per trace: expected and reported codes of the three checks) |
 | §6.5; S3.7, concurrent logins | 20 captures of two recorded live runs interleaved by timestamp | `msc-drawer-conformance-keycloak`: `python3 evaluation/concurrency.py` (after `oracle_eval.py`) | `evaluation/concurrency-results.md`, `evaluation/concurrency-report.json` |
 | §6.5; S3.7, adversarial sessions | six adversarial cases for the separation of sessions, five captures each, built from the live runs, with the session of every event compared with the expected one (`session_oracle.py`) | `msc-drawer-conformance-keycloak`: `python3 evaluation/adversarial_sessions.py` (after `oracle_eval.py`) | `evaluation/adversarial-sessions.md`, `evaluation/adversarial-sessions.json` |
-| §6.5; S3.7, manual traces | three rounds of logins recorded by hand, annotated and committed before a single check with the checker frozen for the round (round 1: a62743d, 2 traces; round 2: 672f470, 30; round 3: b3902f2, 30) | `msc-drawer-holdout`: `python3 evaluate.py round-N` (record with `capture.sh` or `agent/capture.sh`, annotate with `annotate.sh`) | `round-N/results.md`, `round-N/results.json`, `round-N/annotations.csv` |
-| S3.5, deviations by rule | the 318 expected deviations by the rule of the checker that reports them | `msc-drawer-conformance-keycloak`: `python3 evaluation/component_ablation.py` (after `channels_baseline.py`) | `evaluation/component-ablation.md` |
+| §6.5; S3.7, manual traces | three rounds of logins recorded by hand, annotated and committed before a single check with MSC Checker frozen for the round (round 1: a62743d, 2 traces; round 2: 672f470, 30; round 3: b3902f2, 30) | `msc-drawer-holdout`: `python3 evaluate.py round-N` (record with `capture.sh` or `agent/capture.sh`, annotate with `annotate.sh`) | `round-N/results.md`, `round-N/results.json`, `round-N/annotations.csv` |
+| S3.5, deviations by rule | the 318 expected deviations by the rule of MSC Checker that reports them | `msc-drawer-conformance-keycloak`: `python3 evaluation/component_ablation.py` (after `channels_baseline.py`) | `evaluation/component-ablation.md` |
 | §6.4 | OAuth 2.0: the 9 live scenarios × 5 runs with the test Client in OAuth mode | `msc-drawer-conformance-keycloak`: `python3 evaluation/oracle_eval.py --oauth` (`--reuse` recomputes from `runs/oracle-oauth-*`) | `evaluation/oracle-results-oauth.md`, `evaluation/oracle-report-oauth.json` |
 | §6.4, Table 6 | SAML 2.0: 8 live scenarios × 5 runs, reports vs observed outcome | `msc-drawer-conformance-saml`: `python3 make_saml_clients.py && python3 oracle_eval.py` (`--reuse` recomputes from `runs/`) | `oracle-results.md`, `oracle-report.json` |
-| §6.5, production deployment | one login on a production web application with a commercial identity provider, browser-visible check | `frontend/msc-logger-2`: `java -cp msc-logger-2.jar eu.fbk.msclogger.HarImport <config.json> <capture.har>`, then the checker with `evaluation/reference-browser-only.json` without C1 | not released: the capture comes from a production system |
+| §6.5, production deployment | one login on a production web application with a commercial identity provider, browser-visible check | `frontend/msc-logger-2`: `java -cp msc-logger-2.jar eu.fbk.msclogger.HarImport <config.json> <capture.har>`, then MSC Checker with `evaluation/reference-browser-only.json` without C1 | not released: the capture comes from a production system |
 | §6.2, Fig. 5 | CSRF run on Keycloak 26 and its report | `frontend/msc-logger-2`: `java -cp msc-logger-2.jar eu.fbk.msclogger.conformance.Checker config/reference-oidc-code-confidential.json ../../docs/msc-drawer-conformance-keycloak/runs/fig-csrf/events.jsonl` | standard output (C3, C7); the chart is the web app rendering of the same events |
 
 Recorded inputs: `msc-drawer-conformance-keycloak/runs/*/events.jsonl` (captured events; `runs/oracle-*/browser.log` holds

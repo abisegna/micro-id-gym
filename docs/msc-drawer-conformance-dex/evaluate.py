@@ -6,7 +6,7 @@ TOOL = os.path.join(HERE, '..', '..', 'frontend', 'msc-logger-2')
 MODEL = os.path.join(HERE, 'reference-model-frozen.json')   # the model as frozen before the runs
 JAVA = os.path.join(os.environ['JAVA_HOME'], 'bin', 'java')
 frozen = open(os.path.join(HERE, 'model.sha256')).read().split()[0]
-_m = json.load(open(MODEL)); _m.pop('notes', None); _m.pop('name', None)       # free text, not read by the checker
+_m = json.load(open(MODEL)); _m.pop('notes', None); _m.pop('name', None)       # free text, not read by MSC Checker
 assert hashlib.sha256(json.dumps(_m, sort_keys=True, separators=(',', ':')).encode()).hexdigest() == frozen, \
     'reference model changed since it was frozen'
 exp = {k: v for k, v in json.load(open(os.path.join(HERE, 'expected.json'))).items() if not k.startswith('_')}

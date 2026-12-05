@@ -1,6 +1,6 @@
 # Automated check on the MIG vulnerable Keycloak 7 (systems of the 2019 user study)
 
-5 runs per scenario. "Flagged" = the checker reports the constraint encoding the vulnerability.
+5 runs per scenario. "Flagged" = MSC Checker reports the constraint encoding the vulnerability.
 
 | Scenario | Vulnerable | Runs | Flagged as vulnerable | Deviations reported (identical in all runs?) |
 |---|---|---|---|---|

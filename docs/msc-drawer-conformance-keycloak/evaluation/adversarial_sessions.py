@@ -1,7 +1,7 @@
 """Adversarial cases for the separation of sessions, built from the conforming live runs over HTTP.
 
 Each case combines recorded runs and edits their correlators (state, code, request-response link). Before running
-the checker, we fix for every event the group it must be assigned to (session_oracle.py) and the findings that a
+MSC Checker, we fix for every event the group it must be assigned to (session_oracle.py) and the findings that a
 correct separation should give. The table reports, per case and over five captures, the events assigned to the
 expected group, those assigned to another one, the events left unbound as expected or not, and the findings.
 

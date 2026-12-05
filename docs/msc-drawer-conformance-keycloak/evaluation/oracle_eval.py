@@ -1,4 +1,4 @@
-"""Live scenarios on Keycloak 26 with an outcome oracle that does not depend on the checker.
+"""Live scenarios on Keycloak 26 with an outcome oracle that does not depend on MSC Checker.
 
 For each run, the oracle records what actually happened, from the browser driver and the test Client:
   - token:     the Client received a token response containing an access token (its page says "Login completed");
@@ -7,7 +7,7 @@ For each run, the oracle records what actually happened, from the browser driver
   - redirected_to_test_uri: the AS redirected the browser to the attacker's redirection URI (destination only: the driver
                does not record the query, so whether the redirection carried a code is not part of the oracle);
   - as_error:  the AS refused the authorization request and showed an error page.
-The checker report of the same run is then compared with these outcomes.
+MSC Checker report of the same run is then compared with these outcomes.
 
 Usage: python3 evaluation/oracle_eval.py [--reuse] [--tls] [--oauth]
   --oauth: plain OAuth 2.0 (RFC 6749) runs: the test Client sends no openid scope and no nonce, and the runs are
@@ -99,10 +99,10 @@ checks = {
     'Callback without code reported as a defect of T3 rather than as a missing T3':
         lambda r: r['scenario'] != 'http-drop-code' or ('field:T3.code' in r['checker'] and 'missing:T3' not in r['checker']),
 }
-lines = ['# Live scenarios on Keycloak 26' + (' over HTTPS' if TLS else '') + (', plain OAuth 2.0' if OAUTH else '') + ' with an outcome classified without the checker', '',
+lines = ['# Live scenarios on Keycloak 26' + (' over HTTPS' if TLS else '') + (', plain OAuth 2.0' if OAUTH else '') + ' with an outcome classified without MSC Checker', '',
          f'{len(SCENARIOS)} scenarios, {REPS} runs each. Outcome: classified from the log of the browser driver, with the response markers of the test Client and of the AS, '
-         'without reading the findings of the checker.', '',
-         '| Scenario | Runs | Interpreted outcome | Recorded response marker | Deviations reported by the checker |', '|---|---|---|---|---|']
+         'without reading the findings of MSC Checker.', '',
+         '| Scenario | Runs | Interpreted outcome | Recorded response marker | Deviations reported by MSC Checker |', '|---|---|---|---|---|']
 for name, _, _ in SCENARIOS:
     rs = [r for r in runs if r['scenario'] == name]
     outs = sorted({r['oracle']['outcome'] for r in rs})

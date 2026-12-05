@@ -14,7 +14,7 @@ the command and the output that regenerate it.
 frontend/
   msc-drawer/                         MSC Drawer web app: renders the MSC (used in the 2019 study and with MSC Logger 2)
   pentesting-tools/                   original MSC Logger (Burp extension), used in the 2019 study
-  msc-logger-2/                       MSC Logger 2: capture, classification and enrichment, conformance checker, tests
+  msc-logger-2/                       MSC Logger 2: capture, classification and enrichment, MSC Checker, tests
     config/reference-oidc-code-confidential.json   reference model of the paper (Table 9)
 docs/
   msc-drawer-replication.md           table/figure -> command -> output
@@ -29,7 +29,7 @@ docs/
 
 ## Requirements
 
-- JDK 11 or later (MSC Logger 2 and the checker have no external dependencies)
+- JDK 11 or later (MSC Logger 2 and MSC Checker have no external dependencies)
 - Python 3.9 or later (evaluation scripts, standard library only)
 - Docker (Keycloak, Dex, and the MSC Drawer web app)
 - R with `lme4` for the user-study analyses (versions in `docs/msc-drawer-user-study/analysis/sessionInfo.txt`)
@@ -64,7 +64,7 @@ users and secrets.
 ## Components
 
 - [MSC Logger 2](frontend/msc-logger-2/README.md): standalone proxy (HTTP, and HTTPS with a test certificate) or Burp
-  extension, one listener per sending actor; configuration format; reference model and checker output.
+  extension, one listener per sending actor; configuration format; reference model and MSC Checker output.
 - [MSC Drawer web app](docs/msc-drawer.md) and [original MSC Logger](docs/msc-logger.md).
 - [User study](docs/msc-drawer-user-study/README.md): data, analyses, questions, and rubric of the 2019 study.
 

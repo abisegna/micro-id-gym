@@ -1,8 +1,8 @@
 # Cost of the check and of the capture (Section 7 of the paper, "Effort and cost")
 
-Measured on an Apple M1 laptop, 2 December 2026, with the logger and checker of commit 9ae6822.
+Measured on an Apple M1 laptop, 2 December 2026, with the MSC Logger and MSC Checker of commit 9ae6822.
 
-- Checker: `java -cp msc-logger-2.jar eu.fbk.msclogger.conformance.Checker <model> evaluation/traces/*.jsonl --json /dev/null`
+- MSC Checker: `java -cp msc-logger-2.jar eu.fbk.msclogger.conformance.Checker <model> evaluation/traces/*.jsonl --json /dev/null`
   on the 310 derived traces stored in `evaluation/traces` (3,210 events): 0.52 s, 0.25 s, 0.37 s wall time in three
   runs, including the start of the Java virtual machine.
 - Standalone proxy: 220 GET requests (20 warm-up, 200 measured) to the authorization endpoint of Keycloak 26

@@ -1,4 +1,4 @@
-# Holdout: manual traces annotated before the check, frozen checker a62743d
+# Holdout: manual traces annotated before the check, frozen MSC Checker a62743d
 
 annotations.csv SHA-256: `b82be43ec287dce1b363678d69daadda376449ac2fa20689c31232e59118341f`
 

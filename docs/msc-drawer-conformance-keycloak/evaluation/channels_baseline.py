@@ -1,4 +1,4 @@
-"""Two additional analyses of the recorded traces, run with the same checker and the same expected deviations.
+"""Two additional analyses of the recorded traces, run with the same MSC Checker and the same expected deviations.
 
 1. Browser only: the trace without the back-channel events (Client <-> AS), checked against the reference model
    restricted to what the browser can observe (T1-T3 and the constraints among them). It measures which expected
@@ -130,10 +130,10 @@ for r in rows:
 
 lines = ['# Browser-only capture and single-message baseline', '',
          'For each group of traces: number of traces in which every expected deviation is reported '
-         '(for conforming runs: no deviation reported), by the run-level checker on the full trace, by the same '
+         '(for conforming runs: no deviation reported), by MSC Checker on the full trace, by the same '
          'checker on the browser-visible part of the trace with the browser-visible model, and by the single-message '
          'baseline on the full trace.', '',
-         '| Traces | n | Expected deviations | Checker, full trace | Checker, browser only | Single-message baseline |',
+         '| Traces | n | Expected deviations | MSC Checker, full trace | MSC Checker, browser only | Single-message baseline |',
          '|---|---|---|---|---|---|']
 tot = collections.Counter()
 for g, rs in groups.items():
@@ -154,7 +154,7 @@ benign = [r for r in rows if not r['expected'] and not r['operator'].startswith(
 lines += ['', '## Deviation level', '',
           f"- Expected deviations of the profile: {exp_codes}; needing evidence from the back channel (back channel only, or relating both channels): {back_codes}.",
           f"- Coverage controls inside the ID Token (not deviations of the profile; neither check decodes the token): {ctrl_codes}.",
-          '', '| | Checker, full trace | Checker, browser only | Single-message baseline |', '|---|---|---|---|']
+          '', '| | MSC Checker, full trace | MSC Checker, browser only | Single-message baseline |', '|---|---|---|---|']
 rec = {k: sum(len(set(r['expected']) & set(r[k])) for r in profile) for k in ('checker', 'browser', 'baseline')}
 fa = {k: sum(bool(r[k]) for r in benign) for k in ('checker', 'browser', 'baseline')}
 lines.append(f"| Expected deviations reported (of {exp_codes}) | {rec['checker']} | {rec['browser']} | {rec['baseline']} |")
@@ -194,7 +194,7 @@ for r in rows:
                                 browser=c in r['browser'], baseline=c in r['baseline']))
 json.dump(rows_ledger, open(os.path.join(HERE, 'channels-ledger.json'), 'w'), indent=1)
 out = ['', '## Ledger of the expected deviations by the evidence they need', '',
-       '| Evidence needed | Expected | Checker, whole trace | Checker, browser only | Single-message baseline |',
+       '| Evidence needed | Expected | MSC Checker, whole trace | MSC Checker, browser only | Single-message baseline |',
        '|---|---|---|---|---|']
 CONTROL = 'inside the ID Token (neither check decodes it)'
 for k, c in ledger.items():

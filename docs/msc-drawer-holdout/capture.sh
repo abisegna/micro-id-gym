@@ -1,7 +1,7 @@
 #!/bin/bash
 # Records one manual trace for the holdout: starts the logger proxy and the test Client, opens a clean Chrome profile
 # that sends all traffic (localhost included) through the proxy, and waits. Do the login by hand, including any
-# tampering, then press Enter here. The checker is NOT run: only the number of logged events is printed.
+# tampering, then press Enter here. MSC Checker is NOT run: only the number of logged events is printed.
 #
 # Usage: ./capture.sh <trace-id> ["<Client settings>"]   (round: HOLDOUT_ROUND, default round-2)
 #   Client settings (optional), as in run_scenario.sh: CHECK_STATE=0, CLIENT_ID=msc-rp-lax, CLIENT_AUTH=post,

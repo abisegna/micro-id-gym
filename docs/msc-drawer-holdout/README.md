@@ -1,31 +1,31 @@
 # Holdout: manual traces annotated before the check
 
 Traces recorded by hand in a browser, on the Keycloak 26 deployment of `../msc-drawer-conformance-keycloak`, and
-checked once with the checker and reference model frozen for the round (`<round>/checker/`, hashes in
+checked once with MSC Checker and reference model frozen for the round (`<round>/checker/`, hashes in
 `<round>/checker/SHA256SUMS`).
 
 ## Rounds
-- `round-1`: checker a62743d; two conforming manual logins (h01, h02), annotated `none`. The checker reported
+- `round-1`: MSC Checker a62743d; two conforming manual logins (h01, h02), annotated `none`. MSC Checker reported
   `unexpected:anomalous` on both: the visit to the home page of the Client, an endpoint outside the Endpoint List,
   was treated as an unauthorized transition (alert/no-alert agreement 0 of 2; same violated constraints 2 of 2).
   Results kept as they are in `round-1/results.md`.
-- After round 1, the checker was changed (commit 672f470): an unlabeled event whose only anomaly is an endpoint
+- After round 1, MSC Checker was changed (commit 672f470): an unlabeled event whose only anomaly is an endpoint
   outside the Endpoint List, and which carries no state, code, token, error or client secret, is auxiliary. All
   evaluations on recorded traces gave the same results as before the change (mutations, baselines, live runs over
   HTTP and HTTPS, fidelity, concurrency, adversarial cases, Keycloak 7, Dex replay).
-- `round-2`: checker 672f470, 30 new traces, 9 conforming and 21 with a deviation (r2-01 recorded by the user in Chrome with `capture.sh`; r2-02 to r2-30
+- `round-2`: MSC Checker 672f470, 30 new traces, 9 conforming and 21 with a deviation (r2-01 recorded by the user in Chrome with `capture.sh`; r2-02 to r2-30
   recorded by the agent in the browser pane of the desktop app with `agent/capture.sh`, which routes the pane through
   the unchanged logger with `agent/shim.py`), annotated by the agent before the check. Alert/no-alert agreement 30 of 30;
-  same violated constraints 19 of 30; all findings equal 14 of 30. The checker checked only the first occurrence of
+  same violated constraints 19 of 30; all findings equal 14 of 30. MSC Checker checked only the first occurrence of
   each transition: repeated or edited messages were reported as duplicates but not checked, so C1, C3, C4, C7 and
   field deviations carried by a repetition were missed; an authorization request edited in the browser with a new
   state opened a session of its own.
-- After round 2, the checker was changed (commit b3902f2): repeated occurrences are checked like the first one, and
+- After round 2, MSC Checker was changed (commit b3902f2): repeated occurrences are checked like the first one, and
   an authorization request with a state that the Client never issued stays in the session in progress. All
   evaluations on recorded traces gave the same results as before. Rechecked with this version, the round-2 traces
   (already seen, not a validation) agree on the violated constraints in 24 of 30; the six differences are the
   conventions below, which the round-2 annotations did not follow.
-- `round-3`: checker b3902f2, 30 new traces recorded by the agent in the browser pane (10 conforming, 20 with a
+- `round-3`: MSC Checker b3902f2, 30 new traces recorded by the agent in the browser pane (10 conforming, 20 with a
   manual deviation), annotated with the conventions below before the check. Alert/no-alert agreement 29 of 30; same
   violated constraints 30 of 30; all findings equal 29 of 30 (93 findings expected and reported, 1 reported and not
   expected, 0 missed). The disagreement is a false alarm: a reload of the login page of Keycloak repeats the
@@ -49,13 +49,13 @@ checked once with the checker and reference model frozen for the round (`<round>
 - Pages outside the protocol (home page, logout pages, internal pages of the login form) are not deviations.
 
 None of the holdout traces was used to develop or tune the logger, the labeling rules, the model
-or the checker, and none comes from the scripted driver or the mutation operators.
+or MSC Checker, and none comes from the scripted driver or the mutation operators.
 
 ## Rules
-1. The checker and the model are frozen: `evaluate.py` refuses to run if their hashes change. No change to the
-   logger, the configuration, the model or the checker is made between the first capture and the evaluation.
+1. MSC Checker and the model are frozen: `evaluate.py` refuses to run if their hashes change. No change to the
+   logger, the configuration, the model or MSC Checker is made between the first capture and the evaluation.
 2. Each trace is annotated in `<round>/annotations.csv` right after its capture, from what was done in the browser and from
-   the definitions of the model (Table 3 of the paper), without running the checker or opening the trace in the web app.
+   the definitions of the model (Table 3 of the paper), without running MSC Checker or opening the trace in the web app.
 3. `evaluate.py` runs once, after all traces are annotated. It records the SHA-256 of `annotations.csv`. An
    annotation is not changed after the evaluation; disagreements are analyzed and reported as they are.
 4. Every trace recorded is evaluated: no trace is discarded after the check.

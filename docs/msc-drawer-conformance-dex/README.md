@@ -5,7 +5,7 @@ other deployments. To check it on a deployment it had never seen, it was frozen 
 verified by `evaluate.py` before every check) and applied unchanged to [Dex](https://dexidp.io) v2.41.1, an
 OpenID Provider written independently of the deployments used to build the model.
 
-What was written for Dex, before running the checker:
+What was written for Dex, before running MSC Checker:
 
 - `config-dex.json`: the Endpoint List and labels of MSC Logger 2 for Dex (deployment-specific, not part of the model);
 - `expected.json`: the deviations expected in each scenario, derived from the specifications and from what the scenario does.

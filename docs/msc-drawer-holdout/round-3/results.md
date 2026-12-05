@@ -1,4 +1,4 @@
-# Holdout round-3: manual traces annotated before the check, frozen checker msc-logger-2-b3902f2.jar
+# Holdout round-3: manual traces annotated before the check, frozen MSC Checker msc-logger-2-b3902f2.jar
 
 annotations.csv SHA-256: `add660533bbaa0345b2fbd511625fa06099bc4fcf8e3c476cbf6f04307146eea`
 

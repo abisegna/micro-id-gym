@@ -1,11 +1,11 @@
 """Runs the S1/S2 scenarios on the MIG vulnerable Keycloak 7 of the 2019 user study, five times each, and
-checks every captured run with the conformance checker.
+checks every captured run with MSC Checker.
 
 Usage: python3 evaluation/mig_eval.py   (needs mig-s1/ running, the MSC Drawer web app, and JAVA_HOME)
 Writes evaluation/mig-results.md and evaluation/mig-report.json.
 
 Ground truth: whether the deployment is vulnerable in each scenario is known by construction
-(KEYCLOAKVULN on the AS, CHECK_STATE on the Client). A run is flagged as vulnerable when the checker reports
+(KEYCLOAKVULN on the AS, CHECK_STATE on the Client). A run is flagged as vulnerable when MSC Checker reports
 the constraint that encodes the vulnerability: C1 together with a delivered authorization response (S1, the code
 reaches an unregistered redirect URI), or C7 (S2, the Client redeems a code after a mismatching state).
 """
@@ -53,7 +53,7 @@ for name, host, rpenv, vopts, vulnerable, attack in SCENARIOS:
         rows.append((name, vulnerable, attack, codes, flagged(codes)))
 
 lines = ['# Automated check on the MIG vulnerable Keycloak 7 (systems of the 2019 user study)', '',
-         f'{REPS} runs per scenario. "Flagged" = the checker reports the constraint encoding the vulnerability.', '',
+         f'{REPS} runs per scenario. "Flagged" = MSC Checker reports the constraint encoding the vulnerability.', '',
          '| Scenario | Vulnerable | Runs | Flagged as vulnerable | Deviations reported (identical in all runs?) |', '|---|---|---|---|---|']
 tp = fp = fn = tn = 0
 for name, *_ in SCENARIOS:

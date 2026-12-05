@@ -1,4 +1,4 @@
-"""Prints a trace message by message, for the manual annotation (does not run the checker)."""
+"""Prints a trace message by message, for the manual annotation (does not run MSC Checker)."""
 import json, sys
 
 KEYS = ['response_type', 'client_id', 'redirect_uri', 'scope', 'state', 'nonce', 'code', 'grant_type', 'error',

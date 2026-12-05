@@ -1,11 +1,11 @@
-"""Live SAML 2.0 scenarios on Keycloak 26 with an outcome oracle that does not depend on the checker.
+"""Live SAML 2.0 scenarios on Keycloak 26 with an outcome oracle that does not depend on MSC Checker.
 
 For each run, the oracle records what actually happened, from the browser driver and the test SP:
   - completed: the SP accepted the Response and showed the application page ("Login completed (SAML)");
   - rejected:  the SP rejected the posted Response ("Invalid InResponseTo" or "Invalid SAMLResponse");
   - posted_to_test_acs: the browser was sent to post the Response to the test AssertionConsumerServiceURL;
   - idp_error: the IdP refused the AuthnRequest and showed an error page.
-The checker report of the same run is then compared with these outcomes.
+MSC Checker report of the same run is then compared with these outcomes.
 
 Usage: python3 oracle_eval.py [--reuse]   (needs Keycloak 26 with make_saml_clients.py applied, and JAVA_HOME)
 Writes oracle-results.md and oracle-report.json.
@@ -81,10 +81,10 @@ checks = {
     'Missing ResponseSignature reported iff the IdP client does not sign (configuration of the scenario)':
         lambda r: ('field:T2.ResponseSignature' in r['checker']) == (r['scenario'] == 'unsigned'),
 }
-lines = ['# Live SAML 2.0 scenarios on Keycloak 26 with an outcome classified without the checker', '',
+lines = ['# Live SAML 2.0 scenarios on Keycloak 26 with an outcome classified without MSC Checker', '',
          f'{len(SCENARIOS)} scenarios, {REPS} runs each. Outcome: classified from the log of the browser driver, with the '
-         'response markers of the test SP and of the IdP, without reading the findings of the checker.', '',
-         '| Scenario | Runs | Interpreted outcome | Recorded response marker | Deviations reported by the checker |', '|---|---|---|---|---|']
+         'response markers of the test SP and of the IdP, without reading the findings of MSC Checker.', '',
+         '| Scenario | Runs | Interpreted outcome | Recorded response marker | Deviations reported by MSC Checker |', '|---|---|---|---|---|']
 for name, _, _ in SCENARIOS:
     rs = [r for r in runs if r['scenario'] == name]
     outs = sorted({r['oracle']['outcome'] for r in rs})
