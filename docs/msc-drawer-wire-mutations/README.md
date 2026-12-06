@@ -23,3 +23,15 @@ with `--smoke`, which prints only the logs of the browser driver and of the Clie
 ```
 python3 evaluation/wire_eval.py       # 25 conditions x 5 runs; --reuse recomputes from the recorded runs
 ```
+
+## Results
+
+`evaluation/wire-results.md` (125 runs): the five unchanged logins through the chain of proxies raise no alert. MSC
+Checker reports the primary deviations in 115 of the 120 mutated runs, i.e., for 23 of the 24 operators in all five
+runs. The exception is `insert-anomalous`: the GET request to the token endpoint is not reported as an anomalous
+message, as predicted, but as a second, malformed token request (`malformed:T4`, `unexpected:duplicate:TokenRequest`),
+so the message is reported, with items other than the predicted one. The last column of the table lists the
+deviations that follow from the reactions of the parties, e.g., the error response of the IdP to a changed token
+request and the missing token response. `swap-T5-id_token` is a violation of C8 produced on the wire.
+
+MSC Checker and the configuration were not changed after these runs.
