@@ -20,6 +20,9 @@
       "locations": { "access_token": "json body" } }
   ],
   "auxiliary": ["LoginInit", "AuthRedirect", "Request", "Response"],
+  "auxiliaryAfter": [
+    { "label": "TokenRequest", "after": "T5", "values": { "grant_type": "refresh_token" }, "required": ["refresh_token"] }
+  ],
   "caseInsensitive": ["token_type"],
   "notes": [
     "iss in the authorization response (RFC 9207) is not required: it is optional in RFC 6749 and OIDC Core.",
