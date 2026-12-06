@@ -49,6 +49,12 @@ public final class PipelineTest {
         check(ev.get(1).label.equals("TokenResponse") && "Bearer".equals(ev.get(1).metadata.get("token_type")[0]), "TokenResponse with token_type from the JSON body");
         check("no-store".equals(ev.get(1).metadata.get("Cache-Control")[0]), "Cache-Control header extracted");
 
+        // The nonce claim of an ID Token is recorded before the token is redacted
+        ev = p.process(new HttpExchange("8082", 31, b("POST /token HTTP/1.1\nHost: localhost:8080\nAuthorization: Basic c2VjcmV0\nContent-Type: application/x-www-form-urlencoded\nContent-Length: 42\n\ngrant_type=authorization_code&code=C1&x=1"),
+                b("HTTP/1.1 200 OK\nContent-Type: application/json\nCache-Control: no-store\nPragma: no-cache\n\n{\"access_token\":\"AT\",\"token_type\":\"Bearer\",\"id_token\":\"eyJhbGciOiAibm9uZSJ9.eyJpc3MiOiAiaHR0cDovL2xvY2FsaG9zdDo4MDgwIiwgIm5vbmNlIjogIk4xIn0.sig\"}"), "localhost:8080"));
+        check(ev.get(1).metadata.containsKey("id_token.nonce") && "N1".equals(ev.get(1).metadata.get("id_token.nonce")[0]), "nonce claim of the ID Token extracted");
+        check(ev.get(1).metadata.get("id_token")[0].startsWith("redacted:"), "the ID Token itself is still redacted");
+
         // Token request without client authentication: keeps its label, marked as malformed
         ev = p.process(new HttpExchange("8082", 4, b("POST /token HTTP/1.1\nHost: localhost:8080\nContent-Type: application/x-www-form-urlencoded\nContent-Length: 37\n\ngrant_type=authorization_code&code=C1"),
                 b("HTTP/1.1 401 Unauthorized\nContent-Type: application/json\n\n{\"error\":\"unauthorized_client\"}"), "localhost:8080"));
