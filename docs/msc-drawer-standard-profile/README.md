@@ -1,4 +1,4 @@
-# Standard profile: the recorded runs of the unmodified Clients, rechecked
+# Relaxed profile: the recorded runs of the unmodified Clients, rechecked
 
 In `../msc-drawer-conformance-apps` and `../msc-drawer-prospective`, MSC Checker reported a deviation in most
 conforming logins of the eleven unmodified Clients, because the reference model is a profile stricter than the
@@ -7,10 +7,10 @@ experiment asks how many conforming logins are still reported when the profile r
 OpenID Connect Core make mandatory.
 
 Nothing is run again. `standard_profile_eval.py` reads the 220 recorded event logs (7 + 4 Clients, four scenarios,
-five runs each), derives the standard profile from the reference model of each Client, and applies the same MSC Checker
-(jar SHA-256 `b188ecdf7171c123…`, commit `fcaa97d`) with the strict and with the standard profile.
+five runs each), derives the relaxed profile from the reference model of each Client, and applies the same MSC Checker
+(jar SHA-256 `b188ecdf7171c123…`, commit `fcaa97d`) with the strict and with the relaxed profile.
 
-The standard profile differs from the strict one only in this:
+The relaxed profile differs from the strict one only in this:
 
 - model: `state` and `nonce` are not required in T1, `state` is not required in T2 and T3 (RFC 6749 §4.1.1 recommends
   the `state`; OIDC Core §3.1.2.1 leaves the `nonce` optional in this flow), and the `Authorization` header is not
@@ -20,13 +20,13 @@ The standard profile differs from the strict one only in this:
   again: the script removes the anomaly `missing header Authorization` from the recorded token requests, which is what
   the pipeline would record without that criterion.
 
-Predictions, fixed before the first run of MSC Checker with the standard profile (this file and the script were
+Predictions, fixed before the first run of MSC Checker with the relaxed profile (this file and the script were
 committed and pushed first; the reports with the strict profile are those already published):
 
 - S1: of the 55 conforming logins, exactly the 10 of Vouch Proxy and Gatekeeper are still reported, and only with
   `unexpected:anomalous` (the false alarm of the prospective test, which does not depend on the profile); the other 45
   are reported without deviations.
-- S2: in each of the 220 runs, the report with the standard profile equals the report with the strict profile minus
+- S2: in each of the 220 runs, the report with the relaxed profile equals the report with the strict profile minus
   the codes of the dropped requirements (`field:T1.state`, `field:T1.nonce`, `field:T2.state`, `field:T3.state`,
   `field:T4.Authorization`, and `malformed:T4` when the missing header is the only anomaly of the token requests of
   the run).
@@ -44,7 +44,7 @@ python3 -I standard_profile_eval.py     # writes models/, standard-profile-resul
 `standard-profile-results.md` (220 recorded runs, MSC Checker unchanged; the five runs of each cell gave the same
 report):
 
-- S1 held: with the standard profile, 10 of the 55 conforming logins are reported (45 with the strict profile), those
+- S1 held: with the relaxed profile, 10 of the 55 conforming logins are reported (45 with the strict profile), those
   of Vouch Proxy and Gatekeeper, with `unexpected:anomalous` only.
 - S2 held in 220 of 220 runs.
 - S3 held in 220 of 220 runs, for C7 and for a missing T4.
@@ -56,7 +56,7 @@ new property of MSC Checker.
 
 # Second step: Vouch Proxy and Gatekeeper with a longer Endpoint List
 
-The ten conforming logins still reported with the standard profile are false alarms of the configuration, not of the
+The ten conforming logins still reported with the relaxed profile are false alarms of the configuration, not of the
 profile: the Endpoint List of the prospective test listed only the login and callback paths of each application, and
 MSC Checker reports a page outside the list when it carries a protocol value (the protected page of Gatekeeper, whose
 redirection carries the `state`; the pages of Vouch Proxy that follow the callback, whose path contains the `state`).
@@ -77,9 +77,9 @@ test, which stays as published.
 
 Predictions, committed and pushed before the 40 runs and before any run of MSC Checker on them:
 
-- E1: with the standard profile, none of the 10 conforming logins is reported.
+- E1: with the relaxed profile, none of the 10 conforming logins is reported.
 - E2: with the strict profile, the 10 conforming logins are reported with `field:T1.nonce` only.
-- E3: with the standard profile, the report of each run is the one listed in `EXPECTED` in the script: that of the
+- E3: with the relaxed profile, the report of each run is the one listed in `EXPECTED` in the script: that of the
   recheck above without `unexpected:anomalous`, and with `unexpected:Error` for the forged `state` on Vouch Proxy,
   whose error page is now a listed endpoint.
 - E4: C7 is reported exactly in the runs of Gatekeeper with a forged or removed `state`, in which the IdP log shows a
@@ -94,11 +94,11 @@ python3 -I endpoint_list_eval.py     # 2 Clients x 4 scenarios x 5 runs; --reuse
 ## Results of the second step
 
 `endpoint-list-results.md` (40 new runs; the five runs of each cell gave the same report): E1 held in 10 of 10
-conforming logins, E2 in 10 of 10, E3 in 40 of 40, E4 in 40 of 40 for C7 and for a missing T4. With the standard profile
+conforming logins, E2 in 10 of 10, E3 in 40 of 40, E4 in 40 of 40 for C7 and for a missing T4. With the relaxed profile
 and the longer Endpoint List, no conforming login of the two applications is reported, and Gatekeeper is still
 reported with C3, C6 and C7 after a forged or removed `state`, in agreement with the two rejected token requests in the
 IdP log.
 
 Taken together with the recheck above: of the 55 conforming logins of the eleven unmodified Clients, 45 are reported
-with the strict profile, 10 with the standard profile, and none once the two Endpoint Lists are completed (45 from the
+with the strict profile, 10 with the relaxed profile, and none once the two Endpoint Lists are completed (45 from the
 recorded logs, 10 from these new runs). The last step is a correction made after seeing the false alarms.
