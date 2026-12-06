@@ -13,6 +13,7 @@ ENV = dict(l.strip().split('=', 1) for l in open(os.path.join(HERE, '..', 'msc-d
 ap = argparse.ArgumentParser()
 ap.add_argument('--proxy'); ap.add_argument('--start'); ap.add_argument('--callback-path')
 ap.add_argument('--tamper-state', action='store_true'); ap.add_argument('--drop-param')
+ap.add_argument('--set-state')   # replaces the callback state with a given (valid) value, keeping code and cookies
 ap.add_argument('--header', action='append', default=[])   # NAME=VALUE, added to the requests to the Client
 ap.add_argument('--forward-uri', action='store_true')       # adds X-Forwarded-Uri, as a reverse proxy in front of the Client does
 args = ap.parse_args()
@@ -46,6 +47,8 @@ def follow(url, data=None, hops=10):
         callback = u.path == args.callback_path and ('code' in q or 'state' in q)
         if callback and args.tamper_state:
             q['state'] = 'attacker-chosen-state'; print('  (state replaced in the callback)')
+        if callback and args.set_state:
+            q['state'] = args.set_state; print('  (state replaced with a provided valid value in the callback)')
         if callback and args.drop_param:
             q.pop(args.drop_param, None); print(f'  ({args.drop_param} removed from the callback)')
         if callback:
