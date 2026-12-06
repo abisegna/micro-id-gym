@@ -46,3 +46,39 @@ reported as obtained.
 python3 -I evaluation/prospective_eval.py --register    # one confidential Client per application at the local Keycloak
 python3 evaluation/prospective_eval.py                  # 4 Clients x 4 scenarios x 5 runs; --reuse recomputes from the recorded runs
 ```
+
+## Results
+
+`evaluation/prospective-results.md` (80 runs; MSC Checker, the model and the hypotheses were not changed; in each cell
+the five runs gave the same report):
+
+- **P1 failed for one application.** Gatekeeper 5.1.0 sent the authorization code to the token endpoint after a callback
+  with a forged `state` and after one without `state` (10 runs). The IdP log, which does not depend on MSC Logger, shows
+  two `CODE_TO_TOKEN_ERROR` events in each of these runs and none of the other applications' forged-`state` runs. The
+  first token request carries the `code` and the Client credentials but no `redirect_uri`, and the IdP rejects it
+  (`invalid_grant`, "Incorrect redirect_uri"); the second repeats the `code` with the Client identifier in the body and is
+  rejected too ("Code not valid"). Gatekeeper then answers the callback with 403. The login therefore fails,
+  but because of the check of the IdP on the `redirect_uri`, not because the Client rejected the callback before using
+  the code. MSC Checker reports C3 and C7 in these 10 runs, with C6 (the `redirect_uri` of the token request), the missing
+  `redirect_uri` and the repeated token request. HedgeDoc, Vouch Proxy and traefik-forward-auth sent no token request in
+  their 30 runs with a forged or removed `state`.
+- **H2: 70/80.** The 10 runs in disagreement are those of Gatekeeper above: H2 was worded on a *successful* exchange,
+  and here C7 is reported for a token request that the IdP rejected. C7 is defined on the token request, so the report
+  describes what the Client did; H2 as written did not hold.
+- **H3: 80/80.** T4 is reported missing exactly in the runs without code-to-token events. With the `code` removed, Vouch
+  Proxy and traefik-forward-auth still send a token request, which the IdP rejects.
+- **H1: 0/20.** Inspected by hand:
+  - `field:T1.nonce` in all four applications: their authorization requests carry no `nonce` (read from the recorded
+    requests: `client_id`, `redirect_uri`, `response_type`, `scope`, `state`). A deviation from the profile, not a
+    violation of the standard.
+  - `field:T4.Authorization`, `malformed:T4` for HedgeDoc: it sends the Client credentials in the body of the token
+    request. A deviation from the profile.
+  - `unexpected:anomalous` for Vouch Proxy and Gatekeeper (10 conforming logins): requests to pages of the application
+    that the configuration of Phase 1 does not list (the protected page of Gatekeeper that starts the login, and the
+    pages of Vouch Proxy that follow the callback). These are **false alarms**, caused by a configuration that lists only
+    the login and callback paths; they were not removed.
+
+Limits: one IdP; one version and one configuration of each application, with settings by the authors; the forged
+callback is produced by the browser driver, so what nobody injected is the reaction of the application to it, not the
+callback; for traefik-forward-auth the driver stands in for the reverse proxy. We did not test whether an IdP that does
+not bind the `redirect_uri` to the code would complete the exchange of Gatekeeper, and do not claim a vulnerability.

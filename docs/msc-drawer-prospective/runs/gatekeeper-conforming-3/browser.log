@@ -1,0 +1,9 @@
+start login
+  303 / -> /oauth/authorize
+  303 /oauth/authorize -> /realms/msc-study/protocol/openid-connect/auth
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /oauth/callback
+callback: 303 /oauth/callback -> /
+  500 /
+outcome: 500 / dial tcp 127.0.0.1:9: connect: connection refused
