@@ -209,9 +209,30 @@ public final class Pipeline {
                 String s = v instanceof Double && ((Double) v) == Math.rint((Double) v) ? String.valueOf(((Double) v).longValue()) : String.valueOf(v);
                 e.payload.add(new String[]{location, p.getKey(), s});
                 if (cfg.metadata.contains(p.getKey())) e.metadata.put(p.getKey(), new String[]{s, location});
+                if (p.getKey().equals("id_token") && cfg.metadata.contains("id_token")) addIdTokenNonce(e, s);
             }
         } catch (RuntimeException ignored) {
             // not JSON after all: keep the raw body only
+        }
+    }
+
+    /**
+     * Decodes the payload of an ID Token (a JWT: header.payload.signature, base64url) and records its nonce claim as
+     * the field "id_token.nonce", so that a model can relate it to the nonce of the authorization request. The
+     * signature is not verified. The field is taken before the redaction of the token, and is absent if the value is
+     * not a JWT or has no nonce claim.
+     */
+    @SuppressWarnings("unchecked")
+    private void addIdTokenNonce(Event e, String jwt) {
+        try {
+            String[] parts = jwt.split("\\.");
+            if (parts.length != 3) return;
+            Object claims = Json.parse(new String(java.util.Base64.getUrlDecoder().decode(parts[1]), java.nio.charset.StandardCharsets.UTF_8));
+            if (!(claims instanceof Map)) return;
+            Object nonce = ((Map<String, Object>) claims).get("nonce");
+            if (nonce != null) e.metadata.put("id_token.nonce", new String[]{String.valueOf(nonce), "id token"});
+        } catch (RuntimeException ignored) {
+            // not a decodable JWT: no claim is recorded
         }
     }
 

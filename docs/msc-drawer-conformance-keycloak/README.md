@@ -95,3 +95,18 @@ The vulnerable Keycloak is built from `../../backend/idp-repository/OAuth-OIDC/k
 `evaluation/results.md` was produced with the current reference model, which also requires `Pragma: no-cache`
 (RFC 6749, Section 5.1). The live runs and the runs on Keycloak 7 were first checked with the model without this
 requirement; re-checking all recorded runs with the current model gives the same deviations.
+
+## ID Token nonce (C8)
+
+The profile of the evaluation (C1-C7) has no requirement on the content of tokens, so it cannot see an ID Token that
+belongs to another login. The logger decodes the ID Token before redacting it and records its `nonce` claim as the
+field `id_token.nonce` of the token response (the signature is not verified);
+`frontend/msc-logger-2/config/reference-oidc-code-confidential-nonce.json` adds to the profile the constraint C8,
+`T5.id_token.nonce = T1.nonce` (OIDC Core, Section 3.1.3.7).
+
+    python3 evaluation/idtoken_nonce.py        # records runs/idn-01..10, then checks 30 traces
+
+The script records ten conforming logins and derives two traces from each: one with the ID Token of another recorded
+login, one whose ID Token has no nonce claim. Results (`evaluation/idtoken-nonce.md`): with C8, no deviation on the
+ten logins and exactly C8 on the 20 derived traces; with the profile, no deviation on all 30. C8 is kept in a separate
+model because the traces of the other experiments were recorded before this extension and do not contain the claim.
