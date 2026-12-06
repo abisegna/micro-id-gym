@@ -51,7 +51,7 @@ public final class CheckerTest {
     private static void expect(Checker c, List<Map<String, Object>> run, String what, String... expected) {
         Set<String> got = codes(c, run);
         Set<String> exp = new TreeSet<>(java.util.Arrays.asList(expected));
-        boolean ok = got.equals(exp);
+        boolean ok = exp.contains("__any__") ? !got.isEmpty() : got.equals(exp);
         System.out.println((ok ? "PASS " : "FAIL ") + what + (ok ? "" : "  expected " + exp + " got " + got));
         if (!ok) failures++;
     }
@@ -224,8 +224,13 @@ public final class CheckerTest {
         r.add(ev("Response", "AS", "User-Agent"));
         r.addAll(conforming());
         r.get(7).put("exchange", "x7"); r.get(8).put("inResponseTo", "x7");   // the link written by the logger
+        expect(c, r, "second authorization request with another state, redirections of the Client not captured -> still reported",
+                "missing:T2", "missing:T3", "missing:T4", "missing:T5");
+        // the redirections of the Client that issue the two states
+        r.add(0, ev("AuthRedirect", "Client", "User-Agent", "state", "S0", "location query"));
+        r.add(4, ev("AuthRedirect", "Client", "User-Agent", "state", "S", "location query"));
         expect(c, r, "attempt abandoned after the authorization request, then a complete login -> no deviation");
-        expect(c, r.subList(0, 2), "a single session with the authorization request only -> still incomplete",
+        expect(c, r.subList(0, 3), "a single session with the authorization request only -> still incomplete",
                 "missing:T2", "missing:T3", "missing:T4", "missing:T5");
         r = new ArrayList<>(r); r.remove(r.size() - 1);
         expect(c, r, "abandoned attempt, then a login without token response -> the second is still incomplete", "missing:T5");
@@ -239,6 +244,19 @@ public final class CheckerTest {
         rres.put("inResponseTo", "x9");
         r.add(rreq); r.add(rres);
         expect(c, r, "refresh token grant after the token response -> no deviation");
+        rres.put("label", "Error");
+        expect(c, r, "refresh token grant answered with an error -> reported", "unexpected:Error");
+        rres.put("label", "TokenResponse"); set(rres, "Cache-Control", "public");
+        expect(c, r, "response to the refresh token grant that may be cached -> reported", "unexpected:duplicate:TokenResponse", "value:T5.Cache-Control", "field:T5.id_token");
+        set(rres, "Cache-Control", "no-store");
+        rreq.put("src", "User-Agent");
+        expect(c, r.subList(0, 8), "refresh token grant sent by the browser -> reported", "__any__");
+        rreq.put("src", "Client");
+        ((Map<String, Object>) rreq.get("metadata")).remove("Authorization");
+        expect(c, r.subList(0, 8), "refresh token grant without client authentication -> reported", "__any__");
+        rreq = ev("TokenRequest", "Client", "AS", "grant_type", "refresh_token", "body", "refresh_token", "R", "body",
+                "Authorization", "Basic ...", "header");
+        rreq.put("exchange", "x9"); rreq.put("anomalous", true); rreq.put("anomalies", java.util.List.of("missing parameter code"));
         r = conforming(); r.set(5, rreq); r.remove(6);
         expect(c, r, "refresh token grant in place of the token request -> still reported",
                 "constraint:C5", "constraint:C6", "field:T4.code", "field:T4.redirect_uri", "malformed:T4", "missing:T5", "value:T4.grant_type");
