@@ -87,10 +87,14 @@ public final class Checker {
     /** Session of each event in the last call to {@link #check}: 1-based index, or 0 if the event was left unbound. */
     public final List<Integer> assignment = new ArrayList<>();
     private final List<String> unboundLabels = new ArrayList<>();
+    /** Sessions of the last call to {@link #check} that were abandoned after the first transition (1-based). */
+    public final List<Integer> abandoned = new ArrayList<>();
+    private boolean onlyFirstMatched;
 
     /** Splits the capture into sessions and checks each of them; codes are not prefixed, messages are. */
     public List<Violation> check(List<Map<String, Object>> events) {
         evaluations.clear();
+        abandoned.clear();
         assignment.clear();
         unboundLabels.clear();
         Sessions.Result split = Sessions.split(events, transitions);
@@ -105,7 +109,15 @@ public final class Checker {
                     + ") carries no correlator while several sessions are open: its session cannot be determined"));
         }
         for (int s = 0; s < ss.size(); s++) {
+            int mark = evaluations.size();
             List<Violation> vs = checkSession(ss.get(s), ss.size() > 1 ? s + 1 : 0);
+            if (s < ss.size() - 1 && onlyFirstMatched && split.unbound.isEmpty()
+                    && vs.stream().allMatch(x -> x.code.startsWith("missing:"))) {
+                // an attempt abandoned after the authorization request, followed by a new one: not a deviation
+                while (evaluations.size() > mark) evaluations.remove(evaluations.size() - 1);
+                abandoned.add(s + 1);
+                continue;
+            }
             if (ss.size() == 1) v.addAll(vs);
             else for (Violation x : vs) v.add(new Violation(x.code, x.check, "session " + (s + 1) + ": " + x.message));
         }
@@ -119,6 +131,7 @@ public final class Checker {
         Map<String, Object>[] matched = new Map[n];
         List<Integer> observedOrder = new ArrayList<>();
         List<int[]> repeats = new ArrayList<>();   // {transition index, event index} of each repeated occurrence
+        List<String> followUps = new ArrayList<>();   // exchange identifiers of the accepted follow-up requests
 
         // ---- matching and (iii) unauthorized transitions -------------------------------------------------
         for (int i = 0; i < events.size(); i++) {
@@ -126,6 +139,11 @@ public final class Checker {
             String label = String.valueOf(e.get("label"));
             String where = "event " + (i + 1) + " (" + label + ", " + e.get("src") + " -> " + e.get("dst") + ")";
             boolean anomalous = Boolean.TRUE.equals(e.get("anomalous"));
+            if (e.get("inResponseTo") != null && followUps.contains(String.valueOf(e.get("inResponseTo")))) continue;
+            if (followUp(e, matched)) {
+                if (e.get("exchange") != null) followUps.add(String.valueOf(e.get("exchange")));
+                continue;
+            }
             boolean modelLabel = false;
             for (Map<String, Object> tr : transitions) if (tr.get("label").equals(label)) modelLabel = true;
             if (anomalous && !modelLabel && !auxiliary.contains(label) && outsideProtocol(e)) continue;
@@ -225,6 +243,7 @@ public final class Checker {
                 String fb = (String) c.get("other");
                 String b = field(matched, fb);
                 if (!observed(matched, fa) || !observed(matched, fb)) { status = "not evaluable"; detail = "a transition was not observed"; }
+                else if (b == null && a != null) { status = "fail"; detail = "expected " + fa + " = " + fb + "; observed " + fa + " = '" + a + "', " + fb + " missing"; }
                 else if (b == null) { status = "not evaluable"; detail = fb + " is missing"; }
                 else if (a == null) { status = "fail"; detail = "expected " + fa + " = " + fb + "; observed " + fa + " missing, " + fb + " = '" + b + "'"; }
                 else if (a.equals(b)) { status = "pass"; detail = fa + " = " + fb; }
@@ -255,6 +274,8 @@ public final class Checker {
             record(session, id, status, detail);
         }
         checkRepeats(events, matched, repeats, v, session);
+        onlyFirstMatched = n > 1 && matched[0] != null;
+        for (int k = 1; k < n; k++) if (matched[k] != null) onlyFirstMatched = false;
         return v;
     }
 
@@ -299,9 +320,9 @@ public final class Checker {
                     int rt = index(fb.substring(0, fb.indexOf('.')));
                     Map<String, Object> ref = rt == 0 ? matched[0] : latestBefore(events, rt, i, matched);
                     String b = ref == null ? null : value(ref, fb.substring(fb.indexOf('.') + 1));
-                    if (b != null && (a == null || !a.equals(b)))
+                    if (ref != null && (b != null ? (a == null || !a.equals(b)) : a != null))
                         detail = "expected " + fa + " = " + fb + "; observed in " + where + " " + fa + " = "
-                                + (a == null ? "missing" : "'" + a + "'") + ", " + fb + " = '" + b + "'";
+                                + (a == null ? "missing" : "'" + a + "'") + ", " + fb + " = " + (b == null ? "missing" : "'" + b + "'");
                 } else if (type.equals("oneOf") && a != null) {
                     List<Object> vals = (List<Object>) c.get("values");
                     if (vals.stream().noneMatch(x -> String.valueOf(x).equals(a)))
@@ -329,6 +350,28 @@ public final class Checker {
                     }
             }
         }
+    }
+
+    /**
+     * A follow-up is a message that the model allows after a given transition and that is not part of the login,
+     * e.g. a token request with grant_type=refresh_token after the token response (RFC 6749, Section 6). It is
+     * declared in the model ("auxiliaryAfter": label, the transition it follows, and the values that identify it),
+     * and it is accepted, with the response to it, only if that transition has been observed and the values match.
+     */
+    @SuppressWarnings("unchecked")
+    private boolean followUp(Map<String, Object> e, Map<String, Object>[] matched) {
+        for (Map<String, Object> f : (List<Map<String, Object>>) (List<?>) model.getOrDefault("auxiliaryAfter", new ArrayList<>())) {
+            if (!String.valueOf(f.get("label")).equals(String.valueOf(e.get("label")))) continue;
+            int t = index(String.valueOf(f.get("after")));
+            if (t < 0 || matched[t] == null) continue;
+            boolean same = true;
+            for (Map.Entry<String, Object> ev : ((Map<String, Object>) f.getOrDefault("values", new LinkedHashMap<>())).entrySet())
+                if (!String.valueOf(ev.getValue()).equals(value(e, ev.getKey()))) same = false;
+            for (Object r : (List<Object>) f.getOrDefault("required", new ArrayList<>()))
+                if (value(e, String.valueOf(r)) == null) same = false;
+            if (same) return true;
+        }
+        return false;
     }
 
     private Map<String, Object> latestBefore(List<Map<String, Object>> events, int t, int before, Map<String, Object>[] matched) {
@@ -431,6 +474,7 @@ public final class Checker {
             r.put("run", args[i]);
             r.put("conforms", v.isEmpty());
             r.put("sessions", c.sessions);
+            if (!c.abandoned.isEmpty()) r.put("abandoned", new ArrayList<Object>(c.abandoned));
             r.put("constraints", new ArrayList<Object>(c.evaluations));
             r.put("assignment", new ArrayList<Object>(c.assignment));
             List<Object> vs = new ArrayList<>();

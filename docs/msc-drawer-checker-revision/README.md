@@ -1,0 +1,41 @@
+# Revision of MSC Checker after the evaluations with legitimate variants and unmodified Clients
+
+The evaluations in `../msc-drawer-variants` and `../msc-drawer-conformance-apps` were run with MSC Checker frozen.
+They showed three false alarms on legitimate variants of the login and one deviation that was not reported.
+This directory records the changes made afterwards and the outcomes predicted for them. This file was committed
+together with the changes and before any evaluation was run again.
+
+## Changes
+
+1. **Abandoned attempt (MSC Checker).** A session in which only the first transition of the model was observed,
+   and which is followed in the capture by another session, is an attempt that the user abandoned: its missing
+   transitions are not reported. The JSON report lists such sessions in `abandoned`. A capture with a single
+   session, or a session with any other deviation, is checked as before.
+2. **Consent screen (configuration of Phases 1 and 2, not MSC Checker).** The Endpoint List of
+   `../msc-drawer-variants/config/oidc-keycloak-variants.json` listed the login form of Keycloak but not its
+   `required-action` and `consent` pages; the redirection with the code issued after the consent was therefore
+   unclassified. The two endpoints, and the label of the authorization response issued by the second, are added.
+3. **Refresh token grant (reference model and MSC Checker).** The model can declare messages that are allowed
+   after a given transition and are not part of the login (`auxiliaryAfter`). The OIDC model declares a token
+   request with `grant_type=refresh_token` carrying a `refresh_token` after T5 (RFC 6749, Section 6). Such a
+   request, and the response to it, are accepted only once T5 has been observed.
+4. **Equality constraints when the compared field is absent (MSC Checker).** An `equal` constraint was not
+   evaluable when the field on its right-hand side was missing. It now fails when the field on its left-hand
+   side is present: for example, a callback that carries a `state` although the authorization request carried
+   none violates C3, and a token request in that run violates C7. It stays not evaluable when both are missing.
+
+## Predictions
+
+- P1. `abandoned-login`, `consent`, `refresh`: no alert in 5 of 5 new runs each.
+- P2. The other nine variants: same reported deviations as before in every run.
+- P3. `passport-oauth2`, callback with an added `state` (recorded runs): C3 and C7 are reported in 5 of 5 runs.
+  With the `state` removed, the report does not change: the authorization request carries no `state`, so the
+  callback equals that of the conforming login, and only the missing `state` is reported. Hypothesis H2 of that
+  evaluation then holds in 135 of 140 runs.
+- P4. Mutated recorded runs: the runs of the operator `drop-T1-state` additionally report C2, C3, and C7 in 10 of
+  10 runs (the recorded authorization response, callback, and token request still carry the `state`). Its
+  expected set, fixed before as `field:T1.state`, is extended accordingly. No other operator changes.
+- P5. Every other evaluation in the repository reports the same deviations as before when run again on its
+  recorded event logs.
+
+A prediction that fails is reported as such.
