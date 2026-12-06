@@ -1,0 +1,14 @@
+== scenario mozilla-django-oidc-state-forged-1 (Client: mozilla_django_oidc_client.py BASIC_AUTH=1; browser: --tamper-state)
+start login
+  302 /login -> localhost:5556/dex/auth
+  302 /dex/auth -> /dex/auth/local
+  302 /dex/auth/local -> /dex/auth/local/login
+  200 /dex/auth/local/login
+submit credentials
+  303 /dex/auth/local/login -> localhost:5050/cb
+  (state replaced in the callback)
+  400 /cb
+outcome: 400 Bad Request (400) 
+ 
+ 
+   Bad Request (400)
