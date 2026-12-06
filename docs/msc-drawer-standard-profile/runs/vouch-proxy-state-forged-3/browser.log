@@ -1,0 +1,9 @@
+start login
+  302 /login -> /realms/msc-study/protocol/openid-connect/auth
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /auth
+  (state replaced in the callback)
+callback: 302 /auth -> /auth/attacker-chosen-state/
+  400 /auth/attacker-chosen-state/
+outcome: 400 /auth/attacker-chosen-state/ Vouch Proxy - 400 Bad Request Vouch Proxy 400 Bad Request For support, please contact your network

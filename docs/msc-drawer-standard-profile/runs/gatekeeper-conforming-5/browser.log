@@ -1,0 +1,9 @@
+start login
+  303 / -> /oauth/authorize
+  303 /oauth/authorize -> /realms/msc-study/protocol/openid-connect/auth
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /oauth/callback
+callback: 303 /oauth/callback -> /
+  200 /
+outcome: 200 / ok

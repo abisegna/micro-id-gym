@@ -90,3 +90,15 @@ Whatever the outcome, the results are reported as obtained.
 ```
 python3 -I endpoint_list_eval.py     # 2 Clients x 4 scenarios x 5 runs; --reuse recomputes from the recorded runs
 ```
+
+## Results of the second step
+
+`endpoint-list-results.md` (40 new runs; the five runs of each cell gave the same report): E1 held in 10 of 10
+conforming logins, E2 in 10 of 10, E3 in 40 of 40, E4 in 40 of 40 for C7 and for a missing T4. With the standard profile
+and the longer Endpoint List, no conforming login of the two applications is reported, and Gatekeeper is still
+reported with C3, C6 and C7 after a forged or removed `state`, in agreement with the two rejected token requests in the
+IdP log.
+
+Taken together with the recheck above: of the 55 conforming logins of the eleven unmodified Clients, 45 are reported
+with the strict profile, 10 with the standard profile, and none once the two Endpoint Lists are completed (45 from the
+recorded logs, 10 from these new runs). The last step is a correction made after seeing the false alarms.
