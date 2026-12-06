@@ -53,3 +53,40 @@ passport-oauth2, which sends no `state`, is reported without deviations in a con
 C7 after a forged `state`. The profile was written after the reports with the strict profile were known, so S1–S3
 follow from them; the recheck measures the share of the reports that is due to the strictness of the profile, not a
 new property of MSC Checker.
+
+# Second step: Vouch Proxy and Gatekeeper with a longer Endpoint List
+
+The ten conforming logins still reported with the standard profile are false alarms of the configuration, not of the
+profile: the Endpoint List of the prospective test listed only the login and callback paths of each application, and
+MSC Checker reports a page outside the list when it carries a protocol value (the protected page of Gatekeeper, whose
+redirection carries the `state`; the pages of Vouch Proxy that follow the callback, whose path contains the `state`).
+An Endpoint List is part of the configuration that the security expert writes for a deployment, so the fix is there.
+It cannot be applied to the recorded logs, because the list acts in Phase 1, so the two applications are run again:
+4 scenarios × 5 runs each, 40 new runs on Keycloak 26.4.0, with the harness of the prospective test
+(`endpoint_list_eval.py`, the changes are marked `CHANGE`):
+
+- Endpoint List: `/auth/*` for Vouch Proxy and `/` for Gatekeeper, as endpoints of the Client;
+- Gatekeeper gets an upstream that answers (a fixed page): in the prospective test it had none, and the page after the
+  login returned 500, which a listed endpoint would turn into an `Error`. This changes the deployment, not the
+  application or MSC Checker.
+
+MSC Checker (jar SHA-256 `b188ecdf7171c123…`), the reference model and the images of the two applications are those
+of the prospective test. The set-up was tested with `--smoke` (one conforming login per application, MSC Checker not
+run). This is a correction made after seeing the false alarms: it does not replace the result of the prospective
+test, which stays as published.
+
+Predictions, committed and pushed before the 40 runs and before any run of MSC Checker on them:
+
+- E1: with the standard profile, none of the 10 conforming logins is reported.
+- E2: with the strict profile, the 10 conforming logins are reported with `field:T1.nonce` only.
+- E3: with the standard profile, the report of each run is the one listed in `EXPECTED` in the script: that of the
+  recheck above without `unexpected:anomalous`, and with `unexpected:Error` for the forged `state` on Vouch Proxy,
+  whose error page is now a listed endpoint.
+- E4: C7 is reported exactly in the runs of Gatekeeper with a forged or removed `state`, in which the IdP log shows a
+  token request, and T4 is missing exactly in the runs without code-to-token events.
+
+Whatever the outcome, the results are reported as obtained.
+
+```
+python3 -I endpoint_list_eval.py     # 2 Clients x 4 scenarios x 5 runs; --reuse recomputes from the recorded runs
+```
