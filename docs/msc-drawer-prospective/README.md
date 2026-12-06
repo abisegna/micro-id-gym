@@ -78,6 +78,12 @@ the five runs gave the same report):
     pages of Vouch Proxy that follow the callback). These are **false alarms**, caused by a configuration that lists only
     the login and callback paths; they were not removed.
 
+Analysis added after the runs, outside the hypotheses (`evaluation/browser_view.py`, `evaluation/browser-view.md`): MSC
+Checker applied to the browser-visible part of the 80 recorded runs. With a forged `state`, Gatekeeper (token request
+sent) and traefik-forward-auth (none) have the same report, `constraint:C3, field:T1.nonce, unexpected:Error`, apart
+from the false alarm `unexpected:anomalous`, which every run of Gatekeeper raises. Because that false alarm occurs only
+for Gatekeeper and Vouch Proxy, the reports as produced still differ between the applications (conclusive in 80/80).
+
 Limits: one IdP; one version and one configuration of each application, with settings by the authors; the forged
 callback is produced by the browser driver, so what nobody injected is the reaction of the application to it, not the
 callback; for traefik-forward-auth the driver stands in for the reverse proxy. We did not test whether an IdP that does

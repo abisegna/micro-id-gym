@@ -1,6 +1,6 @@
 # Conformance check with Clients built on third-party OIDC libraries
 
-Material of the paragraph "Third-party Clients" (Section 6.3, Table 5) of the paper *MSC Drawer: Passive Conformance Testing of
+Material of the paragraph "Third-party Clients" (Section 6.3, Table 5 and Table S8) of the paper *MSC Drawer: Passive Conformance Testing of
 Identity Management Protocols*. In the other live scenarios, the Client that decides whether to continue after a
 suspicious callback is the test Client of `../msc-drawer-conformance-keycloak`, written by the authors. Here the Client
 is built on a library developed by others, and only the code that routes `/login` and `/cb` to the library is ours:
