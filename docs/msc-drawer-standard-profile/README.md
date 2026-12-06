@@ -38,3 +38,18 @@ Whatever the outcome, the results are reported as obtained.
 ```
 python3 -I standard_profile_eval.py     # writes models/, standard-profile-results.md, standard-profile-report.json
 ```
+
+## Results
+
+`standard-profile-results.md` (220 recorded runs, MSC Checker unchanged; the five runs of each cell gave the same
+report):
+
+- S1 held: with the standard profile, 10 of the 55 conforming logins are reported (45 with the strict profile), those
+  of Vouch Proxy and Gatekeeper, with `unexpected:anomalous` only.
+- S2 held in 220 of 220 runs.
+- S3 held in 220 of 220 runs, for C7 and for a missing T4.
+
+passport-oauth2, which sends no `state`, is reported without deviations in a conforming login and still with C3 and
+C7 after a forged `state`. The profile was written after the reports with the strict profile were known, so S1–S3
+follow from them; the recheck measures the share of the reports that is due to the strictness of the profile, not a
+new property of MSC Checker.
