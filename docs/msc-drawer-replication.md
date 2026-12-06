@@ -30,6 +30,8 @@ docs/
                                       results, compare_versions.py
   msc-drawer-prospective/             Section 6.5: prospective test on four further unmodified applications:
                                       hypotheses committed before the runs, runs, results
+  msc-drawer-known-cves/              Section 6.5 / S3.11: a documented CVE reproduced on an unmodified third-party
+                                      library (fastapi-sso), with the patched release as control; better-auth negative
 ```
 
 | Paper | What | Command (run from the folder) | Output |
@@ -55,6 +57,7 @@ docs/
 | §6.3, Table 5 (first pair), Table S8 | 15 live scenarios × 5 runs with Clients built on Authlib, requests-oauthlib, and mozilla-django-oidc, reports vs Client log | `msc-drawer-conformance-clients`: `python3 evaluation/clients_eval.py` (`--reuse`); whole trace vs browser-visible part: `python3 evaluation/browser_view.py` |
 | §6.4, Table S11 | SAML 2.0: 8 live scenarios × 5 runs, reports vs observed outcome | `msc-drawer-conformance-saml`: `python3 make_saml_clients.py && python3 oracle_eval.py` (`--reuse` recomputes from `runs/`) | `oracle-results.md`, `oracle-report.json` |
 | §6.5, Table 5 (second pair); S3.10, Table S14 | prospective test: MSC Checker (commit `fcaa97d`), model and hypotheses frozen and committed before the runs (commit `2a03c36`); HedgeDoc, Vouch Proxy, Gatekeeper, traefik-forward-auth × 4 scenarios × 5 runs; report on the browser-visible part, computed after the runs | `msc-drawer-prospective`: `python3 evaluation/prospective_eval.py` (`--reuse` recomputes from `runs/`), then `python3 evaluation/browser_view.py` | `README.md` (hypotheses and results), `evaluation/prospective-results.md`, `evaluation/prospective-report.json` (per run), `evaluation/browser-view.md` |
+| §6.5 (Threats to Validity); S3.11, Table S15 | known vulnerability on unmodified third-party code: fastapi-sso 0.18.0 (CVE-2025-14546) vs the patched 0.19.0, 3 scenarios × 5 runs × 2 versions = 30 runs, MSC Checker (commit `fcaa97d`) and model frozen, digests and predictions P1–P3 committed and pushed before the runs; oracle = Keycloak event log. better-auth 1.6.1/1.6.2 (GHSA-wxw3-q3m9-c3jr): negative in the database-backed configuration, 30 runs | `msc-drawer-known-cves`: `python3 evaluation/cve_eval.py` (fastapi-sso); `python3 evaluation/ba_eval.py --register` then `python3 evaluation/ba_eval.py` (better-auth) | `README.md`, `README-better-auth.md`, `evaluation/cve-results.md`, `evaluation/cve-report.json`, `evaluation/ba-results.md`, `evaluation/ba-report.json` |
 | §6.5, production deployment | one login on a production web application with a commercial identity provider, browser-visible check | `frontend/msc-logger-2`: `java -cp msc-logger-2.jar eu.fbk.msclogger.HarImport <config.json> <capture.har>`, then MSC Checker with `evaluation/reference-browser-only.json` without C1 | not released: the capture comes from a production system |
 | §6.2, Fig. 6 | CSRF run on Keycloak 26 and its report | `frontend/msc-logger-2`: `java -cp msc-logger-2.jar eu.fbk.msclogger.conformance.Checker config/reference-oidc-code-confidential.json ../../docs/msc-drawer-conformance-keycloak/runs/fig-csrf/events.jsonl` | standard output (C3, C7); the chart is the web app rendering of the same events |
 
