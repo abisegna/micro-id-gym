@@ -52,3 +52,32 @@ browser-visible part of the model, and groups the runs by the resulting report (
 
 Limits: the routing code and the expected deviations were written by the authors; the IdP is Keycloak only; no library
 continued after a suspicious callback by itself.
+
+## The same scenarios on Dex, with expectations committed before the runs
+
+`IDP=dex` runs the 15 scenarios on the Dex 2.41.1 of `../msc-drawer-conformance-dex` (logger configuration
+`config/oidc-dex-clients.json`, runs in `runs-dex/`), with the reference model unchanged:
+
+    IDP=dex python3 evaluation/clients_eval.py
+    IDP=dex python3 evaluation/browser_view.py
+    IDP=dex python3 evaluation/callback_response.py
+
+The scenarios and their expected deviations were committed (commit a6a5832, "Pre-registration") before any run of MSC
+Checker on Dex with these Clients; only one conforming login per library had been made, to verify the setup, without
+MSC Checker. The expectations are those of Keycloak with one amendment learned there: mozilla-django-oidc answers a
+callback without `state` or `code` with a redirection, so no Error response is expected in those runs.
+
+Results (`evaluation/clients-dex-results.md`): C7 is reported exactly when the Client log shows a successful token
+request after a forged or removed state (75/75), T4 is missing exactly when the log shows no token request (75/75), and
+the reported deviations equal the expected ones in 75/75 runs. On the browser-visible part (`browser-view-dex.md`) the
+result is that of Keycloak: the report is the same for mozilla-django-oidc with the state removed (rejected) and for
+the application that omits the state (continued), ten runs.
+
+## Response of the Client to the callback
+
+`evaluation/callback_response.py` asks whether the browser traffic tells the outcome beyond the report of MSC Checker:
+it compares the response of the Client to the callback (status code or redirection target) with the token request in
+the Client log. On both IdPs the response determines the token request in 75/75 runs (`callback-response.md`,
+`callback-response-dex.md`): 200 or a redirection to the success page when a token request was sent, 400 or a
+redirection to the failure page otherwise. The two pages are those of our routing code, so reading the outcome this
+way requires knowing the application; the reference model, which describes the protocol, cannot use them.

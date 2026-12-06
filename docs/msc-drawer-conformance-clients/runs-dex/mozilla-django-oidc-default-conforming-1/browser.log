@@ -1,0 +1,11 @@
+== scenario mozilla-django-oidc-default-conforming-1 (Client: mozilla_django_oidc_client.py defaults; browser: plain)
+start login
+  302 /login -> localhost:5556/dex/auth
+  302 /dex/auth -> /dex/auth/local
+  302 /dex/auth/local -> /dex/auth/local/login
+  200 /dex/auth/local/login
+submit credentials
+  303 /dex/auth/local/login -> localhost:5050/cb
+  302 /cb -> /done
+  200 /done
+outcome: 200 Login completed.
