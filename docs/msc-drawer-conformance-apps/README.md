@@ -43,7 +43,7 @@ python3 evaluation/apps_eval.py           # 6 Clients x 4 scenarios x 5 runs; --
 `evaluation/apps-results.md` (120 runs):
 
 - H2 and H3 hold in 120/120 runs. No Client continued after a forged or removed `state`: all six rejected the
-  callback, three with an error response and three with a redirection, and the IdP log shows no code-to-token event.
+  callback, four with an error response and two, Grafana and Gitea, with a redirection to their login page, and the IdP log shows no code-to-token event.
 - With the `code` removed, Gitea still sends a token request, which the IdP rejects (`CODE_TO_TOKEN_ERROR`); MSC Checker
   reports T4 present and T5 missing in these runs, and T4 missing for the other five Clients.
 - H1 holds in 10/30 conforming logins: those of openid-client and express-openid-connect. In the other 20, MSC Checker
@@ -69,3 +69,21 @@ only when the option `state` or a state store is set. Fixed before the runs of t
 committed before them): the authorization request has no `state` (`field:T1.state`), and H2 and H3 hold, i.e., C7 is
 reported exactly in the runs whose IdP log shows a successful code-to-token exchange after a forged `state`. We do not
 predict whether the library continues.
+
+Results (`evaluation/apps-results.md`, now 140 runs with the first 120 unchanged):
+
+- The authorization request of passport-oauth2 has no `state` in all 20 runs, as predicted (`field:T1.state`); the
+  IdP then returns none (`field:T2.state`). It also sends its credentials in the body (`field:T4.Authorization`).
+- The library continues: with a `state` added to the callback by the browser driver, or with none, it sends the token
+  request and the IdP log shows `CODE_TO_TOKEN` (10 runs). This is the only Client of this experiment that requested a
+  token after a forged callback.
+- H2 fails in these 10 runs: MSC Checker does not report C3 or C7, because C3 compares the `state` of the callback with
+  that of the authorization request, which is absent, and C7 depends on C3. The weakness is reported, as the missing
+  `state` of T1, but not as a token request after a forged callback. H2 holds in 130/140 runs and H3 in 140/140.
+- Neither MSC Checker nor the model was changed after these runs.
+
+Notes on the first 120 runs, added after a check of this material against the paper: in the 60 runs with a forged or
+removed `state`, no Client of the first six continued, so H2 was tested there only on negative cases; `--probe` was
+written after the runs and confirms the missing `nonce` only (the missing `Authorization` header of
+passport-openidconnect rests on the trace of MSC Logger); for Grafana, which uses one path for the start of the login
+and for the callback, the configuration labels as callback the request to that path that carries a `code` or a `state`.

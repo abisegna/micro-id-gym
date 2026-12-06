@@ -1,6 +1,6 @@
 # Logins on Keycloak 26 with unmodified applications and Node.js libraries as Clients
 
-6 Clients, 4 scenarios, 5 runs each, 120 runs. Outcome: read from the event log of Keycloak.
+7 Clients, 4 scenarios, 5 runs each, 140 runs. Outcome: read from the event log of Keycloak.
 
 | Client | Scenario | Code-to-token events in the IdP log | Response to the callback | Deviations reported by MSC Checker |
 |---|---|---|---|---|
@@ -28,9 +28,13 @@
 | express-openid-connect | state-forged | none | 400 /cb | constraint:C3, missing:T4, missing:T5, unexpected:Error |
 | express-openid-connect | state-removed | none | 400 /cb | constraint:C3, field:T3.state, missing:T4, missing:T5, unexpected:Error |
 | express-openid-connect | code-removed | none | 500 /cb | constraint:C4, field:T3.code, malformed:T3, missing:T4, missing:T5, unexpected:Error |
+| passport-oauth2 | conforming | CODE_TO_TOKEN | 200 /cb | field:T1.state, field:T2.state, field:T3.state, field:T4.Authorization, malformed:T4 |
+| passport-oauth2 | state-forged | CODE_TO_TOKEN | 200 /cb | field:T1.state, field:T2.state, field:T4.Authorization, malformed:T4 |
+| passport-oauth2 | state-removed | CODE_TO_TOKEN | 200 /cb | field:T1.state, field:T2.state, field:T3.state, field:T4.Authorization, malformed:T4 |
+| passport-oauth2 | code-removed | none | 302 /cb -> /realms/msc-study/protocol/openid-connect/auth | constraint:C4, field:T1.state, field:T2.state, field:T3.code, field:T3.state, malformed:T3, missing:T4, missing:T5, unexpected:duplicate:AuthRequest, unexpected:duplicate:AuthResponse, unexpected:duplicate:Callback |
 
 | Check fixed before the runs | Runs in agreement / runs |
 |---|---|
-| H1: no deviation reported in a conforming login | 10/30 |
-| H2: C7 reported iff the IdP log shows a successful code-to-token exchange after a forged or removed state | 120/120 |
-| H3: T4 missing iff the IdP log shows no code-to-token event | 120/120 |
+| H1: no deviation reported in a conforming login | 10/35 |
+| H2: C7 reported iff the IdP log shows a successful code-to-token exchange after a forged or removed state | 130/140 |
+| H3: T4 missing iff the IdP log shows no code-to-token event | 140/140 |
