@@ -6,6 +6,17 @@ function escapeDiagramString(s) {
   return s;
 }
 
+// The names of the parameters of a message, on lines of about 50 characters (the labels were cut at 30 characters).
+function wrapParams(names) {
+  var lines = [], line = "";
+  names.split(",").forEach(function(n) {
+    if(line && (line + "," + n).length > 50) { lines.push(line + ","); line = n; }
+    else line = line ? line + "," + n : n;
+  });
+  lines.push(line);
+  return lines.join("\\n");
+}
+
 var entryCounter = 0;
 
 // Poll mongodb data
@@ -38,7 +49,7 @@ function poll(){
                 if(data[i].params[j].type != "Cookie")
                   paramsList += "," + data[i].params[j].name;
               if(paramsList)
-                paramsList = escapeDiagramString("?" + paramsList.substr(1, 30));
+                paramsList = escapeDiagramString("?" + wrapParams(paramsList.substr(1)));
               // chart += paramsList + "{" + paramIndex + "}";
               chart += paramsList;
             }
