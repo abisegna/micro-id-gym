@@ -94,10 +94,7 @@ OPERATORS = {
     'tamper-T5-token_type': ('wrong value', lambda r: setf(r, 'T5', 'token_type', 'mac'), ['value:T5.token_type']),
     'tamper-T5-cache':      ('wrong value', lambda r: setf(r, 'T5', 'Cache-Control', 'no-cache'), ['value:T5.Cache-Control']),
     'drop-T5-pragma':       ('missing field', lambda r: setf(r, 'T5', 'Pragma', remove=True), ['field:T5.Pragma']),
-    'drop-T1-state':        ('missing field', lambda r: setf(r, 'T1', 'state', remove=True),
-                             # until the revision of MSC Checker (../../msc-drawer-checker-revision): ['field:T1.state'].
-                             # T2, T3 and T4 of the recorded run still carry the state: C2, C3 and C7 are violated
-                             ['field:T1.state', 'constraint:C2', 'constraint:C3', 'constraint:C7']),
+    'drop-T1-state':        ('missing field', lambda r: setf(r, 'T1', 'state', remove=True), ['field:T1.state']),
     'drop-T4-authorization': ('missing field', lambda r: setf(r, 'T4', 'Authorization', remove=True), ['field:T4.Authorization']),
     'drop-T5-id_token':     ('missing field', lambda r: setf(r, 'T5', 'id_token', remove=True), ['field:T5.id_token']),
     'move-T4-code-query':   ('wrong location', lambda r: setf(r, 'T4', 'code', location='query'), ['location:T4.code']),
