@@ -1,6 +1,6 @@
 # MSC Checker: evaluation on Keycloak traces
 
-- Mutated traces: 270; with all expected deviations reported: 270; with additional (unexpected) deviations: 0
+- Mutated traces: 270; with all expected deviations reported: 270; with additional (unexpected) deviations: 10
 - Unmodified conforming traces: 10; reported as conforming: 10
 - Live scenarios: 6; matching the expected deviations exactly: 6
 
@@ -31,7 +31,7 @@
 | wrong value | tamper-T5-token_type | value:T5.token_type | 10/10 | - |
 | wrong value | tamper-T5-cache | value:T5.Cache-Control | 10/10 | - |
 | missing field | drop-T5-pragma | field:T5.Pragma | 10/10 | - |
-| missing field | drop-T1-state | field:T1.state | 10/10 | - |
+| missing field | drop-T1-state | field:T1.state | 10/10 | constraint:C2, constraint:C3, constraint:C7 |
 | missing field | drop-T4-authorization | field:T4.Authorization | 10/10 | - |
 | missing field | drop-T5-id_token | field:T5.id_token | 10/10 | - |
 | wrong location | move-T4-code-query | location:T4.code | 10/10 | - |
@@ -57,4 +57,13 @@
 
 ## Traces not matching expectations
 
-- none
+- evaluation/traces/base-01__drop-T1-state.jsonl: missed [], extra ['constraint:C2', 'constraint:C3', 'constraint:C7']
+- evaluation/traces/base-02__drop-T1-state.jsonl: missed [], extra ['constraint:C2', 'constraint:C3', 'constraint:C7']
+- evaluation/traces/base-03__drop-T1-state.jsonl: missed [], extra ['constraint:C2', 'constraint:C3', 'constraint:C7']
+- evaluation/traces/base-04__drop-T1-state.jsonl: missed [], extra ['constraint:C2', 'constraint:C3', 'constraint:C7']
+- evaluation/traces/base-05__drop-T1-state.jsonl: missed [], extra ['constraint:C2', 'constraint:C3', 'constraint:C7']
+- evaluation/traces/base-06__drop-T1-state.jsonl: missed [], extra ['constraint:C2', 'constraint:C3', 'constraint:C7']
+- evaluation/traces/base-07__drop-T1-state.jsonl: missed [], extra ['constraint:C2', 'constraint:C3', 'constraint:C7']
+- evaluation/traces/base-08__drop-T1-state.jsonl: missed [], extra ['constraint:C2', 'constraint:C3', 'constraint:C7']
+- evaluation/traces/base-09__drop-T1-state.jsonl: missed [], extra ['constraint:C2', 'constraint:C3', 'constraint:C7']
+- evaluation/traces/base-10__drop-T1-state.jsonl: missed [], extra ['constraint:C2', 'constraint:C3', 'constraint:C7']

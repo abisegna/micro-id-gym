@@ -217,6 +217,45 @@ public final class CheckerTest {
         r.add(2, rescoped);
         expect(c, r, "repeated authorization request with another scope -> duplicate", "unexpected:duplicate:AuthRequest");
 
+        // ---- revision after the evaluations with legitimate variants and unmodified Clients ----
+        r = new ArrayList<>();
+        r.add(ev("AuthRequest", "User-Agent", "AS", "response_type", "code", "query", "client_id", "msc-rp", "query",
+                "redirect_uri", "http://localhost:5050/cb", "query", "scope", "openid", "query", "state", "S0", "query", "nonce", "N0", "query"));
+        r.add(ev("Response", "AS", "User-Agent"));
+        r.addAll(conforming());
+        r.get(7).put("exchange", "x7"); r.get(8).put("inResponseTo", "x7");   // the link written by the logger
+        expect(c, r, "attempt abandoned after the authorization request, then a complete login -> no deviation");
+        expect(c, r.subList(0, 2), "a single session with the authorization request only -> still incomplete",
+                "missing:T2", "missing:T3", "missing:T4", "missing:T5");
+        r = new ArrayList<>(r); r.remove(r.size() - 1);
+        expect(c, r, "abandoned attempt, then a login without token response -> the second is still incomplete", "missing:T5");
+
+        r = conforming();
+        Map<String, Object> rreq = ev("TokenRequest", "Client", "AS", "grant_type", "refresh_token", "body", "refresh_token", "R", "body",
+                "Authorization", "Basic ...", "header");
+        rreq.put("exchange", "x9"); rreq.put("anomalous", true); rreq.put("anomalies", java.util.List.of("missing parameter code"));
+        Map<String, Object> rres = ev("TokenResponse", "AS", "Client", "access_token", "A2", "json body", "token_type", "Bearer", "json body",
+                "Cache-Control", "no-store", "header", "Pragma", "no-cache", "header");
+        rres.put("inResponseTo", "x9");
+        r.add(rreq); r.add(rres);
+        expect(c, r, "refresh token grant after the token response -> no deviation");
+        r = conforming(); r.set(5, rreq); r.remove(6);
+        expect(c, r, "refresh token grant in place of the token request -> still reported",
+                "constraint:C5", "constraint:C6", "field:T4.code", "field:T4.redirect_uri", "malformed:T4", "missing:T5", "value:T4.grant_type");
+
+        r = conforming();
+        ((Map<String, Object>) r.get(1).get("metadata")).remove("state");
+        ((Map<String, Object>) r.get(3).get("metadata")).remove("state");
+        expect(c, r, "callback with a state although the authorization request had none, Client continues -> C3 and C7",
+                "constraint:C3", "constraint:C7", "field:T1.state", "field:T2.state");
+        ((Map<String, Object>) r.get(4).get("metadata")).remove("state");
+        expect(c, r, "no state in the whole run -> missing fields only", "field:T1.state", "field:T2.state", "field:T3.state");
+        r = conforming();
+        ((Map<String, Object>) r.get(4).get("metadata")).remove("code");
+        set(r.get(5), "code", "");
+        expect(c, r, "callback without code, token request with an empty code -> C5 not added",
+                "constraint:C4", "field:T3.code");
+
         System.out.println(failures == 0 ? "ALL CHECKER TESTS PASSED" : failures + " CHECKER TEST(S) FAILED");
         System.exit(failures == 0 ? 0 : 1);
     }

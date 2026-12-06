@@ -115,7 +115,8 @@ if not ONLY:
     json.dump(runs, open(os.path.join(HERE, 'variants-report.json'), 'w'), indent=1)
 
 lines = ['# Legitimate variants of the login on Keycloak 26 (Client built on Authlib)', '',
-         f'{len(VARIANTS)} variants, {REPS} runs each. Reference model, configuration of Phases 1 and 2, and MSC Checker unchanged.', '',
+         f'{len(VARIANTS)} variants, {REPS} runs each. MSC Checker, reference model, and Endpoint List as revised after the first evaluation '
+         '(../msc-drawer-checker-revision); the results with MSC Checker frozen are in variants-results-frozen.md.', '',
          '| Variant | Allowed by | In the profile | Logins completed | Deviations reported by MSC Checker | Runs without alert |', '|---|---|---|---|---|---|']
 for name, (basis, inside, *_ ) in VARIANTS.items():
     rs = [r for r in runs if r['variant'] == name]

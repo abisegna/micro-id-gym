@@ -57,3 +57,20 @@ Two differences were not predicted:
   and are not recomputed; the revised checker disagrees with these two annotations.
 
 The other differences are those predicted in P1 (recorded runs of `abandoned-login` and `refresh`), P3, and P4.
+
+The expected sets of the mutation operators (`../msc-drawer-conformance-keycloak/evaluation/expected.json`) were
+in the end left as fixed originally, against what P4 announced: the additional deviations of `drop-T1-state` are
+listed as additional in `results.md`.
+
+## Results
+
+| Prediction | Outcome |
+|---|---|
+| P1 | Holds: `abandoned-login`, `consent`, and `refresh` raise no alert in 5 of 5 new live runs each (`../msc-drawer-variants/evaluation/variants-results.md`; with the checker frozen: `variants-results-frozen.md`) |
+| P2 | Holds: the other nine variants report the same deviations in 45 of 45 new live runs |
+| P3 | Holds: C3 and C7 in 5 of 5 runs of `passport-oauth2` with an added `state`; no change with the `state` removed; H2 in 135 of 140 runs (`../msc-drawer-conformance-apps/evaluation/apps-results.md`; frozen: `apps-results-frozen.md`) |
+| P4 | Holds: C2, C3, and C7 additionally reported in the 10 runs of `drop-T1-state`; the 318 expected deviations are all still reported, 129 of them on the browser traffic |
+| P5 | Fails in two manual traces (above). It also fails in one constructed capture of `adversarial_sessions.py` (callback without `state` and `code`, while the recorded token request keeps its code), which additionally reports C5, as change 4 implies. All other reports are unchanged |
+
+The unit tests of MSC Checker (`frontend/msc-logger-2/test`) cover each change and the cases that must still be
+reported: a single incomplete session, a refresh request in place of the token request, a run without any `state`.
