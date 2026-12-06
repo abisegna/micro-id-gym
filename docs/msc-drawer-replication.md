@@ -23,6 +23,7 @@ docs/
   msc-drawer-conformance-saml/        Section 6.4: SAML 2.0 test SP, model, configuration, runs, results
   msc-drawer-conformance-clients/     Section 6.3: Clients built on third-party OIDC libraries, runs, results
   msc-drawer-holdout/                 Section 6.5: manual traces, annotations, results
+  msc-drawer-checker-revision/      Section 6.5: revision of MSC Checker after the evaluation, predictions, results
 ```
 
 | Paper | What | Command (run from the folder) | Output |
