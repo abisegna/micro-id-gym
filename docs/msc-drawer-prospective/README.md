@@ -25,7 +25,7 @@ Frozen before the runs:
 
 The set-up was tested with `--smoke` (one conforming login per application, which prints the logs of the browser
 driver, of the application and of the IdP, and does not run MSC Checker). No report of MSC Checker on these applications
-was produced before this file was committed.
+was produced before this file was committed and pushed (commit `2a03c36`; the runs followed, results in `1b40a9e`).
 
 Hypotheses and predictions, fixed here:
 

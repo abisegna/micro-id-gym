@@ -18,7 +18,7 @@ the Resource Server, and the authorization endpoint; questions 5–9 for the evi
 
 ## Session duration
 
-Participants had no time limit. The lab form asked for the start time; the duration is the time from it to the
+Each lab was planned to last at most 30 minutes; the limit was not enforced. The lab form asked for the start time; the duration is the time from it to the
 submission of the form (80 completed sessions; `analysis/sensitivity.R`, output in `analysis/sensitivity_output.txt`).
 
 | | Sessions | Median (min) | Interquartile range (min) | Range (min) |
