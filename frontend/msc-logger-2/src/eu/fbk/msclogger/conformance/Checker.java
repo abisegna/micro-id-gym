@@ -291,7 +291,8 @@ public final class Checker {
             int t = index(tr);
             String status, detail;
             if (violatedConstraints.contains(dep) && t >= 0 && matched[t] != null) {
-                status = "fail"; detail = "expected no " + tr + " in a run in which " + dep + " is violated; observed " + tr;
+                status = "fail"; detail = "expected no " + tr + " in a run in which " + dep + " is violated; observed " + tr
+                        + position(events, matched, t, dep);
                 v.add(new Violation("constraint:" + id, "constraints", id + " violated: " + detail));
             } else if (unevaluable.contains(dep)) { status = "not evaluable"; detail = dep + " is not evaluable"; }
             else { status = "pass"; detail = violatedConstraints.contains(dep) ? "no " + tr + " observed" : dep + " holds"; }
@@ -301,6 +302,30 @@ public final class Checker {
         onlyFirstMatched = n > 1 && matched[0] != null;
         for (int k = 1; k < n; k++) if (matched[k] != null) onlyFirstMatched = false;
         return v;
+    }
+
+    /**
+     * Where the transition {@code t} of an absentIfViolated constraint was observed with respect to the transition
+     * whose field violates the constraint {@code dep}: the report states that the party continued only when the
+     * forbidden transition follows the violating one in the same session. The code of the deviation does not change.
+     */
+    private String position(List<Map<String, Object>> events, Map<String, Object>[] matched, int t, String dep) {
+        int d = -1;
+        for (Map<String, Object> c : constraints)
+            if (dep.equals(c.get("id")) && c.get("field") != null) {
+                String f = (String) c.get("field");
+                d = index(f.substring(0, f.indexOf('.')));
+            }
+        if (d < 0 || matched[d] == null) return "";
+        int it = -1, id = -1;
+        for (int i = 0; i < events.size(); i++) {
+            if (events.get(i) == matched[t]) it = i;
+            if (events.get(i) == matched[d]) id = i;
+        }
+        if (it < 0 || id < 0) return "";
+        String b = transitions.get(d).get("id") + " (event " + (id + 1) + ")";
+        return it > id ? " (event " + (it + 1) + "), after " + b + " in the same session"
+                : " (event " + (it + 1) + "), before " + b + ": the trace does not show that the party continued after " + transitions.get(d).get("id");
     }
 
     /**
