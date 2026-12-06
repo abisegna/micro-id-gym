@@ -16,6 +16,12 @@ TOOL = os.path.join(ROOT, '..', '..', 'frontend', 'msc-logger-2')
 JAVA = os.path.join(os.environ['JAVA_HOME'], 'bin', 'java')
 MODEL = os.path.join(TOOL, 'config', 'reference-oidc-code-confidential.json')
 REPS = 5
+# IDP=dex: the same scenarios on the Dex of ../msc-drawer-conformance-dex (runs-dex/, clients-dex-*). The expectations
+# for Dex are those below with one amendment learned on Keycloak and fixed before any run on Dex: mozilla-django-oidc
+# answers a callback without state or code with a redirection, so no Error response is expected in those runs.
+IDP = os.environ.get('IDP', 'keycloak')
+RUNS = 'runs-dex' if IDP == 'dex' else 'runs'
+OUT = 'clients-dex' if IDP == 'dex' else 'clients'
 REJECT = ['missing:T4', 'missing:T5', 'unexpected:Error']
 CLIENTS = [('authlib', 'authlib_client.py', ''), ('requests-oauthlib', 'requests_oauthlib_client.py', ''),
            ('mozilla-django-oidc', 'mozilla_django_oidc_client.py', 'BASIC_AUTH=1')]
@@ -24,7 +30,8 @@ for cname, cfile, cenv in CLIENTS:
     SCENARIOS += [
         (f'{cname}-conforming', cfile, cenv, '', []),
         (f'{cname}-state-forged', cfile, cenv, '--tamper-state', ['constraint:C3'] + REJECT),
-        (f'{cname}-state-removed', cfile, cenv, '--drop-param state', ['constraint:C3', 'field:T3.state'] + REJECT),
+        (f'{cname}-state-removed', cfile, cenv, '--drop-param state', ['constraint:C3', 'field:T3.state']
+         + [x for x in REJECT if not (IDP == 'dex' and cname == 'mozilla-django-oidc' and x == 'unexpected:Error')]),
         # a callback without code: T3 is defective; whether T4 follows depends on the library, so the expectation
         # on T4 is taken from the Client log (token request sent or not), not from MSC Checker
         (f'{cname}-code-removed', cfile, cenv, '--drop-param code', None),
@@ -48,10 +55,12 @@ def oracle(clog):
             'marker': '; '.join(lines)}
 
 
-def expected(exp, o):
+def expected(exp, o, name=''):
     if exp is not None:
         return sorted(exp)
     base = ['constraint:C4', 'field:T3.code', 'malformed:T3', 'unexpected:Error']
+    if IDP == 'dex' and name.startswith('mozilla-django-oidc'):
+        base.remove('unexpected:Error')
     return sorted(base + (['missing:T5'] if o['token_requests'] else ['missing:T4', 'missing:T5']))
 
 
@@ -60,26 +69,26 @@ runs = []
 for name, cfile, cenv, opts, exp in SCENARIOS:
     for k in range(1, REPS + 1):
         run = f'{name}-{k}'
-        clog = os.path.join(ROOT, 'runs', run, 'client.log')
-        if not (REUSE and os.path.exists(os.path.join(ROOT, 'runs', run, 'events.jsonl'))):
+        clog = os.path.join(ROOT, RUNS, run, 'client.log')
+        if not (REUSE and os.path.exists(os.path.join(ROOT, RUNS, run, 'events.jsonl'))):
             out = subprocess.run([os.path.join(ROOT, 'run_client_scenario.sh'), run, cfile, cenv, opts],
-                                 capture_output=True, text=True, cwd=ROOT).stdout
-            open(os.path.join(ROOT, 'runs', run, 'browser.log'), 'w').write(out.split('-- client log')[0])
+                                 capture_output=True, text=True, cwd=ROOT, env=dict(os.environ, IDP=IDP)).stdout
+            open(os.path.join(ROOT, RUNS, run, 'browser.log'), 'w').write(out.split('-- client log')[0])
         o = oracle(open(clog).read() if os.path.exists(clog) else '')
-        runs.append(dict(scenario=name, run=run, oracle=o, expected=expected(exp, o)))
+        runs.append(dict(scenario=name, run=run, oracle=o, expected=expected(exp, o, name)))
 
-report = os.path.join(HERE, 'clients-checker.json')
+report = os.path.join(HERE, OUT + '-checker.json')
 subprocess.run([JAVA, '-cp', os.path.join(TOOL, 'msc-logger-2.jar'), 'eu.fbk.msclogger.conformance.Checker', MODEL]
-               + [os.path.join('runs', r['run'], 'events.jsonl') for r in runs] + ['--json', report],
+               + [os.path.join(RUNS, r['run'], 'events.jsonl') for r in runs] + ['--json', report],
                check=True, stdout=subprocess.DEVNULL, cwd=ROOT)
 codes = {os.path.basename(os.path.dirname(r['run'])): sorted({v['code'] for v in r['violations']})
          for r in json.load(open(report))}
 for r in runs:
     r['checker'] = codes[r['run']]
     r['agrees'] = r['checker'] == r['expected']
-json.dump(runs, open(os.path.join(HERE, 'clients-report.json'), 'w'), indent=1)
+json.dump(runs, open(os.path.join(HERE, OUT + '-report.json'), 'w'), indent=1)
 
-lines = ['# Live scenarios on Keycloak 26 with Clients built on third-party OIDC libraries', '',
+lines = ['# Live scenarios on ' + ('Dex 2.41.1' if IDP == 'dex' else 'Keycloak 26') + ' with Clients built on third-party OIDC libraries', '',
          f'{len(SCENARIOS)} scenarios, {REPS} runs each, {len(runs)} runs. Reference model and configuration of Phases 1 and 2: '
          'those of the Keycloak evaluation, unchanged. Outcome: read from the log of the Client, without MSC Checker.', '',
          '| Scenario | Runs | Outcome in the Client log | Deviations reported by MSC Checker | Runs equal to the expected deviations |',
@@ -100,5 +109,5 @@ checks = {
 lines += ['', '| Agreement check | Runs in agreement / runs |', '|---|---|']
 for k, f in checks.items():
     lines.append(f'| {k} | {sum(bool(f(r)) for r in runs)}/{len(runs)} |')
-open(os.path.join(HERE, 'clients-results.md'), 'w').write('\n'.join(lines) + '\n')
+open(os.path.join(HERE, OUT + '-results.md'), 'w').write('\n'.join(lines) + '\n')
 print('\n'.join(lines))

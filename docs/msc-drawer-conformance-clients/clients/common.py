@@ -1,15 +1,21 @@
 """Shared by the three Clients: test values from ../msc-drawer-conformance-keycloak/.env, endpoints of the local
-Keycloak, and a log, independent of MSC Logger, of the token requests that the library sends (status only)."""
+Keycloak (or of the local Dex, with IDP=dex), and a log, independent of MSC Logger, of the token requests that the library sends (status only)."""
 import os, requests
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ENV = dict(l.strip().split('=', 1) for l in open(os.path.join(HERE, '..', '..', 'msc-drawer-conformance-keycloak', '.env'))
+IDP = os.environ.get('IDP', 'keycloak')          # keycloak (default) or dex
+_DEPLOYMENT = 'msc-drawer-conformance-dex' if IDP == 'dex' else 'msc-drawer-conformance-keycloak'
+ENV = dict(l.strip().split('=', 1) for l in open(os.path.join(HERE, '..', '..', _DEPLOYMENT, '.env'))
            if '=' in l and not l.startswith('#'))
-ISSUER = os.environ.get('ISSUER', 'http://localhost:8080/realms/msc-study')
-AUTH = ISSUER + '/protocol/openid-connect/auth'
-TOKEN = ISSUER + '/protocol/openid-connect/token'
-USERINFO = ISSUER + '/protocol/openid-connect/userinfo'
-JWKS = ISSUER + '/protocol/openid-connect/certs'
+if IDP == 'dex':
+    ISSUER = os.environ.get('ISSUER', 'http://localhost:5556/dex')
+    AUTH, TOKEN, USERINFO, JWKS = ISSUER + '/auth', ISSUER + '/token', ISSUER + '/userinfo', ISSUER + '/keys'
+else:
+    ISSUER = os.environ.get('ISSUER', 'http://localhost:8080/realms/msc-study')
+    AUTH = ISSUER + '/protocol/openid-connect/auth'
+    TOKEN = ISSUER + '/protocol/openid-connect/token'
+    USERINFO = ISSUER + '/protocol/openid-connect/userinfo'
+    JWKS = ISSUER + '/protocol/openid-connect/certs'
 CLIENT_ID = 'msc-rp'
 SECRET = ENV['RP_CLIENT_SECRET']
 REDIRECT_URI = 'http://localhost:5050/cb'

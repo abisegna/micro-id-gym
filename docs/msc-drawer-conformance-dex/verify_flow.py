@@ -13,6 +13,7 @@ ENV = dict(l.strip().split('=', 1) for l in open(os.path.join(HERE, '.env')) if 
 ap = argparse.ArgumentParser()
 ap.add_argument('--proxy')
 ap.add_argument('--tamper-state', action='store_true')
+ap.add_argument('--drop-param')   # remove the parameter NAME (e.g. code, state) from the callback
 args = ap.parse_args()
 
 
@@ -67,6 +68,9 @@ def follow(url, data=None, max_hops=6):
         if args.tamper_state and urllib.parse.urlparse(loc).path == '/cb' and 'state=' in loc:
             loc = re.sub(r'state=[^&]*', 'state=attacker-chosen-state', loc)
             print('  (state replaced in the callback)')
+        if args.drop_param and urllib.parse.urlparse(loc).path == '/cb':
+            loc = re.sub(r'([?&])' + re.escape(args.drop_param) + r'=[^&]*&?', r'\1', loc).rstrip('&?')
+            print(f'  ({args.drop_param} removed from the callback)')
         url = urllib.parse.urljoin(url, loc)
     return status, url, body
 
