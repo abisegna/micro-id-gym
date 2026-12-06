@@ -15,3 +15,20 @@ with `--smoke`, which runs the logins and prints only the logs of the browser dr
 python3 -I setup_realm.py                 # adds the Clients msc-rp-consent and msc-rp-public to the realm
 python3 evaluation/variants_eval.py       # 12 variants x 5 runs; --reuse recomputes from the recorded runs
 ```
+
+## Results
+
+`evaluation/variants-results.md` (60 runs):
+
+- Inside the profile, 35 of 50 runs raise no alert. Seven variants raise none in any run: the baseline, PKCE with a
+  confidential Client, further parameters of the authorization request, a mistyped password, a second login with the
+  session open at the IdP, a UserInfo request, and an RP-initiated logout.
+- Three variants inside the profile raise an alert in every run, and all three are false alarms:
+  - `abandoned-login`: the login that the user abandons is a session with only T1, reported as T2 to T5 missing;
+  - `consent`: Keycloak sends the authorization response from its consent endpoint, which the Endpoint List of the
+    Keycloak evaluation does not contain, so T2 is reported missing and the response as anomalous;
+  - `refresh`: the refresh token grant goes to the token endpoint and is labeled as a second, malformed token request.
+- Outside the profile, both variants raise an alert in every run, as predicted: a public Client has no `Authorization`
+  header in the token request, and with `form_post` the authorization response is not a redirection.
+
+MSC Checker and the configuration were not changed after these runs.
