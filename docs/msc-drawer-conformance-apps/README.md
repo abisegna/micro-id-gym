@@ -37,3 +37,24 @@ python3 -I setup_realm.py                 # registers the Clients and turns on t
 docker run --rm -v "$PWD/node":/app -w /app node:24-bookworm npm install
 python3 evaluation/apps_eval.py           # 6 Clients x 4 scenarios x 5 runs; --reuse recomputes from the recorded runs
 ```
+
+## Results
+
+`evaluation/apps-results.md` (120 runs):
+
+- H2 and H3 hold in 120/120 runs. No Client continued after a forged or removed `state`: all six rejected the
+  callback, three with an error response and three with a redirection, and the IdP log shows no code-to-token event.
+- With the `code` removed, Gitea still sends a token request, which the IdP rejects (`CODE_TO_TOKEN_ERROR`); MSC Checker
+  reports T4 present and T5 missing in these runs, and T4 missing for the other five Clients.
+- H1 holds in 10/30 conforming logins: those of openid-client and express-openid-connect. In the other 20, MSC Checker
+  reports deviations that nobody injected:
+  - `field:T1.nonce` for oauth2-proxy, Grafana, Gitea, and passport-openidconnect: their authorization request has no
+    `nonce` parameter. `python3 evaluation/apps_eval.py --probe` reads the parameter names from the redirection of each
+    Client, without the labels of MSC Logger (`evaluation/authorization-request-params.md`), and confirms it. OIDC Core
+    leaves the `nonce` optional in the Authorization Code Flow; the profile requires it. These are deviations from the
+    profile, not violations of the standard, and not false alarms.
+  - `field:T4.Authorization`, `malformed:T4` for passport-openidconnect: it sends the client credentials in the body of
+    the token request (`client_secret_post`), which the profile excludes.
+
+MSC Checker and the configuration were not changed after these runs. Limits: one IdP; settings and routing code by the
+authors; the applications ran in their default configuration, which an operator can change (e.g., PKCE in Grafana).

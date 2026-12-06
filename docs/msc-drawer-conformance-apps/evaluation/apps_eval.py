@@ -184,6 +184,32 @@ if '--smoke' in sys.argv:      # one conforming login for each Client, to test t
         stop_app()
     raise SystemExit(0)
 
+if '--probe' in sys.argv:      # names of the parameters of the authorization request of each Client, read from its own
+    import urllib.parse       # redirection without MSC Logger labels: the check by hand of the deviations of H1
+    out = ['# Parameters of the authorization request of each Client', '',
+           'Read from the redirection that the Client returns at the start of the login (names only).', '', '| Client | Parameters |', '|---|---|']
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *a, **k):
+            return None
+    for name, c in CLIENTS.items():
+        d = os.path.join(ROOT, 'runs', 'smoke-probe'); os.makedirs(d, exist_ok=True)
+        configs(name, c, 'smoke-probe'); stop_logger()
+        proxy = subprocess.Popen([JAVA, '-cp', JAR, 'eu.fbk.msclogger.StandaloneProxy', 'runs/smoke-probe/config.json'], cwd=ROOT,
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        wait(8082)
+        with open(os.path.join(d, 'app.log'), 'w') as log:
+            start_app(name, c, log)
+        try:
+            urllib.request.build_opener(NoRedirect(), urllib.request.ProxyHandler({})).open(f"http://localhost:{c['port']}{c['start']}", timeout=20)
+            loc = ''
+        except urllib.error.HTTPError as e:
+            loc = e.headers.get('Location', '')
+        out.append(f"| {name} | {', '.join(sorted(urllib.parse.parse_qs(urllib.parse.urlparse(loc).query)))} |")
+        proxy.terminate(); stop_app()
+    stop_logger()
+    open(os.path.join(HERE, 'authorization-request-params.md'), 'w').write('\n'.join(out) + '\n'); print('\n'.join(out))
+    raise SystemExit(0)
+
 REUSE = '--reuse' in sys.argv
 runs = []
 for name, c in CLIENTS.items():
