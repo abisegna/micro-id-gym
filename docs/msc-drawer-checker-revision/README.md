@@ -39,3 +39,21 @@ together with the changes and before any evaluation was run again.
   recorded event logs.
 
 A prediction that fails is reported as such.
+
+## Comparison of the two versions on the recorded event logs, and amendment
+
+Before the evaluations were run again, the checker before the revision and the revised one were applied to the
+1,136 event logs in the repository under each of its 17 reference models, and the reported deviations compared.
+Two differences were not predicted:
+
+- **Amendment to change 4.** In 21 logs (callback without a code, after which the Client sends a token request
+  with an empty `code` parameter), C5 was additionally reported, against P5. An empty value is now treated as an
+  absent field in the new rule: it fails only when the left-hand field has a non-empty value. With this
+  amendment the 21 logs report the same deviations as before.
+- **Two manual traces (P5 fails).** In `../msc-drawer-holdout`, traces `r2-17` and `r3-20` contain an abandoned
+  attempt followed by a complete login. Their annotation, written before the check of their round, expected the
+  missing transitions of the abandoned attempt to be reported, and the checker frozen for the round reported
+  them. With change 1 they are no longer reported. The results of the rounds are those of the frozen checkers
+  and are not recomputed; the revised checker disagrees with these two annotations.
+
+The other differences are those predicted in P1 (recorded runs of `abandoned-login` and `refresh`), P3, and P4.

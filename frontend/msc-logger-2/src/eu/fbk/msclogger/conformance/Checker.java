@@ -243,7 +243,7 @@ public final class Checker {
                 String fb = (String) c.get("other");
                 String b = field(matched, fb);
                 if (!observed(matched, fa) || !observed(matched, fb)) { status = "not evaluable"; detail = "a transition was not observed"; }
-                else if (b == null && a != null) { status = "fail"; detail = "expected " + fa + " = " + fb + "; observed " + fa + " = '" + a + "', " + fb + " missing"; }
+                else if (b == null && a != null && !a.isEmpty()) { status = "fail"; detail = "expected " + fa + " = " + fb + "; observed " + fa + " = '" + a + "', " + fb + " missing"; }
                 else if (b == null) { status = "not evaluable"; detail = fb + " is missing"; }
                 else if (a == null) { status = "fail"; detail = "expected " + fa + " = " + fb + "; observed " + fa + " missing, " + fb + " = '" + b + "'"; }
                 else if (a.equals(b)) { status = "pass"; detail = fa + " = " + fb; }
@@ -320,7 +320,7 @@ public final class Checker {
                     int rt = index(fb.substring(0, fb.indexOf('.')));
                     Map<String, Object> ref = rt == 0 ? matched[0] : latestBefore(events, rt, i, matched);
                     String b = ref == null ? null : value(ref, fb.substring(fb.indexOf('.') + 1));
-                    if (ref != null && (b != null ? (a == null || !a.equals(b)) : a != null))
+                    if (ref != null && (b != null ? (a == null || !a.equals(b)) : (a != null && !a.isEmpty())))
                         detail = "expected " + fa + " = " + fb + "; observed in " + where + " " + fa + " = "
                                 + (a == null ? "missing" : "'" + a + "'") + ", " + fb + " = " + (b == null ? "missing" : "'" + b + "'");
                 } else if (type.equals("oneOf") && a != null) {
