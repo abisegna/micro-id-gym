@@ -35,3 +35,31 @@ wrong item. The reports are those recorded in `../evaluation/wire-report.json`; 
   deviations that an annotator lists and MSC Checker did not report, by code.
 
 No expectation on the values is stated: this is a measurement, not a test of a hypothesis.
+
+## Results
+
+`precision-results.md` and `.json`, from `annotations-A.csv`, `annotations-B.csv` (pass 1), `pass2-items-*.csv` and
+`adjudication-*.csv` (pass 2).
+
+- Of the 420 reported items, 405 are correct (120 primary, 285 consequences), none is wrong, and 15 are
+  indeterminate. In pass 1 both annotators listed 380 of the 420 items, one of them 25, neither 15.
+- No report contains a wrong item; 10 of 120 contain an indeterminate one.
+- For 23 of 24 operators every report contains the primary deviations and no wrong item (22 also without
+  indeterminate items); the exception is `insert-anomalous`, as in `../evaluation/wire-results.md`.
+- The 15 indeterminate items are equality constraints reported when one operand is missing: C5 and C6 for the
+  inserted GET token request, which carries no code and no redirect_uri (annotator A: real; B: indeterminate), and C3
+  for a callback without parameters after the changed response_type (A listed it; B: indeterminate). The profile does
+  not say whether a constraint on a missing value is violated, and the missing field is reported in each of these runs.
+- Annotator A lists three deviations that MSC Checker does not report, all of the same kind (15 items): C2 and C3
+  when T1 sends no state, C8 when the token response has no ID Token. MSC Checker records these constraints as not
+  evaluable and reports the missing fields.
+- The five unchanged logins are annotated as conforming by both.
+
+## Limits
+
+Both annotators are software agents. Each wrote a script of its own from the profile and the instructions to apply
+the rules to the 125 traces; annotator A reports reading by hand the runs of pass 2, annotator B a dozen traces in
+pass 1 and two in pass 2. The analysis therefore measures the agreement of the reports with two readings of the same
+profile made without the reports and without MSC Checker, not the judgment of human analysts, and it says nothing on
+whether a correct item helps a diagnosis. The five runs of an operator are scripted repetitions with the same codes,
+so the 420 items are 84 distinct (operator, code) pairs.
