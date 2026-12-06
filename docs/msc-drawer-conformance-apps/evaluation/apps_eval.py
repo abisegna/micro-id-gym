@@ -60,6 +60,8 @@ CLIENTS = {
     'openid-client': dict(NODE, cmd=['node', 'openid_client.mjs']),
     'passport-openidconnect': dict(NODE, cmd=['node', 'passport_oidc.mjs']),
     'express-openid-connect': dict(NODE, cmd=['node', 'express_oidc.mjs']),
+    # added after the first six: plain OAuth 2.0, default configuration of the library, checked with the OAuth model
+    'passport-oauth2': dict(NODE, cmd=['node', 'passport_oauth2.mjs'], model=os.path.join(KC, 'evaluation', 'reference-oauth-code-confidential.json')),
 }
 SCENARIOS = {'conforming': [], 'state-forged': ['--tamper-state'], 'state-removed': ['--drop-param', 'state'],
              'code-removed': ['--drop-param', 'code']}
@@ -145,7 +147,7 @@ def configs(name, c, run):
             labels.append(l)
     cfg['labels'] = labels
     json.dump(cfg, open(os.path.join(ROOT, 'runs', run, 'config.json'), 'w'), indent=1)
-    model = open(MODEL).read().replace('http://localhost:5050/cb', f"http://{host}{c['cb']}")
+    model = open(c.get('model', MODEL)).read().replace('http://localhost:5050/cb', f"http://{host}{c['cb']}")
     os.makedirs(os.path.join(ROOT, 'runs', '_models'), exist_ok=True)
     open(os.path.join(ROOT, 'runs', '_models', name + '.json'), 'w').write(model)
 
