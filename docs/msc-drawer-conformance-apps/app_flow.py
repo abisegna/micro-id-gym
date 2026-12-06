@@ -1,6 +1,6 @@
 """Drives one login like a browser on a Client that is an unmodified application or library. Prints status lines only.
 
-Usage: app_flow.py --proxy URL --start URL --callback-path PATH [--tamper-state] [--drop-param NAME]
+Usage: app_flow.py --proxy URL --start URL --callback-path PATH [--tamper-state] [--drop-param NAME] [--header NAME=VALUE]
   --tamper-state     replaces the state in the callback before it reaches the Client
   --drop-param NAME  removes the parameter NAME (state or code) from the callback
 """
@@ -13,8 +13,11 @@ ENV = dict(l.strip().split('=', 1) for l in open(os.path.join(HERE, '..', 'msc-d
 ap = argparse.ArgumentParser()
 ap.add_argument('--proxy'); ap.add_argument('--start'); ap.add_argument('--callback-path')
 ap.add_argument('--tamper-state', action='store_true'); ap.add_argument('--drop-param')
+ap.add_argument('--header', action='append', default=[])   # NAME=VALUE, added to the requests to the Client
+ap.add_argument('--forward-uri', action='store_true')       # adds X-Forwarded-Uri, as a reverse proxy in front of the Client does
 args = ap.parse_args()
 s = requests.Session(); s.trust_env = False
+EXTRA = dict(h.split('=', 1) for h in args.header)
 if args.proxy:
     s.proxies = {'http': args.proxy}
 
@@ -23,7 +26,14 @@ def fetch(url, data=None):
     for c in s.cookies:          # cookies marked Secure are sent to http://localhost by browsers
         c.secure = False
     try:
-        r = s.request('POST' if data is not None else 'GET', url, data=data, allow_redirects=False, timeout=30)
+        u = urllib.parse.urlparse(url); h = None
+        if u.netloc == urllib.parse.urlparse(args.start).netloc:
+            h = dict(EXTRA, **({'X-Forwarded-Uri': u.path + ('?' + u.query if u.query else '')} if args.forward_uri else {}))
+        r = s.request('POST' if data is not None else 'GET', url, data=data, allow_redirects=False, timeout=30, headers=h)
+        for sc in r.raw.headers.getlist('Set-Cookie'):   # browsers accept Domain=localhost, the cookie jar of Python does not
+            if re.search(r';\s*Domain=localhost\s*(;|$)', sc, re.I):
+                name, _, value = sc.split(';', 1)[0].partition('=')
+                s.cookies.set(name.strip(), value.strip(), domain='localhost.local', path='/')
         return r.status_code, r.headers.get('Location'), r.text
     except requests.RequestException as e:
         return 0, None, f'connection failed ({type(e).__name__})'
