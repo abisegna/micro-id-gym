@@ -58,3 +58,14 @@ python3 evaluation/apps_eval.py           # 6 Clients x 4 scenarios x 5 runs; --
 
 MSC Checker and the configuration were not changed after these runs. Limits: one IdP; settings and routing code by the
 authors; the applications ran in their default configuration, which an operator can change (e.g., PKCE in Grafana).
+
+## A seventh Client: passport-oauth2 in its default configuration
+
+Added after the results above. `node/passport_oauth2.mjs` builds a Client on Passport with the generic
+passport-oauth2 strategy, setting only the endpoints, the Client identifier and secret, and the callback URL. It is a
+plain OAuth 2.0 Client, checked with the OAuth model of `../msc-drawer-conformance-keycloak/evaluation`
+(`reference-oauth-code-confidential.json`), unchanged. The documentation of the library says that the `state` is used
+only when the option `state` or a state store is set. Fixed before the runs of the four scenarios (this section was
+committed before them): the authorization request has no `state` (`field:T1.state`), and H2 and H3 hold, i.e., C7 is
+reported exactly in the runs whose IdP log shows a successful code-to-token exchange after a forged `state`. We do not
+predict whether the library continues.
