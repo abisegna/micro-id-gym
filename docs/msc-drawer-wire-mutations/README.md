@@ -35,3 +35,14 @@ deviations that follow from the reactions of the parties, e.g., the error respon
 request and the missing token response. `swap-T5-id_token` is a violation of C8 produced on the wire.
 
 MSC Checker and the configuration were not changed after these runs.
+
+## The passive scanner of OWASP ZAP on the same logins
+
+`python3 evaluation/zap_baseline.py` repeats the logins with ZAP 2.11.1 as the proxy of the browser driver and of the
+test Client, in place of MSC Logger, and collects the alerts of its 33 passive scan rules; no active scan is run
+(`evaluation/zap-baseline.md`). The five unchanged logins raise 17 types of alert (name and path), on cookies, headers,
+and values in URLs. For 22 of the 24 operators, the login raises no type of alert that the unchanged logins do not
+raise. For two (`drop-T4-authorization`, `move-T4-code-query`) it raises one, "Timestamp Disclosure - Unix" on a page
+of the IdP, which does not concern the changed token request. As expected, a scanner that inspects one message at a
+time and has no model of the flow reports none of the deviations. ZAP 2.11.1 is the version installed on the test
+machine, not the latest one.
