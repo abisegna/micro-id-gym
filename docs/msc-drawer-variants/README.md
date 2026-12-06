@@ -31,4 +31,13 @@ python3 evaluation/variants_eval.py       # 12 variants x 5 runs; --reuse recomp
 - Outside the profile, both variants raise an alert in every run, as predicted: a public Client has no `Authorization`
   header in the token request, and with `form_post` the authorization response is not a redirection.
 
-MSC Checker and the configuration were not changed after these runs.
+MSC Checker and the configuration were not changed during these runs.
+
+## After the revision of MSC Checker
+
+The text above describes the evaluation with MSC Checker frozen at commit `68ce535`; its results are in
+`evaluation/variants-results-frozen.md`, and its runs, checker report and configuration are those of commit
+`ebf2cf1` (`git show ebf2cf1:docs/msc-drawer-variants/...`). After it, MSC Checker, the reference model and the
+Endpoint List of `config/oidc-keycloak-variants.json` were revised (`../msc-drawer-checker-revision`), and the
+twelve variants were run again: `runs/`, `evaluation/variants-results.md`, `variants-checker.json` and
+`variants-report.json` are those of the new runs (50 of 50 runs inside the profile without alert).

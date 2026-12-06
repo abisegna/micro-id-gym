@@ -23,7 +23,11 @@ docs/
   msc-drawer-conformance-saml/        Section 6.4: SAML 2.0 test SP, model, configuration, runs, results
   msc-drawer-conformance-clients/     Section 6.3: Clients built on third-party OIDC libraries, runs, results
   msc-drawer-holdout/                 Section 6.5: manual traces, annotations, results
-  msc-drawer-checker-revision/      Section 6.5: revision of MSC Checker after the evaluation, predictions, results
+  msc-drawer-conformance-apps/        Section 6.3: unmodified applications and Node.js libraries as Clients
+  msc-drawer-wire-mutations/          Section 6.2: mutation operators on the wire; passive scan of ZAP
+  msc-drawer-variants/                Section 6.5: legitimate variants of the login
+  msc-drawer-checker-revision/        Section 6.5: revision of MSC Checker after the evaluation: changes, predictions,
+                                      results, compare_versions.py
 ```
 
 | Paper | What | Command (run from the folder) | Output |

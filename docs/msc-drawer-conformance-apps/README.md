@@ -56,7 +56,7 @@ python3 evaluation/apps_eval.py           # 6 Clients x 4 scenarios x 5 runs; --
   - `field:T4.Authorization`, `malformed:T4` for passport-openidconnect: it sends the client credentials in the body of
     the token request (`client_secret_post`), which the profile excludes.
 
-MSC Checker and the configuration were not changed after these runs. Limits: one IdP; settings and routing code by the
+MSC Checker and the configuration were not changed during these runs. Limits: one IdP; settings and routing code by the
 authors; the applications ran in their default configuration, which an operator can change (e.g., PKCE in Grafana).
 
 ## A seventh Client: passport-oauth2 in its default configuration
@@ -87,3 +87,11 @@ removed `state`, no Client of the first six continued, so H2 was tested there on
 written after the runs and confirms the missing `nonce` only (the missing `Authorization` header of
 passport-openidconnect rests on the trace of MSC Logger); for Grafana, which uses one path for the start of the login
 and for the callback, the configuration labels as callback the request to that path that carries a `code` or a `state`.
+
+## After the revision of MSC Checker
+
+The numbers above are those of MSC Checker frozen at commit `68ce535` (`evaluation/apps-results-frozen.md`). The
+recorded runs were checked again with the revised checker (`../msc-drawer-checker-revision`):
+`evaluation/apps-results.md` and the `apps-checker-*.json` files are those of the revised checker. The only
+difference is in the five runs of passport-oauth2 with an added `state`, which now report C3 and C7; H2 holds in
+135 of 140 runs.

@@ -21,7 +21,11 @@
   ],
   "auxiliary": ["LoginInit", "AuthRedirect", "Request", "Response"],
   "auxiliaryAfter": [
-    { "label": "TokenRequest", "after": "T5", "values": { "grant_type": "refresh_token" }, "required": ["refresh_token"] }
+    { "label": "TokenRequest", "after": "T5", "values": { "grant_type": "refresh_token" },
+      "required": ["refresh_token", "Authorization"], "absent": ["code"],
+      "locations": { "grant_type": "body", "refresh_token": "body", "Authorization": "header" },
+      "response": { "label": "TokenResponse", "required": ["access_token", "token_type", "Cache-Control", "Pragma"],
+                    "values": { "token_type": "Bearer", "Cache-Control": "no-store", "Pragma": "no-cache" } } }
   ],
   "caseInsensitive": ["token_type"],
   "notes": [

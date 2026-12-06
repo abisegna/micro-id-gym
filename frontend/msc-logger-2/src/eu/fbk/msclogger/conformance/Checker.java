@@ -80,6 +80,25 @@ public final class Checker {
         return events;
     }
 
+    /**
+     * The state of the first transition of the session was issued by the Client: an earlier event of the session,
+     * outside the model (the redirection of the Client that starts the login), carries the same state. Without this
+     * evidence, a second authorization request with another state may be the first one edited in the browser.
+     */
+    private boolean issuedByClient(List<Map<String, Object>> session) {
+        if (transitions.isEmpty()) return false;
+        Object first = transitions.get(0).get("label");
+        List<String> seen = new ArrayList<>();
+        for (Map<String, Object> e : session) {
+            String st = value(e, "state");
+            if (first.equals(e.get("label"))) return st != null && seen.contains(st);
+            boolean modelLabel = false;
+            for (Map<String, Object> tr : transitions) if (tr.get("label").equals(e.get("label"))) modelLabel = true;
+            if (st != null && !modelLabel) seen.add(st);
+        }
+        return false;
+    }
+
     /** Constraint outcomes of the last call to {@link #check}: id -> "pass", "fail" or "not evaluable: reason". */
     public final List<Map<String, Object>> evaluations = new ArrayList<>();
     /** Number of sessions found by the last call to {@link #check}. */
@@ -112,7 +131,8 @@ public final class Checker {
             int mark = evaluations.size();
             List<Violation> vs = checkSession(ss.get(s), ss.size() > 1 ? s + 1 : 0);
             if (s < ss.size() - 1 && onlyFirstMatched && split.unbound.isEmpty()
-                    && vs.stream().allMatch(x -> x.code.startsWith("missing:"))) {
+                    && vs.stream().allMatch(x -> x.code.startsWith("missing:"))
+                    && issuedByClient(ss.get(s)) && issuedByClient(ss.get(s + 1))) {
                 // an attempt abandoned after the authorization request, followed by a new one: not a deviation
                 while (evaluations.size() > mark) evaluations.remove(evaluations.size() - 1);
                 abandoned.add(s + 1);
@@ -131,7 +151,7 @@ public final class Checker {
         Map<String, Object>[] matched = new Map[n];
         List<Integer> observedOrder = new ArrayList<>();
         List<int[]> repeats = new ArrayList<>();   // {transition index, event index} of each repeated occurrence
-        List<String> followUps = new ArrayList<>();   // exchange identifiers of the accepted follow-up requests
+        Map<String, Map<String, Object>> followUps = new LinkedHashMap<>();   // exchange identifier -> accepted follow-up
 
         // ---- matching and (iii) unauthorized transitions -------------------------------------------------
         for (int i = 0; i < events.size(); i++) {
@@ -139,9 +159,13 @@ public final class Checker {
             String label = String.valueOf(e.get("label"));
             String where = "event " + (i + 1) + " (" + label + ", " + e.get("src") + " -> " + e.get("dst") + ")";
             boolean anomalous = Boolean.TRUE.equals(e.get("anomalous"));
-            if (e.get("inResponseTo") != null && followUps.contains(String.valueOf(e.get("inResponseTo")))) continue;
-            if (followUp(e, matched)) {
-                if (e.get("exchange") != null) followUps.add(String.valueOf(e.get("exchange")));
+            Map<String, Object> answered = e.get("inResponseTo") == null ? null : followUps.get(String.valueOf(e.get("inResponseTo")));
+            if (answered != null && answered.get("response") instanceof Map && !Boolean.TRUE.equals(e.get("anomalous"))
+                    && String.valueOf(((Map<String, Object>) answered.get("response")).get("label")).equals(label)
+                    && holds((Map<String, Object>) answered.get("response"), e)) continue;   // the response to a follow-up
+            Map<String, Object> fu = followUp(e, matched);
+            if (fu != null) {
+                if (e.get("exchange") != null) followUps.put(String.valueOf(e.get("exchange")), fu);
                 continue;
             }
             boolean modelLabel = false;
@@ -353,25 +377,46 @@ public final class Checker {
     }
 
     /**
-     * A follow-up is a message that the model allows after a given transition and that is not part of the login,
+     * A follow-up is an exchange that the model allows after a given transition and that is not part of the login,
      * e.g. a token request with grant_type=refresh_token after the token response (RFC 6749, Section 6). It is
-     * declared in the model ("auxiliaryAfter": label, the transition it follows, and the values that identify it),
-     * and it is accepted, with the response to it, only if that transition has been observed and the values match.
+     * declared in the model ("auxiliaryAfter"): the label of the request, the transition it follows, the values that
+     * identify it, the fields it must carry and must not carry, their locations, and the label, required fields and
+     * values of the response. The request is accepted only if that transition has been observed, it has the sender
+     * and the receiver of the model transition with the same label, and all the declared checks hold; otherwise it
+     * is checked as any other event (a repeated or malformed transition).
      */
     @SuppressWarnings("unchecked")
-    private boolean followUp(Map<String, Object> e, Map<String, Object>[] matched) {
+    private Map<String, Object> followUp(Map<String, Object> e, Map<String, Object>[] matched) {
         for (Map<String, Object> f : (List<Map<String, Object>>) (List<?>) model.getOrDefault("auxiliaryAfter", new ArrayList<>())) {
             if (!String.valueOf(f.get("label")).equals(String.valueOf(e.get("label")))) continue;
             int t = index(String.valueOf(f.get("after")));
             if (t < 0 || matched[t] == null) continue;
-            boolean same = true;
-            for (Map.Entry<String, Object> ev : ((Map<String, Object>) f.getOrDefault("values", new LinkedHashMap<>())).entrySet())
-                if (!String.valueOf(ev.getValue()).equals(value(e, ev.getKey()))) same = false;
-            for (Object r : (List<Object>) f.getOrDefault("required", new ArrayList<>()))
-                if (value(e, String.valueOf(r)) == null) same = false;
-            if (same) return true;
+            boolean actors = false;
+            for (Map<String, Object> tr : transitions)
+                if (tr.get("label").equals(e.get("label")) && tr.get("src").equals(e.get("src")) && tr.get("dst").equals(e.get("dst"))) actors = true;
+            if (actors && holds(f, e)) return f;
         }
-        return false;
+        return null;
+    }
+
+    /** Values, required and forbidden fields, and locations declared in {@code spec} hold for the event. */
+    @SuppressWarnings("unchecked")
+    private boolean holds(Map<String, Object> spec, Map<String, Object> e) {
+        Map<String, Object> md = (Map<String, Object>) e.getOrDefault("metadata", new LinkedHashMap<>());
+        List<Object> ci = (List<Object>) model.getOrDefault("caseInsensitive", new ArrayList<>());
+        for (Map.Entry<String, Object> ev : ((Map<String, Object>) spec.getOrDefault("values", new LinkedHashMap<>())).entrySet()) {
+            String got = value(e, ev.getKey());
+            if (got == null || !(ci.contains(ev.getKey()) ? got.equalsIgnoreCase(String.valueOf(ev.getValue())) : got.equals(String.valueOf(ev.getValue())))) return false;
+        }
+        for (Object r : (List<Object>) spec.getOrDefault("required", new ArrayList<>()))
+            if (!md.containsKey(String.valueOf(r))) return false;
+        for (Object r : (List<Object>) spec.getOrDefault("absent", new ArrayList<>()))
+            if (md.containsKey(String.valueOf(r))) return false;
+        for (Map.Entry<String, Object> el : ((Map<String, Object>) spec.getOrDefault("locations", new LinkedHashMap<>())).entrySet()) {
+            Object got = md.get(el.getKey()) instanceof Map ? ((Map<String, Object>) md.get(el.getKey())).get("location") : null;
+            if (got != null && !String.valueOf(got).equals(String.valueOf(el.getValue()))) return false;
+        }
+        return true;
     }
 
     private Map<String, Object> latestBefore(List<Map<String, Object>> events, int t, int before, Map<String, Object>[] matched) {
