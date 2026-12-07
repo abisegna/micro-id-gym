@@ -1,4 +1,26 @@
-# Human annotation of the reported items (protocol fixed before any annotation, 2026-12-07)
+# Human validation of the 84 reported items
+
+## Protocol in use (revised 2026-12-08, before any annotation)
+
+The blind two-pass protocol below was replaced, before any annotator received a kit, by a validation of the reported
+items presented as candidates:
+
+- Annotators: two people who wrote neither MSC Checker nor the reference model (not the first author).
+- Material, per operator (24, one run each: the five runs of an operator have identical reports): the event log of
+  the MSC Logger; Table 1 of the paper and Tables S4-S5 of the Supplement (basis of each requirement) and the model
+  file; the items reported for that run, presented as "candidate deviations" without naming the tool. Built by
+  `python3 make_candidate_kit.py <folder> <main.pdf> <supplement.pdf>` (seed 20261208; `key-candidates.json` maps
+  identifiers to runs and codes); instructions in `CANDIDATE-INSTRUCTIONS.md`.
+- Each annotator labels each candidate `correct`, `wrong`, or `undecided` (with a reason), alone.
+- `python3 compare_candidates.py labels-H1.csv labels-H2.csv` computes the counts and Cohen's kappa on the two
+  independent files, before the annotators discuss. They then discuss the disagreements and write one final file;
+  `python3 compare_candidates.py labels-H1.csv labels-H2.csv labels-final.csv` adds the final counts and the
+  comparison with the language-model annotators.
+- Measures fixed in advance: correct / wrong / undecided over 84 per annotator and after discussion; observed
+  agreement and Cohen's kappa; final labels equal to the classification of the language-model annotators, with the
+  list of differences. No expectation on the values is stated; the results are reported as obtained.
+
+## Superseded blind protocol (not used)
 
 The precision analysis of `..` used two language-model annotators. This step repeats it with two human
 annotators, authors of the paper, on the 84 distinct reported items: the five runs of an operator are scripted
