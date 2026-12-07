@@ -35,3 +35,18 @@ Predictions, fixed here from the advisory and the code:
 - P3: C7 is reported exactly in the runs whose IdP log shows a code-to-token event after a forged or removed `state`.
 - In conforming logins we expect the missing `nonce` and do not predict other reports; every report in a conforming
   login is classified by hand as a deviation of the Client or a false alarm.
+
+### After the runs
+
+The attack did not reproduce (`evaluation/ba-results.md`). Reading the library after the runs
+(`dist/context/create-context.mjs`, `dist/state.mjs` of 1.6.1) showed that, when a database is configured, as the memory
+adapter of `app/app.mjs` is, the default `storeStateStrategy` is `database`: the state data are kept in the verification
+table and the state of the callback is compared with a signed `better-auth.state` cookie, in both releases. The code path
+of the advisory, which keeps the state data in an encrypted `oauth_state` cookie, runs only with `storeStateStrategy`
+set to `cookie`, i.e., without a database. The description above ("state in the `better-auth.state` cookie") did not
+distinguish the two cases. P1 and P2 hold in 20/30 runs (they fail in the ten attack runs of 1.6.1), P3 in 30/30. The
+token request of the conforming logins carries the client credentials in the body (`client_secret_post`), not in the
+`Authorization` header that the profile expects, hence `field:T4.Authorization` and `malformed:T4`; `unexpected:Error`
+is the error page that this minimal app returns after the token exchange. We did not repeat the runs without a database.
+The paper reports this reproduction as failed (Section 5.5 and Supplementary Section S3.11).
+
