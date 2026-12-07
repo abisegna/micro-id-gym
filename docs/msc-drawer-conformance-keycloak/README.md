@@ -110,3 +110,21 @@ The script records ten conforming logins and derives two traces from each: one w
 login, one whose ID Token has no nonce claim. Results (`evaluation/idtoken-nonce.md`): with C8, no deviation on the
 ten logins and exactly C8 on the 20 derived traces; with the profile, no deviation on all 30. C8 is kept in a separate
 model because the traces of the other experiments were recorded before this extension and do not contain the claim.
+
+## Extended model: PKCE, iss, and the claims of the ID Token
+
+`evaluation/extended_model.py` checks a model that adds to the profile of the evaluation what it leaves out: PKCE with
+S256 (RFC 7636, required by RFC 9700), the `iss` parameter of the authorization response (RFC 9207), and the claims
+`iss`, `sub`, `aud`, `exp`, and `iat` of the ID Token (OIDC Core, Section 3.1.3.7), with the constraints C10-C14
+(`frontend/msc-logger-2/config/reference-oidc-code-confidential-extended.json`). The logger records the claims of the
+ID Token and the S256 value of the `code_verifier` before redacting them; MSC Checker is unchanged. The signature of
+the ID Token is not verified, and C12 assumes a single audience.
+
+The logger, the test Client option `PKCE`, the model, and the predictions E1-E4 were committed and pushed (commit
+`4e9bc43`, 19:20 CET on 2026-12-07) before the 15 live runs on Keycloak 26.4.0; the outcome of each run is the token
+log of the test Client. Results (`evaluation/extended-model.md`): E1 5/5 (with PKCE, no deviation), E2 10/10 (without
+PKCE, the extended model reports the three missing PKCE fields and the profile of the evaluation reports nothing),
+E3 5/5 (with a wrong verifier the IdP rejects the token request; the profile of the evaluation reports the missing token
+response, the extended model also C14), E4 25/25 (each change to a recorded field of a conforming run is reported as the
+targeted constraint and nothing else). The derived traces change the fields that the logger extracted, not the signed
+token, so they test Phase 4 only.
