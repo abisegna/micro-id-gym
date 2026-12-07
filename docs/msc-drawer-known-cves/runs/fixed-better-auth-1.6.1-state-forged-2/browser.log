@@ -1,0 +1,9 @@
+start login
+  302 /login -> /realms/msc-study/protocol/openid-connect/auth
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /api/auth/oauth2/callback/kc
+  (state replaced in the callback)
+callback: 302 /api/auth/oauth2/callback/kc -> /
+  200 /
+outcome: 200 / Login completed (session for tester@example.org)

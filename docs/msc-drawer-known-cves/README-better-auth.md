@@ -122,3 +122,11 @@ both releases fail before any token request, so the predictions for it follow th
 ```
 MSC_JAR=/tmp/msc-fcaa97d.jar python3 evaluation/ba_eval.py --fixed    # writes evaluation/ba-fixed-*.{md,json}
 ```
+
+### Results of the third configuration (after the runs)
+
+`evaluation/ba-fixed-results.md`. Conforming logins completed with both releases. With a forged `state`, 1.6.1 sent
+the token request and the browser ended on a session in all five runs; 1.6.2 showed its error page without a token
+request. With the `state` removed, both releases failed with an error 500 before any token request, as in the second
+configuration. P1–P4 held in 30/30 runs each. Conforming logins were reported with the missing `nonce` and the
+credentials in the body, as before, but no longer with the error page of the app.

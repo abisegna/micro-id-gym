@@ -73,3 +73,12 @@ Predictions (5 runs per release):
 ```
 MSC_JAR=/tmp/msc-fcaa97d.jar python3 evaluation/authlib_csrf_eval.py   # writes evaluation/authlib-csrf-*.{md,json}
 ```
+
+### Results of the login CSRF (after the runs)
+
+`evaluation/authlib-csrf-results.md`. In all ten runs the attacker's code and state were captured. With 1.6.5 the
+victim's browser, which had started no login, was logged in (`Login completed`) after the Client redeemed the
+attacker's code (code-to-token event in the IdP log); with 1.6.6 the library rejected the callback
+(`MismatchingStateError`) and no token was requested. MSC Checker reported T1 and T2 missing in every run (the
+victim's capture holds no authorization request), and T4, T5, and the error page in addition only with 1.6.6.
+L1, L2, and L3 held in 10/10 runs each.

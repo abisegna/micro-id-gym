@@ -122,3 +122,11 @@ script was first run:
 ```
 MSC_JAR=/tmp/msc-fcaa97d.jar python3 -I cve_conforming_eval.py    # writes cve-conforming-results.md, -report.json
 ```
+
+## Results of the third step
+
+`cve-conforming-results.md`. R1, R2, and R3 held: with the strict profile, 20 of the 50 logins are reported, those of
+fastapi-sso (`field:T1.nonce`) and better-auth (`field:T1.nonce`, `field:T4.Authorization`, `malformed:T4`); with the
+relaxed profile, none. Pooled with the 55 logins of the eleven unmodified Clients, 65 of 105 conforming logins of 16
+programs are reported with the strict profile and 10 of 105 with the relaxed one, all false alarms of Vouch Proxy and
+Gatekeeper.

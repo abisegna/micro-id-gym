@@ -62,3 +62,12 @@ B1, the browser-only report separates the releases exactly when the login comple
 the affected release redeemed the code but no login completed with either release (Authlib with a foreign valid
 state, better-auth with the state in a cookie and a forged state), the browser-only reports are equal and the full
 report separates the releases with C7. It is run after the Authlib login CSRF and the third better-auth configuration.
+
+### Results (after the analysis)
+
+`evaluation/browser-view-cves.md`. Over 18 pairs of software and scenario, B1 held in 18/18 and B2 in 2/2. The full
+report separates the affected release from its fix in seven pairs. In five of them the login completed with the
+affected release only, and the browser-only report separated the releases as well, through the error page of the
+fixed one. In the other two, Authlib with a foreign valid state and better-auth with the state in a cookie, no login
+completed with either release; only the full report separated the releases, through C7, since the token request
+that the affected release sent is not visible to the browser.
