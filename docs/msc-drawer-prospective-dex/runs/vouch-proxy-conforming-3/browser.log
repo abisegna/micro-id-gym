@@ -1,0 +1,11 @@
+start login
+  302 /login -> /dex/auth
+  302 /dex/auth -> /dex/auth/local
+  302 /dex/auth/local -> /dex/auth/local/login
+  200 /dex/auth/local/login
+submit credentials
+  303 /dex/auth/local/login -> /auth
+callback: 302 /auth -> /auth/zeMqFsw0vFasS1XcS1tLqQwFxd4itVg/
+  302 /auth/zeMqFsw0vFasS1XcS1tLqQwFxd4itVg/ -> /validate
+  200 /validate
+outcome: 200 /validate 200 OK

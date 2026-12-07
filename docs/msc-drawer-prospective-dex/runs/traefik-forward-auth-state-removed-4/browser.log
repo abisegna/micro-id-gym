@@ -1,0 +1,10 @@
+start login
+  307 / -> /dex/auth
+  302 /dex/auth -> /dex/auth/local
+  302 /dex/auth/local -> /dex/auth/local/login
+  200 /dex/auth/local/login
+submit credentials
+  303 /dex/auth/local/login -> /_oauth
+  (state removed from the callback)
+callback: 401 /_oauth
+outcome: 401 /_oauth Not authorized

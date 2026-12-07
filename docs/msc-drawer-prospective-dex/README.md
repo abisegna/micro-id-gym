@@ -67,3 +67,30 @@ python3 -I evaluation/score.py                                              # de
 The model, the predictions and the configuration of Dex were written by the authors of MSC Checker, not by a third
 party, and the time needed to write the configuration was not measured. One version and one configuration of each
 Client and of Dex; the scenarios are those of the earlier experiments, scripted.
+
+## Results
+
+`evaluation/dex-results.md` (200 runs; MSC Checker, the models, the configuration and the predictions were not changed):
+
+- **D4: 200/200, D5: 200/200.** C7 was never reported, and no Client sent a token request after a forged or removed
+  `state`. T4 is reported missing exactly in the runs whose independent capture shows no token request; Gitea, Vouch
+  Proxy and traefik-forward-auth sent one after the removed `code`, which Dex rejected (400), as Keycloak did.
+- **D1: 179/180.** The exception, `passport-openidconnect-conforming-1`, is a run aborted by the harness: the browser
+  driver timed out when posting the login form of Dex (`ReadTimeout`), so no code was issued.
+- **D2 and D3: 163/180.** The 17 other reports differ from those on Keycloak for two reasons, inspected by hand:
+  - the two aborted runs (`passport-openidconnect-conforming-1`, and `hedgedoc-state-forged-2`, whose driver timed out at
+    `/dex/auth/local`): the capture ends before the authorization response, and MSC Checker reports T2-T5 missing, which
+    is what the capture contains;
+  - the 15 runs of Grafana, passport-openidconnect and HedgeDoc with the `code` removed: these Clients answer the callback
+    by starting a new login. Keycloak, which keeps a single sign-on session, answered it at once, so each new attempt
+    completed T1-T3 and was abandoned; Dex, configured without such a session, shows its login form again, so the capture
+    ends with an attempt that has only T1, and MSC Checker adds `missing:T2` and `missing:T3`. The report describes the
+    capture; our prediction did not foresee the difference between the IdPs.
+- **Conforming logins.** With the relaxed profile, 44 of the 45 conforming logins of the nine Clients are reported
+  without any deviation; the 45th is the aborted run. With the strict profile, the 44 completed logins are reported with
+  exactly the items reported on Keycloak (the missing `nonce`, and the credentials in the body for HedgeDoc and
+  passport-openidconnect). No completed conforming login raised a false alarm.
+- passport-oauth2 (no prediction): Dex rejected its authorization request in all 20 runs, as in the smoke test; the
+  report shows the missing `state`, the error response and T2-T5 missing.
+
+Not shown by this test: whether a third party could write the model and the configuration, and how long that takes.

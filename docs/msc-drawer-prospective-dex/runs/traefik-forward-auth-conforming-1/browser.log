@@ -1,0 +1,10 @@
+start login
+  307 / -> /dex/auth
+  302 /dex/auth -> /dex/auth/local
+  302 /dex/auth/local -> /dex/auth/local/login
+  200 /dex/auth/local/login
+submit credentials
+  303 /dex/auth/local/login -> /_oauth
+callback: 307 /_oauth -> /
+  200 /
+outcome: 200 / 

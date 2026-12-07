@@ -1,0 +1,10 @@
+start login
+  302 /login -> /dex/auth
+  302 /dex/auth -> /dex/auth/local
+  302 /dex/auth/local -> /dex/auth/local/login
+  200 /dex/auth/local/login
+submit credentials
+  303 /dex/auth/local/login -> /auth
+  (state removed from the callback)
+callback: 400 /auth
+outcome: 400 /auth Vouch Proxy - 400 Bad Request Vouch Proxy 400 Bad Request For support, please contact your network

@@ -1,0 +1,10 @@
+start login
+  307 /user/oauth2/dex -> /dex/auth
+  302 /dex/auth -> /dex/auth/local
+  302 /dex/auth/local -> /dex/auth/local/login
+  200 /dex/auth/local/login
+submit credentials
+  303 /dex/auth/local/login -> /user/oauth2/dex/callback
+callback: 303 /user/oauth2/dex/callback -> /user/link_account
+  200 /user/link_account
+outcome: 200 /user/link_account Link Account - Gitea: Git with a cup of tea This website requires JavaScript. Explore Help Sign In

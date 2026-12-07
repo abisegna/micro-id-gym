@@ -1,0 +1,13 @@
+start login
+  302 /oauth2/start -> /dex/auth
+  302 /dex/auth -> /dex/auth/local
+  302 /dex/auth/local -> /dex/auth/local/login
+  200 /dex/auth/local/login
+submit credentials
+  303 /dex/auth/local/login -> /dex/approval
+  200 /dex/approval
+grant access
+  303 /dex/approval -> /oauth2/callback
+callback: 302 /oauth2/callback -> /
+  200 /
+outcome: 200 / Authenticated

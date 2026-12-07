@@ -1,0 +1,10 @@
+start login
+  302 /login -> /dex/auth
+  302 /dex/auth -> /dex/auth/local
+  302 /dex/auth/local -> /dex/auth/local/login
+  200 /dex/auth/local/login
+submit credentials
+  303 /dex/auth/local/login -> /cb
+  (state removed from the callback)
+callback: 400 /cb
+outcome: 400 /cb Error BadRequestError: state missing from the response &nbsp; &nbsp;at ResponseContext.callback (/a
