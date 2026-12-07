@@ -13,7 +13,7 @@ wrong item. The reports are those recorded in `../evaluation/wire-report.json`; 
    The kit contains neither the operator nor any report of MSC Checker. `key.json` maps identifiers to runs.
 2. Two annotators work separately, each on a copy of the kit, and list for every run the deviations from the
    profile that they can document, with the evidence (`annotations-A.csv`, `annotations-B.csv`). The annotators
-   are two software agents (language models of two different sizes, started without the context of the development
+   are two software agents (Claude Opus 5.5 for A and Claude Sonnet 5.5 for B, started without the context of the development
    and without access to this repository); they are not human analysts, and neither is independent of the authors
    in the sense of a third party. Human annotation on the same kit is possible and is not part of this analysis.
 3. Pass 2: each annotator receives, for every item of a report that is absent from the annotator's own list, the
