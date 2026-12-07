@@ -1,0 +1,1045 @@
+{
+ "test suite": {
+  "name": "OIDC code flow, confidential client: reference-model requirements (passive)",
+  "description": "One passive test per requirement of reference-oidc-code-confidential.json that MIG-L can express; test name = MSC Checker deviation code."
+ },
+ "tests": [
+  {
+   "test": {
+    "name": "field:T1.response_type",
+    "description": "T1 (AuthRequest) carries response_type (looked for in its query)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "AuthRequest",
+      "checks": [
+       {
+        "in": "url",
+        "check regex": "[?&]response_type=",
+        "is present": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "field:T1.client_id",
+    "description": "T1 (AuthRequest) carries client_id (looked for in its query)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "AuthRequest",
+      "checks": [
+       {
+        "in": "url",
+        "check regex": "[?&]client_id=",
+        "is present": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "field:T1.redirect_uri",
+    "description": "T1 (AuthRequest) carries redirect_uri (looked for in its query)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "AuthRequest",
+      "checks": [
+       {
+        "in": "url",
+        "check regex": "[?&]redirect_uri=",
+        "is present": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "field:T1.scope",
+    "description": "T1 (AuthRequest) carries scope (looked for in its query)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "AuthRequest",
+      "checks": [
+       {
+        "in": "url",
+        "check regex": "[?&]scope=",
+        "is present": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "field:T1.state",
+    "description": "T1 (AuthRequest) carries state (looked for in its query)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "AuthRequest",
+      "checks": [
+       {
+        "in": "url",
+        "check regex": "[?&]state=",
+        "is present": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "field:T1.nonce",
+    "description": "T1 (AuthRequest) carries nonce (looked for in its query)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "AuthRequest",
+      "checks": [
+       {
+        "in": "url",
+        "check regex": "[?&]nonce=",
+        "is present": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "value:T1.response_type",
+    "description": "if present, T1.response_type is code",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "AuthRequest",
+      "checks": [
+       {
+        "in": "url",
+        "check regex": "(?<=[?&]response_type=)(?!\\Qcode\\E(?:&|\\s|$))[^&\\s]*",
+        "is present": false
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "location:T1.response_type",
+    "description": "T1.response_type appears in no location other than query (not in: header, body, json body)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "AuthRequest",
+      "checks": [
+       {
+        "in": "head",
+        "check regex": "(?m)^response_type:",
+        "is present": false
+       },
+       {
+        "in": "body",
+        "check regex": "(?:^|&)response_type=",
+        "is present": false
+       },
+       {
+        "in": "body",
+        "check regex": "\"response_type\"\\s*:",
+        "is present": false
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "location:T1.client_id",
+    "description": "T1.client_id appears in no location other than query (not in: header, body, json body)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "AuthRequest",
+      "checks": [
+       {
+        "in": "head",
+        "check regex": "(?m)^client_id:",
+        "is present": false
+       },
+       {
+        "in": "body",
+        "check regex": "(?:^|&)client_id=",
+        "is present": false
+       },
+       {
+        "in": "body",
+        "check regex": "\"client_id\"\\s*:",
+        "is present": false
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "location:T1.redirect_uri",
+    "description": "T1.redirect_uri appears in no location other than query (not in: header, body, json body)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "AuthRequest",
+      "checks": [
+       {
+        "in": "head",
+        "check regex": "(?m)^redirect_uri:",
+        "is present": false
+       },
+       {
+        "in": "body",
+        "check regex": "(?:^|&)redirect_uri=",
+        "is present": false
+       },
+       {
+        "in": "body",
+        "check regex": "\"redirect_uri\"\\s*:",
+        "is present": false
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "location:T1.state",
+    "description": "T1.state appears in no location other than query (not in: header, body, json body)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "AuthRequest",
+      "checks": [
+       {
+        "in": "head",
+        "check regex": "(?m)^state:",
+        "is present": false
+       },
+       {
+        "in": "body",
+        "check regex": "(?:^|&)state=",
+        "is present": false
+       },
+       {
+        "in": "body",
+        "check regex": "\"state\"\\s*:",
+        "is present": false
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "field:T2.code",
+    "description": "T2 (AuthResponse) carries code (looked for in its location query)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "AuthResponse",
+      "checks": [
+       {
+        "in": "head",
+        "check regex": "(?m)^Location: [^\\r\\n]*[?&]code=",
+        "is present": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "field:T2.state",
+    "description": "T2 (AuthResponse) carries state (looked for in its location query)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "AuthResponse",
+      "checks": [
+       {
+        "in": "head",
+        "check regex": "(?m)^Location: [^\\r\\n]*[?&]state=",
+        "is present": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "location:T2.code",
+    "description": "T2.code appears in no location other than location query (not in: header, body, json body)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "AuthResponse",
+      "checks": [
+       {
+        "in": "head",
+        "check regex": "(?m)^code:",
+        "is present": false
+       },
+       {
+        "in": "body",
+        "check regex": "(?:^|&)code=",
+        "is present": false
+       },
+       {
+        "in": "body",
+        "check regex": "\"code\"\\s*:",
+        "is present": false
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "location:T2.state",
+    "description": "T2.state appears in no location other than location query (not in: header, body, json body)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "AuthResponse",
+      "checks": [
+       {
+        "in": "head",
+        "check regex": "(?m)^state:",
+        "is present": false
+       },
+       {
+        "in": "body",
+        "check regex": "(?:^|&)state=",
+        "is present": false
+       },
+       {
+        "in": "body",
+        "check regex": "\"state\"\\s*:",
+        "is present": false
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "field:T3.code",
+    "description": "T3 (Callback) carries code (looked for in its query)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "Callback",
+      "checks": [
+       {
+        "in": "url",
+        "check regex": "[?&]code=",
+        "is present": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "field:T3.state",
+    "description": "T3 (Callback) carries state (looked for in its query)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "Callback",
+      "checks": [
+       {
+        "in": "url",
+        "check regex": "[?&]state=",
+        "is present": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "field:T4.grant_type",
+    "description": "T4 (TokenRequest) carries grant_type (looked for in its body)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "TokenRequest",
+      "checks": [
+       {
+        "in": "body",
+        "check regex": "(?:^|&)grant_type=",
+        "is present": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "field:T4.code",
+    "description": "T4 (TokenRequest) carries code (looked for in its body)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "TokenRequest",
+      "checks": [
+       {
+        "in": "body",
+        "check regex": "(?:^|&)code=",
+        "is present": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "field:T4.redirect_uri",
+    "description": "T4 (TokenRequest) carries redirect_uri (looked for in its body)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "TokenRequest",
+      "checks": [
+       {
+        "in": "body",
+        "check regex": "(?:^|&)redirect_uri=",
+        "is present": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "field:T4.Authorization",
+    "description": "T4 (TokenRequest) carries Authorization (looked for in its header)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "TokenRequest",
+      "checks": [
+       {
+        "in": "head",
+        "check regex": "(?m)^Authorization:",
+        "is present": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "value:T4.grant_type",
+    "description": "if present, T4.grant_type is authorization_code",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "TokenRequest",
+      "checks": [
+       {
+        "in": "body",
+        "check regex": "(?<=(?:^|&)grant_type=)(?!\\Qauthorization_code\\E(?:&|$))[^&]*",
+        "is present": false
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "location:T4.grant_type",
+    "description": "T4.grant_type appears in no location other than body (not in: query, header, json body)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "TokenRequest",
+      "checks": [
+       {
+        "in": "url",
+        "check regex": "[?&]grant_type=",
+        "is present": false
+       },
+       {
+        "in": "head",
+        "check regex": "(?m)^grant_type:",
+        "is present": false
+       },
+       {
+        "in": "body",
+        "check regex": "\"grant_type\"\\s*:",
+        "is present": false
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "location:T4.code",
+    "description": "T4.code appears in no location other than body (not in: query, header, json body)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "TokenRequest",
+      "checks": [
+       {
+        "in": "url",
+        "check regex": "[?&]code=",
+        "is present": false
+       },
+       {
+        "in": "head",
+        "check regex": "(?m)^code:",
+        "is present": false
+       },
+       {
+        "in": "body",
+        "check regex": "\"code\"\\s*:",
+        "is present": false
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "location:T4.Authorization",
+    "description": "T4.Authorization appears in no location other than header (not in: query, body, json body)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "TokenRequest",
+      "checks": [
+       {
+        "in": "url",
+        "check regex": "[?&]Authorization=",
+        "is present": false
+       },
+       {
+        "in": "body",
+        "check regex": "(?:^|&)Authorization=",
+        "is present": false
+       },
+       {
+        "in": "body",
+        "check regex": "\"Authorization\"\\s*:",
+        "is present": false
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "field:T5.access_token",
+    "description": "T5 (TokenResponse) carries access_token (looked for in its json body)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "TokenResponse",
+      "checks": [
+       {
+        "in": "body",
+        "check regex": "\"access_token\"\\s*:",
+        "is present": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "field:T5.token_type",
+    "description": "T5 (TokenResponse) carries token_type (looked for in its json body)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "TokenResponse",
+      "checks": [
+       {
+        "in": "body",
+        "check regex": "\"token_type\"\\s*:",
+        "is present": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "field:T5.id_token",
+    "description": "T5 (TokenResponse) carries id_token (looked for in its json body)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "TokenResponse",
+      "checks": [
+       {
+        "in": "body",
+        "check regex": "\"id_token\"\\s*:",
+        "is present": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "field:T5.Cache-Control",
+    "description": "T5 (TokenResponse) carries Cache-Control (looked for in its header)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "TokenResponse",
+      "checks": [
+       {
+        "in": "head",
+        "check regex": "(?m)^Cache-Control:",
+        "is present": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "field:T5.Pragma",
+    "description": "T5 (TokenResponse) carries Pragma (looked for in its header)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "TokenResponse",
+      "checks": [
+       {
+        "in": "head",
+        "check regex": "(?m)^Pragma:",
+        "is present": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "value:T5.token_type",
+    "description": "if present, T5.token_type is Bearer (case-insensitive)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "TokenResponse",
+      "checks": [
+       {
+        "in": "body",
+        "check regex": "(?<=\"token_type\"\\s{0,16}:\\s{0,16}\")(?!(?i:\\QBearer\\E)\")[^\"]*",
+        "is present": false
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "value:T5.Cache-Control",
+    "description": "if present, T5.Cache-Control is no-store",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "TokenResponse",
+      "checks": [
+       {
+        "in": "head",
+        "check regex": "(?m)(?<=^Cache-Control:[ \\t]{0,16})(?=\\S)(?!\\Qno-store\\E\\s*$)[^\\r\\n]*",
+        "is present": false
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "value:T5.Pragma",
+    "description": "if present, T5.Pragma is no-cache",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "TokenResponse",
+      "checks": [
+       {
+        "in": "head",
+        "check regex": "(?m)(?<=^Pragma:[ \\t]{0,16})(?=\\S)(?!\\Qno-cache\\E\\s*$)[^\\r\\n]*",
+        "is present": false
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "location:T5.access_token",
+    "description": "T5.access_token appears in no location other than json body (not in: location query, header, body)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "TokenResponse",
+      "checks": [
+       {
+        "in": "head",
+        "check regex": "(?m)^Location: [^\\r\\n]*[?&]access_token=",
+        "is present": false
+       },
+       {
+        "in": "head",
+        "check regex": "(?m)^access_token:",
+        "is present": false
+       },
+       {
+        "in": "body",
+        "check regex": "(?:^|&)access_token=",
+        "is present": false
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "constraint:C1",
+    "description": "the redirect_uri is one of those registered for the Client",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "AuthRequest",
+      "checks": [
+       {
+        "in": "url",
+        "check regex": "(?<=[?&]redirect_uri=)[^&\\s]*",
+        "is in": [
+         "http://localhost:5050/cb"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "constraint:C2",
+    "description": "the AS returns the state sent in the authorization request (T2.state = T1.state)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "AuthRequest",
+      "message operations": [
+       {
+        "from": "url",
+        "save": "state",
+        "as": "T1_state"
+       }
+      ]
+     },
+     {
+      "message type": "AuthResponse",
+      "checks": [
+       {
+        "in": "head",
+        "check regex": "(?m)(?<=^Location: [^\\r\\n]{0,8192}[?&]state=)[^&\\s]*",
+        "is": "T1_state",
+        "use variable": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "constraint:C3",
+    "description": "the state received by the Client equals the one it sent (T3.state = T1.state)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "AuthRequest",
+      "message operations": [
+       {
+        "from": "url",
+        "save": "state",
+        "as": "T1_state"
+       }
+      ]
+     },
+     {
+      "message type": "Callback",
+      "checks": [
+       {
+        "in": "url",
+        "check regex": "(?<=[?&]state=)[^&\\s]*",
+        "is": "T1_state",
+        "use variable": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "constraint:C4",
+    "description": "the Client receives the code issued by the AS (T3.code = T2.code)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "AuthResponse",
+      "message operations": [
+       {
+        "from": "head",
+        "save match": "(?m)(?<=^Location: [^\\r\\n]{0,8192}[?&]code=)[^&\\s]*",
+        "as": "T2_code"
+       }
+      ]
+     },
+     {
+      "message type": "Callback",
+      "checks": [
+       {
+        "in": "url",
+        "check regex": "(?<=[?&]code=)[^&\\s]*",
+        "is": "T2_code",
+        "use variable": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "constraint:C5",
+    "description": "the token request carries the code observed in the callback (T4.code = T3.code)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "Callback",
+      "message operations": [
+       {
+        "from": "url",
+        "save": "code",
+        "as": "T3_code"
+       }
+      ]
+     },
+     {
+      "message type": "TokenRequest",
+      "checks": [
+       {
+        "in": "body",
+        "check regex": "(?<=(?:^|&)code=)[^&]*",
+        "is": "T3_code",
+        "use variable": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "test": {
+    "name": "constraint:C6",
+    "description": "the token request repeats the redirect_uri of the authorization request (T4.redirect_uri = T1.redirect_uri)",
+    "type": "passive",
+    "sessions": [
+     "main"
+    ],
+    "operations": [
+     {
+      "message type": "AuthRequest",
+      "message operations": [
+       {
+        "from": "url",
+        "save": "redirect_uri",
+        "as": "T1_redirect_uri"
+       }
+      ]
+     },
+     {
+      "message type": "TokenRequest",
+      "checks": [
+       {
+        "in": "body",
+        "check regex": "(?<=(?:^|&)redirect_uri=)[^&]*",
+        "is": "T1_redirect_uri",
+        "use variable": true
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

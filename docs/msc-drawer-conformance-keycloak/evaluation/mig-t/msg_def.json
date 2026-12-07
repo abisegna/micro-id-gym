@@ -1,0 +1,74 @@
+{
+ "message_types": [
+  {
+   "name": "AuthRequest",
+   "is request": true,
+   "checks": [
+    {
+     "in": "url",
+     "check regex": "^[A-Z]+ /realms/msc-study/protocol/openid-connect/auth[?\\s]"
+    },
+    {
+     "in": "url",
+     "check regex": "[?&]response_type="
+    },
+    {
+     "in": "url",
+     "check regex": "[?&]client_id="
+    },
+    {
+     "in": "url",
+     "check regex": "[?&]redirect_uri="
+    }
+   ]
+  },
+  {
+   "name": "AuthResponse",
+   "is request": false,
+   "checks": [
+    {
+     "in": "head",
+     "check regex": "(?m)^Location: [^\\r\\n]*[?&]code="
+    }
+   ]
+  },
+  {
+   "name": "Callback",
+   "is request": true,
+   "checks": [
+    {
+     "in": "url",
+     "check regex": "^[A-Z]+ /cb[?\\s]"
+    },
+    {
+     "in": "url",
+     "check regex": "[?&]code="
+    }
+   ]
+  },
+  {
+   "name": "TokenRequest",
+   "is request": true,
+   "checks": [
+    {
+     "in": "url",
+     "check regex": "^POST /realms/msc-study/protocol/openid-connect/token[?\\s]"
+    },
+    {
+     "in": "body",
+     "check regex": "(?:^|&)grant_type="
+    }
+   ]
+  },
+  {
+   "name": "TokenResponse",
+   "is request": false,
+   "checks": [
+    {
+     "in": "body",
+     "check regex": "\"access_token\"\\s*:"
+    }
+   ]
+  }
+ ]
+}
