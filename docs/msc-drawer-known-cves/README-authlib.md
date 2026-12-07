@@ -52,3 +52,24 @@ Predictions, fixed here from the advisory and the code:
   (foreign valid, forged, or removed).
 - In conforming logins we expect the missing `nonce` of T1 and do not predict other reports; every report in
   a conforming login is classified by hand as a deviation of the Client or a false alarm.
+
+### Login CSRF as in the advisory (pre-registered 2026-12-07, before the runs)
+
+In the runs above no login completed with 1.6.5: the callback carried a state issued in another session together
+with the victim's own code, so the nonce stored with that state did not match the ID Token and Authlib rejected it
+after the token exchange. The advisory's attack is different: the attacker starts a login in their own browser,
+authenticates, and stops at the callback; the victim's browser, which started no login, then opens the callback with
+the attacker's code and state. `evaluation/authlib_csrf_eval.py` runs this scenario. The attacker's browser does not
+go through the MSC Logger (as a capture made at the victim's side); the victim's browser and the Client's token
+request do. `app_flow.py --capture-code` stops the attacker at the callback, and `--deliver-callback` makes a fresh
+session open it. Releases, IdP, model, and the frozen MSC Checker (fcaa97d) are unchanged; no run of this scenario
+was made before this registration.
+
+Predictions (5 runs per release):
+- L1: the IdP logs a code-to-token event and the victim's browser shows `Login completed` exactly with 1.6.5.
+- L2: MSC Checker reports T4 as missing exactly in the runs of 1.6.6.
+- L3: MSC Checker reports neither C3 nor C7 in any run, since the authorization request is not in the capture.
+
+```
+MSC_JAR=/tmp/msc-fcaa97d.jar python3 evaluation/authlib_csrf_eval.py   # writes evaluation/authlib-csrf-*.{md,json}
+```

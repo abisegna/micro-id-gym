@@ -8,6 +8,9 @@ Usage: python3 evaluation/ba_eval.py [--register] [--smoke] [--reuse] [--cookie]
 
 --cookie: second configuration, with the OAuth state kept in a cookie (better-auth/app-cookie, images msc-ba-cookie);
 run names start with 'cookie-' and the outputs are ba-cookie-checker.json, ba-cookie-report.json, ba-cookie-results.md.
+--fixed: third configuration, the state in a cookie as in --cookie, with the application fault of the first two
+configurations corrected (better-auth/app-fixed: the memory database is created with its tables, so a login can
+complete; '/' reports whether a session exists); images msc-ba-fixed, run names 'fixed-', outputs ba-fixed-*.
 """
 import json, os, socket, subprocess, sys, time, urllib.request, urllib.error
 
@@ -31,7 +34,8 @@ CLIENT_ID = 'msc-ba'
 CB = '/api/auth/oauth2/callback/kc'
 REDIRECT = 'http://localhost:5050' + CB
 COOKIE = '--cookie' in sys.argv
-PFX, IMG, OUT = ('cookie-', 'msc-ba-cookie', 'ba-cookie') if COOKIE else ('', 'msc-ba', 'ba')
+FIXED = '--fixed' in sys.argv
+PFX, IMG, OUT = ('fixed-', 'msc-ba-fixed', 'ba-fixed') if FIXED else ('cookie-', 'msc-ba-cookie', 'ba-cookie') if COOKIE else ('', 'msc-ba', 'ba')
 VERSIONS = {PFX + 'better-auth-1.6.1': IMG + ':1.6.1', PFX + 'better-auth-1.6.2': IMG + ':1.6.2'}
 SCENARIOS = {'conforming': [], 'state-forged': ['--tamper-state'], 'state-removed': ['--drop-param', 'state']}
 REPS = 5
@@ -181,6 +185,11 @@ for r in runs:
     r['P1'] = r['token_request'] == (r['scenario'] not in FAULT or vuln)
     r['P2'] = ('constraint:C7' in r['checker']) == (r['scenario'] in FAULT and vuln)
     r['P3'] = ('constraint:C7' in r['checker']) == (r['scenario'] in FAULT and r['token_request'])
+    if FIXED:   # the second configuration showed that a removed state fails in both releases before any token request
+        exp = r['scenario'] == 'conforming' or (r['scenario'] == 'state-forged' and vuln)
+        r['P1'] = r['token_request'] == exp
+        r['P2'] = ('constraint:C7' in r['checker']) == (r['scenario'] == 'state-forged' and vuln)
+        r['P4'] = ('Login completed' in r['outcome']) == exp
 json.dump(runs, open(os.path.join(HERE, OUT + '-report.json'), 'w'), indent=1)
 
 lines = ['# better-auth 1.6.1 (GHSA-wxw3-q3m9-c3jr) and 1.6.2 (fixed) as Clients on Keycloak 26.4.0'
@@ -200,5 +209,9 @@ lines += ['', '| Prediction fixed before the runs | Runs in agreement / runs |',
           f"| P1: a token request follows a forged or removed state exactly with 1.6.1 (IdP log) | {sum(r['P1'] for r in runs)}/{len(runs)} |",
           f"| P2: C7 reported exactly in the runs of 1.6.1 with a forged or removed state | {sum(r['P2'] for r in runs)}/{len(runs)} |",
           f"| P3: C7 reported iff the IdP log shows a code-to-token event after a forged or removed state | {sum(r['P3'] for r in runs)}/{len(runs)} |"]
+if FIXED:
+    lines[-3:-1] = [f"| P1: a token request follows exactly the conforming logins and, with 1.6.1, a forged state (IdP log) | {sum(r['P1'] for r in runs)}/{len(runs)} |",
+                    f"| P2: C7 reported exactly in the runs of 1.6.1 with a forged state | {sum(r['P2'] for r in runs)}/{len(runs)} |"]
+    lines.append(f"| P4: the login completes (the browser lands on a session) exactly in conforming runs and, with 1.6.1, after a forged state | {sum(r['P4'] for r in runs)}/{len(runs)} |")
 open(os.path.join(HERE, OUT + '-results.md'), 'w').write('\n'.join(lines) + '\n')
 print('\n'.join(lines))

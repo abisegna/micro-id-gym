@@ -96,3 +96,29 @@ of a GET callback is undefined, so the handler throws before the comparison (log
 fault of both releases, not the check that 1.6.2 adds; our reading of the code before the runs missed it. P1 and P2
 thus fail in the five runs of 1.6.1 with the `state` removed (25/30 each); P3 holds in 30/30. Conforming logins were
 reported as in the first configuration.
+
+## Third configuration: a login that can complete (pre-registered 2026-12-07, before the runs)
+
+In the first two configurations no login completed with either release: the memory database of our application had
+no tables, so better-auth failed after every token exchange, and the browser could not show what the vulnerability
+gives the attacker. `better-auth/app-fixed` is the application of the second configuration (state in a cookie) with
+this fault corrected: the memory database is created with the tables `user`, `session`, `account`, and
+`verification`, and `/` answers `Login completed (session for <email>)` when the browser has a session and
+`No session` otherwise. The releases (1.6.1 and 1.6.2), the IdP, the model, and the frozen MSC Checker (fcaa97d) are
+unchanged; images `msc-ba-fixed:1.6.1` and `msc-ba-fixed:1.6.2`.
+
+Set-up check before this registration: one conforming login per release
+(`runs/smoke-fixed-better-auth-1.6.x`, ignored by git like the other set-up checks), only to confirm that the application can now complete a login; both did.
+No run with a forged or removed `state` was made with this configuration before this registration.
+
+Predictions (5 runs per release and scenario, 30 runs). The second configuration showed that a removed `state` makes
+both releases fail before any token request, so the predictions for it follow that observation:
+- P1: a token request (IdP log) follows exactly the conforming logins and, with 1.6.1, a forged `state`.
+- P2: MSC Checker reports C7 exactly in the runs of 1.6.1 with a forged `state`.
+- P3: C7 is reported exactly in the runs whose IdP log shows a code-to-token event after a forged or removed `state`.
+- P4: the browser ends on a session (`Login completed`) exactly in the conforming logins and, with 1.6.1, after a
+  forged `state`; that is, the forged `state` gives a session only with the affected release.
+
+```
+MSC_JAR=/tmp/msc-fcaa97d.jar python3 evaluation/ba_eval.py --fixed    # writes evaluation/ba-fixed-*.{md,json}
+```

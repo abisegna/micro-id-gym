@@ -104,3 +104,21 @@ IdP log.
 Taken together with the recheck above: of the 55 conforming logins of the eleven unmodified Clients, 45 are reported
 with the strict profile, 10 with the relaxed profile, and none once the two Endpoint Lists are completed (45 from the
 recorded logs, 10 from these new runs). The last step is a correction made after seeing the false alarms.
+
+# Third step: the conforming logins of the software with known vulnerabilities (pre-registered 2026-12-07)
+
+The 55 conforming logins above leave out those of the five pairs of releases of `../msc-drawer-known-cves` and
+`../msc-drawer-conformance-authentik-saml` (50 logins). `cve_conforming_eval.py` checks them with the strict profile
+(the model of each experiment) and with the relaxed profile derived as above, using the frozen MSC Checker; for
+better-auth it uses the third configuration, the first in which a login can complete. Predictions, fixed before the
+script was first run:
+
+- R1: with the strict profile, exactly the 20 logins of fastapi-sso and better-auth are reported, only with
+  `field:T1.nonce`, `field:T4.Authorization`, and `malformed:T4`; the 30 of Authlib, python-social-auth, and authentik
+  are not.
+- R2: with the relaxed profile, none of the 50 is reported.
+- R3: pooled with the 55 logins above, 65 of 105 are reported with the strict profile and 10 of 105 with the relaxed.
+
+```
+MSC_JAR=/tmp/msc-fcaa97d.jar python3 -I cve_conforming_eval.py    # writes cve-conforming-results.md, -report.json
+```

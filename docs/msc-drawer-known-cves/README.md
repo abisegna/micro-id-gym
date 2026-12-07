@@ -51,3 +51,14 @@ For every run, `runs/<run>/` holds the captured events (`events.jsonl`, with cod
 configuration of the logger (`config.json`), the event log of Keycloak used as the oracle (`idp-events.json`), and the
 log of the browser driver (`browser.log`). Logs of the proxy and of the applications, and the application databases,
 are not published.
+
+## Browser-visible part of the runs (pre-registered 2026-12-07, before the analysis)
+
+`evaluation/browser_view_cves.py` asks whether the messages that the browser sees tell each affected release from its
+fix without the messages between Client and IdP. It applies the frozen MSC Checker to every recorded run without those
+messages, with the browser-visible part of the model, and compares this report with the full one; authentik is left
+out, since in the SAML POST binding every message passes through the browser. Predictions (stated in the script):
+B1, the browser-only report separates the releases exactly when the login completes with one release only; B2, where
+the affected release redeemed the code but no login completed with either release (Authlib with a foreign valid
+state, better-auth with the state in a cookie and a forged state), the browser-only reports are equal and the full
+report separates the releases with C7. It is run after the Authlib login CSRF and the third better-auth configuration.

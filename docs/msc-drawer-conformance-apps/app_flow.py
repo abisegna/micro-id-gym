@@ -17,6 +17,7 @@ ap.add_argument('--set-state')   # replaces the callback state with a given (val
 ap.add_argument('--set-code')    # replaces the callback code with a given (valid) value, keeping state and cookies
 ap.add_argument('--capture-code', action='store_true')  # stop at the callback and print its code and state, without delivering it to the Client (the code is not redeemed)
 ap.add_argument('--inject-code')  # authorization code injection: start the login, keep this session's own (valid) state, and deliver the callback with the given code without authenticating at the IdP
+ap.add_argument('--deliver-callback')  # login CSRF: a fresh browser session opens the callback with the given query (code=...&state=...), without starting a login
 ap.add_argument('--header', action='append', default=[])   # NAME=VALUE, added to the requests to the Client
 ap.add_argument('--forward-uri', action='store_true')       # adds X-Forwarded-Uri, as a reverse proxy in front of the Client does
 args = ap.parse_args()
@@ -75,6 +76,12 @@ def follow(url, data=None, hops=10):
     return status, url, body
 
 
+if args.deliver_callback:
+    o = urllib.parse.urlparse(args.start)
+    print('deliver a callback with a given code and state in a session that started no login')
+    status, url, body = follow(f'{o.scheme}://{o.netloc}{args.callback_path}?{args.deliver_callback}')
+    print('outcome:', status, urllib.parse.urlparse(url).path, re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', re.sub(r'<(script|style)\b.*?</\1>', ' ', body, flags=re.S)))[:100].strip())
+    raise SystemExit(0)
 print('start login')
 status, url, body = follow(args.start)
 if args.inject_code:
