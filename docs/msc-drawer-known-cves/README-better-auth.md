@@ -64,7 +64,7 @@ schema), whereas 1.6.2 rejects the callback unless the stored `oauthState` equal
 Frozen before the runs, unchanged from the first configuration:
 
 - MSC Logger and MSC Checker: the jar committed at `fcaa97d` (SHA-256 `b188ecdf7171c123…`), passed as `MSC_JAR`
-  (`git show fcaa97d:frontend/msc-logger-2/msc-logger-2.jar > /tmp/msc-fcaa97d.jar`); the later commit `5a64a47`
+  (`git show fcaa97d:frontend/msc-logger-2/msc-logger-2.jar > /tmp/msc-fcaa97d.jar`); the later commit `e7a9100`
   changes only the wording of the C7 report.
 - Reference model `config/reference-oidc-code-confidential.json` (SHA-256 `e0e6b86bb4e4c8dc…`), configuration of
   Phases 1 and 2, IdP Keycloak 26.4.0, browser driver, three scenarios, five runs each, for each release (30 runs).

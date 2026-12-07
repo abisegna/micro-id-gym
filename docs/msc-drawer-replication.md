@@ -73,4 +73,4 @@ Recorded inputs: `msc-drawer-conformance-keycloak/runs/*/events.jsonl` (captured
 the requests of the browser driver and the outcome of the test Client), `msc-drawer-conformance-dex/runs/`, and
 `msc-drawer-user-study/data/`. Test credentials are generated locally in `.env` and are never committed.
 
-MSC Checker 7 (commit `5a64a47`) differs from MSC Checker 6 (commit `fcaa97d`, used for the runs above) only in the text of the report of C7, which names the events of the callback and of the token request; the codes are identical on the 1,667 recorded event logs (`docs/msc-drawer-checker-revision/c7-position`).
+MSC Checker 7 (commit `e7a9100`) differs from MSC Checker 6 (commit `fcaa97d`, used for the runs above) only in the text of the report of C7, which names the events of the callback and of the token request; the codes are identical on the 1,667 recorded event logs (`docs/msc-drawer-checker-revision/c7-position`).
