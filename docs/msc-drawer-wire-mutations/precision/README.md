@@ -38,8 +38,9 @@ No expectation on the values is stated: this is a measurement, not a test of a h
 
 ## Results
 
-`precision-results.md` and `.json`, from `annotations-A.csv`, `annotations-B.csv` (pass 1), `pass2-items-*.csv` and
-`adjudication-*.csv` (pass 2).
+`precision-results.md` and `.json`, from `annotations-A.csv`, `annotations-B.csv` (pass 1) and `adjudication-*.csv`
+(pass 2). The items of pass 2 are listed with their verdicts in `adjudication-*.csv`; two empty files `pass2-items-*.csv`, which
+`compare.py` never read, were removed on 2026-12-07.
 
 - Of the 420 reported items, 405 are correct (120 primary, 285 consequences), none is wrong, and 15 are
   indeterminate. In pass 1 both annotators listed 380 of the 420 items, one of them 25, neither 15.

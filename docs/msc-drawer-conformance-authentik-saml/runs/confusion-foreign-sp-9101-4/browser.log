@@ -1,0 +1,18 @@
+== scenario confusion-foreign-sp-9101-4 (SP: http://localhost:9101; browser: --mode confusion --foreign other)
+mode: confusion
+start authentik SP-initiated login (authentik AuthnRequest reaches Keycloak as T1)
+  302 http://localhost:9101/source/saml/kc/ -> localhost:8080
+  200 localhost:8080/realms/msc-study/protocol/saml (authentik AuthnRequest)
+  200 localhost:8080/realms/msc-study/protocol/saml
+  submit credentials at Keycloak
+  200 localhost:8080/realms/msc-study/login-actions/authenticate
+  minted a foreign assertion issued by Keycloak for sp-b-foreign, not requested by this session
+deliver the foreign assertion to authentik ACS /source/saml/kc/acs/
+  400 localhost:9101/source/saml/kc/acs/
+outcome: not signed in
+ 1. User-Agent -> SP         LoginInit     GET /source/saml/kc/                           {}
+ 2.         SP -> User-Agent AuthnRedirect 302 -> http://localhost:8080/realms/msc-study/ {'ID': '_6fa958ed13c8442d8186ea771', 'Destination': 'http://localhost:8080/real'}
+ 3. User-Agent -> IdP        AuthnRequest  GET /realms/msc-study/protocol/saml            {'ID': '_6fa958ed13c8442d8186ea771', 'Destination': 'http://localhost:8080/real'}
+ 4.        IdP -> User-Agent Response      200                                            {}
+ 5. User-Agent -> SP         ACS           POST /source/saml/kc/acs/                      {'ID': 'ID_8f7632e7-1253-4407-a747', 'InResponseTo': 'id-905dc6696025f478027d53e', 'Destination': 'http://localhost:6060/acs', 'Audience': 'sp-b-foreign', 'Recipient': 'http://localhost:6060/acs'}
+ 6.         SP -> User-Agent Error         400                                            {}

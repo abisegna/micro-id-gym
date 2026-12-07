@@ -1,0 +1,8 @@
+start login
+  302 /login -> /realms/msc-study/protocol/openid-connect/auth
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /api/auth/oauth2/callback/kc
+callback: 302 /api/auth/oauth2/callback/kc -> /api/auth/error
+  200 /api/auth/error
+outcome: 200 /api/auth/error Error ERROR Something went wrong CODE: internal_server_error We encountered an unexpected error. Pl

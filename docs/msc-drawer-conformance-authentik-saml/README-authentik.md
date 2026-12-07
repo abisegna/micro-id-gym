@@ -95,3 +95,8 @@ Predictions, fixed here from the advisory and the code:
   release from the fix** on the `confusion-foreign-sp` scenario, while C3 flags the `InResponseTo` deviation
   that the patched release still permits under `allow_idp_initiated` in `confusion-unsolicited`.
 - **P4**: conforming runs conform (no deviation) on both releases.
+
+## Recorded runs
+
+`runs/<run>/` holds the captured events (`events.jsonl`, with the `SAMLResponse` replaced by a tag after its fields are extracted), the
+configuration of the logger (`config.json`), and the log of the browser driver (`browser.log`), which is the oracle.

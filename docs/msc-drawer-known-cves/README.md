@@ -44,3 +44,10 @@ MSC Checker, the model, the configuration and the predictions are not changed fo
 python3 evaluation/cve_eval.py --smoke   # set-up test
 python3 evaluation/cve_eval.py           # 30 runs; --reuse recomputes from runs/
 ```
+
+## Recorded runs
+
+For every run, `runs/<run>/` holds the captured events (`events.jsonl`, with codes and tokens replaced by tags), the
+configuration of the logger (`config.json`), the event log of Keycloak used as the oracle (`idp-events.json`), and the
+log of the browser driver (`browser.log`). Logs of the proxy and of the applications, and the application databases,
+are not published.

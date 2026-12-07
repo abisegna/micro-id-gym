@@ -3,8 +3,10 @@
 In `../msc-drawer-conformance-apps` and `../msc-drawer-prospective`, MSC Checker reported a deviation in most
 conforming logins of the eleven unmodified Clients, because the reference model is a profile stricter than the
 standards: it requires the `state` and the `nonce`, and Client authentication with the `Authorization` header. This
-experiment asks how many conforming logins are still reported when the profile requires only what RFC 6749 and
-OpenID Connect Core make mandatory.
+experiment asks how many conforming logins are still reported with a relaxed profile that drops these three
+choices and keeps the others. RFC 6749 (Section 10.12) makes CSRF protection mandatory but leaves its means open
+(`state`, PKCE, or `nonce`); the relaxed profile, which has no alternatives, therefore does not flag a Client without
+any CSRF protection, such as passport-oauth2 when the `state` is removed.
 
 Nothing is run again. `standard_profile_eval.py` reads the 220 recorded event logs (7 + 4 Clients, four scenarios,
 five runs each), derives the relaxed profile from the reference model of each Client, and applies the same MSC Checker

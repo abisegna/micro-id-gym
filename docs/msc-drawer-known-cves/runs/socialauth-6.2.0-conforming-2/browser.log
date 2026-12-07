@@ -1,0 +1,10 @@
+start login
+  302 /begin/oidc-kc/ -> /realms/msc-study/protocol/openid-connect/auth
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /complete/oidc-kc/
+callback: 302 /complete/oidc-kc/ -> /me/
+  200 /me/
+outcome: 200 /me/ user=tester
+
+--stderr--

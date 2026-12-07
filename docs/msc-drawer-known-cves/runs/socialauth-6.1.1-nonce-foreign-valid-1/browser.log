@@ -1,0 +1,9 @@
+start login
+  302 /begin/oidc-kc/ -> /realms/msc-study/protocol/openid-connect/auth
+  200 /realms/msc-study/protocol/openid-connect/auth
+inject a provided authorization code at the callback, keeping this session's own state, without authenticating
+callback: 302 /complete/oidc-kc/ -> /me/
+  200 /me/
+outcome: 200 /me/ user=tester
+
+--stderr--

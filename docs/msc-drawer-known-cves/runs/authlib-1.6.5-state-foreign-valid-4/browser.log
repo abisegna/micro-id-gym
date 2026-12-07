@@ -1,0 +1,8 @@
+start login
+  302 /login -> /realms/msc-study/protocol/openid-connect/auth
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /cb
+  (state replaced with a provided valid value in the callback)
+callback: 400 /cb
+outcome: 400 /cb Callback rejected by the library (InvalidClaimError).

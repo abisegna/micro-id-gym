@@ -1,0 +1,27 @@
+== scenario conforming-9100-1 (SP: http://localhost:9100; browser: --mode conforming)
+mode: conforming
+start authentik SP-initiated login
+  302 localhost:9100/source/saml/kc/ -> localhost:8080/realms/msc-study/protocol/saml
+  200 localhost:8080/realms/msc-study/protocol/saml
+  submit credentials at Keycloak
+  200 localhost:8080/realms/msc-study/login-actions/authenticate
+post SAML form to localhost:9100/source/saml/kc/acs/
+  302 localhost:9100/source/saml/kc/acs/ -> /if/flow/default-source-authentication/
+  200 localhost:9100/if/flow/default-source-authentication/
+  flow default-source-authentication: non-JSON (302)
+  app access /api/v3/core/users/me/ -> 200 user=tester
+outcome: signed in
+ 1. User-Agent -> SP         LoginInit     GET /source/saml/kc/                           {}
+ 2.         SP -> User-Agent AuthnRedirect 302 -> http://localhost:8080/realms/msc-study/ {'ID': '_fe34880a47ff4b2180ab777eb', 'Destination': 'http://localhost:8080/real'}
+ 3. User-Agent -> IdP        AuthnRequest  GET /realms/msc-study/protocol/saml            {'ID': '_fe34880a47ff4b2180ab777eb', 'Destination': 'http://localhost:8080/real'}
+ 4.        IdP -> User-Agent Response      200                                            {}
+ 5. User-Agent -> IdP        Request       POST /realms/msc-study/login-actions/authentic {}
+ 6.        IdP -> User-Agent SAMLResponse  200                                            {'ID': 'ID_81f2e97c-dd85-498f-b9fe', 'InResponseTo': '_fe34880a47ff4b2180ab777eb', 'Destination': 'http://localhost:9100/sour', 'Audience': 'http://localhost:9100/sour', 'Recipient': 'http://localhost:9100/sour'}
+ 7. User-Agent -> SP         ACS           POST /source/saml/kc/acs/                      {'ID': 'ID_81f2e97c-dd85-498f-b9fe', 'InResponseTo': '_fe34880a47ff4b2180ab777eb', 'Destination': 'http://localhost:9100/sour', 'Audience': 'http://localhost:9100/sour', 'Recipient': 'http://localhost:9100/sour'}
+ 8.         SP -> User-Agent Response      302 -> /if/flow/default-source-authentication/ {}
+ 9. User-Agent -> SP         Unclassified  GET /if/flow/default-source-authentication/    {}  ANOMALOUS: ['endpoint not in the Endpoint List: localhost:9100/if/flow/default-source-authentication/']
+10.         SP -> User-Agent Unclassified  200                                            {}  ANOMALOUS: ['endpoint not in the Endpoint List: localhost:9100/if/flow/default-source-authentication/']
+11. User-Agent -> SP         Unclassified  GET /api/v3/flows/executor/default-source-auth {}  ANOMALOUS: ['endpoint not in the Endpoint List: localhost:9100/api/v3/flows/executor/default-source-authentication/']
+12.         SP -> User-Agent Unclassified  302 -> /api/v3/flows/executor/default-source-a {}  ANOMALOUS: ['endpoint not in the Endpoint List: localhost:9100/api/v3/flows/executor/default-source-authentication/']
+13. User-Agent -> SP         AppAccess     GET /api/v3/core/users/me/                     {}
+14.         SP -> User-Agent Response      200                                            {}
