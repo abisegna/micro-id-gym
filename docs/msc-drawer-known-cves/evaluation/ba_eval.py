@@ -4,7 +4,10 @@ against the local Keycloak 26. MSC Checker, the reference model and the configur
 ../msc-drawer-conformance-clients, unchanged except for the endpoints and the registered redirection URI of this Client.
 The outcome of each run is read from the event log of Keycloak. See README.md.
 
-Usage: python3 evaluation/ba_eval.py [--register] [--smoke] [--reuse]
+Usage: python3 evaluation/ba_eval.py [--register] [--smoke] [--reuse] [--cookie]
+
+--cookie: second configuration, with the OAuth state kept in a cookie (better-auth/app-cookie, images msc-ba-cookie);
+run names start with 'cookie-' and the outputs are ba-cookie-checker.json, ba-cookie-report.json, ba-cookie-results.md.
 """
 import json, os, socket, subprocess, sys, time, urllib.request, urllib.error
 
@@ -17,7 +20,7 @@ KC = os.path.join(ROOT, '..', 'msc-drawer-conformance-keycloak')
 TOOL = os.path.join(ROOT, '..', '..', 'frontend', 'msc-logger-2')
 JH = os.environ.get('JAVA_HOME') or subprocess.run(['/usr/libexec/java_home'], capture_output=True, text=True).stdout.strip()
 JAVA = os.path.join(JH, 'bin', 'java')
-JAR = os.path.join(TOOL, 'msc-logger-2.jar')
+JAR = os.environ.get('MSC_JAR') or os.path.join(TOOL, 'msc-logger-2.jar')  # MSC_JAR: the jar frozen at fcaa97d
 MODEL = os.path.join(TOOL, 'config', 'reference-oidc-code-confidential.json')
 APPS = os.path.join(ROOT, '..', 'msc-drawer-conformance-apps')
 DRIVER_PY = os.path.join(ROOT, '..', 'msc-drawer-conformance-clients', '.venv', 'bin', 'python')
@@ -27,7 +30,9 @@ SECRET = setup_realm.ENV['RP_CLIENT_SECRET']
 CLIENT_ID = 'msc-ba'
 CB = '/api/auth/oauth2/callback/kc'
 REDIRECT = 'http://localhost:5050' + CB
-VERSIONS = {'better-auth-1.6.1': 'msc-ba:1.6.1', 'better-auth-1.6.2': 'msc-ba:1.6.2'}
+COOKIE = '--cookie' in sys.argv
+PFX, IMG, OUT = ('cookie-', 'msc-ba-cookie', 'ba-cookie') if COOKIE else ('', 'msc-ba', 'ba')
+VERSIONS = {PFX + 'better-auth-1.6.1': IMG + ':1.6.1', PFX + 'better-auth-1.6.2': IMG + ':1.6.2'}
 SCENARIOS = {'conforming': [], 'state-forged': ['--tamper-state'], 'state-removed': ['--drop-param', 'state']}
 REPS = 5
 HEX = os.urandom(16).hex()
@@ -163,7 +168,7 @@ for version, image in VERSIONS.items():
                              idp_events=json.load(open(os.path.join(d, 'idp-events.json')))))
     stop_app()
 
-out = os.path.join(HERE, 'ba-checker.json')
+out = os.path.join(HERE, OUT + '-checker.json')
 subprocess.run([JAVA, '-cp', JAR, 'eu.fbk.msclogger.conformance.Checker', os.path.join('runs', '_model', 'model.json')]
                + [os.path.join('runs', r['run'], 'events.jsonl') for r in runs] + ['--json', out],
                check=True, stdout=subprocess.DEVNULL, cwd=ROOT)
@@ -176,9 +181,10 @@ for r in runs:
     r['P1'] = r['token_request'] == (r['scenario'] not in FAULT or vuln)
     r['P2'] = ('constraint:C7' in r['checker']) == (r['scenario'] in FAULT and vuln)
     r['P3'] = ('constraint:C7' in r['checker']) == (r['scenario'] in FAULT and r['token_request'])
-json.dump(runs, open(os.path.join(HERE, 'ba-report.json'), 'w'), indent=1)
+json.dump(runs, open(os.path.join(HERE, OUT + '-report.json'), 'w'), indent=1)
 
-lines = ['# better-auth 1.6.1 (GHSA-wxw3-q3m9-c3jr) and 1.6.2 (fixed) as Clients on Keycloak 26.4.0', '',
+lines = ['# better-auth 1.6.1 (GHSA-wxw3-q3m9-c3jr) and 1.6.2 (fixed) as Clients on Keycloak 26.4.0'
+         + (', state kept in a cookie' if COOKIE else ''), '',
          f'{len(runs)} runs: 2 versions x {len(SCENARIOS)} scenarios x {REPS}. Outcome: event log of Keycloak.', '',
          '| Version | Scenario | Code-to-token events (IdP log) | Outcome seen by the browser | Deviations reported by MSC Checker |',
          '|---|---|---|---|---|']
@@ -194,5 +200,5 @@ lines += ['', '| Prediction fixed before the runs | Runs in agreement / runs |',
           f"| P1: a token request follows a forged or removed state exactly with 1.6.1 (IdP log) | {sum(r['P1'] for r in runs)}/{len(runs)} |",
           f"| P2: C7 reported exactly in the runs of 1.6.1 with a forged or removed state | {sum(r['P2'] for r in runs)}/{len(runs)} |",
           f"| P3: C7 reported iff the IdP log shows a code-to-token event after a forged or removed state | {sum(r['P3'] for r in runs)}/{len(runs)} |"]
-open(os.path.join(HERE, 'ba-results.md'), 'w').write('\n'.join(lines) + '\n')
+open(os.path.join(HERE, OUT + '-results.md'), 'w').write('\n'.join(lines) + '\n')
 print('\n'.join(lines))

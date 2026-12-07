@@ -1,0 +1,46 @@
+import http from "node:http";
+import { betterAuth } from "better-auth";
+import { genericOAuth } from "better-auth/plugins";
+import { memoryAdapter } from "better-auth/adapters/memory";
+import { toNodeHandler } from "better-auth/node";
+
+const OIDC = process.env.OIDC || "http://host.docker.internal:8080/realms/msc-study/protocol/openid-connect";
+const auth = betterAuth({
+  baseURL: "http://localhost:5050",
+  basePath: "/api/auth",
+  secret: process.env.SECRET || "0123456789abcdef0123456789abcdef",
+  database: memoryAdapter({}),
+  account: { storeStateStrategy: "cookie" },
+  emailAndPassword: { enabled: false },
+  advanced: { useSecureCookies: false },
+  plugins: [genericOAuth({ config: [{
+    providerId: "kc",
+    authorizationUrl: OIDC + "/auth",
+    tokenUrl: OIDC + "/token",
+    userInfoUrl: OIDC + "/userinfo",
+    clientId: process.env.CLIENT_ID || "msc-rp",
+    clientSecret: process.env.CLIENT_SECRET || "secret",
+    scopes: ["openid", "profile"],
+    pkce: false,
+  }] })],
+});
+
+const handler = toNodeHandler(auth);
+const server = http.createServer(async (req, res) => {
+  const u = new URL(req.url, "http://localhost:5050");
+  if (u.pathname === "/login") {
+    try {
+      const r = await fetch("http://127.0.0.1:5050/api/auth/sign-in/oauth2", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ providerId: "kc", callbackURL: "/" }),
+      });
+      const body = await r.json();
+      const sc = typeof r.headers.getSetCookie === "function" ? r.headers.getSetCookie() : [];
+      for (const c of sc) res.appendHeader("set-cookie", c);
+      if (body && body.url) { res.writeHead(302, { Location: body.url }); res.end(); return; }
+      res.writeHead(500); res.end("no url: " + JSON.stringify(body)); return;
+    } catch (e) { res.writeHead(500); res.end("login error: " + e.message); return; }
+  }
+  return handler(req, res);
+});
+server.listen(5050, "0.0.0.0", () => console.log("better-auth app on 5050"));

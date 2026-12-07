@@ -50,3 +50,38 @@ token request of the conforming logins carries the client credentials in the bod
 is the error page that this minimal app returns after the token exchange. We did not repeat the runs without a database.
 The paper reports this reproduction as failed (Section 5.5 and Supplementary Section S3.11).
 
+
+## Second configuration: state kept in a cookie (pre-registered 2026-12-07, before the runs)
+
+The first configuration did not meet the precondition of the advisory (section above). The second differs only in
+one line of the application, `account: { storeStateStrategy: "cookie" }` (`better-auth/app-cookie/app.mjs`, same
+Dockerfile, images `msc-ba-cookie:1.6.1` and `msc-ba-cookie:1.6.2`; `app.mjs` SHA-256 `d9a7bdbc3b90bded…` in both).
+With it, `/login` sets the encrypted `better-auth.oauth_state` cookie, and the callback reads the state data from that
+cookie. We read the code of both releases before any run: in this branch 1.6.1 does not compare the `state` of the
+callback with any stored value, also when the callback carries no `state` (the parameter is optional in the query
+schema), whereas 1.6.2 rejects the callback unless the stored `oauthState` equals it.
+
+Frozen before the runs, unchanged from the first configuration:
+
+- MSC Logger and MSC Checker: the jar committed at `fcaa97d` (SHA-256 `b188ecdf7171c123…`), passed as `MSC_JAR`
+  (`git show fcaa97d:frontend/msc-logger-2/msc-logger-2.jar > /tmp/msc-fcaa97d.jar`); the later commit `5a64a47`
+  changes only the wording of the C7 report.
+- Reference model `config/reference-oidc-code-confidential.json` (SHA-256 `e0e6b86bb4e4c8dc…`), configuration of
+  Phases 1 and 2, IdP Keycloak 26.4.0, browser driver, three scenarios, five runs each, for each release (30 runs).
+- Outcome: code-to-token events in the event log of Keycloak.
+
+The set-up was tested with `--cookie --smoke` (one conforming login per release, MSC Checker not run; both releases
+exchanged the code). No run with a forged or removed `state` in this configuration, and no report of MSC Checker on it,
+was produced before this section was committed and pushed.
+
+Predictions, the same P1–P3 as above, now including the removed `state`:
+
+- P1: after a forged or removed `state`, 1.6.1 sends a token request in every run and 1.6.2 in none.
+- P2: MSC Checker reports C7 exactly in the runs of 1.6.1 with a forged or removed `state`.
+- P3: C7 is reported exactly in the runs whose IdP log shows a code-to-token event after a forged or removed `state`.
+- In conforming logins we expect the reports of the first configuration (missing `nonce`, credentials in the body,
+  the error page of the app after the token exchange) and do not predict others.
+
+```
+MSC_JAR=/tmp/msc-fcaa97d.jar python3 evaluation/ba_eval.py --cookie    # writes evaluation/ba-cookie-*.{md,json}
+```
