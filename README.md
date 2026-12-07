@@ -1,7 +1,7 @@
-# MSC Drawer: visual and automated conformance analysis of IdM protocol traces
+# MSC Drawer: passive conformance testing of identity management protocols
 
-Code, data, and evaluation material of the paper *MSC Drawer: Visual and Automated Conformance Analysis of Identity
-Management Protocol Traces* (submitted to Computers & Security). MSC Drawer reconstructs a Message Sequence Chart (MSC)
+Code, data, and evaluation material of the paper *MSC Drawer: Passive Conformance Testing of Identity Management
+Protocols* (submitted to Computers & Security). MSC Drawer reconstructs a Message Sequence Chart (MSC)
 of an OAuth 2.0 / OpenID Connect run from the HTTP messages captured on the browser and on the back channel of the
 Client, labels each message with its protocol role, and checks the run against a reference model of the protocol.
 
@@ -20,11 +20,11 @@ docs/
   msc-drawer-replication.md           table/figure -> command -> output
   msc-drawer-user-study/              Section 6: data/ (anonymized answers), analysis/ (R scripts and outputs),
                                       rubric.md, study-material.md
-  msc-drawer-conformance-keycloak/    Sections 7.2, 7.3, 7.5, 7.6: Keycloak 26 (docker-compose*.yml, tls/),
+  msc-drawer-conformance-keycloak/    Sections 5.2-5.4: Keycloak 26 (docker-compose*.yml, tls/),
                                       mig-s1/ (vulnerable Keycloak 7), webapp/ (MSC Drawer web app), rp/ (test
                                       Client), drivers (run_scenario*.sh, verify_flow.py), runs/ (captured events),
                                       evaluation/ (scripts, expected deviations, results, per-run reports)
-  msc-drawer-conformance-dex/         Section 7.4: frozen model v1, configuration, runs, results
+  msc-drawer-conformance-dex/         Section 5.2: frozen model v1, configuration, runs, results
 ```
 
 ## Requirements
@@ -36,7 +36,7 @@ docs/
 
 ## Quick start
 
-Build MSC Logger 2 and run its tests, then check a recorded run against the reference model (the CSRF run of Fig. 7):
+Build MSC Logger 2 and run its tests, then check a recorded run against the reference model (the CSRF run of Fig. 5):
 
 ```
 cd frontend/msc-logger-2 && ./build.sh
@@ -49,11 +49,11 @@ Recompute the results of the paper from the recorded runs, without new captures:
 
 ```
 cd docs/msc-drawer-conformance-keycloak
-python3 evaluation/mutate.py && python3 evaluation/evaluate.py        # Section 6.2
-python3 evaluation/oracle_eval.py --reuse                             # Table 4 (add --tls for HTTPS)
+python3 evaluation/mutate.py && python3 evaluation/evaluate.py        # Section 5.2
+python3 evaluation/oracle_eval.py --reuse                             # Table S7 (add --tls for HTTPS)
 python3 evaluation/fidelity_eval.py                                   # capture fidelity (add --tls for HTTPS)
-python3 evaluation/channels_baseline.py                               # Table 6
-cd ../msc-drawer-user-study && Rscript analysis/analysis.R && Rscript analysis/sensitivity.R   # Tables 6-7, Fig. 6
+python3 evaluation/channels_baseline.py                               # Table 2
+cd ../msc-drawer-user-study && Rscript analysis/analysis.R && Rscript analysis/sensitivity.R   # Section 6, Table S21
 ```
 
 New live runs need the deployments: see [`docs/msc-drawer-conformance-keycloak/README.md`](docs/msc-drawer-conformance-keycloak/README.md)

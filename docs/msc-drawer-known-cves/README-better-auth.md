@@ -85,3 +85,14 @@ Predictions, the same P1–P3 as above, now including the removed `state`:
 ```
 MSC_JAR=/tmp/msc-fcaa97d.jar python3 evaluation/ba_eval.py --cookie    # writes evaluation/ba-cookie-*.{md,json}
 ```
+
+### Results of the second configuration (after the runs)
+
+`evaluation/ba-cookie-results.md`. With a forged `state`, 1.6.1 sent the token request in all five runs and 1.6.2 in
+none, as the event log of Keycloak shows; MSC Checker reported C3 and C7 on 1.6.1 and C3 with T4 and T5 missing on
+1.6.2, so C7 separates the vulnerable release from the fix. With the `state` removed, both releases answered the
+callback with an error 500 before any token request: `parseState` reads `c.query.state || c.body.state`, and the body
+of a GET callback is undefined, so the handler throws before the comparison (log of the app in each run). This is a
+fault of both releases, not the check that 1.6.2 adds; our reading of the code before the runs missed it. P1 and P2
+thus fail in the five runs of 1.6.1 with the `state` removed (25/30 each); P3 holds in 30/30. Conforming logins were
+reported as in the first configuration.
