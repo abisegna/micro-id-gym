@@ -10,10 +10,12 @@ Environment variables:
   CHECK_STATE      1 (default) verifies state; 0 skips the check (deliberately vulnerable, CSRF scenario)
   REDIRECT_URI     redirect_uri sent in the authorization request (default http://localhost:5050/cb)
   PROTOCOL         oidc (default) or oauth: plain OAuth 2.0 (RFC 6749), scope without openid and no nonce
+  PKCE             none (default); s256: code_challenge (S256) in the authorization request and code_verifier in the
+                   token request (RFC 7636); wrong: as s256, but the token request carries another verifier
   HTTP_PROXY       if set (e.g. http://127.0.0.1:8081), back-channel requests go through this proxy,
                    so that an interception proxy can capture the token request
 """
-import base64, http.cookies, http.server, json, os, secrets, ssl, sys, urllib.parse, urllib.request
+import base64, hashlib, http.cookies, http.server, json, os, secrets, ssl, sys, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ENV = dict(l.strip().split('=', 1) for l in open(os.path.join(HERE, '..', '.env')) if '=' in l and not l.startswith('#'))
@@ -34,6 +36,7 @@ def log_token_request(status):
             f.write(f'token request {status}\n')
 CHECK_STATE = os.environ.get('CHECK_STATE', '1') == '1'
 OAUTH = os.environ.get('PROTOCOL', 'oidc') == 'oauth'
+PKCE = os.environ.get('PKCE', 'none')
 CLIENT_AUTH = os.environ.get('CLIENT_AUTH', 'basic')   # basic (client_secret_basic) or post (client_secret_post)
 PROXY = os.environ.get('HTTP_PROXY') or os.environ.get('http_proxy')
 SESSIONS = {}
@@ -64,6 +67,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
             SESSIONS[sid] = {'state': state, 'nonce': nonce}
             params = {'response_type': 'code', 'client_id': CLIENT_ID, 'redirect_uri': REDIRECT_URI,
                       'scope': 'openid profile', 'state': state, 'nonce': nonce}
+            if PKCE != 'none':
+                verifier = secrets.token_urlsafe(32)
+                SESSIONS[sid]['verifier'] = verifier
+                params['code_challenge'] = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b'=').decode()
+                params['code_challenge_method'] = 'S256'
             if OAUTH:                      # plain OAuth 2.0: no OIDC scope, no nonce
                 params['scope'] = 'profile'
                 del params['nonce']
@@ -76,6 +84,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if CHECK_STATE and (not sid or q.get('state') != SESSIONS[sid]['state']):
                 return self._send(400, '<p>Invalid state: request rejected.</p>')
             form = {'grant_type': 'authorization_code', 'code': q.get('code', ''), 'redirect_uri': REDIRECT_URI}
+            if PKCE != 'none':
+                form['code_verifier'] = secrets.token_urlsafe(32) if PKCE == 'wrong' or not sid else SESSIONS[sid]['verifier']
             headers = {'Content-Type': 'application/x-www-form-urlencoded'}
             if CLIENT_AUTH == 'post':      # client_secret_post: credentials in the body, no Authorization header
                 form.update({'client_id': CLIENT_ID, 'client_secret': SECRET})

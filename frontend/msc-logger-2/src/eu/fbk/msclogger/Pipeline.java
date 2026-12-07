@@ -191,6 +191,7 @@ public final class Pipeline {
         for (Map.Entry<String, String> p : params.entrySet()) {
             e.payload.add(new String[]{location, p.getKey(), p.getValue()});
             if (cfg.metadata.contains(p.getKey())) e.metadata.put(p.getKey(), new String[]{p.getValue(), location});
+            if (p.getKey().equals("code_verifier") && cfg.metadata.contains("code_verifier")) addVerifierS256(e, p.getValue(), location);
             if (Saml.isSamlParameter(p.getKey()))       // SAML: the fields of the decoded message
                 for (Map.Entry<String, String> f : Saml.fields(p.getValue(), location.endsWith("query")).entrySet()) {
                     e.payload.add(new String[]{location + " " + p.getKey(), f.getKey(), f.getValue()});
@@ -209,7 +210,7 @@ public final class Pipeline {
                 String s = v instanceof Double && ((Double) v) == Math.rint((Double) v) ? String.valueOf(((Double) v).longValue()) : String.valueOf(v);
                 e.payload.add(new String[]{location, p.getKey(), s});
                 if (cfg.metadata.contains(p.getKey())) e.metadata.put(p.getKey(), new String[]{s, location});
-                if (p.getKey().equals("id_token") && cfg.metadata.contains("id_token")) addIdTokenNonce(e, s);
+                if (p.getKey().equals("id_token") && cfg.metadata.contains("id_token")) addIdTokenClaims(e, s);
             }
         } catch (RuntimeException ignored) {
             // not JSON after all: keep the raw body only
@@ -217,22 +218,54 @@ public final class Pipeline {
     }
 
     /**
-     * Decodes the payload of an ID Token (a JWT: header.payload.signature, base64url) and records its nonce claim as
-     * the field "id_token.nonce", so that a model can relate it to the nonce of the authorization request. The
-     * signature is not verified. The field is taken before the redaction of the token, and is absent if the value is
-     * not a JWT or has no nonce claim.
+     * Decodes the payload of an ID Token (a JWT: header.payload.signature, base64url) and records its claims nonce,
+     * iss, aud, sub, exp, and iat as the fields "id_token.<claim>", so that a model can relate them to other messages
+     * (OIDC Core, Section 3.1.3.7). An audience with one value is recorded as that value, one with several values as
+     * the values joined by commas. The derived field "id_token.expired" is "true" if exp is not later than the time
+     * of capture. The signature is not verified. The fields are taken before the redaction of the token, and are
+     * absent if the value is not a JWT or lacks the claim.
      */
     @SuppressWarnings("unchecked")
-    private void addIdTokenNonce(Event e, String jwt) {
+    private void addIdTokenClaims(Event e, String jwt) {
         try {
             String[] parts = jwt.split("\\.");
             if (parts.length != 3) return;
             Object claims = Json.parse(new String(java.util.Base64.getUrlDecoder().decode(parts[1]), java.nio.charset.StandardCharsets.UTF_8));
             if (!(claims instanceof Map)) return;
-            Object nonce = ((Map<String, Object>) claims).get("nonce");
-            if (nonce != null) e.metadata.put("id_token.nonce", new String[]{String.valueOf(nonce), "id token"});
+            Map<String, Object> c = (Map<String, Object>) claims;
+            for (String name : new String[]{"nonce", "iss", "aud", "sub", "exp", "iat"}) {
+                Object v = c.get(name);
+                if (v == null) continue;
+                String s;
+                if (v instanceof List) {
+                    StringBuilder b = new StringBuilder();
+                    for (Object x : (List<Object>) v) b.append(b.length() == 0 ? "" : ",").append(x);
+                    s = b.toString();
+                } else if (v instanceof Double && ((Double) v) == Math.rint((Double) v)) s = String.valueOf(((Double) v).longValue());
+                else s = String.valueOf(v);
+                e.metadata.put("id_token." + name, new String[]{s, "id token"});
+            }
+            if (c.get("exp") instanceof Double) {
+                long now = e.timestamp > 0 ? e.timestamp : System.currentTimeMillis();
+                boolean expired = ((Double) c.get("exp")) * 1000 <= now;
+                e.metadata.put("id_token.expired", new String[]{String.valueOf(expired), "id token"});
+            }
         } catch (RuntimeException ignored) {
             // not a decodable JWT: no claim is recorded
+        }
+    }
+
+    /**
+     * Records, as the field "code_verifier.s256", the S256 transformation of a PKCE code_verifier,
+     * BASE64URL(SHA256(code_verifier)) without padding (RFC 7636, Section 4.2), computed before the verifier is
+     * redacted, so that a model can compare it with the code_challenge of the authorization request.
+     */
+    private void addVerifierS256(Event e, String verifier, String location) {
+        try {
+            byte[] h = java.security.MessageDigest.getInstance("SHA-256").digest(verifier.getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+            e.metadata.put("code_verifier.s256", new String[]{java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(h), location});
+        } catch (java.security.NoSuchAlgorithmException ex) {
+            throw new IllegalStateException(ex);
         }
     }
 

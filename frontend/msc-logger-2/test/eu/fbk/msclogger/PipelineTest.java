@@ -54,6 +54,14 @@ public final class PipelineTest {
                 b("HTTP/1.1 200 OK\nContent-Type: application/json\nCache-Control: no-store\nPragma: no-cache\n\n{\"access_token\":\"AT\",\"token_type\":\"Bearer\",\"id_token\":\"eyJhbGciOiAibm9uZSJ9.eyJpc3MiOiAiaHR0cDovL2xvY2FsaG9zdDo4MDgwIiwgIm5vbmNlIjogIk4xIn0.sig\"}"), "localhost:8080"));
         check(ev.get(1).metadata.containsKey("id_token.nonce") && "N1".equals(ev.get(1).metadata.get("id_token.nonce")[0]), "nonce claim of the ID Token extracted");
         check(ev.get(1).metadata.get("id_token")[0].startsWith("redacted:"), "the ID Token itself is still redacted");
+        check("http://localhost:8080".equals(ev.get(1).metadata.get("id_token.iss")[0]), "iss claim of the ID Token extracted");
+        check(!ev.get(1).metadata.containsKey("id_token.aud") && !ev.get(1).metadata.containsKey("id_token.expired"), "absent claims are not recorded");
+
+        // The S256 transformation of a PKCE code_verifier is recorded before the verifier is redacted (expected value computed independently with Python hashlib)
+        ev = p.process(new HttpExchange("8082", 32, b("POST /token HTTP/1.1\nHost: localhost:8080\nAuthorization: Basic c2VjcmV0\nContent-Type: application/x-www-form-urlencoded\nContent-Length: 95\n\ngrant_type=authorization_code&code=C1&code_verifier=dBjftJeZ4CVP-mJ92K9XxwKeGF3J1Y0trtWVFVp4UOM"),
+                b("HTTP/1.1 400 Bad Request\nContent-Type: application/json\n\n{\"error\":\"invalid_grant\"}"), "localhost:8080"));
+        check("0qBoC9rOSRHBfXCGRFrZLI7nnd4Ea9O0D7xvXN078UU".equals(ev.get(0).metadata.get("code_verifier.s256")[0]), "S256 of the code_verifier recorded");
+        check(ev.get(0).metadata.get("code_verifier")[0].startsWith("redacted:"), "the code_verifier itself is redacted");
 
         // Token request without client authentication: keeps its label, marked as malformed
         ev = p.process(new HttpExchange("8082", 4, b("POST /token HTTP/1.1\nHost: localhost:8080\nContent-Type: application/x-www-form-urlencoded\nContent-Length: 37\n\ngrant_type=authorization_code&code=C1"),

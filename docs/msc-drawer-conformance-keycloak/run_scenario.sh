@@ -9,13 +9,14 @@ NAME=$1; RPENV=${2:-}; VOPTS=${3:-}
 JAVA="${JAVA_HOME:-$(/usr/libexec/java_home)}/bin/java"
 JAR=../../frontend/msc-logger-2/msc-logger-2.jar
 RUN=runs/$NAME; mkdir -p "$RUN"; rm -f "$RUN/events.jsonl" "$RUN/token.log"
+# CONFIG selects the logger configuration (default config/oidc-keycloak.json)
 # AS_HOST and REALM_PATH select the OpenID Provider (default: Keycloak 26 on 8080, realm msc-study)
 AS_HOST=${AS_HOST:-localhost:8080}; REALM_PATH=${REALM_PATH:-/realms/msc-study}
 sed -e 's#"webapp": "http://localhost:5000"#"webapp": "http://localhost:5001"#' \
     -e "s#\"sessionId\": \"keycloak-study\"#\"sessionId\": \"kc-$NAME\"#" \
     -e "s#\"eventLog\": \"events.jsonl\"#\"eventLog\": \"$RUN/events.jsonl\"#" \
     -e "s#localhost:8080#$AS_HOST#g" -e "s#/realms/msc-study#$REALM_PATH#g" \
-    config/oidc-keycloak.json > "$RUN/config.json"
+    "${CONFIG:-config/oidc-keycloak.json}" > "$RUN/config.json"
 RPENV="$RPENV ISSUER=http://$AS_HOST$REALM_PATH TOKEN_LOG=$RUN/token.log"
 curl -s -X DELETE "http://localhost:5001/api/message/kc-$NAME" > /dev/null
 pkill -f 'eu.fbk.msclogger.StandaloneProxy' ; pkill -f 'rp/rp.py' ; sleep 1
