@@ -20,6 +20,13 @@ items presented as candidates:
   agreement and Cohen's kappa; final labels equal to the classification of the language-model annotators, with the
   list of differences. No expectation on the values is stated; the results are reported as obtained.
 
+## What was done instead (deviation from the protocol above)
+
+The protocol above was not followed. Two security experts who did not write MSC Checker reviewed the 84 items against
+the event logs and the model and judged none wrong, as reported by the first author; their labels were not recorded
+item by item, so no file of labels, no Cohen's kappa, and no item-level comparison with the language-model annotators
+exists. The paper states this. The kit builder and the scorer remain here for a later validation that records labels.
+
 ## Superseded blind protocol (not used)
 
 The precision analysis of `..` used two language-model annotators. This step repeats it with two human
