@@ -183,3 +183,13 @@ error or anomalous messages (42), and one malformed T4, which a passive MIG-L te
   its `field:` test, equality tests fail when a compared field is absent, and C5 and C6 read T4 from the body.
 
 The run is: `python3 evaluation/mig-t/score.py --list evaluation/expected.json --out evaluation/mig-t/migt-baseline`.
+
+## Results (run after the predictions were committed)
+
+`migt-baseline.md` and `migt-baseline.json`. The suite reported 165 of the 318 expected deviations: all 165 that it
+encodes and none of the other 153 (M1 and M2 hold). Of the 129 expected deviations visible in the browser traffic
+only, it reported 64; of the 128 visible in the server-to-server messages only, 61; of the 61 relating both
+channels, 40 (C5 and C6, not C7 or the order of T3 and T4). It raised no alert on the 31 traces without expected
+deviations (M3). The codes reported but not expected are C2 and C3 in the 10 traces of drop-T1-state (equality
+tests on an absent field) and C5 and field:T4.code in the 10 traces of move-T4-code-query (T4 read from the body),
+as M4 predicted; these 20 traces are thus reported with more codes than MSC Checker reports.
