@@ -215,3 +215,7 @@ for 1.6.1 and 1.6.2 in all 14 modules. Every mismatch will be listed and classif
 ```
 SUITE_CA=/path/to/ca.crt python oidf_eval.py --only better-auth
 ```
+
+Results of the addendum (after the runs): `results.md`, `results/better-auth-1_6_1/` and
+`results/better-auth-1_6_2/`; all 28 module runs matched the predictions, and 1.6.1 and 1.6.2 received identical verdicts in
+all 14 modules. The private key parameters in the exported logs are redacted as above.

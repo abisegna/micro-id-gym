@@ -15,3 +15,18 @@
   that needs the key set was left without result (I) and the negative ones passed without the claim being
   checked. With the filtered JWK Set Authlib passed every module (sig-none skipped, as allowed).
 - social-core: `oidcc-client-test` gives WARNING only for the length of its 64-character nonce.
+
+### Addendum: better-auth (written after its runs, 2026-12-08)
+
+- All 28 module runs (2 releases x 14 modules) matched the predictions of the addendum in `README.md`; nothing to
+  classify. 1.6.1 and 1.6.2 received identical verdicts in all 14 modules, so the suite does not separate the
+  affected from the fixed release of CVE-2026-67335 either: no OIDCC RP module alters or removes the `state`.
+- Like fastapi-sso, the generic OAuth plugin of better-auth does not validate the ID Token (it decodes it without
+  verification) and calls UserInfo after every token response, so it FAILED `invalid-iss`, `missing-sub`,
+  `invalid-aud`, `missing-iat`, and `nonce-invalid` in both releases, accepted `alg=none` (P), and the bad-signature
+  module was SKIPPED.
+- Client page at the end: the browser ends on `Login completed (session for user@example.com)` in every module that
+  passes on the UserInfo call. In the failed (and the skipped) modules it ends on better-auth's error page
+  (`Unable to get user info`, empty profile in the Client log) because the suite, having ended the module at the
+  UserInfo call, answers that call with an error instead of claims; the error page is therefore not a rejection
+  of the altered ID Token by the library.
