@@ -1,0 +1,46 @@
+[08/Dec/2026 05:41:59] "GET / HTTP/1.1" 200 2
+[08/Dec/2026 05:41:59] "GET /begin/oidc-kc/ HTTP/1.1" 302 0
+Internal Server Error: /complete/oidc-kc/
+Traceback (most recent call last):
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-socialauth-611/lib/python3.15/site-packages/django/core/handlers/exception.py", line 56, in inner
+    response = get_response(request)
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-socialauth-611/lib/python3.15/site-packages/django/core/handlers/base.py", line 199, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-socialauth-611/lib/python3.15/site-packages/django/views/decorators/cache.py", line 79, in _view_wrapper
+    response = view_func(request, *args, **kwargs)
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-socialauth-611/lib/python3.15/site-packages/django/views/decorators/csrf.py", line 64, in _view_wrapper
+    return view_func(request, *args, **kwargs)
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-socialauth-611/lib/python3.15/site-packages/social_django/utils.py", line 58, in wrapper
+    return func(request, backend, *args, **kwargs)
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-socialauth-611/lib/python3.15/site-packages/social_django/views.py", line 247, in complete
+    return do_complete(request.backend, _do_login, *args, **kwargs)
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-socialauth-611/lib/python3.15/site-packages/social_core/actions.py", line 152, in do_complete
+    authenticated_user = backend.complete(
+        *args, user=authenticated_user, redirect_name=redirect_name, **kwargs
+    )
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-socialauth-611/lib/python3.15/site-packages/social_core/backends/base.py", line 186, in complete
+    return self.auth_complete(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-socialauth-611/lib/python3.15/site-packages/social_core/utils.py", line 631, in wrapper
+    return func(*args, **kwargs)
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-socialauth-611/lib/python3.15/site-packages/social_core/backends/oauth.py", line 565, in auth_complete
+    response = self.request_access_token(
+        self.access_token_url(),
+    ...<5 lines>...
+        method=self.ACCESS_TOKEN_METHOD,
+    )
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-socialauth-611/lib/python3.15/site-packages/social_core/backends/open_id_connect.py", line 571, in request_access_token
+    self.id_token = self.validate_and_return_id_token(
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        response["id_token"], response["access_token"]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-socialauth-611/lib/python3.15/site-packages/social_core/backends/open_id_connect.py", line 516, in validate_and_return_id_token
+    claims = self.decode_and_validate_id_token(id_token, access_token)
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-socialauth-611/lib/python3.15/site-packages/social_core/backends/open_id_connect.py", line 455, in decode_and_validate_id_token
+    raise AuthResponseError(
+    ...<4 lines>...
+    )
+social_core.exceptions.AuthResponseError: The authentication response signature could not be verified.
+[08/Dec/2026 05:41:59] "GET /complete/oidc-kc/?state=mKToHA2PUYvhtG2lyTb4gco6qZiDnaEA&code=redacted:088f7d0866e0a1ab HTTP/1.1" 500 122256

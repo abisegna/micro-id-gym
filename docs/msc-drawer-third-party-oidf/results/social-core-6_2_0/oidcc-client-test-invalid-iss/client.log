@@ -1,0 +1,78 @@
+[08/Dec/2026 05:42:31] "GET / HTTP/1.1" 200 2
+[08/Dec/2026 05:42:31] "GET /begin/oidc-kc/ HTTP/1.1" 302 0
+Internal Server Error: /complete/oidc-kc/
+Traceback (most recent call last):
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-socialauth-620/lib/python3.15/site-packages/social_core/backends/open_id_connect.py", line 516, in decode_and_validate_id_token
+    claims = jwt.decode(
+        id_token,
+    ...<8 lines>...
+        leeway=cast("int", self.setting("JWT_LEEWAY", self.JWT_LEEWAY)),
+    )
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-socialauth-620/lib/python3.15/site-packages/jwt/api_jwt.py", line 370, in decode
+    decoded = self.decode_complete(
+        jwt,
+    ...<8 lines>...
+        leeway=leeway,
+    )
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-socialauth-620/lib/python3.15/site-packages/jwt/api_jwt.py", line 277, in decode_complete
+    self._validate_claims(
+    ~~~~~~~~~~~~~~~~~~~~~^
+        payload,
+        ^^^^^^^^
+    ...<4 lines>...
+        subject=subject,
+        ^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-socialauth-620/lib/python3.15/site-packages/jwt/api_jwt.py", line 413, in _validate_claims
+    self._validate_iss(payload, issuer)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-socialauth-620/lib/python3.15/site-packages/jwt/api_jwt.py", line 580, in _validate_iss
+    raise InvalidIssuerError("Invalid issuer")
+jwt.exceptions.InvalidIssuerError: Invalid issuer
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-socialauth-620/lib/python3.15/site-packages/django/core/handlers/exception.py", line 56, in inner
+    response = get_response(request)
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-socialauth-620/lib/python3.15/site-packages/django/core/handlers/base.py", line 199, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-socialauth-620/lib/python3.15/site-packages/django/views/decorators/cache.py", line 79, in _view_wrapper
+    response = view_func(request, *args, **kwargs)
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-socialauth-620/lib/python3.15/site-packages/django/views/decorators/csrf.py", line 64, in _view_wrapper
+    return view_func(request, *args, **kwargs)
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-socialauth-620/lib/python3.15/site-packages/social_django/utils.py", line 58, in wrapper
+    return func(request, backend, *args, **kwargs)
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-socialauth-620/lib/python3.15/site-packages/social_django/views.py", line 262, in complete
+    return _complete(request, backend, *args, **kwargs)
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-socialauth-620/lib/python3.15/site-packages/social_django/views.py", line 245, in _complete
+    return do_complete(request.backend, _do_login, *args, **kwargs)
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-socialauth-620/lib/python3.15/site-packages/social_core/actions.py", line 153, in do_complete
+    authenticated_user = backend.complete(
+        *args, user=authenticated_user, redirect_name=redirect_name, **kwargs
+    )
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-socialauth-620/lib/python3.15/site-packages/social_core/backends/base.py", line 219, in complete
+    return self.auth_complete(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-socialauth-620/lib/python3.15/site-packages/social_core/utils.py", line 759, in wrapper
+    return func(*args, **kwargs)
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-socialauth-620/lib/python3.15/site-packages/social_core/backends/oauth.py", line 686, in auth_complete
+    response = self.request_access_token(
+        self.access_token_url(),
+    ...<5 lines>...
+        method=self.ACCESS_TOKEN_METHOD,
+    )
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-socialauth-620/lib/python3.15/site-packages/social_core/backends/open_id_connect.py", line 623, in request_access_token
+    self.id_token = self.validate_and_return_id_token(
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        response["id_token"], response["access_token"]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-socialauth-620/lib/python3.15/site-packages/social_core/backends/open_id_connect.py", line 568, in validate_and_return_id_token
+    claims = self.decode_and_validate_id_token(id_token, access_token)
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-socialauth-620/lib/python3.15/site-packages/social_core/backends/open_id_connect.py", line 545, in decode_and_validate_id_token
+    raise jwt_error(self, error) from error
+social_core.exceptions.AuthResponseError: An authentication response field could not be verified.
+[08/Dec/2026 05:42:31] "GET /complete/oidc-kc/?state=8FgXu1GQr1pf2W822Vja0npyBTWqgXYg&code=redacted:f88858c70cd6ddf7 HTTP/1.1" 500 160944

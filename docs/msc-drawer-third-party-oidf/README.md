@@ -135,3 +135,13 @@ Every mismatch with these predictions will be listed and classified in `results.
 docker compose --env-file env up -d
 SUITE_CA=/path/to/ca.crt python oidf_eval.py      # all clients and releases; writes results/<alias>/
 ```
+
+## Results (after the runs)
+
+`results.md` (table and discussion), `results/<client>-<release>/<module>/` (suite result `info.json`, suite
+log `log.json`, harness record `driver.json`, Client log), `results/verdicts.json`. In the exported logs the private parameters of the suite's per-module generated keys are replaced by `REDACTED` (`redact_keys.py`). All 112 module runs
+(4 configurations x 2 releases x 14 modules) matched the predictions; for every CVE the affected and the fixed
+release received identical verdicts in all 14 modules. Notes on the procedure: `make_results.py` was written
+during the runs; it maps a module the suite itself ends as INTERRUPTED with result FAILED to F (the suite's
+behaviour on a failing negative module), and I only to modules without any result. The plan export
+(`/api/plan/exportJson`) was not saved; the per-module `/api/info` and `/api/log` exports were.
