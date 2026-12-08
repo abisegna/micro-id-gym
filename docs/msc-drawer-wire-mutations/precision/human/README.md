@@ -35,7 +35,7 @@ exists. The paper states this. The kit builder and the scorer remain here for a 
 
 ## Repetition with recorded labels (decided 2026-12-08)
 
-The sheet `../../human-annotation/item-review/annotations.xlsx` holds a verdict and an evidence line per annotator
+The sheet `../../human-annotation/item-review/annotations.xlsx` (added in commit 64022446, removed in 615be884) held a verdict and an evidence line per annotator
 for each of the 84 items. Those columns are not used: every evidence line names the run in clear (e.g. `delete-T1-1`), which the kits
 replace with identifiers, so they were not written on a blind kit, and the choices on the open cases that the
 spreadsheet asked for were not recorded. The validation is repeated under "Protocol in use" above, on the kits built
