@@ -43,7 +43,16 @@ CLIENTS = {
         'releases': {'6.1.1': '.venv-socialauth-611', '6.2.0': '.venv-socialauth-620'},
         'login': '/begin/oidc-kc/', 'redirect': f'http://localhost:{PORT}/complete/oidc-kc/',
     },
+    # Addendum (README): Node service, run in the images of the third configuration of the known-CVE harness
+    # (msc-ba-fixed:<release>, better-auth installed at that release) with clients/better-auth/app.mjs mounted,
+    # on the suite's Docker network so that oidf.localhost reaches the suite's nginx.
+    'better-auth': {
+        'releases': {'1.6.1': 'msc-ba-fixed:1.6.1', '1.6.2': 'msc-ba-fixed:1.6.2'},
+        'login': '/login', 'redirect': f'http://localhost:{PORT}/api/auth/oauth2/callback/kc',
+    },
 }
+BA_CONTAINER = 'oidf-better-auth'
+BA_NETWORK = os.environ.get('BA_NETWORK', 'oidfsuite_default')
 
 S = requests.Session()
 S.verify = CA
@@ -72,7 +81,10 @@ def wait_status(mid, wanted, timeout):
     return st
 
 
-def kill_port():
+def kill_port(client=None):
+    if client == 'better-auth':      # the port is held by Docker: remove our container, never kill the port owner
+        subprocess.run(['docker', 'rm', '-f', BA_CONTAINER], capture_output=True)
+        return
     out = subprocess.run(['lsof', '-ti', f'tcp:{PORT}', '-sTCP:LISTEN'], capture_output=True, text=True).stdout
     for p in out.split():
         subprocess.run(['kill', p])
@@ -96,6 +108,16 @@ def start_client(client, venv, issuer, disc, outdir):
         env.pop(k, None)
     env['NO_PROXY'] = '*'
     log = open(os.path.join(outdir, 'client.log'), 'w')
+    if client == 'better-auth':
+        cmd = ['docker', 'run', '--rm', '--init', '--name', BA_CONTAINER, '--network', BA_NETWORK,
+               '-p', f'127.0.0.1:{PORT}:{PORT}', '-v', f'{os.path.abspath(CA)}:/suite-ca.crt:ro',
+               '-v', f'{os.path.join(HERE, "clients", "better-auth", "app.mjs")}:/app/app.mjs:ro',
+               '-e', 'NODE_EXTRA_CA_CERTS=/suite-ca.crt', '-e', f'OIDC_DISCOVERY={issuer}.well-known/openid-configuration',
+               '-e', f'CLIENT_ID={CLIENT_ID}', '-e', f'CLIENT_SECRET={CLIENT_SECRET}', venv]
+        p = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT)
+        if not wait_port():
+            raise RuntimeError('client did not start')
+        return p
     if client == 'fastapi-sso':
         env.update(AUTH_URL=disc['authorization_endpoint'], TOKEN_URL=disc['token_endpoint'],
                    USERINFO_URL=disc['userinfo_endpoint'])
@@ -153,7 +175,7 @@ def run_module(client, release, venv, plan_id, module, variant, outdir):
     exposed = api('GET', f'api/runner/{mid}').get('exposed', {})
     issuer = exposed.get('issuer')
     disc = S.get(exposed.get('discoveryUrl'), timeout=30).json()
-    kill_port()
+    kill_port(client)
     p = start_client(client, venv, issuer, disc, outdir)
     try:
         hops = drive_login(client)
@@ -168,7 +190,7 @@ def run_module(client, release, venv, plan_id, module, variant, outdir):
             p.wait(10)
         except subprocess.TimeoutExpired:
             p.kill()
-        kill_port()
+        kill_port(client)
     info = api('GET', f'api/info/{mid}')
     log = api('GET', f'api/log/{mid}')
     json.dump(info, open(os.path.join(outdir, 'info.json'), 'w'), indent=1)

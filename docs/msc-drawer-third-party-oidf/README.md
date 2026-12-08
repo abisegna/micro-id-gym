@@ -145,3 +145,73 @@ release received identical verdicts in all 14 modules. Notes on the procedure: `
 during the runs; it maps a module the suite itself ends as INTERRUPTED with result FAILED to F (the suite's
 behaviour on a failing negative module), and I only to modules without any result. The plan export
 (`/api/plan/exportJson`) was not saved; the per-module `/api/info` and `/api/log` exports were.
+
+## Addendum: better-auth (pre-registered 2026-12-08, after the runs above and before any measured run of better-auth)
+
+The question, suite, plan, variants, `waitTimeoutSeconds`, client id and secret, harness, and verdict notation are
+those above, unchanged. This addendum adds the fourth library that was left out.
+
+| Library | Affected | Fixed | Advisory |
+|---|---|---|---|
+| better-auth (generic OAuth plugin) | 1.6.1 | 1.6.2 | CVE-2026-67335 / GHSA-wxw3-q3m9-c3jr: with the OAuth state kept in a cookie and PKCE off, the callback does not compare its `state` with the issued one |
+
+Client: the application of the third configuration of the known-CVE harness
+(`../msc-drawer-known-cves/better-auth/app-fixed/app.mjs`, README-better-auth.md: `storeStateStrategy: "cookie"`,
+`pkce: false`, memory database with its tables, `/` reports whether the browser has a session), run in the
+images of that configuration, `msc-ba-fixed:1.6.1` (`sha256:fc1a01ce70f9…`) and `msc-ba-fixed:1.6.2`
+(`sha256:269f7c94ca3d…`), which contain `better-auth` at exactly these releases. The file actually run is
+`clients/better-auth/app.mjs` (SHA-256 `d5fcc3cde596577b…`), mounted over the image's `app.mjs`; it differs from the
+third configuration only in three lines of the provider configuration:
+
+- `discoveryUrl` = the suite's discovery document (`<issuer>.well-known/openid-configuration`, from `OIDC_DISCOVERY`)
+  instead of fixed Keycloak endpoints;
+- `authentication: "basic"`: the plan requires `client_secret_basic`, and the plugin's default is
+  `client_secret_post` (in the set-up test the suite stopped the module at the token request without it);
+- scopes `openid profile email` instead of `openid profile`: without an e-mail address better-auth refuses to create
+  the user after the UserInfo call (`Unable to get user info`), so no login can complete.
+
+No UserInfo call had to be added: the plugin's `getUserInfo` decodes the ID Token without verifying it
+(`decodeJwt`) and calls the UserInfo Endpoint whenever the decoded token lacks `sub` or `email`; the suite's ID Tokens
+carry no `email`, so the plugin calls UserInfo after every token response. The container joins the suite's Docker
+network (where `oidf.localhost` is the suite's nginx), publishes port 5050 on 127.0.0.1, and trusts the local CA
+through `NODE_EXTRA_CA_CERTS`. A fresh container (and memory database) per module. Redirection URI
+`http://localhost:5050/api/auth/oauth2/callback/kc`. `oidf_eval.py` has the entry `better-auth` for this; the other
+entries are unchanged.
+
+Set-up test (not measured, `oidcc-client-test` only): 1.6.2 with the endpoints from discovery and the default
+client authentication: `FAILED` (`ExtractClientCredentialsFromBasicAuthorizationHeader`, no Authorization header);
+1.6.2 with `authentication: "basic"` and scopes `openid profile`: `PASSED` (UserInfo called; better-auth then shows
+its error page for the missing e-mail); 1.6.1 with the configuration above: `PASSED`, browser on
+`Login completed (session for user@example.com)`. These runs are not part of the results.
+
+Predictions (same notation as above), the same for 1.6.1 and 1.6.2: no OIDCC RP module alters or removes the `state`
+or uses a second browser session, so the advisory's code path (the comparison 1.6.2 adds) is never exercised. Since
+the plugin does not validate the ID Token and calls UserInfo after every token response, the verdicts follow those
+of fastapi-sso:
+
+| Module (better-auth) | 1.6.1 | 1.6.2 |
+|---|---|---|
+| oidcc-client-test | P | P |
+| invalid-iss | F | F |
+| missing-sub | F | F |
+| invalid-aud | F | F |
+| missing-iat | F | F |
+| kid-absent-single-jwks | P | P |
+| kid-absent-multiple-jwks | P | P |
+| idtoken-sig-rs256 | P | P |
+| idtoken-sig-none | P | P |
+| invalid-sig-rs256 | S | S |
+| userinfo-invalid-sub | P | P |
+| nonce-invalid | F | F |
+| scope-userinfo-claims | P | P |
+| client-secret-basic | P | P |
+
+Reasons: the claim tests (`iss`, `sub`, `aud`, `iat`) and the nonce test end with a UserInfo call (F; better-auth
+sends no `nonce`, and the suite still sets one in the ID Token, as with fastapi-sso); with a bad signature the suite
+skips the module once UserInfo is called (S); with `alg=none` the token is decoded and UserInfo is called (P); the
+kid-absent modules and the UserInfo `sub` mismatch pass on the UserInfo call. Overall prediction: identical verdicts
+for 1.6.1 and 1.6.2 in all 14 modules. Every mismatch will be listed and classified in `results.md`.
+
+```
+SUITE_CA=/path/to/ca.crt python oidf_eval.py --only better-auth
+```
