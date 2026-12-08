@@ -78,3 +78,11 @@ python3 evaluation/zap_baseline.py           # 5 unchanged logins + 24 operators
 One login per operator (as in the 2.11.1 run); ZAP in a container with port forwarders instead of on the host; default
 passive rules only, no active scan, no scan policy tuned to OAuth/OIDC; the classification of attributed alerts in Z1 is
 by the authors.
+
+## Results
+
+`results.md` (29 logins; the script and predictions were not changed after `333b6ee`). ZAP 2.17.1, with 62 passive scan
+rules, attributes no alert type to any of the 24 operators (2.11.1: 2/24, an incidental "Timestamp Disclosure - Unix"
+on a page of the IdP): every alert in a mutated login also occurs in the unchanged logins. The new version flags no
+deviation that 2.11.1 did not, and neither flags any injected deviation. Its baseline differs (23 alert types against 17,
+mostly CSP, headers and informational session alerts). All four predictions held.
