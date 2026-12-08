@@ -1,6 +1,9 @@
 """Replaces the private parameters of the suite's per-module generated JWKs (d, p, q, dp, dq, qi, k) in the
 exported logs with "REDACTED"; all other content of the exports is kept as the suite returned it."""
-import json, os, sys
+import json, os, re, sys
+
+# the same keys also appear inside strings (JSON serialized into a log message)
+ESC = re.compile(r'("(?:d|p|q|dp|dq|qi|k)"\s*:\s*")[A-Za-z0-9_-]{16,}(")')
 
 PRIV = {'d', 'p', 'q', 'dp', 'dq', 'qi', 'k'}
 
@@ -12,9 +15,15 @@ def walk(o):
                 o[k] = 'REDACTED'
         for v in o.values():
             walk(v)
+        for key, v in o.items():
+            if isinstance(v, str):
+                o[key] = ESC.sub(r'\1REDACTED\2', v)
     elif isinstance(o, list):
-        for v in o:
-            walk(v)
+        for i, v in enumerate(o):
+            if isinstance(v, str):
+                o[i] = ESC.sub(r'\1REDACTED\2', v)
+            else:
+                walk(v)
     return o
 
 
