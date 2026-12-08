@@ -1,3 +1,5 @@
+This kit has not been used: no human annotation was carried out.
+
 # Human annotation of 125 login traces
 
 You will read 125 recorded logins to a test OpenID Connect deployment and list, for each, the deviations from a
