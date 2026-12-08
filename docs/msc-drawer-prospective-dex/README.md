@@ -64,8 +64,9 @@ python3 -I evaluation/score.py                                              # de
 
 ## Limits, known before the runs
 
-The model, the predictions and the configuration of Dex were written by the authors of MSC Checker, not by a third
-party, and the time needed to write the configuration was not measured. One version and one configuration of each
+The reference model was written by two security experts in IdM who are not authors of the paper and did not develop
+MSC Checker; the predictions and the configuration of Dex were written by the authors, and the time needed to write the
+configuration was not measured. One version and one configuration of each
 Client and of Dex; the scenarios are those of the earlier experiments, scripted.
 
 ## Results
@@ -93,4 +94,4 @@ Client and of Dex; the scenarios are those of the earlier experiments, scripted.
 - passport-oauth2 (no prediction): Dex rejected its authorization request in all 20 runs, as in the smoke test; the
   report shows the missing `state`, the error response and T2-T5 missing.
 
-Not shown by this test: whether a third party could write the model and the configuration, and how long that takes.
+Not shown by this test: whether a third party could write the configuration of Phase 1, and how long that takes.
