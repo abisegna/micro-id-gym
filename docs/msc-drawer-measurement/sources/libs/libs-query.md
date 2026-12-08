@@ -42,3 +42,11 @@ PyPI all 53 filtered names (list exhausted, 4 eligible); npm ranks 1-159; Go ran
 - Registry search recall depends on query terms/keywords: e.g. express-openid-connect is not keyword-tagged on npm; zitadel/oidc (`pkg/client/rp`) and markbates/goth (root/openidConnect) do not appear in the Go search results; pac4j and Nimbus oauth2-oidc-sdk do not match the Maven Central queries. They were not added, to keep the protocol fixed.
 - Packagist and RubyGems rankings use the first page of each search only.
 - Maven stars are a substitute that favours monorepos.
+
+## Redaction (2026-12-08)
+
+In `raw/npm_meta_top110_20261208T214644Z.json` and `raw/npm_meta_top170_20261208T215202Z.json`, the README of the
+npm package `better-auth-telegram` quotes the example bot token of the Telegram Bot API documentation (2 occurrences
+per file). GitHub secret scanning flagged it, so it is replaced by `[REDACTED: example Telegram bot token from the
+package README]`. Nothing else in the files changed. That package is not a candidate. The original bytes are in commit
+`6493f1aa`.
