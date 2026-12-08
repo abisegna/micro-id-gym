@@ -78,3 +78,12 @@ python3 evaluation/gatekeeper_rc2_eval.py           # 4 scenarios x 5 runs; --re
 One IdP (Keycloak 26.4.0), one configuration of Gatekeeper, with settings by the authors; a release candidate, not a
 release; the forged callback is produced by the browser driver. A run on 5.2.0-rc2 can show only whether the code is
 sent after a mismatching or missing `state` in these scenarios, not that the fix is complete.
+
+## Results
+
+`gatekeeper-5.2.0-rc2-results.md` (20 runs; nothing was changed after the pre-registration in `a23b2df`). All
+predictions held. With 5.2.0-rc2, Gatekeeper sends no token request after a callback with a forged `state` or without
+`state` (10/10 runs: no code-to-token event in the Keycloak log, no token request captured; 5.1.0: two rejected token
+requests per run), still answers 403, and MSC Checker no longer reports C7 (0/20 runs). Conforming logins and the removed
+`code` behave and are reported as with 5.1.0. A draft comment for the issue, not posted, is in
+`issue-793-comment-draft.md`.
