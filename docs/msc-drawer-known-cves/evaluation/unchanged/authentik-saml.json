@@ -1,0 +1,142 @@
+{
+ "name": "SAML 2.0 Web Browser SSO, SP-initiated, AuthnRequest over HTTP-Redirect, Response over HTTP-POST",
+ "transitions": [
+  {
+   "id": "T1",
+   "label": "AuthnRequest",
+   "src": "User-Agent",
+   "dst": "IdP",
+   "required": [
+    "SAMLRequest",
+    "ID",
+    "Issuer",
+    "AssertionConsumerServiceURL",
+    "RelayState"
+   ],
+   "values": {
+    "SAMLMessage": "AuthnRequest"
+   },
+   "locations": {
+    "SAMLRequest": "query"
+   }
+  },
+  {
+   "id": "T2",
+   "label": "SAMLResponse",
+   "src": "IdP",
+   "dst": "User-Agent",
+   "required": [
+    "SAMLResponse",
+    "ID",
+    "InResponseTo",
+    "Destination",
+    "StatusCode",
+    "Assertion",
+    "Audience",
+    "Recipient",
+    "ResponseSignature",
+    "RelayState"
+   ],
+   "values": {
+    "SAMLMessage": "Response",
+    "StatusCode": "Success"
+   },
+   "locations": {
+    "SAMLResponse": "html form"
+   }
+  },
+  {
+   "id": "T3",
+   "label": "ACS",
+   "src": "User-Agent",
+   "dst": "SP",
+   "required": [
+    "SAMLResponse",
+    "ID",
+    "InResponseTo",
+    "RelayState"
+   ],
+   "locations": {
+    "SAMLResponse": "body"
+   }
+  },
+  {
+   "id": "T4",
+   "label": "AppAccess",
+   "src": "User-Agent",
+   "dst": "SP",
+   "required": []
+  }
+ ],
+ "auxiliary": [
+  "LoginInit",
+  "AuthnRedirect",
+  "Request",
+  "Response"
+ ],
+ "notes": [
+  "Signatures are not verified by the checker: ResponseSignature records only that the IdP signed the Response.",
+  "T4 (the first request to the application after the ACS) is observed only if the SP accepted the Response."
+ ],
+ "constraints": [
+  {
+   "id": "C1",
+   "type": "oneOf",
+   "field": "T1.AssertionConsumerServiceURL",
+   "values": [
+    "http://localhost:9100/source/saml/kc/acs/",
+    "http://localhost:9101/source/saml/kc/acs/"
+   ],
+   "description": "the AssertionConsumerServiceURL is the one registered for the SP"
+  },
+  {
+   "id": "C2",
+   "type": "equal",
+   "field": "T2.InResponseTo",
+   "other": "T1.ID",
+   "description": "the IdP answers the AuthnRequest of the run"
+  },
+  {
+   "id": "C3",
+   "type": "equal",
+   "field": "T3.InResponseTo",
+   "other": "T1.ID",
+   "description": "the Response received by the SP answers the AuthnRequest it sent"
+  },
+  {
+   "id": "C4",
+   "type": "equal",
+   "field": "T3.ID",
+   "other": "T2.ID",
+   "description": "the SP receives the Response issued by the IdP"
+  },
+  {
+   "id": "C5",
+   "type": "equal",
+   "field": "T2.Audience",
+   "other": "T1.Issuer",
+   "description": "the Assertion is restricted to the SP that requested it"
+  },
+  {
+   "id": "C6",
+   "type": "equal",
+   "field": "T2.Recipient",
+   "other": "T1.AssertionConsumerServiceURL",
+   "description": "the Assertion is addressed to the requested AssertionConsumerServiceURL"
+  },
+  {
+   "id": "C7",
+   "type": "equal",
+   "field": "T3.RelayState",
+   "other": "T1.RelayState",
+   "description": "the SP receives the RelayState it sent"
+  },
+  {
+   "id": "C8",
+   "type": "absentIfViolated",
+   "transition": "T4",
+   "violated": "C3",
+   "description": "no access to the application is observed in a run whose Response does not answer the SP's AuthnRequest"
+  }
+ ]
+}

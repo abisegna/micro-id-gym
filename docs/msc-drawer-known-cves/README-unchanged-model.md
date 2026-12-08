@@ -62,3 +62,18 @@ python3 -I docs/msc-drawer-known-cves/evaluation/make_unchanged_predictions.py  
 MSC_JAR=docs/msc-drawer-prospective-dex/frozen/msc-logger-2-fcaa97d.jar \
   python3 -I docs/msc-drawer-known-cves/evaluation/unchanged_model_eval.py      # writes unchanged-results.md
 ```
+
+## Results
+
+`evaluation/unchanged-results.md` (MSC Checker, the models and the predictions were not changed): **U1 40/40, U2
+40/40, U3 30/30**.
+
+- python-social-auth, nonce model: the code injection is reported as C8 (the ID Token carries a `nonce` that the
+  authorization request did not send) in all ten `nonce-foreign-valid` runs, on the vulnerable and on the fixed
+  release alike. The two releases differ only by the error page of 6.2.0; the report does not say that 6.1.1 let
+  the browser into the application, which is what T6 and C9 added.
+- python-social-auth, base model: the injection shows only as the missing authorization response (T2), on both
+  releases.
+- authentik, SAML model of the evaluation: C3 and C8 are reported in the same runs as with the adapted model, so
+  C8 still separates 2026.8.1 from 2026.8.2; every run, including the ten conforming logins, is also reported for
+  the RelayState that this SP does not send.
