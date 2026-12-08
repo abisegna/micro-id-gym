@@ -1,0 +1,699 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" />
+  <meta name="readthedocs-addons-api-version" content="1"><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings &mdash; mozilla-django-oidc  documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="_static/doctools.js?v=9bcbadda"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/js/theme.js"></script>
+    <script src="_static/js/versions.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="XHR (AJAX) Usage" href="xhr.html" />
+    <link rel="prev" title="Installation" href="installation.html" /> 
+<script async type="text/javascript" src="/_/static/javascript/readthedocs-addons.js"></script><meta name="readthedocs-project-slug" content="mozilla-django-oidc" /><meta name="readthedocs-version-slug" content="stable" /><meta name="readthedocs-resolver-filename" content="/settings.html" /><meta name="readthedocs-http-status" content="200" /></head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            mozilla-django-oidc
+          </a>
+              <div class="switch-menus">
+                <div class="version-switch"></div>
+                <div class="language-switch"></div>
+              </div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Settings</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_OP_AUTHORIZATION_ENDPOINT"><code class="docutils literal notranslate"><span class="pre">OIDC_OP_AUTHORIZATION_ENDPOINT</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_OP_TOKEN_ENDPOINT"><code class="docutils literal notranslate"><span class="pre">OIDC_OP_TOKEN_ENDPOINT</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_OP_USER_ENDPOINT"><code class="docutils literal notranslate"><span class="pre">OIDC_OP_USER_ENDPOINT</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_OP_JWKS_ENDPOINT"><code class="docutils literal notranslate"><span class="pre">OIDC_OP_JWKS_ENDPOINT</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_RP_CLIENT_ID"><code class="docutils literal notranslate"><span class="pre">OIDC_RP_CLIENT_ID</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_RP_CLIENT_SECRET"><code class="docutils literal notranslate"><span class="pre">OIDC_RP_CLIENT_SECRET</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_VERIFY_JWT"><code class="docutils literal notranslate"><span class="pre">OIDC_VERIFY_JWT</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_VERIFY_KID"><code class="docutils literal notranslate"><span class="pre">OIDC_VERIFY_KID</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_USE_NONCE"><code class="docutils literal notranslate"><span class="pre">OIDC_USE_NONCE</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_VERIFY_SSL"><code class="docutils literal notranslate"><span class="pre">OIDC_VERIFY_SSL</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_TIMEOUT"><code class="docutils literal notranslate"><span class="pre">OIDC_TIMEOUT</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_PROXY"><code class="docutils literal notranslate"><span class="pre">OIDC_PROXY</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_EXEMPT_URLS"><code class="docutils literal notranslate"><span class="pre">OIDC_EXEMPT_URLS</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_CREATE_USER"><code class="docutils literal notranslate"><span class="pre">OIDC_CREATE_USER</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#OIDC_USERNAME_ALGO"><code class="docutils literal notranslate"><span class="pre">OIDC_USERNAME_ALGO</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_STATE_SIZE"><code class="docutils literal notranslate"><span class="pre">OIDC_STATE_SIZE</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_NONCE_SIZE"><code class="docutils literal notranslate"><span class="pre">OIDC_NONCE_SIZE</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_MAX_STATES"><code class="docutils literal notranslate"><span class="pre">OIDC_MAX_STATES</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_REDIRECT_ALLOWED_HOSTS"><code class="docutils literal notranslate"><span class="pre">OIDC_REDIRECT_ALLOWED_HOSTS</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_REDIRECT_FIELD_NAME"><code class="docutils literal notranslate"><span class="pre">OIDC_REDIRECT_FIELD_NAME</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_CALLBACK_CLASS"><code class="docutils literal notranslate"><span class="pre">OIDC_CALLBACK_CLASS</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_AUTHENTICATE_CLASS"><code class="docutils literal notranslate"><span class="pre">OIDC_AUTHENTICATE_CLASS</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_RP_SCOPES"><code class="docutils literal notranslate"><span class="pre">OIDC_RP_SCOPES</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_STORE_ACCESS_TOKEN"><code class="docutils literal notranslate"><span class="pre">OIDC_STORE_ACCESS_TOKEN</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_STORE_ID_TOKEN"><code class="docutils literal notranslate"><span class="pre">OIDC_STORE_ID_TOKEN</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_AUTH_REQUEST_EXTRA_PARAMS"><code class="docutils literal notranslate"><span class="pre">OIDC_AUTH_REQUEST_EXTRA_PARAMS</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_RP_SIGN_ALGO"><code class="docutils literal notranslate"><span class="pre">OIDC_RP_SIGN_ALGO</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_RP_IDP_SIGN_KEY"><code class="docutils literal notranslate"><span class="pre">OIDC_RP_IDP_SIGN_KEY</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#LOGIN_REDIRECT_URL"><code class="docutils literal notranslate"><span class="pre">LOGIN_REDIRECT_URL</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#LOGIN_REDIRECT_URL_FAILURE"><code class="docutils literal notranslate"><span class="pre">LOGIN_REDIRECT_URL_FAILURE</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#LOGOUT_REDIRECT_URL"><code class="docutils literal notranslate"><span class="pre">LOGOUT_REDIRECT_URL</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_OP_LOGOUT_URL_METHOD"><code class="docutils literal notranslate"><span class="pre">OIDC_OP_LOGOUT_URL_METHOD</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_AUTHENTICATION_CALLBACK_URL"><code class="docutils literal notranslate"><span class="pre">OIDC_AUTHENTICATION_CALLBACK_URL</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_ALLOW_UNSECURED_JWT"><code class="docutils literal notranslate"><span class="pre">OIDC_ALLOW_UNSECURED_JWT</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_TOKEN_USE_BASIC_AUTH"><code class="docutils literal notranslate"><span class="pre">OIDC_TOKEN_USE_BASIC_AUTH</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#ALLOW_LOGOUT_GET_METHOD"><code class="docutils literal notranslate"><span class="pre">ALLOW_LOGOUT_GET_METHOD</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_USE_PKCE"><code class="docutils literal notranslate"><span class="pre">OIDC_USE_PKCE</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_PKCE_CODE_CHALLENGE_METHOD"><code class="docutils literal notranslate"><span class="pre">OIDC_PKCE_CODE_CHALLENGE_METHOD</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#OIDC_PKCE_CODE_VERIFIER_SIZE"><code class="docutils literal notranslate"><span class="pre">OIDC_PKCE_CODE_VERIFIER_SIZE</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="xhr.html">XHR (AJAX) Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="drf.html">DRF (Django REST Framework) integration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="contributing.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="authors.html">Credits</a></li>
+<li class="toctree-l1"><a class="reference internal" href="history.html">History</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">mozilla-django-oidc</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Settings</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/settings.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="settings">
+<h1>Settings<a class="headerlink" href="#settings" title="Link to this heading"></a></h1>
+<p>This document describes the Django settings that can be used to customize the configuration
+of <code class="docutils literal notranslate"><span class="pre">mozilla-django-oidc</span></code>.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_OP_AUTHORIZATION_ENDPOINT">
+<span class="sig-name descname"><span class="pre">OIDC_OP_AUTHORIZATION_ENDPOINT</span></span><a class="headerlink" href="#OIDC_OP_AUTHORIZATION_ENDPOINT" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p>No default</p>
+</dd>
+</dl>
+<p>URL of your OpenID Connect provider authorization endpoint.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_OP_TOKEN_ENDPOINT">
+<span class="sig-name descname"><span class="pre">OIDC_OP_TOKEN_ENDPOINT</span></span><a class="headerlink" href="#OIDC_OP_TOKEN_ENDPOINT" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p>No default</p>
+</dd>
+</dl>
+<p>URL of your OpenID Connect provider token endpoint</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_OP_USER_ENDPOINT">
+<span class="sig-name descname"><span class="pre">OIDC_OP_USER_ENDPOINT</span></span><a class="headerlink" href="#OIDC_OP_USER_ENDPOINT" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p>No default</p>
+</dd>
+</dl>
+<p>URL of your OpenID Connect provider userinfo endpoint</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_OP_JWKS_ENDPOINT">
+<span class="sig-name descname"><span class="pre">OIDC_OP_JWKS_ENDPOINT</span></span><a class="headerlink" href="#OIDC_OP_JWKS_ENDPOINT" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p>No default</p>
+</dd>
+</dl>
+<p>URL of your OpenID Connect provider JWKS (JSON Web Key Sets) endpoint.
+Used in JWT verification with PKI when <code class="docutils literal notranslate"><span class="pre">OIDC_RP_IDP_SIGN_KEY</span></code> is not
+provided.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_RP_CLIENT_ID">
+<span class="sig-name descname"><span class="pre">OIDC_RP_CLIENT_ID</span></span><a class="headerlink" href="#OIDC_RP_CLIENT_ID" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p>No default</p>
+</dd>
+</dl>
+<p>OpenID Connect client ID provided by your OP</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_RP_CLIENT_SECRET">
+<span class="sig-name descname"><span class="pre">OIDC_RP_CLIENT_SECRET</span></span><a class="headerlink" href="#OIDC_RP_CLIENT_SECRET" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p>No default</p>
+</dd>
+</dl>
+<p>OpenID Connect client secret provided by your OP</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_VERIFY_JWT">
+<span class="sig-name descname"><span class="pre">OIDC_VERIFY_JWT</span></span><a class="headerlink" href="#OIDC_VERIFY_JWT" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">True</span></code></p>
+</dd>
+</dl>
+<p>Controls whether the OpenID Connect client verifies the signature of the JWT tokens</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_VERIFY_KID">
+<span class="sig-name descname"><span class="pre">OIDC_VERIFY_KID</span></span><a class="headerlink" href="#OIDC_VERIFY_KID" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">True</span></code></p>
+</dd>
+</dl>
+<p>Controls whether the OpenID Connect client verifies the KID field of the JWT tokens</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_USE_NONCE">
+<span class="sig-name descname"><span class="pre">OIDC_USE_NONCE</span></span><a class="headerlink" href="#OIDC_USE_NONCE" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">True</span></code></p>
+</dd>
+</dl>
+<p>Controls whether the OpenID Connect client uses nonce verification</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_VERIFY_SSL">
+<span class="sig-name descname"><span class="pre">OIDC_VERIFY_SSL</span></span><a class="headerlink" href="#OIDC_VERIFY_SSL" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">True</span></code></p>
+</dd>
+</dl>
+<p>Controls whether the OpenID Connect client verifies the SSL certificate of the OP responses</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_TIMEOUT">
+<span class="sig-name descname"><span class="pre">OIDC_TIMEOUT</span></span><a class="headerlink" href="#OIDC_TIMEOUT" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p>
+</dd>
+</dl>
+<p>Defines a timeout for all requests to the OpenID Connect provider (fetch JWS,
+retrieve JWT tokens, Userinfo Endpoint). The default is set to <cite>None</cite> which means
+the library will wait indefinitely. The time can be defined as seconds (integer).
+More information about possible configuration values, see Python <cite>requests</cite>:
+<a class="reference external" href="https://requests.readthedocs.io/en/master/user/quickstart/#timeouts">https://requests.readthedocs.io/en/master/user/quickstart/#timeouts</a></p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_PROXY">
+<span class="sig-name descname"><span class="pre">OIDC_PROXY</span></span><a class="headerlink" href="#OIDC_PROXY" title="Link to this definition"></a></dt>
+<dd><dl class="field-list">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p>
+<p>Defines a proxy for all requests to the OpenID Connect provider (fetch JWS,
+retrieve JWT tokens, Userinfo Endpoint). The default is set to <cite>None</cite> which means
+the library will not use a proxy and connect directly. For configuring a proxy
+check the Python <cite>requests</cite> documentation:
+<a class="reference external" href="https://requests.readthedocs.io/en/master/user/advanced/#proxies">https://requests.readthedocs.io/en/master/user/advanced/#proxies</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_EXEMPT_URLS">
+<span class="sig-name descname"><span class="pre">OIDC_EXEMPT_URLS</span></span><a class="headerlink" href="#OIDC_EXEMPT_URLS" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p>
+</dd>
+</dl>
+<p>This is a list of absolute url paths, regular expressions for url paths,  or
+Django view names. This plus the mozilla-django-oidc urls are exempted from
+the session renewal by the <code class="docutils literal notranslate"><span class="pre">SessionRefresh</span></code> middleware.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_CREATE_USER">
+<span class="sig-name descname"><span class="pre">OIDC_CREATE_USER</span></span><a class="headerlink" href="#OIDC_CREATE_USER" title="Link to this definition"></a></dt>
+<dd><blockquote>
+<div><dl class="field-list simple">
+<dt class="field-odd">default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">True</span></code></p>
+</dd>
+</dl>
+<p>Enables or disables automatic user creation during authentication</p>
+</div></blockquote>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_USERNAME_ALGO">
+<span class="sig-name descname"><span class="pre">OIDC_USERNAME_ALGO</span></span><a class="headerlink" href="#OIDC_USERNAME_ALGO" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p>
+</dd>
+</dl>
+<p>It enables using a custom method to generate the django username from the user’s
+email and OIDC claims.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_STATE_SIZE">
+<span class="sig-name descname"><span class="pre">OIDC_STATE_SIZE</span></span><a class="headerlink" href="#OIDC_STATE_SIZE" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">32</span></code></p>
+</dd>
+</dl>
+<p>Sets the length of the random string used for OpenID Connect state verification</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_NONCE_SIZE">
+<span class="sig-name descname"><span class="pre">OIDC_NONCE_SIZE</span></span><a class="headerlink" href="#OIDC_NONCE_SIZE" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">32</span></code></p>
+</dd>
+</dl>
+<p>Sets the length of the random string used for OpenID Connect nonce verification</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_MAX_STATES">
+<span class="sig-name descname"><span class="pre">OIDC_MAX_STATES</span></span><a class="headerlink" href="#OIDC_MAX_STATES" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">50</span></code></p>
+</dd>
+</dl>
+<p>Sets the maximum number of State / Nonce combinations stored in the session.
+Multiple combinations are used when the user does multiple concurrent login sessions.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_REDIRECT_ALLOWED_HOSTS">
+<span class="sig-name descname"><span class="pre">OIDC_REDIRECT_ALLOWED_HOSTS</span></span><a class="headerlink" href="#OIDC_REDIRECT_ALLOWED_HOSTS" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p>
+</dd>
+</dl>
+<p>List of hosts which are allowed to be redirected to. The redirect URL specified by
+the OIDC_REDIRECT_FIELD_NAME field must match a host in this list.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Although there is no default, a request’s host is always allowed.</p>
+</div>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_REDIRECT_FIELD_NAME">
+<span class="sig-name descname"><span class="pre">OIDC_REDIRECT_FIELD_NAME</span></span><a class="headerlink" href="#OIDC_REDIRECT_FIELD_NAME" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">next</span></code></p>
+</dd>
+</dl>
+<p>Sets the GET parameter that is being used to define the redirect URL after succesful authentication</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_CALLBACK_CLASS">
+<span class="sig-name descname"><span class="pre">OIDC_CALLBACK_CLASS</span></span><a class="headerlink" href="#OIDC_CALLBACK_CLASS" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">mozilla_django_oidc.views.OIDCAuthenticationCallbackView</span></code></p>
+</dd>
+</dl>
+<p>Allows you to substitute a custom class-based view to be used as OpenID Connect
+callback URL.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>When using a custom callback view, it is generally a good idea to subclass the
+default <code class="docutils literal notranslate"><span class="pre">OIDCAuthenticationCallbackView</span></code> and override the methods you want to change.</p>
+</div>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_AUTHENTICATE_CLASS">
+<span class="sig-name descname"><span class="pre">OIDC_AUTHENTICATE_CLASS</span></span><a class="headerlink" href="#OIDC_AUTHENTICATE_CLASS" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">mozilla_django_oidc.views.OIDCAuthenticationRequestView</span></code></p>
+</dd>
+</dl>
+<p>Allows you to substitute a custom class-based view to be used as OpenID Connect
+authenticate URL.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>When using a custom authenticate view, it is generally a good idea to subclass the
+default <code class="docutils literal notranslate"><span class="pre">OIDCAuthenticationRequestView</span></code> and override the methods you want to change.</p>
+</div>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_RP_SCOPES">
+<span class="sig-name descname"><span class="pre">OIDC_RP_SCOPES</span></span><a class="headerlink" href="#OIDC_RP_SCOPES" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">openid</span> <span class="pre">email</span></code></p>
+</dd>
+</dl>
+<p>The OpenID Connect scopes to request during login.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>When using custom scopes consider overriding the <a class="reference internal" href="installation.html#advanced-claim-verification"><span class="std std-ref">claim verification method</span></a>
+since the default one only works for the default <code class="docutils literal notranslate"><span class="pre">mozilla-django-oidc</span></code> configuration.</p>
+</div>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_STORE_ACCESS_TOKEN">
+<span class="sig-name descname"><span class="pre">OIDC_STORE_ACCESS_TOKEN</span></span><a class="headerlink" href="#OIDC_STORE_ACCESS_TOKEN" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">False</span></code></p>
+</dd>
+</dl>
+<p>Controls whether the OpenID Connect client stores the OIDC <code class="docutils literal notranslate"><span class="pre">access_token</span></code> in the user session.
+The session key used to store the data is <code class="docutils literal notranslate"><span class="pre">oidc_access_token</span></code>.</p>
+<p>By default we want to store as few credentials as possible so this feature defaults to <code class="docutils literal notranslate"><span class="pre">False</span></code>
+and it’s use is discouraged.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>This feature stores authentication information in the session. If used in combination with Django’s
+cookie-based session backend, those tokens will be visible in the browser’s cookie store.</p>
+</div>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_STORE_ID_TOKEN">
+<span class="sig-name descname"><span class="pre">OIDC_STORE_ID_TOKEN</span></span><a class="headerlink" href="#OIDC_STORE_ID_TOKEN" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">False</span></code></p>
+</dd>
+</dl>
+<p>Controls whether the OpenID Connect client stores the OIDC <code class="docutils literal notranslate"><span class="pre">id_token</span></code> in the user session.
+The session key used to store the data is <code class="docutils literal notranslate"><span class="pre">oidc_id_token</span></code>.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_AUTH_REQUEST_EXTRA_PARAMS">
+<span class="sig-name descname"><span class="pre">OIDC_AUTH_REQUEST_EXTRA_PARAMS</span></span><a class="headerlink" href="#OIDC_AUTH_REQUEST_EXTRA_PARAMS" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><cite>{}</cite></p>
+</dd>
+</dl>
+<p>Additional parameters to include in the initial authorization request.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_RP_SIGN_ALGO">
+<span class="sig-name descname"><span class="pre">OIDC_RP_SIGN_ALGO</span></span><a class="headerlink" href="#OIDC_RP_SIGN_ALGO" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">HS256</span></code></p>
+</dd>
+</dl>
+<p>Sets the algorithm the IdP uses to sign ID tokens.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_RP_IDP_SIGN_KEY">
+<span class="sig-name descname"><span class="pre">OIDC_RP_IDP_SIGN_KEY</span></span><a class="headerlink" href="#OIDC_RP_IDP_SIGN_KEY" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p>
+</dd>
+</dl>
+<p>Sets the key the IdP uses to sign ID tokens in the case of an RSA sign algorithm.
+Should be the signing key in PEM or DER format.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="LOGIN_REDIRECT_URL">
+<span class="sig-name descname"><span class="pre">LOGIN_REDIRECT_URL</span></span><a class="headerlink" href="#LOGIN_REDIRECT_URL" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">/accounts/profile</span></code></p>
+</dd>
+</dl>
+<p>Path to redirect to on successful login. If you don’t specify this, the
+default Django value will be used.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference external" href="https://docs.djangoproject.com/en/stable/ref/settings/#login-redirect-url">https://docs.djangoproject.com/en/stable/ref/settings/#login-redirect-url</a></p>
+</div>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="LOGIN_REDIRECT_URL_FAILURE">
+<span class="sig-name descname"><span class="pre">LOGIN_REDIRECT_URL_FAILURE</span></span><a class="headerlink" href="#LOGIN_REDIRECT_URL_FAILURE" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">/</span></code></p>
+</dd>
+</dl>
+<p>Path to redirect to on an unsuccessful login attempt.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="LOGOUT_REDIRECT_URL">
+<span class="sig-name descname"><span class="pre">LOGOUT_REDIRECT_URL</span></span><a class="headerlink" href="#LOGOUT_REDIRECT_URL" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p>
+</dd>
+</dl>
+<p>After the logout view has logged the user out, it redirects to this url path.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference external" href="https://docs.djangoproject.com/en/stable/ref/settings/#logout-redirect-url">https://docs.djangoproject.com/en/stable/ref/settings/#logout-redirect-url</a></p>
+</div>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_OP_LOGOUT_URL_METHOD">
+<span class="sig-name descname"><span class="pre">OIDC_OP_LOGOUT_URL_METHOD</span></span><a class="headerlink" href="#OIDC_OP_LOGOUT_URL_METHOD" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">''</span></code> (will use <code class="docutils literal notranslate"><span class="pre">LOGOUT_REDIRECT_URL</span></code>)</p>
+</dd>
+</dl>
+<p>Function path that returns a URL to redirect the user to after
+<code class="docutils literal notranslate"><span class="pre">auth.logout()</span></code> is called.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 0.7.0: </span>The function must now take a <code class="docutils literal notranslate"><span class="pre">request</span></code> parameter.</p>
+</div>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_AUTHENTICATION_CALLBACK_URL">
+<span class="sig-name descname"><span class="pre">OIDC_AUTHENTICATION_CALLBACK_URL</span></span><a class="headerlink" href="#OIDC_AUTHENTICATION_CALLBACK_URL" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">oidc_authentication_callback</span></code></p>
+</dd>
+</dl>
+<p>URL pattern name for <code class="docutils literal notranslate"><span class="pre">OIDCAuthenticationCallbackView</span></code>. Will be passed to <code class="docutils literal notranslate"><span class="pre">reverse</span></code>.
+The pattern can also include namespace in order to resolve included urls.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference external" href="https://docs.djangoproject.com/en/stable/topics/http/urls/#url-namespaces">https://docs.djangoproject.com/en/stable/topics/http/urls/#url-namespaces</a></p>
+</div>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_ALLOW_UNSECURED_JWT">
+<span class="sig-name descname"><span class="pre">OIDC_ALLOW_UNSECURED_JWT</span></span><a class="headerlink" href="#OIDC_ALLOW_UNSECURED_JWT" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">False</span></code></p>
+</dd>
+</dl>
+<p>Controls whether the authentication backend is going to allow unsecured JWT tokens (tokens with header <code class="docutils literal notranslate"><span class="pre">{&quot;alg&quot;:&quot;none&quot;}</span></code>).
+This needs to be set to <code class="docutils literal notranslate"><span class="pre">True</span></code> if OP is returning unsecured JWT tokens and RP wants to accept them.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference external" href="https://tools.ietf.org/html/rfc7519#section-6">https://tools.ietf.org/html/rfc7519#section-6</a></p>
+</div>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_TOKEN_USE_BASIC_AUTH">
+<span class="sig-name descname"><span class="pre">OIDC_TOKEN_USE_BASIC_AUTH</span></span><a class="headerlink" href="#OIDC_TOKEN_USE_BASIC_AUTH" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p>False</p>
+</dd>
+</dl>
+<p>Use HTTP Basic Authentication instead of sending the client secret in token request POST body.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="ALLOW_LOGOUT_GET_METHOD">
+<span class="sig-name descname"><span class="pre">ALLOW_LOGOUT_GET_METHOD</span></span><a class="headerlink" href="#ALLOW_LOGOUT_GET_METHOD" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p>False</p>
+</dd>
+</dl>
+<p>Allow using GET method to logout user</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_USE_PKCE">
+<span class="sig-name descname"><span class="pre">OIDC_USE_PKCE</span></span><a class="headerlink" href="#OIDC_USE_PKCE" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">False</span></code></p>
+</dd>
+</dl>
+<p>Controls whether the authentication backend uses PKCE (Proof Key For Code Exchange) during the authorization code flow.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc7636">https://datatracker.ietf.org/doc/html/rfc7636</a></p>
+</div>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_PKCE_CODE_CHALLENGE_METHOD">
+<span class="sig-name descname"><span class="pre">OIDC_PKCE_CODE_CHALLENGE_METHOD</span></span><a class="headerlink" href="#OIDC_PKCE_CODE_CHALLENGE_METHOD" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">S256</span></code></p>
+</dd>
+</dl>
+<p>Sets the method used to generate the PKCE code challenge.</p>
+<p>Supported methods are:</p>
+<ul class="simple">
+<li><dl class="simple">
+<dt><strong>plain</strong>:</dt><dd><p><code class="docutils literal notranslate"><span class="pre">code_challenge</span> <span class="pre">=</span> <span class="pre">code_verifier</span></code></p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><strong>S256</strong>:</dt><dd><p><code class="docutils literal notranslate"><span class="pre">code_challenge</span> <span class="pre">=</span> <span class="pre">BASE64URL-ENCODE(SHA256(ASCII(code_verifier)))</span></code></p>
+</dd>
+</dl>
+</li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>This only has an effect if <code class="docutils literal notranslate"><span class="pre">OIDC_USE_PKCE</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc7636#section-4.2">https://datatracker.ietf.org/doc/html/rfc7636#section-4.2</a></p>
+</div>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="OIDC_PKCE_CODE_VERIFIER_SIZE">
+<span class="sig-name descname"><span class="pre">OIDC_PKCE_CODE_VERIFIER_SIZE</span></span><a class="headerlink" href="#OIDC_PKCE_CODE_VERIFIER_SIZE" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">64</span></code></p>
+</dd>
+</dl>
+<p>Sets the length of the random string used for the PKCE code verifier.  Must be between <code class="docutils literal notranslate"><span class="pre">43</span></code> and <code class="docutils literal notranslate"><span class="pre">128</span></code> inclusive.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>This only has an effect if <code class="docutils literal notranslate"><span class="pre">OIDC_USE_PKCE</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference external" href="https://datatracker.ietf.org/doc/html/rfc7636#section-4.1">https://datatracker.ietf.org/doc/html/rfc7636#section-4.1</a></p>
+</div>
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="installation.html" class="btn btn-neutral float-left" title="Installation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="xhr.html" class="btn btn-neutral float-right" title="XHR (AJAX) Usage" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2016, Mozilla.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,4438 @@
+
+
+<!DOCTYPE html>
+<html lang="en" data-layout="responsive" data-local="" data-version="prod-frontend-00290-7tg">
+  <head>
+    
+    <link rel="service-desc" type="text/yaml" href="/v1/openapi.yaml" title="pkg.go.dev OpenAPI Specification (/v1/package, /v1/symbols, /v1/module, /v1/packages, /v1/imported-by, /v1/versions, /v1/vulns, /v1/search)">
+    <link rel="service-doc" href="/v1/api" title="pkg.go.dev API Documentation">
+    <link rel="alternate" type="application/json" href="/v1/package/github.com/go-pkgz/auth/provider?doc=md" title="pkg.go.dev JSON API (fields are opt-in; inspect /v1/openapi.yaml for query parameters such as doc, examples, imports, licenses, readme, and filter)">
+    
+    
+    <script>
+      window.addEventListener('error', window.__err=function f(e){f.p=f.p||[];f.p.push(e)});
+    </script>
+    <script>
+      (function() {
+        const theme = document.cookie.match(/prefers-color-scheme=(light|dark|auto)/)?.[1]
+        if (theme) {
+          document.querySelector('html').setAttribute('data-theme', theme);
+        }
+      }())
+    </script>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="Description" content="Package provider implements all oauth2, oauth1 as well as custom and direct providers">
+    
+    <meta class="js-gtmID" data-gtmid="GTM-W8MVQXG">
+    <link rel="shortcut icon" href="/static/shared/icon/favicon.ico">
+    
+  
+    <link rel="canonical" href="https://pkg.go.dev/github.com/go-pkgz/auth/provider">
+  
+
+    <link href="/static/frontend/frontend.min.css?version=prod-frontend-00290-7tg" rel="stylesheet">
+    
+    <link rel="search" type="application/opensearchdescription+xml" href="/opensearch.xml" title="Go Packages">
+    
+    
+  <title>provider package - github.com/go-pkgz/auth/provider - Go Packages</title>
+
+    
+  <link href="/static/frontend/unit/unit.min.css?version=prod-frontend-00290-7tg" rel="stylesheet">
+  
+  <link href="/static/frontend/unit/main/main.min.css?version=prod-frontend-00290-7tg" rel="stylesheet">
+
+
+  </head>
+  <body>
+    
+    <script>
+      function loadScript(src, mod = true) {
+        let s = document.createElement('script');
+        let v = document.documentElement.dataset.version;
+        if (v && src.startsWith('/static/')) {
+          src += '?version=' + encodeURIComponent(v);
+        }
+        s.src = src;
+        if (mod) {
+          s.type = 'module';
+          s.async = true;
+          s.defer = true
+        }
+        document.head.appendChild(s);
+      }
+      loadScript("/third_party/dialog-polyfill/dialog-polyfill.js", false)
+      loadScript("/static/frontend/frontend.js");
+    </script>
+    
+  
+
+    
+  <header class="go-Header go-Header--full js-siteHeader">
+    <div class="go-Header-inner go-Header-inner--dark">
+      <nav class="go-Header-nav">
+        <a href="https://go.dev/" class="js-headerLogo" data-gtmc="nav link"
+            data-test-id="go-header-logo-link" role="heading" aria-level="1">
+          <img class="go-Header-logo" src="/static/shared/logo/go-white.svg" alt="Go">
+        </a>
+         <div class="skip-navigation-wrapper">
+            <a class="skip-to-content-link" aria-label="Skip to main content" href="#main-content"> Skip to Main Content </a>
+          </div>
+        <div class="go-Header-rightContent">
+          
+<div class="go-SearchForm js-searchForm">
+  <form
+    class="go-InputGroup go-ShortcutKey go-SearchForm-form"
+    action="/search"
+    data-shortcut="/"
+    data-shortcut-alt="search"
+    data-gtmc="search form"
+    aria-label="Search for a package"
+    role="search"
+  >
+    <input name="q" class="go-Input js-searchFocus" aria-label="Search for a package" type="search"
+        autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"
+        placeholder="Search packages or symbols"
+        value="" />
+    <input name="m" value="" hidden>
+    <button class="go-Button go-Button--inverted" aria-label="Submit search">
+      <img
+        class="go-Icon"
+        height="24"
+        width="24"
+        src="/static/shared/icon/search_gm_grey_24dp.svg"
+        alt=""
+      />
+    </button>
+  </form>
+  <button class="go-SearchForm-expandSearch js-expandSearch" data-gtmc="nav button"
+      aria-label="Open search" data-test-id="expand-search">
+    <img class="go-Icon go-Icon--inverted" height="24" width="24"
+        src="/static/shared/icon/search_gm_grey_24dp.svg" alt="">
+
+  </button>
+</div>
+
+          <ul class="go-Header-menu">
+            <li class="go-Header-menuItem">
+              <a class="js-desktop-menu-hover" href="#" data-gtmc="nav link">
+                Why Go
+                <img class="go-Icon" height="24" width="24" src="/static/shared/icon/arrow_drop_down_gm_grey_24dp.svg" alt="submenu dropdown icon">
+              </a>
+              <ul class="go-Header-submenu go-Header-submenu--why js-desktop-submenu-hover" aria-label="submenu">
+                  <li class="go-Header-submenuItem">
+                    <div>
+                      <a href="https://go.dev/solutions/case-studies">
+                        <span>Case Studies</span>
+                      </a>
+                    </div>
+                    <p>Common problems companies solve with Go</p>
+                  </li>
+                  <li class="go-Header-submenuItem">
+                    <div>
+                      <a href="https://go.dev/solutions/use-cases">
+                        <span>Use Cases</span>
+                      </a>
+                    </div>
+                    <p>Stories about how and why companies use Go</p>
+                  </li>
+                  <li class="go-Header-submenuItem">
+                    <div>
+                      <a href="https://go.dev/security/">
+                        <span>Security</span>
+                      </a>
+                    </div>
+                    <p>How Go can help keep you secure by default</p>
+                  </li>
+              </ul>
+            </li>
+            <li class="go-Header-menuItem">
+              <a href="https://go.dev/learn/" data-gtmc="nav link">Learn</a>
+            </li>
+            <li class="go-Header-menuItem">
+              <a class="js-desktop-menu-hover" href="#" data-gtmc="nav link">
+                Docs
+                <img class="go-Icon" height="24" width="24" src="/static/shared/icon/arrow_drop_down_gm_grey_24dp.svg" alt="submenu dropdown icon">
+              </a>
+              <ul class="go-Header-submenu go-Header-submenu--docs js-desktop-submenu-hover" aria-label="submenu">
+                <li class="go-Header-submenuItem">
+                  <div>
+                    <a href="https://go.dev/doc/effective_go">
+                      <span>Effective Go</span>
+                    </a>
+                  </div>
+                  <p>Tips for writing clear, performant, and idiomatic Go code</p>
+                </li>
+                <li class="go-Header-submenuItem">
+                  <div>
+                    <a href="https://go.dev/doc/">
+                      <span>Go User Manual</span>
+                    </a>
+                  </div>
+                  <p>A complete introduction to building software with Go</p>
+                </li>
+                <li class="go-Header-submenuItem">
+                  <div>
+                    <a href="https://pkg.go.dev/std">
+                      <span>Standard library</span>
+                    </a>
+                  </div>
+                  <p>Reference documentation for Go's standard library</p>
+                </li>
+                <li class="go-Header-submenuItem">
+                  <div>
+                    <a href="https://go.dev/doc/devel/release">
+                      <span>Release Notes</span>
+                    </a>
+                  </div>
+                  <p>Learn what's new in each Go release</p>
+                </li>
+                <li class="go-Header-submenuItem">
+                  <div>
+                    <a href="/api">
+                      <span>API</span>
+                    </a>
+                  </div>
+                  <p>Reference documentation for the pkg.go.dev API</p>
+                </li>
+              </ul>
+            </li>
+            <li class="go-Header-menuItem go-Header-menuItem--active">
+              <a href="/" data-gtmc="nav link">Packages</a>
+            </li>
+            <li class="go-Header-menuItem">
+              <a class="js-desktop-menu-hover" href="#" data-gtmc="nav link">
+                Community
+                <img class="go-Icon" height="24" width="24" src="/static/shared/icon/arrow_drop_down_gm_grey_24dp.svg" alt="submenu dropdown icon">
+              </a>
+              <ul class="go-Header-submenu go-Header-submenu--community js-desktop-submenu-hover" aria-label="submenu">
+                <li class="go-Header-submenuItem">
+                  <div>
+                    <a href="https://go.dev/talks/">
+                      <span>Recorded Talks</span>
+                    </a>
+                  </div>
+                  <p>Videos from prior events</p>
+                </li>
+                <li class="go-Header-submenuItem">
+                  <div>
+                    <a href="https://www.meetup.com/pro/go">
+                      <span>Meetups</span>
+                      <i class="material-icons">
+                        <img class="go-Icon" height="24" width="24"
+                            src="/static/shared/icon/launch_gm_grey_24dp.svg" alt="">
+                      </i>
+                    </a>
+                  </div>
+                  <p>Meet other local Go developers</p>
+                </li>
+                <li class="go-Header-submenuItem">
+                  <div>
+                    <a href="https://github.com/golang/go/wiki/Conferences">
+                      <span>Conferences</span>
+                      <i class="material-icons">
+                        <img class="go-Icon" height="24" width="24"
+                            src="/static/shared/icon/launch_gm_grey_24dp.svg" alt="">
+                      </i>
+                    </a>
+                  </div>
+                  <p>Learn and network with Go developers from around the world</p>
+                </li>
+                <li class="go-Header-submenuItem">
+                  <div>
+                    <a href="https://go.dev/blog">
+                      <span>Go blog</span>
+                    </a>
+                  </div>
+                  <p>The Go project's official blog.</p>
+                </li>
+                <li class="go-Header-submenuItem">
+                  <div>
+                    <a href="https://go.dev/help">
+                      <span>Go project</span>
+                    </a>
+                  </div>
+                  <p>Get help and stay informed from Go</p>
+                </li>
+                <li class="go-Header-submenuItem">
+                  <div>
+                    Get connected
+                  </div>
+                  <p></p>
+                  <div class="go-Header-socialIcons">
+                      <a
+                        class="go-Header-socialIcon"
+                        aria-label="Get connected with google-groups (Opens in new window)"
+                        title="Get connected with google-groups (Opens in new window)"
+                        href="https://groups.google.com/g/golang-nuts">
+                        <img src="/static/shared/logo/social/google-groups.svg" />
+                      </a>
+                      <a
+                        class="go-Header-socialIcon"
+                        aria-label="Get connected with github (Opens in new window)"
+                        title="Get connected with github (Opens in new window)"
+                        href="https://github.com/golang">
+                        <img src="/static/shared/logo/social/github.svg" />
+                      </a>
+                      <a
+                        class="go-Header-socialIcon"
+                        aria-label="Get connected with twitter (Opens in new window)"
+                        title="Get connected with twitter (Opens in new window)"
+                        href="https://twitter.com/golang">
+                        <img src="/static/shared/logo/social/twitter.svg" />
+                      </a>
+                      <a
+                        class="go-Header-socialIcon"
+                        aria-label="Get connected with reddit (Opens in new window)"
+                        title="Get connected with reddit (Opens in new window)"
+                        href="https://www.reddit.com/r/golang/">
+                        <img src="/static/shared/logo/social/reddit.svg" />
+                      </a>
+                      <a
+                        class="go-Header-socialIcon"
+                        aria-label="Get connected with slack (Opens in new window)"
+                        title="Get connected with slack (Opens in new window)"
+                        href="https://invite.slack.golangbridge.org/">
+                        <img src="/static/shared/logo/social/slack.svg" />
+                      </a>
+                      <a
+                        class="go-Header-socialIcon"
+                        aria-label="Get connected with stack-overflow (Opens in new window)"
+                        title=""
+                        href="https://stackoverflow.com/collectives/go">
+                        <img src="/static/shared/logo/social/stack-overflow.svg" />
+                      </a>
+                  </div>
+                </li>
+              </ul>
+            </li>
+          </ul>
+          <button class="go-Header-navOpen js-headerMenuButton go-Header-navOpen--white" data-gtmc="nav button" aria-label="Open navigation">
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+  <aside class="go-NavigationDrawer js-header">
+    <nav class="go-NavigationDrawer-nav">
+      <div class="go-NavigationDrawer-header">
+        <a href="https://go.dev/">
+          <img class="go-NavigationDrawer-logo" src="/static/shared/logo/go-blue.svg" alt="Go.">
+        </a>
+      </div>
+      <ul class="go-NavigationDrawer-list">
+          <li class="go-NavigationDrawer-listItem js-mobile-subnav-trigger go-NavigationDrawer-hasSubnav">
+            <a href="#">
+              <span>Why Go</span>
+              <i class="material-icons">
+                <img class="go-Icon" height="24" width="24"
+                  src="/static/shared/icon/navigate_next_gm_grey_24dp.svg" alt="">
+              </i>
+            </a>
+
+            <div class="go-NavigationDrawer go-NavigationDrawer-submenuItem">
+              <div class="go-NavigationDrawer-nav">
+                <div class="go-NavigationDrawer-header">
+                  <a href="#">
+                    <i class="material-icons">
+                      <img class="go-Icon" height="24" width="24"
+                        src="/static/shared/icon/navigate_before_gm_grey_24dp.svg" alt="">
+                      </i>
+                      Why Go
+                  </a>
+                </div>
+                <ul class="go-NavigationDrawer-list">
+                  <li class="go-NavigationDrawer-listItem">
+                    <a href="https://go.dev/solutions/case-studies">
+                      Case Studies
+                    </a>
+                  </li>
+                  <li class="go-NavigationDrawer-listItem">
+                    <a href="https://go.dev/solutions/use-cases">
+                      Use Cases
+                    </a>
+                  </li>
+                  <li class="go-NavigationDrawer-listItem">
+                    <a href="https://go.dev/security/">
+                      Security
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </li>
+          <li class="go-NavigationDrawer-listItem">
+            <a href="https://go.dev/learn/">Learn</a>
+          </li>
+          <li class="go-NavigationDrawer-listItem js-mobile-subnav-trigger go-NavigationDrawer-hasSubnav">
+            <a href="#">
+              <span>Docs</span>
+              <i class="material-icons">
+                <img class="go-Icon" height="24" width="24"
+                  src="/static/shared/icon/navigate_next_gm_grey_24dp.svg" alt="">
+              </i>
+            </a>
+
+            <div class="go-NavigationDrawer go-NavigationDrawer-submenuItem">
+              <div class="go-NavigationDrawer-nav">
+                <div class="go-NavigationDrawer-header">
+                  <a href="#"><i class="material-icons">
+                    <img class="go-Icon" height="24" width="24"
+                      src="/static/shared/icon/navigate_before_gm_grey_24dp.svg" alt="">
+                    </i>
+                    Docs
+                  </a>
+                </div>
+                <ul class="go-NavigationDrawer-list">
+                  <li class="go-NavigationDrawer-listItem">
+                    <a href="https://go.dev/doc/effective_go">
+                      Effective Go
+                    </a>
+                  </li>
+                  <li class="go-NavigationDrawer-listItem">
+                    <a href="https://go.dev/doc/">
+                      Go User Manual
+                    </a>
+                  </li>
+                  <li class="go-NavigationDrawer-listItem">
+                    <a href="https://pkg.go.dev/std">
+                      Standard library
+                    </a>
+                  </li>
+                  <li class="go-NavigationDrawer-listItem">
+                    <a href="https://go.dev/doc/devel/release">
+                      Release Notes
+                    </a>
+                  </li>
+                  <li class="go-NavigationDrawer-listItem">
+                    <a href="/api">
+                      API
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </li>
+          <li class="go-NavigationDrawer-listItem go-NavigationDrawer-listItem--active">
+            <a href="/">Packages</a>
+          </li>
+          <li class="go-NavigationDrawer-listItem js-mobile-subnav-trigger go-NavigationDrawer-hasSubnav">
+            <a href="#">
+              <span>Community</span>
+              <i class="material-icons">
+                <img class="go-Icon" height="24" width="24"
+                  src="/static/shared/icon/navigate_next_gm_grey_24dp.svg" alt="">
+              </i>
+            </a>
+            <div class="go-NavigationDrawer go-NavigationDrawer-submenuItem">
+              <div class="go-NavigationDrawer-nav">
+                <div class="go-NavigationDrawer-header">
+                  <a href="#">
+                    <i class="material-icons">
+                      <img class="go-Icon" height="24" width="24"
+                        src="/static/shared/icon/navigate_before_gm_grey_24dp.svg" alt="">
+                    </i>
+                    Community
+                  </a>
+                </div>
+                <ul class="go-NavigationDrawer-list">
+                  <li class="go-NavigationDrawer-listItem">
+                    <a href="https://go.dev/talks/">
+                      Recorded Talks
+                    </a>
+                  </li>
+                  <li class="go-NavigationDrawer-listItem">
+                    <a href="https://www.meetup.com/pro/go">
+                      Meetups
+                      <i class="material-icons">
+                      <img class="go-Icon" height="24" width="24"
+                          src="/static/shared/icon/launch_gm_grey_24dp.svg" alt="">
+                      </i>
+                    </a>
+                  </li>
+                  <li class="go-NavigationDrawer-listItem">
+                    <a href="https://github.com/golang/go/wiki/Conferences">
+                      Conferences
+                      <i class="material-icons">
+                        <img class="go-Icon" height="24" width="24" src="/static/shared/icon/launch_gm_grey_24dp.svg" alt="">
+                      </i>
+                    </a>
+                  </li>
+                  <li class="go-NavigationDrawer-listItem">
+                    <a href="https://go.dev/blog">
+                      Go blog
+                    </a>
+                  </li>
+                  <li class="go-NavigationDrawer-listItem">
+                    <a href="https://go.dev/help">
+                      Go project
+                    </a>
+                  </li>
+                  <li class="go-NavigationDrawer-listItem">
+                    <div>Get connected</div>
+                    <div class="go-Header-socialIcons">
+                        <a class="go-Header-socialIcon" href="https://groups.google.com/g/golang-nuts"><img src="/static/shared/logo/social/google-groups.svg" /></a>
+                        <a class="go-Header-socialIcon" href="https://github.com/golang"><img src="/static/shared/logo/social/github.svg" /></a>
+                        <a class="go-Header-socialIcon" href="https://twitter.com/golang"><img src="/static/shared/logo/social/twitter.svg" /></a>
+                        <a class="go-Header-socialIcon" href="https://www.reddit.com/r/golang/"><img src="/static/shared/logo/social/reddit.svg" /></a>
+                        <a class="go-Header-socialIcon" href="https://invite.slack.golangbridge.org/"><img src="/static/shared/logo/social/slack.svg" /></a>
+                        <a class="go-Header-socialIcon" href="https://stackoverflow.com/collectives/go"><img src="/static/shared/logo/social/stack-overflow.svg" /></a>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </li>
+      </ul>
+    </nav>
+  </aside>
+  <div class="go-NavigationDrawer-scrim js-scrim" role="presentation"></div>
+
+    
+  <main class="go-Main" id="main-content">
+    <div class="go-Main-banner" role="alert"><div class="go-Message go-Message--notice" data-test-id="UnitHeader-majorVersionBanner">
+      <img
+        class="go-Icon"
+        height="24"
+        width="24"
+        src="/static/shared/icon/info_gm_grey_24dp.svg"
+        alt="Notice"
+      />&nbsp; The highest tagged major version is
+      <a href="/github.com/go-pkgz/auth/v2/provider" data-gtmc="banner link" aria-label="Go to Latest Major Version">v2</a>.
+    </div></div>
+    <header class="go-Main-header js-mainHeader">
+  
+  
+  <nav class="go-Main-headerBreadcrumb go-Breadcrumb" aria-label="Breadcrumb" data-test-id="UnitHeader-breadcrumb">
+    <ol>
+      
+        
+          <li data-test-id="UnitHeader-breadcrumbItem">
+            <a href="/" data-gtmc="breadcrumb link">Discover Packages</a>
+          </li>
+        
+          <li data-test-id="UnitHeader-breadcrumbItem">
+            <a href="/github.com/go-pkgz/auth" data-gtmc="breadcrumb link">github.com/go-pkgz/auth</a>
+          </li>
+        
+        <li>
+          <a href="/github.com/go-pkgz/auth@v1.31.0/provider" data-gtmc="breadcrumb link" aria-current="location"
+              data-test-id="UnitHeader-breadcrumbCurrent">
+            provider
+          </a>
+          
+            <button
+              class="go-Button go-Button--inline go-Clipboard js-clipboard"
+              title="Copy path to clipboard.&#10;&#10;github.com/go-pkgz/auth/provider"
+              aria-label="Copy Path to Clipboard"
+              data-to-copy="github.com/go-pkgz/auth/provider"
+              data-gtmc="breadcrumbs button"
+            >
+              <img
+                class="go-Icon go-Icon--accented"
+                height="24"
+                width="24"
+                src="/static/shared/icon/content_copy_gm_grey_24dp.svg"
+                alt=""
+              >
+            </button>
+          
+        
+      </li>
+    </ol>
+  </nav>
+
+  <div class="go-Main-headerContent">
+    
+  <div class="go-Main-headerTitle js-stickyHeader">
+    <a class="go-Main-headerLogo" href="https://go.dev/" aria-hidden="true" tabindex="-1" data-gtmc="header link" aria-label="Link to Go Homepage">
+      <img height="78" width="207" src="/static/shared/logo/go-blue.svg" alt="Go">
+    </a>
+    <h1 class="UnitHeader-titleHeading" data-test-id="UnitHeader-title">provider</h1>
+    
+      <span class="go-Chip go-Chip--inverted">package</span>
+    
+    
+      
+        <button
+          class="go-Button go-Button--inline go-Clipboard js-clipboard"
+          title="Copy path to clipboard.&#10;&#10;github.com/go-pkgz/auth/provider"
+          aria-label="Copy Path to Clipboard"
+          data-to-copy="github.com/go-pkgz/auth/provider"
+          data-gtmc="title button"
+          tabindex="-1"
+        >
+          <img
+            class="go-Icon go-Icon--accented"
+            height="24"
+            width="24"
+            src="/static/shared/icon/content_copy_gm_grey_24dp.svg"
+            alt=""
+          />
+        </button>
+      
+    
+  </div>
+
+    
+      
+  <div class="go-Main-headerDetails">
+    
+      
+  <span class="go-Main-headerDetailItem" data-test-id="UnitHeader-version">
+    <a href="?tab=versions" aria-label="Version: v1.31.0" 
+    data-gtmc="header link" aria-describedby="version-description">
+      <span class="go-textSubtle" aria-hidden="true">Version: </span>
+        v1.31.0
+    </a>
+    <div class="screen-reader-only" id="version-description" hidden>
+      Opens a new window with list of versions in this module.
+    </div>
+    
+    <span class="DetailsHeader-badge--latest" data-test-id="UnitHeader-minorVersionBanner">
+      <span class="go-Chip DetailsHeader-span--latest">Latest</span>
+      <span class="go-Chip DetailsHeader-span--notAtLatest">
+        Latest
+        
+  <details class="go-Tooltip js-tooltip" data-gtmc="tooltip">
+    <summary>
+      <img class="go-Icon go-Icon--inverted" height="24" width="24" src="/static/shared/icon/alert_gm_grey_24dp.svg" alt="Warning">
+    </summary>
+    <p>This package is not in the latest version of its module.</p>
+  </details>
+
+      </span>
+      <a href="/github.com/go-pkgz/auth/provider" aria-label="Go to Latest Version" data-gtmc="header link">
+        <span class="go-Chip go-Chip--alert DetailsHeader-span--goToLatest">Go to latest</span>
+      </a>
+    </span>
+  </span>
+
+      
+  <span class="go-Main-headerDetailItem" data-test-id="UnitHeader-commitTime">
+    Published: Dec  1, 2026
+  </span>
+
+      
+  <span class="go-Main-headerDetailItem" data-test-id="UnitHeader-licenses">
+    License: <a href="/github.com/go-pkgz/auth/provider?tab=licenses" data-test-id="UnitHeader-license" 
+        data-gtmc="header link" aria-describedby="license-description">MIT</a>
+      
+    
+  </span>
+  <div class="screen-reader-only" id="license-description" hidden>
+    Opens a new window with license information.
+  </div>
+
+      
+        
+  <span class="go-Main-headerDetailItem" data-test-id="UnitHeader-imports">
+    <a href="/github.com/go-pkgz/auth/provider?tab=imports" aria-label="Imports: 46"
+        data-gtmc="header link" aria-describedby="imports-description">
+      <span class="go-textSubtle">Imports: </span>46
+    </a>
+  </span>
+  <div class="screen-reader-only" id="imports-description" hidden>
+    Opens a new window with list of imports.
+  </div>
+
+        
+  <span class="go-Main-headerDetailItem" data-test-id="UnitHeader-importedby">
+    <a href="/github.com/go-pkgz/auth/provider?tab=importedby" aria-label="Imported By 25 modules, 23 packages"
+        data-gtmc="header link" aria-describedby="importedby-description">
+       <span class="go-textSubtle">Imported by: </span>25 modules, 23 packages
+    </a>
+    <details class="go-Tooltip js-tooltip" data-gtmc="tooltip">
+      <summary class="go-textSubtle">
+        <img class="go-Icon" role="button" tabindex="0" src="/static/shared/icon/help_gm_grey_24dp.svg" alt="" aria-label="Toggle imported-by help tooltip" height="24" width="24">
+      </summary>
+      <p aria-live="polite" role="tooltip">
+      The first number is the count of modules that contain a package that imports this one.
+      The module count is a better indicator of popularity than the package count.
+      A module with 100 importing packages is counted only once instead of 100 times,
+      reflecting the fact that the choice to use the package was likely made only once,
+      not 100 times. <br/>
+      A '?' means that the value hasn't been computed yet.</p>
+    </details>
+  </span>
+  <div class="screen-reader-only" id="importedby-description" hidden>
+    Opens a new window with list of known importers.
+  </div>
+
+      
+    
+  </div>
+  
+  <div class="UnitHeader-overflowContainer">
+    <svg class="UnitHeader-overflowImage" xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24">
+      <path d="M0 0h24v24H0z" fill="none"/>
+      <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+    </svg>
+    <select class="UnitHeader-overflowSelect js-selectNav" tabindex="-1">
+      <option value="/">Main</option>
+      <option value="/github.com/go-pkgz/auth/provider?tab=versions">
+        Versions
+      </option>
+      <option value="/github.com/go-pkgz/auth/provider?tab=licenses">
+        Licenses
+      </option>
+      
+        <option value="/github.com/go-pkgz/auth/provider?tab=imports">
+          Imports
+        </option>
+        <option value="/github.com/go-pkgz/auth/provider?tab=importedby">
+          Imported By
+        </option>
+      
+    </select>
+  </div>
+
+
+    
+  </div>
+
+</header>
+    
+      <aside class="go-Main-aside  js-mainAside">
+  
+  <div class="UnitMeta">
+    <h2 class="go-textLabel">Details</h2>
+    
+  <ul class="UnitMeta-details">
+    <li>
+      <details class="go-Tooltip js-tooltip" data-gtmc="tooltip">
+        <summary class="go-textSubtle">
+          
+  <img class="go-Icon go-Icon--accented"
+    tabindex="0"
+    role="button"src="/static/shared/icon/check_circle_gm_grey_24dp.svg" alt="checked" aria-label="Valid file, toggle tooltip"height="24" width="24">
+
+          Valid <a href="https://github.com/go-pkgz/auth/tree/v1.31.0/go.mod" target="_blank" rel="noopener">go.mod</a> file
+          <img class="go-Icon" role="button" tabindex="0" src="/static/shared/icon/help_gm_grey_24dp.svg" alt="" aria-label="Toggle go.mod validity tooltip" height="24" width="24">
+        </summary>
+        <p aria-live="polite" role="tooltip">
+          The Go module system was introduced in Go 1.11 and is the official dependency management
+          solution for Go.
+        </p>
+      </details>
+    </li>
+    <li>
+      <details class="go-Tooltip js-tooltip" data-gtmc="tooltip">
+        <summary class="go-textSubtle">
+          
+  <img class="go-Icon go-Icon--accented"
+    tabindex="0"
+    role="button"src="/static/shared/icon/check_circle_gm_grey_24dp.svg" alt="checked" aria-label="Valid file, toggle tooltip"height="24" width="24">
+
+          Redistributable license
+          <img class="go-Icon" role="button" tabindex="0" src="/static/shared/icon/help_gm_grey_24dp.svg" alt="" aria-label="Toggle redistributable help tooltip" height="24" width="24">
+        </summary>
+        <p aria-live="polite" role="tooltip">
+          Redistributable licenses place minimal restrictions on how software can be used,
+          modified, and redistributed.
+        </p>
+      </details>
+    </li>
+    <li>
+      <details class="go-Tooltip js-tooltip" data-gtmc="tooltip">
+        <summary class="go-textSubtle">
+          
+  <img class="go-Icon go-Icon--accented"
+    tabindex="0"
+    role="button"src="/static/shared/icon/check_circle_gm_grey_24dp.svg" alt="checked" aria-label="Valid file, toggle tooltip"height="24" width="24">
+
+          Tagged version
+          <img class="go-Icon" role="button" tabindex="0" src="/static/shared/icon/help_gm_grey_24dp.svg" alt="" aria-label="Toggle tagged version tooltip" height="24" width="24">
+        </summary>
+        <p aria-live="polite" role="tooltip">Modules with tagged versions give importers more predictable builds.</p>
+      </details>
+    </li>
+    <li>
+      <details class="go-Tooltip js-tooltip" data-gtmc="tooltip">
+        <summary class="go-textSubtle">
+          
+  <img class="go-Icon go-Icon--accented"
+    tabindex="0"
+    role="button"src="/static/shared/icon/check_circle_gm_grey_24dp.svg" alt="checked" aria-label="Valid file, toggle tooltip"height="24" width="24">
+
+          Stable version
+          <img class="go-Icon" role="button" tabindex="0" aria-label="Toggle stable version tooltip" src="/static/shared/icon/help_gm_grey_24dp.svg" alt="" height="24" width="24">
+        </summary>
+        <p aria-live="polite" role="tooltip">When a project reaches major version v1 it is considered stable.</p>
+      </details>
+    </li>
+    <li class="UnitMeta-detailsLearn">
+      <a href="/about#best-practices" data-gtmc="meta link">Learn more about best practices</a>
+    </li>
+  </ul>
+
+    <h2 class="go-textLabel">Repository</h2>
+    <div class="UnitMeta-repo">
+      
+        <a href="https://github.com/go-pkgz/auth" title="https://github.com/go-pkgz/auth" target="_blank" rel="noopener">
+          github.com/go-pkgz/auth
+        </a>
+      
+    </div>
+    
+      <h2 class="go-textLabel" data-test-id="links-heading">Links</h2>
+      <ul class="UnitMeta-links">
+        
+        
+          <li>
+            <a href="https://deps.dev/go/github.com%2Fgo-pkgz%2Fauth/v1.31.0" title="View this module on Open Source Insights"
+              target="_blank" rel="noopener" data-test-id="meta-link-depsdev">
+              <img class="link-Icon" src="/static/shared/icon/depsdev-logo.svg"
+                alt="Open Source Insights Logo" />
+              Open Source Insights
+            </a>
+          </li>
+        
+        
+  
+
+        
+  
+
+        
+  
+
+      </ul>
+    
+  </div>
+
+</aside>
+    
+    <nav class="go-Main-nav go-Main-nav--sticky js-mainNav" aria-label="Outline">
+  <div class="go-Main-navDesktop">
+    
+  <div class="UnitOutline-jumpTo">
+    <button class="UnitOutline-jumpToInput go-ShortcutKey js-jumpToInput"
+        aria-controls="jump-to-modal"
+        aria-label="Open Jump to Identifier"
+        data-shortcut="f"
+        data-shortcut-alt="find"
+        data-test-id="jump-to-button" data-gtmc="outline button">
+      Jump to ...
+    </button>
+  </div>
+  <ul class="go-Tree js-tree" role="tree" aria-label="Outline">
+    
+    
+      <li>
+        <a href="#section-documentation" data-gtmc="outline link">
+          Documentation
+        </a>
+        
+<ul>
+  
+    <li>
+      <a href="#pkg-overview" data-gtmc="doc outline link">Overview</a>
+    </li>
+  <li class="DocNav-overview">
+      <a href="#pkg-index" data-gtmc="doc outline link">
+        Index
+      </a>
+    </li>
+    <li class="DocNav-constants">
+      <a href="#pkg-constants" data-gtmc="doc outline link">
+        Constants
+      </a>
+    </li>
+    <li class="DocNav-variables">
+      <a href="#pkg-variables" data-gtmc="doc outline link">
+        Variables
+      </a>
+    </li>
+    <li class="DocNav-functions">
+      <a href="#pkg-functions" data-gtmc="doc outline link">
+        Functions
+      </a>
+      
+    </li>
+    <li class="DocNav-types">
+      <a href="#pkg-types" data-gtmc="doc outline link">
+        Types
+      </a>
+      <ul>
+        
+          
+          <li>
+            <a href="#AppleConfig" title="type AppleConfig" data-gtmc="doc outline link">
+              type AppleConfig
+            </a>
+             
+          </li>
+        
+          
+          <li>
+            <a href="#AppleHandler" title="type AppleHandler" data-gtmc="doc outline link">
+              type AppleHandler
+            </a>
+            
+              <ul>
+                
+                  <li>
+                    <a href="#NewApple" title="NewApple(p, appleCfg, privateKeyLoader)"
+                        data-gtmc="doc outline link">
+                      NewApple(p, appleCfg, privateKeyLoader)
+                    </a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="#AppleHandler.AuthHandler" title="(ah) AuthHandler(w, r)"
+                        data-gtmc="doc outline link">
+                      (ah) AuthHandler(w, r)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#AppleHandler.LoginHandler" title="(ah) LoginHandler(w, r)"
+                        data-gtmc="doc outline link">
+                      (ah) LoginHandler(w, r)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#AppleHandler.LogoutHandler" title="(ah) LogoutHandler(w, r)"
+                        data-gtmc="doc outline link">
+                      (ah) LogoutHandler(w, r)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#AppleHandler.Name" title="(ah) Name()"
+                        data-gtmc="doc outline link">
+                      (ah) Name()
+                    </a>
+                  </li>
+                
+              </ul>
+             
+          </li>
+        
+          
+          <li>
+            <a href="#AvatarSaver" title="type AvatarSaver" data-gtmc="doc outline link">
+              type AvatarSaver
+            </a>
+             
+          </li>
+        
+          
+          <li>
+            <a href="#BearerTokenHook" title="type BearerTokenHook" data-gtmc="doc outline link">
+              type BearerTokenHook
+            </a>
+             
+          </li>
+        
+          
+          <li>
+            <a href="#ContextSender" title="type ContextSender" data-gtmc="doc outline link">
+              type ContextSender
+            </a>
+             
+          </li>
+        
+          
+          <li>
+            <a href="#CredChecker" title="type CredChecker" data-gtmc="doc outline link">
+              type CredChecker
+            </a>
+             
+          </li>
+        
+          
+          <li>
+            <a href="#CredCheckerFunc" title="type CredCheckerFunc" data-gtmc="doc outline link">
+              type CredCheckerFunc
+            </a>
+            
+              <ul>
+                
+                
+                  <li>
+                    <a href="#CredCheckerFunc.Check" title="(f) Check(user, password)"
+                        data-gtmc="doc outline link">
+                      (f) Check(user, password)
+                    </a>
+                  </li>
+                
+              </ul>
+             
+          </li>
+        
+          
+          <li>
+            <a href="#CustomHandlerOpt" title="type CustomHandlerOpt" data-gtmc="doc outline link">
+              type CustomHandlerOpt
+            </a>
+             
+          </li>
+        
+          
+          <li>
+            <a href="#CustomServer" title="type CustomServer" data-gtmc="doc outline link">
+              type CustomServer
+            </a>
+            
+              <ul>
+                
+                  <li>
+                    <a href="#NewCustomServer" title="NewCustomServer(srv, sopts)"
+                        data-gtmc="doc outline link">
+                      NewCustomServer(srv, sopts)
+                    </a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="#CustomServer.Run" title="(c) Run(ctx)"
+                        data-gtmc="doc outline link">
+                      (c) Run(ctx)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#CustomServer.Shutdown" title="(c) Shutdown()"
+                        data-gtmc="doc outline link">
+                      (c) Shutdown()
+                    </a>
+                  </li>
+                
+              </ul>
+             
+          </li>
+        
+          
+          <li>
+            <a href="#CustomServerOpt" title="type CustomServerOpt" data-gtmc="doc outline link">
+              type CustomServerOpt
+            </a>
+             
+          </li>
+        
+          
+          <li>
+            <a href="#DevAuthServer" title="type DevAuthServer" data-gtmc="doc outline link">
+              type DevAuthServer
+            </a>
+            
+              <ul>
+                
+                
+                  <li>
+                    <a href="#DevAuthServer.Run" title="(d) Run(ctx)"
+                        data-gtmc="doc outline link">
+                      (d) Run(ctx)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#DevAuthServer.Shutdown" title="(d) Shutdown()"
+                        data-gtmc="doc outline link">
+                      (d) Shutdown()
+                    </a>
+                  </li>
+                
+              </ul>
+             
+          </li>
+        
+          
+          <li>
+            <a href="#DirectHandler" title="type DirectHandler" data-gtmc="doc outline link">
+              type DirectHandler
+            </a>
+            
+              <ul>
+                
+                
+                  <li>
+                    <a href="#DirectHandler.AuthHandler" title="(p) AuthHandler(, )"
+                        data-gtmc="doc outline link">
+                      (p) AuthHandler(, )
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#DirectHandler.LoginHandler" title="(p) LoginHandler(w, r)"
+                        data-gtmc="doc outline link">
+                      (p) LoginHandler(w, r)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#DirectHandler.LogoutHandler" title="(p) LogoutHandler(w, _)"
+                        data-gtmc="doc outline link">
+                      (p) LogoutHandler(w, _)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#DirectHandler.Name" title="(p) Name()"
+                        data-gtmc="doc outline link">
+                      (p) Name()
+                    </a>
+                  </li>
+                
+              </ul>
+             
+          </li>
+        
+          
+          <li>
+            <a href="#LoadFromFileFunc" title="type LoadFromFileFunc" data-gtmc="doc outline link">
+              type LoadFromFileFunc
+            </a>
+            
+              <ul>
+                
+                  <li>
+                    <a href="#LoadApplePrivateKeyFromFile" title="LoadApplePrivateKeyFromFile(path)"
+                        data-gtmc="doc outline link">
+                      LoadApplePrivateKeyFromFile(path)
+                    </a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="#LoadFromFileFunc.LoadPrivateKey" title="(lf) LoadPrivateKey()"
+                        data-gtmc="doc outline link">
+                      (lf) LoadPrivateKey()
+                    </a>
+                  </li>
+                
+              </ul>
+             
+          </li>
+        
+          
+          <li>
+            <a href="#Oauth1Handler" title="type Oauth1Handler" data-gtmc="doc outline link">
+              type Oauth1Handler
+            </a>
+            
+              <ul>
+                
+                  <li>
+                    <a href="#NewTwitter" title="NewTwitter(p)"
+                        data-gtmc="doc outline link">
+                      NewTwitter(p)
+                    </a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="#Oauth1Handler.AuthHandler" title="(h) AuthHandler(w, r)"
+                        data-gtmc="doc outline link">
+                      (h) AuthHandler(w, r)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#Oauth1Handler.LoginHandler" title="(h) LoginHandler(w, r)"
+                        data-gtmc="doc outline link">
+                      (h) LoginHandler(w, r)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#Oauth1Handler.LogoutHandler" title="(h) LogoutHandler(w, r)"
+                        data-gtmc="doc outline link">
+                      (h) LogoutHandler(w, r)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#Oauth1Handler.Name" title="(h) Name()"
+                        data-gtmc="doc outline link">
+                      (h) Name()
+                    </a>
+                  </li>
+                
+              </ul>
+             
+          </li>
+        
+          
+          <li>
+            <a href="#Oauth2Handler" title="type Oauth2Handler" data-gtmc="doc outline link">
+              type Oauth2Handler
+            </a>
+            
+              <ul>
+                
+                  <li>
+                    <a href="#NewBattlenet" title="NewBattlenet(p)"
+                        data-gtmc="doc outline link">
+                      NewBattlenet(p)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#NewCustom" title="NewCustom(name, p, copts)"
+                        data-gtmc="doc outline link">
+                      NewCustom(name, p, copts)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#NewDev" title="NewDev(p)"
+                        data-gtmc="doc outline link">
+                      NewDev(p)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#NewDiscord" title="NewDiscord(p)"
+                        data-gtmc="doc outline link">
+                      NewDiscord(p)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#NewFacebook" title="NewFacebook(p)"
+                        data-gtmc="doc outline link">
+                      NewFacebook(p)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#NewGithub" title="NewGithub(p)"
+                        data-gtmc="doc outline link">
+                      NewGithub(p)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#NewGoogle" title="NewGoogle(p)"
+                        data-gtmc="doc outline link">
+                      NewGoogle(p)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#NewMicrosoft" title="NewMicrosoft(p)"
+                        data-gtmc="doc outline link">
+                      NewMicrosoft(p)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#NewPatreon" title="NewPatreon(p)"
+                        data-gtmc="doc outline link">
+                      NewPatreon(p)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#NewYandex" title="NewYandex(p)"
+                        data-gtmc="doc outline link">
+                      NewYandex(p)
+                    </a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="#Oauth2Handler.AuthHandler" title="(p) AuthHandler(w, r)"
+                        data-gtmc="doc outline link">
+                      (p) AuthHandler(w, r)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#Oauth2Handler.LoginHandler" title="(p) LoginHandler(w, r)"
+                        data-gtmc="doc outline link">
+                      (p) LoginHandler(w, r)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#Oauth2Handler.LogoutHandler" title="(p) LogoutHandler(w, r)"
+                        data-gtmc="doc outline link">
+                      (p) LogoutHandler(w, r)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#Oauth2Handler.Name" title="(p) Name()"
+                        data-gtmc="doc outline link">
+                      (p) Name()
+                    </a>
+                  </li>
+                
+              </ul>
+             
+          </li>
+        
+          
+          <li>
+            <a href="#Params" title="type Params" data-gtmc="doc outline link">
+              type Params
+            </a>
+             
+          </li>
+        
+          
+          <li>
+            <a href="#PrivateKeyLoaderInterface" title="type PrivateKeyLoaderInterface" data-gtmc="doc outline link">
+              type PrivateKeyLoaderInterface
+            </a>
+             
+          </li>
+        
+          
+          <li>
+            <a href="#Provider" title="type Provider" data-gtmc="doc outline link">
+              type Provider
+            </a>
+             
+          </li>
+        
+          
+          <li>
+            <a href="#Sender" title="type Sender" data-gtmc="doc outline link">
+              type Sender
+            </a>
+             
+          </li>
+        
+          
+          <li>
+            <a href="#SenderFunc" title="type SenderFunc" data-gtmc="doc outline link">
+              type SenderFunc
+            </a>
+            
+              <ul>
+                
+                
+                  <li>
+                    <a href="#SenderFunc.Send" title="(f) Send(address, text)"
+                        data-gtmc="doc outline link">
+                      (f) Send(address, text)
+                    </a>
+                  </li>
+                
+              </ul>
+             
+          </li>
+        
+          
+          <li>
+            <a href="#Service" title="type Service" data-gtmc="doc outline link">
+              type Service
+            </a>
+            
+              <ul>
+                
+                  <li>
+                    <a href="#NewService" title="NewService(p)"
+                        data-gtmc="doc outline link">
+                      NewService(p)
+                    </a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="#Service.Handler" title="(p) Handler(w, r)"
+                        data-gtmc="doc outline link">
+                      (p) Handler(w, r)
+                    </a>
+                  </li>
+                
+              </ul>
+             
+          </li>
+        
+          
+          <li>
+            <a href="#TelegramAPI" title="type TelegramAPI" data-gtmc="doc outline link">
+              type TelegramAPI
+            </a>
+            
+              <ul>
+                
+                  <li>
+                    <a href="#NewTelegramAPI" title="NewTelegramAPI(token, client)"
+                        data-gtmc="doc outline link">
+                      NewTelegramAPI(token, client)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#NewTelegramAPIWithBaseURL" title="NewTelegramAPIWithBaseURL(token, client, baseURL)"
+                        data-gtmc="doc outline link">
+                      NewTelegramAPIWithBaseURL(token, client, baseURL)
+                    </a>
+                  </li>
+                
+                
+              </ul>
+             
+          </li>
+        
+          
+          <li>
+            <a href="#TelegramHandler" title="type TelegramHandler" data-gtmc="doc outline link">
+              type TelegramHandler
+            </a>
+            
+              <ul>
+                
+                
+                  <li>
+                    <a href="#TelegramHandler.AuthHandler" title="(th) AuthHandler(_, _)"
+                        data-gtmc="doc outline link">
+                      (th) AuthHandler(_, _)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#TelegramHandler.LoginHandler" title="(th) LoginHandler(w, r)"
+                        data-gtmc="doc outline link">
+                      (th) LoginHandler(w, r)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#TelegramHandler.LogoutHandler" title="(th) LogoutHandler(w, _)"
+                        data-gtmc="doc outline link">
+                      (th) LogoutHandler(w, _)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#TelegramHandler.Name" title="(th) Name()"
+                        data-gtmc="doc outline link">
+                      (th) Name()
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#TelegramHandler.ProcessUpdate" title="(th) ProcessUpdate(ctx, textUpdate)"
+                        data-gtmc="doc outline link">
+                      (th) ProcessUpdate(ctx, textUpdate)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#TelegramHandler.Run" title="(th) Run(ctx)"
+                        data-gtmc="doc outline link">
+                      (th) Run(ctx)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#TelegramHandler.String" title="(th) String()"
+                        data-gtmc="doc outline link">
+                      (th) String()
+                    </a>
+                  </li>
+                
+              </ul>
+             
+          </li>
+        
+          
+          <li>
+            <a href="#TokenService" title="type TokenService" data-gtmc="doc outline link">
+              type TokenService
+            </a>
+             
+          </li>
+        
+          
+          <li>
+            <a href="#UserAttributes" title="type UserAttributes" data-gtmc="doc outline link">
+              type UserAttributes
+            </a>
+             
+          </li>
+        
+          
+          <li>
+            <a href="#UserData" title="type UserData" data-gtmc="doc outline link">
+              type UserData
+            </a>
+            
+              <ul>
+                
+                
+                  <li>
+                    <a href="#UserData.Value" title="(u) Value(key)"
+                        data-gtmc="doc outline link">
+                      (u) Value(key)
+                    </a>
+                  </li>
+                
+              </ul>
+             
+          </li>
+        
+          
+          <li>
+            <a href="#UserIDFunc" title="type UserIDFunc" data-gtmc="doc outline link">
+              type UserIDFunc
+            </a>
+             
+          </li>
+        
+          
+          <li>
+            <a href="#VerifConfirmationStore" title="type VerifConfirmationStore" data-gtmc="doc outline link">
+              type VerifConfirmationStore
+            </a>
+            
+              <ul>
+                
+                  <li>
+                    <a href="#NewInMemoryVerifStore" title="NewInMemoryVerifStore()"
+                        data-gtmc="doc outline link">
+                      NewInMemoryVerifStore()
+                    </a>
+                  </li>
+                
+                
+              </ul>
+             
+          </li>
+        
+          
+          <li>
+            <a href="#VerifConfirmationStoreFunc" title="type VerifConfirmationStoreFunc" data-gtmc="doc outline link">
+              type VerifConfirmationStoreFunc
+            </a>
+            
+              <ul>
+                
+                
+                  <li>
+                    <a href="#VerifConfirmationStoreFunc.MarkUsed" title="(f) MarkUsed(key, ttl)"
+                        data-gtmc="doc outline link">
+                      (f) MarkUsed(key, ttl)
+                    </a>
+                  </li>
+                
+              </ul>
+             
+          </li>
+        
+          
+          <li>
+            <a href="#VerifTokenService" title="type VerifTokenService" data-gtmc="doc outline link">
+              type VerifTokenService
+            </a>
+             
+          </li>
+        
+          
+          <li>
+            <a href="#VerifyHandler" title="type VerifyHandler" data-gtmc="doc outline link">
+              type VerifyHandler
+            </a>
+            
+              <ul>
+                
+                
+                  <li>
+                    <a href="#VerifyHandler.AuthHandler" title="(e) AuthHandler(, )"
+                        data-gtmc="doc outline link">
+                      (e) AuthHandler(, )
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#VerifyHandler.LoginHandler" title="(e) LoginHandler(w, r)"
+                        data-gtmc="doc outline link">
+                      (e) LoginHandler(w, r)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#VerifyHandler.LogoutHandler" title="(e) LogoutHandler(w, _)"
+                        data-gtmc="doc outline link">
+                      (e) LogoutHandler(w, _)
+                    </a>
+                  </li>
+                
+                  <li>
+                    <a href="#VerifyHandler.Name" title="(e) Name()"
+                        data-gtmc="doc outline link">
+                      (e) Name()
+                    </a>
+                  </li>
+                
+              </ul>
+             
+          </li>
+         
+      </ul>
+    </li>
+  
+  
+</ul>
+
+      </li>
+    
+    
+      <li>
+        <a href="#section-sourcefiles" data-gtmc="outline link">
+          Source Files
+        </a>
+      </li>
+    
+    
+      <li>
+        <a href="#section-directories" data-gtmc="outline link">
+          Directories
+        </a>
+      </li>
+    
+  </ul>
+
+  </div>
+  <div class="go-Main-navMobile js-mainNavMobile">
+    <label class="go-Label">
+      <select class="go-Select">
+        
+          <option selected disabled>Documentation</option>
+        
+      </select>
+    </label>
+  </div>
+</nav>
+    <article class="go-Main-article js-mainContent">
+  <div class="UnitDetails" data-test-id="UnitDetails" style="display: block;">
+    <div class="UnitDetails-content js-unitDetailsContent" data-test-id="UnitDetails-content">
+      
+      
+        
+          
+  <div class="UnitDoc">
+    <h2 class="UnitDoc-title" id="section-documentation">
+      <img class="go-Icon" height="24" width="24" src="/static/shared/icon/code_gm_grey_24dp.svg" alt="">
+      Documentation
+      <a class="UnitDoc-idLink" href="#section-documentation" title="Go to Documentation" aria-label="Go to Documentation">¶</a>
+    </h2>
+    
+  
+    
+  
+
+    <div class="Documentation js-documentation">
+      
+        
+
+<div class="Documentation-content js-docContent"> <section class="Documentation-overview">
+    <h3 tabindex="-1" id="pkg-overview" class="Documentation-overviewHeader">Overview <a href="#pkg-overview" title="Go to Overview" aria-label="Go to Overview">¶</a></h3>
+
+<p>Package provider implements all oauth2, oauth1 as well as custom and direct providers
+</p>
+</section><section class="Documentation-index">
+    <h3 id="pkg-index" class="Documentation-indexHeader">Index <a href="#pkg-index" title="Go to Index" aria-label="Go to Index">¶</a></h3>
+
+<ul class="Documentation-indexList">
+<li class="Documentation-indexConstants"><a href="#pkg-constants">Constants</a></li>
+<li class="Documentation-indexType">
+          <a href="#AppleConfig">type AppleConfig</a></li>
+<li class="Documentation-indexType">
+          <a href="#AppleHandler">type AppleHandler</a></li>
+<li><ul class="Documentation-indexTypeFunctions">
+<li>
+            <a href="#NewApple">func NewApple(p Params, appleCfg AppleConfig, privateKeyLoader PrivateKeyLoaderInterface) (*AppleHandler, error)</a></li>
+</ul></li>
+<li><ul class="Documentation-indexTypeMethods">
+<li>
+            <a href="#AppleHandler.AuthHandler">func (ah AppleHandler) AuthHandler(w http.ResponseWriter, r *http.Request)</a></li>
+<li>
+            <a href="#AppleHandler.LoginHandler">func (ah *AppleHandler) LoginHandler(w http.ResponseWriter, r *http.Request)</a></li>
+<li>
+            <a href="#AppleHandler.LogoutHandler">func (ah AppleHandler) LogoutHandler(w http.ResponseWriter, r *http.Request)</a></li>
+<li>
+            <a href="#AppleHandler.Name">func (ah *AppleHandler) Name() string</a></li>
+</ul></li>
+<li class="Documentation-indexType">
+          <a href="#AvatarSaver">type AvatarSaver</a></li>
+<li class="Documentation-indexType">
+          <a href="#BearerTokenHook">type BearerTokenHook</a></li>
+<li class="Documentation-indexType">
+          <a href="#ContextSender">type ContextSender</a></li>
+<li class="Documentation-indexType">
+          <a href="#CredChecker">type CredChecker</a></li>
+<li class="Documentation-indexType">
+          <a href="#CredCheckerFunc">type CredCheckerFunc</a></li>
+<li><ul class="Documentation-indexTypeMethods">
+<li>
+            <a href="#CredCheckerFunc.Check">func (f CredCheckerFunc) Check(user, password string) (ok bool, err error)</a></li>
+</ul></li>
+<li class="Documentation-indexType">
+          <a href="#CustomHandlerOpt">type CustomHandlerOpt</a></li>
+<li class="Documentation-indexType">
+          <a href="#CustomServer">type CustomServer</a></li>
+<li><ul class="Documentation-indexTypeFunctions">
+<li>
+            <a href="#NewCustomServer">func NewCustomServer(srv *goauth2.Server, sopts CustomServerOpt) *CustomServer</a></li>
+</ul></li>
+<li><ul class="Documentation-indexTypeMethods">
+<li>
+            <a href="#CustomServer.Run">func (c *CustomServer) Run(ctx context.Context)</a></li>
+<li>
+            <a href="#CustomServer.Shutdown">func (c *CustomServer) Shutdown()</a></li>
+</ul></li>
+<li class="Documentation-indexType">
+          <a href="#CustomServerOpt">type CustomServerOpt</a></li>
+<li class="Documentation-indexType">
+          <a href="#DevAuthServer">type DevAuthServer</a></li>
+<li><ul class="Documentation-indexTypeMethods">
+<li>
+            <a href="#DevAuthServer.Run">func (d *DevAuthServer) Run(ctx context.Context)</a></li>
+<li>
+            <a href="#DevAuthServer.Shutdown">func (d *DevAuthServer) Shutdown()</a></li>
+</ul></li>
+<li class="Documentation-indexType">
+          <a href="#DirectHandler">type DirectHandler</a></li>
+<li><ul class="Documentation-indexTypeMethods">
+<li>
+            <a href="#DirectHandler.AuthHandler">func (p DirectHandler) AuthHandler(http.ResponseWriter, *http.Request)</a></li>
+<li>
+            <a href="#DirectHandler.LoginHandler">func (p DirectHandler) LoginHandler(w http.ResponseWriter, r *http.Request)</a></li>
+<li>
+            <a href="#DirectHandler.LogoutHandler">func (p DirectHandler) LogoutHandler(w http.ResponseWriter, _ *http.Request)</a></li>
+<li>
+            <a href="#DirectHandler.Name">func (p DirectHandler) Name() string</a></li>
+</ul></li>
+<li class="Documentation-indexType">
+          <a href="#LoadFromFileFunc">type LoadFromFileFunc</a></li>
+<li><ul class="Documentation-indexTypeFunctions">
+<li>
+            <a href="#LoadApplePrivateKeyFromFile">func LoadApplePrivateKeyFromFile(path string) LoadFromFileFunc</a></li>
+</ul></li>
+<li><ul class="Documentation-indexTypeMethods">
+<li>
+            <a href="#LoadFromFileFunc.LoadPrivateKey">func (lf LoadFromFileFunc) LoadPrivateKey() ([]byte, error)</a></li>
+</ul></li>
+<li class="Documentation-indexType">
+          <a href="#Oauth1Handler">type Oauth1Handler</a></li>
+<li><ul class="Documentation-indexTypeFunctions">
+<li>
+            <a href="#NewTwitter">func NewTwitter(p Params) Oauth1Handler</a></li>
+</ul></li>
+<li><ul class="Documentation-indexTypeMethods">
+<li>
+            <a href="#Oauth1Handler.AuthHandler">func (h Oauth1Handler) AuthHandler(w http.ResponseWriter, r *http.Request)</a></li>
+<li>
+            <a href="#Oauth1Handler.LoginHandler">func (h Oauth1Handler) LoginHandler(w http.ResponseWriter, r *http.Request)</a></li>
+<li>
+            <a href="#Oauth1Handler.LogoutHandler">func (h Oauth1Handler) LogoutHandler(w http.ResponseWriter, r *http.Request)</a></li>
+<li>
+            <a href="#Oauth1Handler.Name">func (h Oauth1Handler) Name() string</a></li>
+</ul></li>
+<li class="Documentation-indexType">
+          <a href="#Oauth2Handler">type Oauth2Handler</a></li>
+<li><ul class="Documentation-indexTypeFunctions">
+<li>
+            <a href="#NewBattlenet">func NewBattlenet(p Params) Oauth2Handler</a></li>
+<li>
+            <a href="#NewCustom">func NewCustom(name string, p Params, copts CustomHandlerOpt) Oauth2Handler</a></li>
+<li>
+            <a href="#NewDev">func NewDev(p Params) Oauth2Handler</a></li>
+<li>
+            <a href="#NewDiscord">func NewDiscord(p Params) Oauth2Handler</a></li>
+<li>
+            <a href="#NewFacebook">func NewFacebook(p Params) Oauth2Handler</a></li>
+<li>
+            <a href="#NewGithub">func NewGithub(p Params) Oauth2Handler</a></li>
+<li>
+            <a href="#NewGoogle">func NewGoogle(p Params) Oauth2Handler</a></li>
+<li>
+            <a href="#NewMicrosoft">func NewMicrosoft(p Params) Oauth2Handler</a></li>
+<li>
+            <a href="#NewPatreon">func NewPatreon(p Params) Oauth2Handler</a></li>
+<li>
+            <a href="#NewYandex">func NewYandex(p Params) Oauth2Handler</a></li>
+</ul></li>
+<li><ul class="Documentation-indexTypeMethods">
+<li>
+            <a href="#Oauth2Handler.AuthHandler">func (p Oauth2Handler) AuthHandler(w http.ResponseWriter, r *http.Request)</a></li>
+<li>
+            <a href="#Oauth2Handler.LoginHandler">func (p Oauth2Handler) LoginHandler(w http.ResponseWriter, r *http.Request)</a></li>
+<li>
+            <a href="#Oauth2Handler.LogoutHandler">func (p Oauth2Handler) LogoutHandler(w http.ResponseWriter, r *http.Request)</a></li>
+<li>
+            <a href="#Oauth2Handler.Name">func (p Oauth2Handler) Name() string</a></li>
+</ul></li>
+<li class="Documentation-indexType">
+          <a href="#Params">type Params</a></li>
+<li class="Documentation-indexType">
+          <a href="#PrivateKeyLoaderInterface">type PrivateKeyLoaderInterface</a></li>
+<li class="Documentation-indexType">
+          <a href="#Provider">type Provider</a></li>
+<li class="Documentation-indexType">
+          <a href="#Sender">type Sender</a></li>
+<li class="Documentation-indexType">
+          <a href="#SenderFunc">type SenderFunc</a></li>
+<li><ul class="Documentation-indexTypeMethods">
+<li>
+            <a href="#SenderFunc.Send">func (f SenderFunc) Send(address, text string) error</a></li>
+</ul></li>
+<li class="Documentation-indexType">
+          <a href="#Service">type Service</a></li>
+<li><ul class="Documentation-indexTypeFunctions">
+<li>
+            <a href="#NewService">func NewService(p Provider) Service</a></li>
+</ul></li>
+<li><ul class="Documentation-indexTypeMethods">
+<li>
+            <a href="#Service.Handler">func (p Service) Handler(w http.ResponseWriter, r *http.Request)</a></li>
+</ul></li>
+<li class="Documentation-indexType">
+          <a href="#TelegramAPI">type TelegramAPI</a></li>
+<li><ul class="Documentation-indexTypeFunctions">
+<li>
+            <a href="#NewTelegramAPI">func NewTelegramAPI(token string, client *http.Client) TelegramAPI</a></li>
+<li>
+            <a href="#NewTelegramAPIWithBaseURL">func NewTelegramAPIWithBaseURL(token string, client *http.Client, baseURL string) (TelegramAPI, error)</a></li>
+</ul></li>
+<li class="Documentation-indexType">
+          <a href="#TelegramHandler">type TelegramHandler</a></li>
+<li><ul class="Documentation-indexTypeMethods">
+<li>
+            <a href="#TelegramHandler.AuthHandler">func (th *TelegramHandler) AuthHandler(_ http.ResponseWriter, _ *http.Request)</a></li>
+<li>
+            <a href="#TelegramHandler.LoginHandler">func (th *TelegramHandler) LoginHandler(w http.ResponseWriter, r *http.Request)</a></li>
+<li>
+            <a href="#TelegramHandler.LogoutHandler">func (th *TelegramHandler) LogoutHandler(w http.ResponseWriter, _ *http.Request)</a></li>
+<li>
+            <a href="#TelegramHandler.Name">func (th *TelegramHandler) Name() string</a></li>
+<li>
+            <a href="#TelegramHandler.ProcessUpdate">func (th *TelegramHandler) ProcessUpdate(ctx context.Context, textUpdate string) error</a></li>
+<li>
+            <a href="#TelegramHandler.Run">func (th *TelegramHandler) Run(ctx context.Context) error</a></li>
+<li>
+            <a href="#TelegramHandler.String">func (th *TelegramHandler) String() string</a></li>
+</ul></li>
+<li class="Documentation-indexType">
+          <a href="#TokenService">type TokenService</a></li>
+<li class="Documentation-indexType">
+          <a href="#UserAttributes">type UserAttributes</a></li>
+<li class="Documentation-indexType">
+          <a href="#UserData">type UserData</a></li>
+<li><ul class="Documentation-indexTypeMethods">
+<li>
+            <a href="#UserData.Value">func (u UserData) Value(key string) string</a></li>
+</ul></li>
+<li class="Documentation-indexType">
+          <a href="#UserIDFunc">type UserIDFunc</a></li>
+<li class="Documentation-indexType">
+          <a href="#VerifConfirmationStore">type VerifConfirmationStore</a></li>
+<li><ul class="Documentation-indexTypeFunctions">
+<li>
+            <a href="#NewInMemoryVerifStore">func NewInMemoryVerifStore() VerifConfirmationStore</a></li>
+</ul></li>
+<li class="Documentation-indexType">
+          <a href="#VerifConfirmationStoreFunc">type VerifConfirmationStoreFunc</a></li>
+<li><ul class="Documentation-indexTypeMethods">
+<li>
+            <a href="#VerifConfirmationStoreFunc.MarkUsed">func (f VerifConfirmationStoreFunc) MarkUsed(key string, ttl time.Duration) (bool, error)</a></li>
+</ul></li>
+<li class="Documentation-indexType">
+          <a href="#VerifTokenService">type VerifTokenService</a></li>
+<li class="Documentation-indexType">
+          <a href="#VerifyHandler">type VerifyHandler</a></li>
+<li><ul class="Documentation-indexTypeMethods">
+<li>
+            <a href="#VerifyHandler.AuthHandler">func (e VerifyHandler) AuthHandler(http.ResponseWriter, *http.Request)</a></li>
+<li>
+            <a href="#VerifyHandler.LoginHandler">func (e VerifyHandler) LoginHandler(w http.ResponseWriter, r *http.Request)</a></li>
+<li>
+            <a href="#VerifyHandler.LogoutHandler">func (e VerifyHandler) LogoutHandler(w http.ResponseWriter, _ *http.Request)</a></li>
+<li>
+            <a href="#VerifyHandler.Name">func (e VerifyHandler) Name() string</a></li>
+</ul></li>
+</ul>
+</section><h3 tabindex="-1" id="pkg-constants" class="Documentation-constantsHeader">Constants <a href="#pkg-constants" title="Go to Constants" aria-label="Go to Constants">¶</a></h3>
+
+  <section class="Documentation-constants">
+    <div class="Documentation-declaration">
+      <span class="Documentation-declarationLink"><a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/apple.go#L34">View Source</a></span>
+      <pre>const (
+
+<span id="AcceptJSONHeader" data-kind="constant">	<span class="comment">// AcceptJSONHeader is the content to accept from response</span>
+</span>	AcceptJSONHeader = &#34;application/json&#34;
+)</pre>
+    </div>
+  
+
+    <div class="Documentation-declaration">
+      <span class="Documentation-declarationLink"><a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/direct.go#L18">View Source</a></span>
+      <pre>const (
+<span id="MaxHTTPBodySize" data-kind="constant">	<span class="comment">// MaxHTTPBodySize defines max http body size</span>
+</span>	MaxHTTPBodySize = 1024 * 1024
+)</pre>
+    </div>
+  
+
+    <div class="Documentation-declaration">
+      <span class="Documentation-declarationLink"><a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/telegram.go#L32">View Source</a></span>
+      <pre><span id="TelegramAPIBaseURL" data-kind="constant">const TelegramAPIBaseURL = &#34;https://api.telegram.org&#34;</span></pre>
+    </div>
+  <p>TelegramAPIBaseURL is the public Telegram bot API, used unless a caller supplies its own
+</p>
+
+    <div class="Documentation-declaration">
+      <span class="Documentation-declarationLink"><a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/verify.go#L215">View Source</a></span>
+      <pre><span id="VerifLinkTokenState" data-kind="constant">const VerifLinkTokenState = &#34;link&#34;</span></pre>
+    </div>
+  <p>VerifLinkTokenState marks the confirmation token a message template gets as {{.LinkToken}}, in the
+handshake state. It signs in like {{.Token}} and is redeemed apart from it, so a message can carry
+one token in a link and the other to be typed or pasted, and opening the link in some other browser
+does not use up the one the reader still has. Each is one-shot on its own, so a message carrying
+both allows a second sign-in until the unused one expires. An application serving the link can
+refuse every other token by this mark.
+</p>
+</section>
+
+  <h3 tabindex="-1" id="pkg-variables" class="Documentation-variablesHeader">Variables <a href="#pkg-variables" title="Go to Variables" aria-label="Go to Variables">¶</a></h3>
+
+  <section class="Documentation-variables"><p class="Documentation-empty">This section is empty.</p></section>
+
+  <h3 tabindex="-1" id="pkg-functions" class="Documentation-functionsHeader">Functions <a href="#pkg-functions" title="Go to Functions" aria-label="Go to Functions">¶</a></h3>
+
+  <section class="Documentation-functions"><p class="Documentation-empty">This section is empty.</p></section>
+
+  <h3 tabindex="-1" id="pkg-types" class="Documentation-typesHeader">Types <a href="#pkg-types" title="Go to Types" aria-label="Go to Types">¶</a></h3>
+
+  <section class="Documentation-types"><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="AppleConfig" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/apple.go#L73">AppleConfig</a> <a class="Documentation-idLink" href="#AppleConfig" title="Go to AppleConfig" aria-label="Go to AppleConfig">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v1.16.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type AppleConfig struct {
+<span id="AppleConfig.ClientID" data-kind="field">	ClientID     <a href="/builtin#string">string</a> <span class="comment">// the identifier Services ID for your app created in Apple developer account.</span>
+</span><span id="AppleConfig.TeamID" data-kind="field">	TeamID       <a href="/builtin#string">string</a> <span class="comment">// developer Team ID (10 characters), required for create JWT. It available, after signed in at developer account, by link: <a href="https://developer.apple.com/account/#/membership">https://developer.apple.com/account/#/membership</a></span>
+</span><span id="AppleConfig.KeyID" data-kind="field">	KeyID        <a href="/builtin#string">string</a> <span class="comment">// private key ID  assigned to private key obtain in Apple developer account</span>
+</span><span id="AppleConfig.ResponseMode" data-kind="field">	ResponseMode <a href="/builtin#string">string</a> <span class="comment">// method of receiving data in callback. Only &#34;form_post&#34;, the default, is accepted: the provider requests the name scope, which Apple allows with form_post only (<a href="https://developer.apple.com/documentation/sign_in_with_apple/request_an_authorization_to_the_sign_in_with_apple_server?changes=_1_2#4066168">https://developer.apple.com/documentation/sign_in_with_apple/request_an_authorization_to_the_sign_in_with_apple_server?changes=_1_2#4066168</a>)</span>
+</span>	<span class="comment">// contains filtered or unexported fields</span>
+}</pre>
+    </div>
+  <p>AppleConfig is the main oauth2 required parameters for &#34;Sign in with Apple&#34;
+</p>
+
+  
+
+    </div><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="AppleHandler" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/apple.go#L87">AppleHandler</a> <a class="Documentation-idLink" href="#AppleHandler" title="Go to AppleHandler" aria-label="Go to AppleHandler">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v1.16.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type AppleHandler struct {
+<span id="AppleHandler.Params" data-kind="field">	<a href="#Params">Params</a>
+</span>
+<span id="AppleHandler.PrivateKeyLoader" data-kind="field">	PrivateKeyLoader <a href="#PrivateKeyLoaderInterface">PrivateKeyLoaderInterface</a> <span class="comment">// custom function interface for load private key</span>
+</span>	<span class="comment">// contains filtered or unexported fields</span>
+}</pre>
+    </div>
+  <p>AppleHandler implements login via Apple ID
+</p>
+<div class="Documentation-typeFunc">
+    
+  
+  
+    <h4 tabindex="-1" id="NewApple" data-kind="function" class="Documentation-typeFuncHeader">
+      <span>func <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/apple.go#L141">NewApple</a> <a class="Documentation-idLink" href="#NewApple" title="Go to NewApple" aria-label="Go to NewApple">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v1.16.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func NewApple(p <a href="#Params">Params</a>, appleCfg <a href="#AppleConfig">AppleConfig</a>, privateKeyLoader <a href="#PrivateKeyLoaderInterface">PrivateKeyLoaderInterface</a>) (*<a href="#AppleHandler">AppleHandler</a>, <a href="/builtin#error">error</a>)</pre>
+    </div>
+  <p>NewApple create new AppleProvider instance with a user parameters
+Private key must be set, when instance create call, for create `client_secret`
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="AppleHandler.AuthHandler" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (AppleHandler) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/apple.go#L306">AuthHandler</a> <a class="Documentation-idLink" href="#AppleHandler.AuthHandler" title="Go to AppleHandler.AuthHandler" aria-label="Go to AppleHandler.AuthHandler">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v1.16.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (ah <a href="#AppleHandler">AppleHandler</a>) AuthHandler(w <a href="/net/http">http</a>.<a href="/net/http#ResponseWriter">ResponseWriter</a>, r *<a href="/net/http">http</a>.<a href="/net/http#Request">Request</a>)</pre>
+    </div>
+  <p>AuthHandler fills user info and redirects to &#34;from&#34; url. This is callback url redirected locally by browser.
+POST /callback, as Apple&#39;s form_post response mode sends it
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="AppleHandler.LoginHandler" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (*AppleHandler) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/apple.go#L247">LoginHandler</a> <a class="Documentation-idLink" href="#AppleHandler.LoginHandler" title="Go to AppleHandler.LoginHandler" aria-label="Go to AppleHandler.LoginHandler">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v1.16.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (ah *<a href="#AppleHandler">AppleHandler</a>) LoginHandler(w <a href="/net/http">http</a>.<a href="/net/http#ResponseWriter">ResponseWriter</a>, r *<a href="/net/http">http</a>.<a href="/net/http#Request">Request</a>)</pre>
+    </div>
+  <p>LoginHandler - GET */{provider-name}/login?from=redirect-back-url&amp;[site|aud]=siteID&amp;session=1&amp;noava=1
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="AppleHandler.LogoutHandler" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (AppleHandler) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/apple.go#L425">LogoutHandler</a> <a class="Documentation-idLink" href="#AppleHandler.LogoutHandler" title="Go to AppleHandler.LogoutHandler" aria-label="Go to AppleHandler.LogoutHandler">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v1.16.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (ah <a href="#AppleHandler">AppleHandler</a>) LogoutHandler(w <a href="/net/http">http</a>.<a href="/net/http#ResponseWriter">ResponseWriter</a>, r *<a href="/net/http">http</a>.<a href="/net/http#Request">Request</a>)</pre>
+    </div>
+  <p>LogoutHandler - GET /logout
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="AppleHandler.Name" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (*AppleHandler) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/apple.go#L244">Name</a> <a class="Documentation-idLink" href="#AppleHandler.Name" title="Go to AppleHandler.Name" aria-label="Go to AppleHandler.Name">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v1.16.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (ah *<a href="#AppleHandler">AppleHandler</a>) Name() <a href="/builtin#string">string</a></pre>
+    </div>
+  <p>Name of the provider
+</p>
+
+  
+
+  </div>
+  
+
+    </div><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="AvatarSaver" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/service.go#L49">AvatarSaver</a> <a class="Documentation-idLink" href="#AvatarSaver" title="Go to AvatarSaver" aria-label="Go to AvatarSaver">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type AvatarSaver interface {
+<span id="AvatarSaver.Put" data-kind="method">	Put(u <a href="/github.com/go-pkgz/auth@v1.31.0/token">token</a>.<a href="/github.com/go-pkgz/auth@v1.31.0/token#User">User</a>, client *<a href="/net/http">http</a>.<a href="/net/http#Client">Client</a>) (avatarURL <a href="/builtin#string">string</a>, err <a href="/builtin#error">error</a>)
+</span>}</pre>
+    </div>
+  <p>AvatarSaver defines minimal interface to save avatar
+</p>
+
+  
+
+    </div><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="BearerTokenHook" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/oauth2.go#L82">BearerTokenHook</a> <a class="Documentation-idLink" href="#BearerTokenHook" title="Go to BearerTokenHook" aria-label="Go to BearerTokenHook">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v1.21.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type BearerTokenHook func(provider <a href="/builtin#string">string</a>, user <a href="/github.com/go-pkgz/auth@v1.31.0/token">token</a>.<a href="/github.com/go-pkgz/auth@v1.31.0/token#User">User</a>, token <a href="/golang.org/x/oauth2">oauth2</a>.<a href="/golang.org/x/oauth2#Token">Token</a>)</pre>
+    </div>
+  <p>BearerTokenHook accepts provider name, user and token, received during oauth2 authentication
+</p>
+
+  
+
+    </div><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="ContextSender" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/verify.go#L180">ContextSender</a> <a class="Documentation-idLink" href="#ContextSender" title="Go to ContextSender" aria-label="Go to ContextSender">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v1.26.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type ContextSender interface {
+<span id="ContextSender.SendContext" data-kind="method">	SendContext(ctx <a href="/context">context</a>.<a href="/context#Context">Context</a>, address, text <a href="/builtin#string">string</a>) <a href="/builtin#error">error</a>
+</span>}</pre>
+    </div>
+  <p>ContextSender is an optional extension of Sender. A Sender implementing it gets the request context,
+so the delivery is bound to the request instead of running until the transport times out on its own.
+</p>
+
+  
+
+    </div><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="CredChecker" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/direct.go#L36">CredChecker</a> <a class="Documentation-idLink" href="#CredChecker" title="Go to CredChecker" aria-label="Go to CredChecker">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.2.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type CredChecker interface {
+<span id="CredChecker.Check" data-kind="method">	Check(user, password <a href="/builtin#string">string</a>) (ok <a href="/builtin#bool">bool</a>, err <a href="/builtin#error">error</a>)
+</span>}</pre>
+    </div>
+  <p>CredChecker defines interface to check credentials
+</p>
+
+  
+
+    </div><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="CredCheckerFunc" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/direct.go#L46">CredCheckerFunc</a> <a class="Documentation-idLink" href="#CredCheckerFunc" title="Go to CredCheckerFunc" aria-label="Go to CredCheckerFunc">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.2.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type CredCheckerFunc func(user, password <a href="/builtin#string">string</a>) (ok <a href="/builtin#bool">bool</a>, err <a href="/builtin#error">error</a>)</pre>
+    </div>
+  <p>CredCheckerFunc type is an adapter to allow the use of ordinary functions as CredsChecker.
+</p>
+<div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="CredCheckerFunc.Check" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (CredCheckerFunc) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/direct.go#L49">Check</a> <a class="Documentation-idLink" href="#CredCheckerFunc.Check" title="Go to CredCheckerFunc.Check" aria-label="Go to CredCheckerFunc.Check">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.2.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (f <a href="#CredCheckerFunc">CredCheckerFunc</a>) Check(user, password <a href="/builtin#string">string</a>) (ok <a href="/builtin#bool">bool</a>, err <a href="/builtin#error">error</a>)</pre>
+    </div>
+  <p>Check calls f(user,passwd)
+</p>
+
+  
+
+  </div>
+  
+
+    </div><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="CustomHandlerOpt" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/custom_server.go#L24">CustomHandlerOpt</a> <a class="Documentation-idLink" href="#CustomHandlerOpt" title="Go to CustomHandlerOpt" aria-label="Go to CustomHandlerOpt">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.8.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type CustomHandlerOpt struct {
+<span id="CustomHandlerOpt.Endpoint" data-kind="field">	Endpoint <a href="/golang.org/x/oauth2">oauth2</a>.<a href="/golang.org/x/oauth2#Endpoint">Endpoint</a>
+</span><span id="CustomHandlerOpt.InfoURL" data-kind="field">	InfoURL  <a href="/builtin#string">string</a>
+</span>	<span class="comment">// MapUserFn converts the response from InfoURL to a user. It has to return an empty ID when the response</span>
+	<span class="comment">// has no user id, such a login is refused. Check the id before hashing it: a prefix plus a hash of</span>
+	<span class="comment">// an empty value is not an empty ID and maps every such login to the same user. An empty ID is also</span>
+	<span class="comment">// the way to refuse a user the app does not accept; the callback answers 503 and issues no session.</span>
+<span id="CustomHandlerOpt.MapUserFn" data-kind="field">	MapUserFn         func(<a href="#UserData">UserData</a>, []<a href="/builtin#byte">byte</a>) <a href="/github.com/go-pkgz/auth@v1.31.0/token">token</a>.<a href="/github.com/go-pkgz/auth@v1.31.0/token#User">User</a>
+</span><span id="CustomHandlerOpt.BearerTokenHookFn" data-kind="field">	BearerTokenHookFn <a href="#BearerTokenHook">BearerTokenHook</a>
+</span><span id="CustomHandlerOpt.Scopes" data-kind="field">	Scopes            []<a href="/builtin#string">string</a>
+</span><span id="CustomHandlerOpt.AvatarSaver" data-kind="field">	<span class="comment">// AvatarSaver, when set, saves the user&#39;s picture in place of Params.AvatarSaver, which for</span>
+</span>	<span class="comment">// Service.AddCustomProvider is the service&#39;s avatar proxy. The saver gets a client that sends the user&#39;s</span>
+	<span class="comment">// access token only with requests to the scheme, host and port of InfoURL, and the proxy fetches the</span>
+	<span class="comment">// picture URL of the user info with it. A picture on any other host is fetched without the token. When</span>
+	<span class="comment">// users can set that URL, pass a saver that fetches with a client of its own. A host with non-ASCII</span>
+	<span class="comment">// characters never gets the token, so when the picture needs it, write InfoURL and the picture URL</span>
+	<span class="comment">// with the host in its xn-- form.</span>
+	AvatarSaver <a href="#AvatarSaver">AvatarSaver</a>
+}</pre>
+    </div>
+  <p>CustomHandlerOpt are options to initialize a handler for oauth2 server
+</p>
+
+  
+
+    </div><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="CustomServer" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/custom_server.go#L75">CustomServer</a> <a class="Documentation-idLink" href="#CustomServer" title="Go to CustomServer" aria-label="Go to CustomServer">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.8.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type CustomServer struct {
+<span id="CustomServer.L" data-kind="field">	<a href="/github.com/go-pkgz/auth@v1.31.0/logger">logger</a>.<a href="/github.com/go-pkgz/auth@v1.31.0/logger#L">L</a>
+</span><span id="CustomServer.URL" data-kind="field">	URL              <a href="/builtin#string">string</a>                                       <span class="comment">// root url for custom oauth2 server</span>
+</span><span id="CustomServer.WithLoginPage" data-kind="field">	WithLoginPage    <a href="/builtin#bool">bool</a>                                         <span class="comment">// redirect to login html page if true</span>
+</span><span id="CustomServer.LoginPageHandler" data-kind="field">	LoginPageHandler func(w <a href="/net/http">http</a>.<a href="/net/http#ResponseWriter">ResponseWriter</a>, r *<a href="/net/http">http</a>.<a href="/net/http#Request">Request</a>) <span class="comment">// handler for user-defined login page</span>
+</span><span id="CustomServer.OauthServer" data-kind="field">	OauthServer      *<a href="/github.com/go-oauth2/oauth2/v4/server">goauth2</a>.<a href="/github.com/go-oauth2/oauth2/v4/server#Server">Server</a>                              <span class="comment">// an instance of go-oauth2/oauth2 server</span>
+</span><span id="CustomServer.HandlerOpt" data-kind="field">	HandlerOpt       <a href="#CustomHandlerOpt">CustomHandlerOpt</a>
+</span>	<span class="comment">// contains filtered or unexported fields</span>
+}</pre>
+    </div>
+  <p>CustomServer is a wrapper over go-oauth2/oauth2 server running on its own port
+</p>
+<div class="Documentation-typeFunc">
+    
+  
+  
+    <h4 tabindex="-1" id="NewCustomServer" data-kind="function" class="Documentation-typeFuncHeader">
+      <span>func <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/custom_server.go#L54">NewCustomServer</a> <a class="Documentation-idLink" href="#NewCustomServer" title="Go to NewCustomServer" aria-label="Go to NewCustomServer">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.8.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func NewCustomServer(srv *<a href="/github.com/go-oauth2/oauth2/v4/server">goauth2</a>.<a href="/github.com/go-oauth2/oauth2/v4/server#Server">Server</a>, sopts <a href="#CustomServerOpt">CustomServerOpt</a>) *<a href="#CustomServer">CustomServer</a></pre>
+    </div>
+  <p>NewCustomServer is helper function to initiate a customer server and prefill
+options needed for provider registration (see Service.AddCustomProvider)
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="CustomServer.Run" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (*CustomServer) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/custom_server.go#L87">Run</a> <a class="Documentation-idLink" href="#CustomServer.Run" title="Go to CustomServer.Run" aria-label="Go to CustomServer.Run">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.8.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (c *<a href="#CustomServer">CustomServer</a>) Run(ctx <a href="/context">context</a>.<a href="/context#Context">Context</a>)</pre>
+    </div>
+  <p>Run starts serving on port from c.URL
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="CustomServer.Shutdown" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (*CustomServer) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/custom_server.go#L216">Shutdown</a> <a class="Documentation-idLink" href="#CustomServer.Shutdown" title="Go to CustomServer.Shutdown" aria-label="Go to CustomServer.Shutdown">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.8.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (c *<a href="#CustomServer">CustomServer</a>) Shutdown()</pre>
+    </div>
+  <p>Shutdown go-oauth2/oauth2 server
+</p>
+
+  
+
+  </div>
+  
+
+    </div><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="CustomServerOpt" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/custom_server.go#L45">CustomServerOpt</a> <a class="Documentation-idLink" href="#CustomServerOpt" title="Go to CustomServerOpt" aria-label="Go to CustomServerOpt">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.8.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type CustomServerOpt struct {
+<span id="CustomServerOpt.L" data-kind="field">	<a href="/github.com/go-pkgz/auth@v1.31.0/logger">logger</a>.<a href="/github.com/go-pkgz/auth@v1.31.0/logger#L">L</a>
+</span><span id="CustomServerOpt.URL" data-kind="field">	URL              <a href="/builtin#string">string</a>
+</span><span id="CustomServerOpt.WithLoginPage" data-kind="field">	WithLoginPage    <a href="/builtin#bool">bool</a>
+</span><span id="CustomServerOpt.LoginPageHandler" data-kind="field">	LoginPageHandler func(w <a href="/net/http">http</a>.<a href="/net/http#ResponseWriter">ResponseWriter</a>, r *<a href="/net/http">http</a>.<a href="/net/http#Request">Request</a>)
+</span>}</pre>
+    </div>
+  <p>CustomServerOpt are options to initialize a custom go-oauth2/oauth2 server
+</p>
+
+  
+
+    </div><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="DevAuthServer" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/dev_provider.go#L31">DevAuthServer</a> <a class="Documentation-idLink" href="#DevAuthServer" title="Go to DevAuthServer" aria-label="Go to DevAuthServer">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type DevAuthServer struct {
+<span id="DevAuthServer.L" data-kind="field">	<a href="/github.com/go-pkgz/auth@v1.31.0/logger">logger</a>.<a href="/github.com/go-pkgz/auth@v1.31.0/logger#L">L</a>
+</span><span id="DevAuthServer.Provider" data-kind="field">	Provider   <a href="#Oauth2Handler">Oauth2Handler</a>
+</span><span id="DevAuthServer.Automatic" data-kind="field">	Automatic  <a href="/builtin#bool">bool</a>
+</span><span id="DevAuthServer.GetEmailFn" data-kind="field">	GetEmailFn func(<a href="/builtin#string">string</a>) <a href="/builtin#string">string</a>
+</span>	<span class="comment">// contains filtered or unexported fields</span>
+}</pre>
+    </div>
+  <p>DevAuthServer is a fake oauth server for development
+it provides stand-alone server running on its own port and pretending to be the real oauth2. It also provides
+Dev Provider the same way as normal providers do, i.e. like github, google and others.
+can run in interactive and non-interactive mode. In interactive mode login attempts will show login form to select
+desired user name, this is the mode used for development. Non-interactive mode for tests only.
+</p>
+<div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="DevAuthServer.Run" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (*DevAuthServer) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/dev_provider.go#L42">Run</a> <a class="Documentation-idLink" href="#DevAuthServer.Run" title="Go to DevAuthServer.Run" aria-label="Go to DevAuthServer.Run">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (d *<a href="#DevAuthServer">DevAuthServer</a>) Run(ctx <a href="/context">context</a>.<a href="/context#Context">Context</a>)</pre>
+    </div>
+  <p>Run oauth2 dev server on port devAuthPort
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="DevAuthServer.Shutdown" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (*DevAuthServer) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/dev_provider.go#L149">Shutdown</a> <a class="Documentation-idLink" href="#DevAuthServer.Shutdown" title="Go to DevAuthServer.Shutdown" aria-label="Go to DevAuthServer.Shutdown">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (d *<a href="#DevAuthServer">DevAuthServer</a>) Shutdown()</pre>
+    </div>
+  <p>Shutdown oauth2 dev server
+</p>
+
+  
+
+  </div>
+  
+
+    </div><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="DirectHandler" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/direct.go#L25">DirectHandler</a> <a class="Documentation-idLink" href="#DirectHandler" title="Go to DirectHandler" aria-label="Go to DirectHandler">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.2.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type DirectHandler struct {
+<span id="DirectHandler.L" data-kind="field">	<a href="/github.com/go-pkgz/auth@v1.31.0/logger">logger</a>.<a href="/github.com/go-pkgz/auth@v1.31.0/logger#L">L</a>
+</span><span id="DirectHandler.CredChecker" data-kind="field">	CredChecker  <a href="#CredChecker">CredChecker</a>
+</span><span id="DirectHandler.ProviderName" data-kind="field">	ProviderName <a href="/builtin#string">string</a>
+</span><span id="DirectHandler.TokenService" data-kind="field">	TokenService <a href="#TokenService">TokenService</a>
+</span><span id="DirectHandler.Issuer" data-kind="field">	Issuer       <a href="/builtin#string">string</a>
+</span><span id="DirectHandler.AvatarSaver" data-kind="field">	AvatarSaver  <a href="#AvatarSaver">AvatarSaver</a>
+</span><span id="DirectHandler.UserIDFunc" data-kind="field">	UserIDFunc   <a href="#UserIDFunc">UserIDFunc</a>
+</span>}</pre>
+    </div>
+  <p>DirectHandler implements non-oauth2 provider authorizing user in traditional way with storage
+with users and hashes
+</p>
+<div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="DirectHandler.AuthHandler" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (DirectHandler) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/direct.go#L210">AuthHandler</a> <a class="Documentation-idLink" href="#DirectHandler.AuthHandler" title="Go to DirectHandler.AuthHandler" aria-label="Go to DirectHandler.AuthHandler">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.2.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (p <a href="#DirectHandler">DirectHandler</a>) AuthHandler(<a href="/net/http">http</a>.<a href="/net/http#ResponseWriter">ResponseWriter</a>, *<a href="/net/http">http</a>.<a href="/net/http#Request">Request</a>)</pre>
+    </div>
+  <p>AuthHandler doesn&#39;t do anything for direct login as it has no callbacks
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="DirectHandler.LoginHandler" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (DirectHandler) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/direct.go#L80">LoginHandler</a> <a class="Documentation-idLink" href="#DirectHandler.LoginHandler" title="Go to DirectHandler.LoginHandler" aria-label="Go to DirectHandler.LoginHandler">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.2.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (p <a href="#DirectHandler">DirectHandler</a>) LoginHandler(w <a href="/net/http">http</a>.<a href="/net/http#ResponseWriter">ResponseWriter</a>, r *<a href="/net/http">http</a>.<a href="/net/http#Request">Request</a>)</pre>
+    </div>
+  <p>LoginHandler checks &#34;user&#34; and &#34;passwd&#34; against data store and makes jwt if all passed.
+</p><p>GET /something?user=name&amp;passwd=xyz&amp;aud=bar&amp;session=[0|1]
+</p><p>POST /something?session=[0|1]
+Accepts application/x-www-form-urlencoded or application/json encoded requests.
+</p><p>application/x-www-form-urlencoded body example:
+user=name&amp;passwd=xyz&amp;aud=bar
+</p><p>application/json body example:
+</p><pre>{
+  &#34;user&#34;: &#34;name&#34;,
+  &#34;passwd&#34;: &#34;xyz&#34;,
+  &#34;aud&#34;: &#34;bar&#34;
+}
+</pre>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="DirectHandler.LogoutHandler" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (DirectHandler) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/direct.go#L213">LogoutHandler</a> <a class="Documentation-idLink" href="#DirectHandler.LogoutHandler" title="Go to DirectHandler.LogoutHandler" aria-label="Go to DirectHandler.LogoutHandler">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.2.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (p <a href="#DirectHandler">DirectHandler</a>) LogoutHandler(w <a href="/net/http">http</a>.<a href="/net/http#ResponseWriter">ResponseWriter</a>, _ *<a href="/net/http">http</a>.<a href="/net/http#Request">Request</a>)</pre>
+    </div>
+  <p>LogoutHandler - GET /logout
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="DirectHandler.Name" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (DirectHandler) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/direct.go#L61">Name</a> <a class="Documentation-idLink" href="#DirectHandler.Name" title="Go to DirectHandler.Name" aria-label="Go to DirectHandler.Name">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.2.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (p <a href="#DirectHandler">DirectHandler</a>) Name() <a href="/builtin#string">string</a></pre>
+    </div>
+  <p>Name of the handler
+</p>
+
+  
+
+  </div>
+  
+
+    </div><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="LoadFromFileFunc" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/apple.go#L110">LoadFromFileFunc</a> <a class="Documentation-idLink" href="#LoadFromFileFunc" title="Go to LoadFromFileFunc" aria-label="Go to LoadFromFileFunc">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v1.16.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type LoadFromFileFunc struct {
+<span id="LoadFromFileFunc.Path" data-kind="field">	Path <a href="/builtin#string">string</a>
+</span>}</pre>
+    </div>
+  <p>LoadFromFileFunc is the type for use pre-defined private key loader function
+Path field must be set with actual path to private key file
+</p>
+<div class="Documentation-typeFunc">
+    
+  
+  
+    <h4 tabindex="-1" id="LoadApplePrivateKeyFromFile" data-kind="function" class="Documentation-typeFuncHeader">
+      <span>func <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/apple.go#L115">LoadApplePrivateKeyFromFile</a> <a class="Documentation-idLink" href="#LoadApplePrivateKeyFromFile" title="Go to LoadApplePrivateKeyFromFile" aria-label="Go to LoadApplePrivateKeyFromFile">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v1.16.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func LoadApplePrivateKeyFromFile(path <a href="/builtin#string">string</a>) <a href="#LoadFromFileFunc">LoadFromFileFunc</a></pre>
+    </div>
+  <p>LoadApplePrivateKeyFromFile return instance for pre-defined loader function from local file
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="LoadFromFileFunc.LoadPrivateKey" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (LoadFromFileFunc) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/apple.go#L122">LoadPrivateKey</a> <a class="Documentation-idLink" href="#LoadFromFileFunc.LoadPrivateKey" title="Go to LoadFromFileFunc.LoadPrivateKey" aria-label="Go to LoadFromFileFunc.LoadPrivateKey">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v1.16.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (lf <a href="#LoadFromFileFunc">LoadFromFileFunc</a>) LoadPrivateKey() ([]<a href="/builtin#byte">byte</a>, <a href="/builtin#error">error</a>)</pre>
+    </div>
+  <p>LoadPrivateKey implement pre-defined (built-in) PrivateKeyLoaderInterface interface method for load private key from local file
+</p>
+
+  
+
+  </div>
+  
+
+    </div><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="Oauth1Handler" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/oauth1.go#L21">Oauth1Handler</a> <a class="Documentation-idLink" href="#Oauth1Handler" title="Go to Oauth1Handler" aria-label="Go to Oauth1Handler">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.8.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type Oauth1Handler struct {
+<span id="Oauth1Handler.Params" data-kind="field">	<a href="#Params">Params</a>
+</span>	<span class="comment">// contains filtered or unexported fields</span>
+}</pre>
+    </div>
+  <p>Oauth1Handler implements /login, /callback and /logout handlers for oauth1 flow
+</p>
+<div class="Documentation-typeFunc">
+    
+  
+  
+    <h4 tabindex="-1" id="NewTwitter" data-kind="function" class="Documentation-typeFuncHeader">
+      <span>func <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/providers.go#L181">NewTwitter</a> <a class="Documentation-idLink" href="#NewTwitter" title="Go to NewTwitter" aria-label="Go to NewTwitter">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.8.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func NewTwitter(p <a href="#Params">Params</a>) <a href="#Oauth1Handler">Oauth1Handler</a></pre>
+    </div>
+  <p>NewTwitter makes twitter (X) oauth1 provider
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="Oauth1Handler.AuthHandler" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (Oauth1Handler) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/oauth1.go#L92">AuthHandler</a> <a class="Documentation-idLink" href="#Oauth1Handler.AuthHandler" title="Go to Oauth1Handler.AuthHandler" aria-label="Go to Oauth1Handler.AuthHandler">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.8.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (h <a href="#Oauth1Handler">Oauth1Handler</a>) AuthHandler(w <a href="/net/http">http</a>.<a href="/net/http#ResponseWriter">ResponseWriter</a>, r *<a href="/net/http">http</a>.<a href="/net/http#Request">Request</a>)</pre>
+    </div>
+  <p>AuthHandler fills user info and redirects to &#34;from&#34; url. This is callback url redirected locally by browser
+GET /callback
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="Oauth1Handler.LoginHandler" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (Oauth1Handler) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/oauth1.go#L33">LoginHandler</a> <a class="Documentation-idLink" href="#Oauth1Handler.LoginHandler" title="Go to Oauth1Handler.LoginHandler" aria-label="Go to Oauth1Handler.LoginHandler">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.8.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (h <a href="#Oauth1Handler">Oauth1Handler</a>) LoginHandler(w <a href="/net/http">http</a>.<a href="/net/http#ResponseWriter">ResponseWriter</a>, r *<a href="/net/http">http</a>.<a href="/net/http#Request">Request</a>)</pre>
+    </div>
+  <p>LoginHandler - GET /login?from=redirect-back-url&amp;[site|aud]=siteID&amp;session=1&amp;noava=1
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="Oauth1Handler.LogoutHandler" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (Oauth1Handler) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/oauth1.go#L206">LogoutHandler</a> <a class="Documentation-idLink" href="#Oauth1Handler.LogoutHandler" title="Go to Oauth1Handler.LogoutHandler" aria-label="Go to Oauth1Handler.LogoutHandler">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.8.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (h <a href="#Oauth1Handler">Oauth1Handler</a>) LogoutHandler(w <a href="/net/http">http</a>.<a href="/net/http#ResponseWriter">ResponseWriter</a>, r *<a href="/net/http">http</a>.<a href="/net/http#Request">Request</a>)</pre>
+    </div>
+  <p>LogoutHandler - GET /logout
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="Oauth1Handler.Name" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (Oauth1Handler) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/oauth1.go#L30">Name</a> <a class="Documentation-idLink" href="#Oauth1Handler.Name" title="Go to Oauth1Handler.Name" aria-label="Go to Oauth1Handler.Name">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.8.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (h <a href="#Oauth1Handler">Oauth1Handler</a>) Name() <a href="/builtin#string">string</a></pre>
+    </div>
+  <p>Name returns provider name
+</p>
+
+  
+
+  </div>
+  
+
+    </div><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="Oauth2Handler" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/oauth2.go#L24">Oauth2Handler</a> <a class="Documentation-idLink" href="#Oauth2Handler" title="Go to Oauth2Handler" aria-label="Go to Oauth2Handler">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.1.1</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type Oauth2Handler struct {
+<span id="Oauth2Handler.Params" data-kind="field">	<a href="#Params">Params</a>
+</span>	<span class="comment">// contains filtered or unexported fields</span>
+}</pre>
+    </div>
+  <p>Oauth2Handler implements /login, /callback and /logout handlers from aouth2 flow
+</p>
+<div class="Documentation-typeFunc">
+    
+  
+  
+    <h4 tabindex="-1" id="NewBattlenet" data-kind="function" class="Documentation-typeFuncHeader">
+      <span>func <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/providers.go#L210">NewBattlenet</a> <a class="Documentation-idLink" href="#NewBattlenet" title="Go to NewBattlenet" aria-label="Go to NewBattlenet">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.11.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func NewBattlenet(p <a href="#Params">Params</a>) <a href="#Oauth2Handler">Oauth2Handler</a></pre>
+    </div>
+  <p>NewBattlenet makes Battle.net oauth2 provider
+</p>
+
+  
+
+  </div><div class="Documentation-typeFunc">
+    
+  
+  
+    <h4 tabindex="-1" id="NewCustom" data-kind="function" class="Documentation-typeFuncHeader">
+      <span>func <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/custom_server.go#L231">NewCustom</a> <a class="Documentation-idLink" href="#NewCustom" title="Go to NewCustom" aria-label="Go to NewCustom">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.8.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func NewCustom(name <a href="/builtin#string">string</a>, p <a href="#Params">Params</a>, copts <a href="#CustomHandlerOpt">CustomHandlerOpt</a>) <a href="#Oauth2Handler">Oauth2Handler</a></pre>
+    </div>
+  <p>NewCustom creates a handler for go-oauth2/oauth2 server
+</p>
+
+  
+
+  </div><div class="Documentation-typeFunc">
+    
+  
+  
+    <h4 tabindex="-1" id="NewDev" data-kind="function" class="Documentation-typeFuncHeader">
+      <span>func <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/dev_provider.go#L164">NewDev</a> <a class="Documentation-idLink" href="#NewDev" title="Go to NewDev" aria-label="Go to NewDev">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func NewDev(p <a href="#Params">Params</a>) <a href="#Oauth2Handler">Oauth2Handler</a></pre>
+    </div>
+  <p>NewDev makes a dev oauth2 provider intended for local development only.
+</p>
+
+  
+
+  </div><div class="Documentation-typeFunc">
+    
+  
+  
+    <h4 tabindex="-1" id="NewDiscord" data-kind="function" class="Documentation-typeFuncHeader">
+      <span>func <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/providers.go#L337">NewDiscord</a> <a class="Documentation-idLink" href="#NewDiscord" title="Go to NewDiscord" aria-label="Go to NewDiscord">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v1.25.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func NewDiscord(p <a href="#Params">Params</a>) <a href="#Oauth2Handler">Oauth2Handler</a></pre>
+    </div>
+  <p>NewDiscord makes discord oauth2 provider
+</p>
+
+  
+
+  </div><div class="Documentation-typeFunc">
+    
+  
+  
+    <h4 tabindex="-1" id="NewFacebook" data-kind="function" class="Documentation-typeFuncHeader">
+      <span>func <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/providers.go#L102">NewFacebook</a> <a class="Documentation-idLink" href="#NewFacebook" title="Go to NewFacebook" aria-label="Go to NewFacebook">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func NewFacebook(p <a href="#Params">Params</a>) <a href="#Oauth2Handler">Oauth2Handler</a></pre>
+    </div>
+  <p>NewFacebook makes facebook oauth2 provider
+</p>
+
+  
+
+  </div><div class="Documentation-typeFunc">
+    
+  
+  
+    <h4 tabindex="-1" id="NewGithub" data-kind="function" class="Documentation-typeFuncHeader">
+      <span>func <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/providers.go#L56">NewGithub</a> <a class="Documentation-idLink" href="#NewGithub" title="Go to NewGithub" aria-label="Go to NewGithub">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func NewGithub(p <a href="#Params">Params</a>) <a href="#Oauth2Handler">Oauth2Handler</a></pre>
+    </div>
+  <p>NewGithub makes github oauth2 provider
+</p>
+
+  
+
+  </div><div class="Documentation-typeFunc">
+    
+  
+  
+    <h4 tabindex="-1" id="NewGoogle" data-kind="function" class="Documentation-typeFuncHeader">
+      <span>func <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/providers.go#L27">NewGoogle</a> <a class="Documentation-idLink" href="#NewGoogle" title="Go to NewGoogle" aria-label="Go to NewGoogle">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func NewGoogle(p <a href="#Params">Params</a>) <a href="#Oauth2Handler">Oauth2Handler</a></pre>
+    </div>
+  <p>NewGoogle makes google oauth2 provider
+</p>
+
+  
+
+  </div><div class="Documentation-typeFunc">
+    
+  
+  
+    <h4 tabindex="-1" id="NewMicrosoft" data-kind="function" class="Documentation-typeFuncHeader">
+      <span>func <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/providers.go#L238">NewMicrosoft</a> <a class="Documentation-idLink" href="#NewMicrosoft" title="Go to NewMicrosoft" aria-label="Go to NewMicrosoft">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.11.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func NewMicrosoft(p <a href="#Params">Params</a>) <a href="#Oauth2Handler">Oauth2Handler</a></pre>
+    </div>
+  <p>NewMicrosoft makes microsoft azure oauth2 provider
+</p>
+
+  
+
+  </div><div class="Documentation-typeFunc">
+    
+  
+  
+    <h4 tabindex="-1" id="NewPatreon" data-kind="function" class="Documentation-typeFuncHeader">
+      <span>func <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/providers.go#L275">NewPatreon</a> <a class="Documentation-idLink" href="#NewPatreon" title="Go to NewPatreon" aria-label="Go to NewPatreon">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v1.18.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func NewPatreon(p <a href="#Params">Params</a>) <a href="#Oauth2Handler">Oauth2Handler</a></pre>
+    </div>
+  <p>NewPatreon makes patreon oauth2 provider
+</p>
+
+  
+
+  </div><div class="Documentation-typeFunc">
+    
+  
+  
+    <h4 tabindex="-1" id="NewYandex" data-kind="function" class="Documentation-typeFuncHeader">
+      <span>func <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/providers.go#L146">NewYandex</a> <a class="Documentation-idLink" href="#NewYandex" title="Go to NewYandex" aria-label="Go to NewYandex">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func NewYandex(p <a href="#Params">Params</a>) <a href="#Oauth2Handler">Oauth2Handler</a></pre>
+    </div>
+  <p>NewYandex makes yandex oauth2 provider
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="Oauth2Handler.AuthHandler" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (Oauth2Handler) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/oauth2.go#L172">AuthHandler</a> <a class="Documentation-idLink" href="#Oauth2Handler.AuthHandler" title="Go to Oauth2Handler.AuthHandler" aria-label="Go to Oauth2Handler.AuthHandler">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.1.1</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (p <a href="#Oauth2Handler">Oauth2Handler</a>) AuthHandler(w <a href="/net/http">http</a>.<a href="/net/http#ResponseWriter">ResponseWriter</a>, r *<a href="/net/http">http</a>.<a href="/net/http#Request">Request</a>)</pre>
+    </div>
+  <p>AuthHandler fills user info and redirects to &#34;from&#34; url. This is callback url redirected locally by browser
+GET /callback
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="Oauth2Handler.LoginHandler" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (Oauth2Handler) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/oauth2.go#L107">LoginHandler</a> <a class="Documentation-idLink" href="#Oauth2Handler.LoginHandler" title="Go to Oauth2Handler.LoginHandler" aria-label="Go to Oauth2Handler.LoginHandler">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.1.1</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (p <a href="#Oauth2Handler">Oauth2Handler</a>) LoginHandler(w <a href="/net/http">http</a>.<a href="/net/http#ResponseWriter">ResponseWriter</a>, r *<a href="/net/http">http</a>.<a href="/net/http#Request">Request</a>)</pre>
+    </div>
+  <p>LoginHandler - GET /login?from=redirect-back-url&amp;[site|aud]=siteID&amp;session=1&amp;noava=1
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="Oauth2Handler.LogoutHandler" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (Oauth2Handler) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/oauth2.go#L384">LogoutHandler</a> <a class="Documentation-idLink" href="#Oauth2Handler.LogoutHandler" title="Go to Oauth2Handler.LogoutHandler" aria-label="Go to Oauth2Handler.LogoutHandler">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.1.1</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (p <a href="#Oauth2Handler">Oauth2Handler</a>) LogoutHandler(w <a href="/net/http">http</a>.<a href="/net/http#ResponseWriter">ResponseWriter</a>, r *<a href="/net/http">http</a>.<a href="/net/http#Request">Request</a>)</pre>
+    </div>
+  <p>LogoutHandler - GET /logout
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="Oauth2Handler.Name" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (Oauth2Handler) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/oauth2.go#L104">Name</a> <a class="Documentation-idLink" href="#Oauth2Handler.Name" title="Go to Oauth2Handler.Name" aria-label="Go to Oauth2Handler.Name">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.1.1</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (p <a href="#Oauth2Handler">Oauth2Handler</a>) Name() <a href="/builtin#string">string</a></pre>
+    </div>
+  <p>Name returns provider name
+</p>
+
+  
+
+  </div>
+  
+
+    </div><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="Params" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/oauth2.go#L38">Params</a> <a class="Documentation-idLink" href="#Params" title="Go to Params" aria-label="Go to Params">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type Params struct {
+<span id="Params.L" data-kind="field">	<a href="/github.com/go-pkgz/auth@v1.31.0/logger">logger</a>.<a href="/github.com/go-pkgz/auth@v1.31.0/logger#L">L</a>
+</span><span id="Params.URL" data-kind="field">	URL            <a href="/builtin#string">string</a>
+</span><span id="Params.JwtService" data-kind="field">	JwtService     <a href="#TokenService">TokenService</a>
+</span><span id="Params.Cid" data-kind="field">	Cid            <a href="/builtin#string">string</a>
+</span><span id="Params.Csecret" data-kind="field">	Csecret        <a href="/builtin#string">string</a>
+</span><span id="Params.Issuer" data-kind="field">	Issuer         <a href="/builtin#string">string</a>
+</span><span id="Params.AvatarSaver" data-kind="field">	AvatarSaver    <a href="#AvatarSaver">AvatarSaver</a>
+</span><span id="Params.UserAttributes" data-kind="field">	UserAttributes <a href="#UserAttributes">UserAttributes</a>
+</span>
+<span id="Params.AllowedRedirectHosts" data-kind="field">	<span class="comment">// AllowedRedirectHosts lists hostnames accepted in the &#34;from&#34; query</span>
+</span>	<span class="comment">// parameter. Setting this field enables host validation: the host of</span>
+	<span class="comment">// URL is always implicit, and any other host must appear here. Nil</span>
+	<span class="comment">// disables validation and preserves legacy permissive behavior — any</span>
+	<span class="comment">// non-empty &#34;from&#34; value is honored. See isAllowedRedirect for the</span>
+	<span class="comment">// full policy.</span>
+	AllowedRedirectHosts <a href="/github.com/go-pkgz/auth@v1.31.0/token">token</a>.<a href="/github.com/go-pkgz/auth@v1.31.0/token#AllowedHosts">AllowedHosts</a>
+
+<span id="Params.Port" data-kind="field">	Port <a href="/builtin#int">int</a>    <span class="comment">// relevant for providers supporting port customization, for example dev oauth2</span>
+</span><span id="Params.Host" data-kind="field">	Host <a href="/builtin#string">string</a> <span class="comment">// relevant for providers supporting host customization, for example dev oauth2</span>
+</span>
+<span id="Params.MicrosoftTenant" data-kind="field">	MicrosoftTenant <a href="/builtin#string">string</a> <span class="comment">// tenant for microsoft provider, default &#34;common&#34;</span>
+</span>
+<span id="Params.GithubNumericID" data-kind="field">	<span class="comment">// GithubNumericID makes github provider derive the user id from the immutable numeric account id</span>
+</span>	<span class="comment">// instead of the login. Logins are released on rename or account removal and can be claimed by</span>
+	<span class="comment">// someone else, so an id derived from login may be inherited by the next holder of the name.</span>
+	<span class="comment">// Enabling this changes the id of every existing github user, see README for the migration note.</span>
+	<span class="comment">// Best-effort: if the response carries no usable numeric id the login-derived id is kept.</span>
+	GithubNumericID <a href="/builtin#bool">bool</a>
+}</pre>
+    </div>
+  <p>Params to make initialized and ready to use provider
+</p>
+
+  
+
+    </div><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="PrivateKeyLoaderInterface" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/apple.go#L104">PrivateKeyLoaderInterface</a> <a class="Documentation-idLink" href="#PrivateKeyLoaderInterface" title="Go to PrivateKeyLoaderInterface" aria-label="Go to PrivateKeyLoaderInterface">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v1.16.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type PrivateKeyLoaderInterface interface {
+<span id="PrivateKeyLoaderInterface.LoadPrivateKey" data-kind="method">	LoadPrivateKey() ([]<a href="/builtin#byte">byte</a>, <a href="/builtin#error">error</a>)
+</span>}</pre>
+    </div>
+  <p>PrivateKeyLoaderInterface interface for implement custom loader for Apple private key from user source
+</p>
+
+  
+
+    </div><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="Provider" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/service.go#L62">Provider</a> <a class="Documentation-idLink" href="#Provider" title="Go to Provider" aria-label="Go to Provider">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.1.1</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type Provider interface {
+<span id="Provider.Name" data-kind="method">	Name() <a href="/builtin#string">string</a>
+</span><span id="Provider.LoginHandler" data-kind="method">	LoginHandler(w <a href="/net/http">http</a>.<a href="/net/http#ResponseWriter">ResponseWriter</a>, r *<a href="/net/http">http</a>.<a href="/net/http#Request">Request</a>)
+</span><span id="Provider.AuthHandler" data-kind="method">	AuthHandler(w <a href="/net/http">http</a>.<a href="/net/http#ResponseWriter">ResponseWriter</a>, r *<a href="/net/http">http</a>.<a href="/net/http#Request">Request</a>)
+</span><span id="Provider.LogoutHandler" data-kind="method">	LogoutHandler(w <a href="/net/http">http</a>.<a href="/net/http#ResponseWriter">ResponseWriter</a>, r *<a href="/net/http">http</a>.<a href="/net/http#Request">Request</a>)
+</span>}</pre>
+    </div>
+  <p>Provider defines interface for auth handler
+</p>
+
+  
+
+    </div><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="Sender" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/verify.go#L174">Sender</a> <a class="Documentation-idLink" href="#Sender" title="Go to Sender" aria-label="Go to Sender">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.6.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type Sender interface {
+<span id="Sender.Send" data-kind="method">	Send(address, text <a href="/builtin#string">string</a>) <a href="/builtin#error">error</a>
+</span>}</pre>
+    </div>
+  <p>Sender defines interface to deliver a verification message (email, IM, or anything else).
+</p>
+
+  
+
+    </div><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="SenderFunc" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/verify.go#L185">SenderFunc</a> <a class="Documentation-idLink" href="#SenderFunc" title="Go to SenderFunc" aria-label="Go to SenderFunc">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.6.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type SenderFunc func(address, text <a href="/builtin#string">string</a>) <a href="/builtin#error">error</a></pre>
+    </div>
+  <p>SenderFunc type is an adapter to allow the use of ordinary functions as Sender.
+</p>
+<div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="SenderFunc.Send" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (SenderFunc) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/verify.go#L188">Send</a> <a class="Documentation-idLink" href="#SenderFunc.Send" title="Go to SenderFunc.Send" aria-label="Go to SenderFunc.Send">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.6.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (f <a href="#SenderFunc">SenderFunc</a>) Send(address, text <a href="/builtin#string">string</a>) <a href="/builtin#error">error</a></pre>
+    </div>
+  <p>Send calls f(address,text) to implement Sender interface
+</p>
+
+  
+
+  </div>
+  
+
+    </div><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="Service" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/service.go#L39">Service</a> <a class="Documentation-idLink" href="#Service" title="Go to Service" aria-label="Go to Service">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type Service struct {
+<span id="Service.Provider" data-kind="field">	<a href="#Provider">Provider</a>
+</span>}</pre>
+    </div>
+  <p>Service represents oauth2 provider. Adds Handler method multiplexing login, auth and logout requests
+</p>
+<div class="Documentation-typeFunc">
+    
+  
+  
+    <h4 tabindex="-1" id="NewService" data-kind="function" class="Documentation-typeFuncHeader">
+      <span>func <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/service.go#L44">NewService</a> <a class="Documentation-idLink" href="#NewService" title="Go to NewService" aria-label="Go to NewService">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.1.1</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func NewService(p <a href="#Provider">Provider</a>) <a href="#Service">Service</a></pre>
+    </div>
+  <p>NewService makes service for given provider
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="Service.Handler" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (Service) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/service.go#L70">Handler</a> <a class="Documentation-idLink" href="#Service.Handler" title="Go to Service.Handler" aria-label="Go to Service.Handler">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (p <a href="#Service">Service</a>) Handler(w <a href="/net/http">http</a>.<a href="/net/http#ResponseWriter">ResponseWriter</a>, r *<a href="/net/http">http</a>.<a href="/net/http#Request">Request</a>)</pre>
+    </div>
+  <p>Handler dispatches login, callback, and logout requests to the underlying provider.
+</p>
+
+  
+
+  </div>
+  
+
+    </div><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="TelegramAPI" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/telegram.go#L64">TelegramAPI</a> <a class="Documentation-idLink" href="#TelegramAPI" title="Go to TelegramAPI" aria-label="Go to TelegramAPI">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v1.5.1</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type TelegramAPI interface {
+<span id="TelegramAPI.GetUpdates" data-kind="method">	GetUpdates(ctx <a href="/context">context</a>.<a href="/context#Context">Context</a>) (*telegramUpdate, <a href="/builtin#error">error</a>)
+</span><span id="TelegramAPI.Avatar" data-kind="method">	Avatar(ctx <a href="/context">context</a>.<a href="/context#Context">Context</a>, userID <a href="/builtin#int">int</a>) (<a href="/builtin#string">string</a>, <a href="/builtin#error">error</a>)
+</span><span id="TelegramAPI.Send" data-kind="method">	Send(ctx <a href="/context">context</a>.<a href="/context#Context">Context</a>, id <a href="/builtin#int">int</a>, text <a href="/builtin#string">string</a>) <a href="/builtin#error">error</a>
+</span><span id="TelegramAPI.BotInfo" data-kind="method">	BotInfo(ctx <a href="/context">context</a>.<a href="/context#Context">Context</a>) (*botInfo, <a href="/builtin#error">error</a>)
+</span>}</pre>
+    </div>
+  <p>TelegramAPI is used for interacting with telegram API
+</p>
+<div class="Documentation-typeFunc">
+    
+  
+  
+    <h4 tabindex="-1" id="NewTelegramAPI" data-kind="function" class="Documentation-typeFuncHeader">
+      <span>func <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/telegram.go#L393">NewTelegramAPI</a> <a class="Documentation-idLink" href="#NewTelegramAPI" title="Go to NewTelegramAPI" aria-label="Go to NewTelegramAPI">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v1.5.1</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func NewTelegramAPI(token <a href="/builtin#string">string</a>, client *<a href="/net/http">http</a>.<a href="/net/http#Client">Client</a>) <a href="#TelegramAPI">TelegramAPI</a></pre>
+    </div>
+  <p>NewTelegramAPI returns initialized TelegramAPI implementation
+</p>
+
+  
+
+  </div><div class="Documentation-typeFunc">
+    
+  
+  
+    <h4 tabindex="-1" id="NewTelegramAPIWithBaseURL" data-kind="function" class="Documentation-typeFuncHeader">
+      <span>func <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/telegram.go#L415">NewTelegramAPIWithBaseURL</a> <a class="Documentation-idLink" href="#NewTelegramAPIWithBaseURL" title="Go to NewTelegramAPIWithBaseURL" aria-label="Go to NewTelegramAPIWithBaseURL">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v1.27.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func NewTelegramAPIWithBaseURL(token <a href="/builtin#string">string</a>, client *<a href="/net/http">http</a>.<a href="/net/http#Client">Client</a>, baseURL <a href="/builtin#string">string</a>) (<a href="#TelegramAPI">TelegramAPI</a>, <a href="/builtin#error">error</a>)</pre>
+    </div>
+  <p>NewTelegramAPIWithBaseURL makes a Telegram API client talking to baseURL instead of the public
+API. Intended for a proxy in front of Telegram and for tests that need to answer as Telegram;
+every request the client makes goes through it, avatar downloads included, so the production
+path stays the code under test. Both forms are derived from it, as baseURL/bot&lt;token&gt;/&lt;method&gt;
+and baseURL/file/bot&lt;token&gt;/&lt;path&gt;.
+</p><p>An empty baseURL falls back to the public API. Anything else has to be an absolute http or
+https URL with a host and no userinfo, query, fragment or opaque part, since every request
+carries the bot token in its path and a malformed base sends it somewhere else. A path prefix
+is allowed, for a proxy mounted under one.
+</p><p>Redirects are refused by default, because Go copies the previous URL into Referer on any hop
+that is not https-to-http and every URL here carries the token. A client arriving with its own
+CheckRedirect keeps it: that hook is this caller&#39;s policy about a base they chose, and following
+a redirect under it hands the token to the destination unless the hook strips the header or
+refuses the hop itself.
+</p>
+
+  
+
+  </div>
+  
+
+    </div><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="TelegramHandler" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/telegram.go#L35">TelegramHandler</a> <a class="Documentation-idLink" href="#TelegramHandler" title="Go to TelegramHandler" aria-label="Go to TelegramHandler">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v1.5.1</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type TelegramHandler struct {
+<span id="TelegramHandler.L" data-kind="field">	<a href="/github.com/go-pkgz/auth@v1.31.0/logger">logger</a>.<a href="/github.com/go-pkgz/auth@v1.31.0/logger#L">L</a>
+</span>
+<span id="TelegramHandler.ProviderName" data-kind="field">	ProviderName         <a href="/builtin#string">string</a>
+</span><span id="TelegramHandler.ErrorMsg" data-kind="field"><span id="TelegramHandler.SuccessMsg" data-kind="field">	ErrorMsg, SuccessMsg <a href="/builtin#string">string</a>
+</span>
+<span id="TelegramHandler.ChatIDAttribute" data-kind="field">	<span class="comment">// ChatIDAttribute, when set, makes a fresh login store the user&#39;s Telegram chat ID as a string</span>
+</span>	<span class="comment">// attribute under this key, so the app can message the user through the bot. Empty leaves it out.</span>
+	ChatIDAttribute <a href="/builtin#string">string</a>
+
+<span id="TelegramHandler.TokenService" data-kind="field">	TokenService <a href="#TokenService">TokenService</a>
+</span><span id="TelegramHandler.AvatarSaver" data-kind="field">	AvatarSaver  <a href="#AvatarSaver">AvatarSaver</a>
+</span><span id="TelegramHandler.Telegram" data-kind="field">	Telegram     <a href="#TelegramAPI">TelegramAPI</a>
+</span>	<span class="comment">// contains filtered or unexported fields</span>
+}</pre>
+    </div>
+  <p>TelegramHandler implements login via telegram
+</p>
+<div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="TelegramHandler.AuthHandler" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (*TelegramHandler) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/telegram.go#L367">AuthHandler</a> <a class="Documentation-idLink" href="#TelegramHandler.AuthHandler" title="Go to TelegramHandler.AuthHandler" aria-label="Go to TelegramHandler.AuthHandler">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v1.5.1</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (th *<a href="#TelegramHandler">TelegramHandler</a>) AuthHandler(_ <a href="/net/http">http</a>.<a href="/net/http#ResponseWriter">ResponseWriter</a>, _ *<a href="/net/http">http</a>.<a href="/net/http#Request">Request</a>)</pre>
+    </div>
+  <p>AuthHandler does nothing since we don&#39;t have any callbacks
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="TelegramHandler.LoginHandler" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (*TelegramHandler) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/telegram.go#L281">LoginHandler</a> <a class="Documentation-idLink" href="#TelegramHandler.LoginHandler" title="Go to TelegramHandler.LoginHandler" aria-label="Go to TelegramHandler.LoginHandler">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v1.5.1</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (th *<a href="#TelegramHandler">TelegramHandler</a>) LoginHandler(w <a href="/net/http">http</a>.<a href="/net/http#ResponseWriter">ResponseWriter</a>, r *<a href="/net/http">http</a>.<a href="/net/http#Request">Request</a>)</pre>
+    </div>
+  <p>LoginHandler generates and verifies login requests
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="TelegramHandler.LogoutHandler" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (*TelegramHandler) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/telegram.go#L370">LogoutHandler</a> <a class="Documentation-idLink" href="#TelegramHandler.LogoutHandler" title="Go to TelegramHandler.LogoutHandler" aria-label="Go to TelegramHandler.LogoutHandler">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v1.5.1</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (th *<a href="#TelegramHandler">TelegramHandler</a>) LogoutHandler(w <a href="/net/http">http</a>.<a href="/net/http#ResponseWriter">ResponseWriter</a>, _ *<a href="/net/http">http</a>.<a href="/net/http#Request">Request</a>)</pre>
+    </div>
+  <p>LogoutHandler - GET /logout
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="TelegramHandler.Name" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (*TelegramHandler) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/telegram.go#L272">Name</a> <a class="Documentation-idLink" href="#TelegramHandler.Name" title="Go to TelegramHandler.Name" aria-label="Go to TelegramHandler.Name">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v1.5.1</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (th *<a href="#TelegramHandler">TelegramHandler</a>) Name() <a href="/builtin#string">string</a></pre>
+    </div>
+  <p>Name of the provider
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="TelegramHandler.ProcessUpdate" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (*TelegramHandler) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/telegram.go#L137">ProcessUpdate</a> <a class="Documentation-idLink" href="#TelegramHandler.ProcessUpdate" title="Go to TelegramHandler.ProcessUpdate" aria-label="Go to TelegramHandler.ProcessUpdate">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v1.19.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (th *<a href="#TelegramHandler">TelegramHandler</a>) ProcessUpdate(ctx <a href="/context">context</a>.<a href="/context#Context">Context</a>, textUpdate <a href="/builtin#string">string</a>) <a href="/builtin#error">error</a></pre>
+    </div>
+  <p>ProcessUpdate is alternative to Run, it processes provided plain text update from Telegram
+so that caller could get updates and send it not only there but to multiple sources
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="TelegramHandler.Run" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (*TelegramHandler) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/telegram.go#L77">Run</a> <a class="Documentation-idLink" href="#TelegramHandler.Run" title="Go to TelegramHandler.Run" aria-label="Go to TelegramHandler.Run">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v1.5.1</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (th *<a href="#TelegramHandler">TelegramHandler</a>) Run(ctx <a href="/context">context</a>.<a href="/context#Context">Context</a>) <a href="/builtin#error">error</a></pre>
+    </div>
+  <p>Run starts processing login requests sent in Telegram
+Blocks caller
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="TelegramHandler.String" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (*TelegramHandler) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/telegram.go#L275">String</a> <a class="Documentation-idLink" href="#TelegramHandler.String" title="Go to TelegramHandler.String" aria-label="Go to TelegramHandler.String">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v1.19.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (th *<a href="#TelegramHandler">TelegramHandler</a>) String() <a href="/builtin#string">string</a></pre>
+    </div>
+  <p>String representation of the provider
+</p>
+
+  
+
+  </div>
+  
+
+    </div><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="TokenService" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/service.go#L54">TokenService</a> <a class="Documentation-idLink" href="#TokenService" title="Go to TokenService" aria-label="Go to TokenService">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type TokenService interface {
+<span id="TokenService.Parse" data-kind="method">	Parse(tokenString <a href="/builtin#string">string</a>) (claims <a href="/github.com/go-pkgz/auth@v1.31.0/token">token</a>.<a href="/github.com/go-pkgz/auth@v1.31.0/token#Claims">Claims</a>, err <a href="/builtin#error">error</a>)
+</span><span id="TokenService.Set" data-kind="method">	Set(w <a href="/net/http">http</a>.<a href="/net/http#ResponseWriter">ResponseWriter</a>, claims <a href="/github.com/go-pkgz/auth@v1.31.0/token">token</a>.<a href="/github.com/go-pkgz/auth@v1.31.0/token#Claims">Claims</a>) (<a href="/github.com/go-pkgz/auth@v1.31.0/token">token</a>.<a href="/github.com/go-pkgz/auth@v1.31.0/token#Claims">Claims</a>, <a href="/builtin#error">error</a>)
+</span><span id="TokenService.Get" data-kind="method">	Get(r *<a href="/net/http">http</a>.<a href="/net/http#Request">Request</a>) (claims <a href="/github.com/go-pkgz/auth@v1.31.0/token">token</a>.<a href="/github.com/go-pkgz/auth@v1.31.0/token#Claims">Claims</a>, token <a href="/builtin#string">string</a>, err <a href="/builtin#error">error</a>)
+</span><span id="TokenService.Reset" data-kind="method">	Reset(w <a href="/net/http">http</a>.<a href="/net/http#ResponseWriter">ResponseWriter</a>)
+</span>}</pre>
+    </div>
+  <p>TokenService defines interface accessing tokens
+</p>
+
+  
+
+    </div><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="UserAttributes" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/providers.go#L24">UserAttributes</a> <a class="Documentation-idLink" href="#UserAttributes" title="Go to UserAttributes" aria-label="Go to UserAttributes">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v1.22.1</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type UserAttributes map[<a href="/builtin#string">string</a>]<a href="/builtin#string">string</a></pre>
+    </div>
+  <p>UserAttributes is the type that will be used to map user data from provider to token.User
+</p>
+
+  
+
+    </div><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="UserData" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/oauth2.go#L70">UserData</a> <a class="Documentation-idLink" href="#UserData" title="Go to UserData" aria-label="Go to UserData">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.8.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type UserData map[<a href="/builtin#string">string</a>]<a href="/builtin#any">any</a></pre>
+    </div>
+  <p>UserData is type for user information returned from oauth2 providers /info API method
+</p>
+<div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="UserData.Value" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (UserData) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/oauth2.go#L73">Value</a> <a class="Documentation-idLink" href="#UserData.Value" title="Go to UserData.Value" aria-label="Go to UserData.Value">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.8.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (u <a href="#UserData">UserData</a>) Value(key <a href="/builtin#string">string</a>) <a href="/builtin#string">string</a></pre>
+    </div>
+  <p>Value returns value for key or empty string if not found
+</p>
+
+  
+
+  </div>
+  
+
+    </div><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="UserIDFunc" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/direct.go#L43">UserIDFunc</a> <a class="Documentation-idLink" href="#UserIDFunc" title="Go to UserIDFunc" aria-label="Go to UserIDFunc">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v1.18.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type UserIDFunc func(user <a href="/builtin#string">string</a>, r *<a href="/net/http">http</a>.<a href="/net/http#Request">Request</a>) <a href="/builtin#string">string</a></pre>
+    </div>
+  <p>UserIDFunc allows to provide custom func making userID instead of the default based on user&#39;s name hash.
+The result goes through token.HashID, so a 40-char hex value is used as-is; return an app-controlled
+canonical id in that form, never the raw username.
+</p>
+
+  
+
+    </div><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="VerifConfirmationStore" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/verify.go#L66">VerifConfirmationStore</a> <a class="Documentation-idLink" href="#VerifConfirmationStore" title="Go to VerifConfirmationStore" aria-label="Go to VerifConfirmationStore">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v1.25.3</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type VerifConfirmationStore interface {
+<span id="VerifConfirmationStore.MarkUsed" data-kind="method">	<span class="comment">// MarkUsed records key as consumed and returns alreadyUsed=true if it was</span>
+</span>	<span class="comment">// already recorded. The implementation MUST retain the marker for at</span>
+	<span class="comment">// least the supplied ttl, or return a non-nil err if it cannot --</span>
+	<span class="comment">// dropping a marker before its ttl while the underlying JWT is still</span>
+	<span class="comment">// valid reopens the replay window the store is meant to close. err</span>
+	<span class="comment">// signals a backend failure (network, disk, capacity, etc.); callers</span>
+	<span class="comment">// MUST treat a non-nil err as fail-closed (reject the redemption).</span>
+	<span class="comment">//</span>
+	<span class="comment">// Adapter authors: do NOT embed key (or any caller-supplied data) in</span>
+	<span class="comment">// returned errors. The handler logs err on the fail-closed branch, and</span>
+	<span class="comment">// although key is the SHA-256 of the raw token rather than the token</span>
+	<span class="comment">// itself, it still uniquely identifies the live, unredeemed JWT in</span>
+	<span class="comment">// log destinations. Wrap the underlying backend error with a generic</span>
+	<span class="comment">// description (e.g. &#34;redis SET failed: %w&#34;) instead.</span>
+	MarkUsed(key <a href="/builtin#string">string</a>, ttl <a href="/time">time</a>.<a href="/time#Duration">Duration</a>) (alreadyUsed <a href="/builtin#bool">bool</a>, err <a href="/builtin#error">error</a>)
+}</pre>
+    </div>
+  <p>VerifConfirmationStore tracks consumed confirmation tokens to prevent replay.
+Implementations must be safe for concurrent use.
+</p>
+<div class="Documentation-typeFunc">
+    
+  
+  
+    <h4 tabindex="-1" id="NewInMemoryVerifStore" data-kind="function" class="Documentation-typeFuncHeader">
+      <span>func <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/verify.go#L101">NewInMemoryVerifStore</a> <a class="Documentation-idLink" href="#NewInMemoryVerifStore" title="Go to NewInMemoryVerifStore" aria-label="Go to NewInMemoryVerifStore">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v1.25.3</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func NewInMemoryVerifStore() <a href="#VerifConfirmationStore">VerifConfirmationStore</a></pre>
+    </div>
+  <p>NewInMemoryVerifStore returns a process-local default VerifConfirmationStore.
+Suitable for a single instance, but a restart empties it, so a token redeemed
+before the restart can be redeemed again until it expires. Multi-instance deployments behind
+a load balancer MUST supply a shared backend (e.g. Redis) -- otherwise an
+attacker who lands on a different instance from the legitimate user can
+replay the token there. The default&#39;s failure is silent: the request
+completes normally and no log indicates the protection was bypassed.
+</p>
+
+  
+
+  </div>
+  
+
+    </div><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="VerifConfirmationStoreFunc" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/verify.go#L87">VerifConfirmationStoreFunc</a> <a class="Documentation-idLink" href="#VerifConfirmationStoreFunc" title="Go to VerifConfirmationStoreFunc" aria-label="Go to VerifConfirmationStoreFunc">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v1.25.3</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type VerifConfirmationStoreFunc func(key <a href="/builtin#string">string</a>, ttl <a href="/time">time</a>.<a href="/time#Duration">Duration</a>) (alreadyUsed <a href="/builtin#bool">bool</a>, err <a href="/builtin#error">error</a>)</pre>
+    </div>
+  <p>VerifConfirmationStoreFunc is an adapter to use ordinary functions as
+VerifConfirmationStore, mirroring the SenderFunc / token.AllowedHostsFunc
+house pattern for closure-based config.
+</p>
+<div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="VerifConfirmationStoreFunc.MarkUsed" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (VerifConfirmationStoreFunc) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/verify.go#L90">MarkUsed</a> <a class="Documentation-idLink" href="#VerifConfirmationStoreFunc.MarkUsed" title="Go to VerifConfirmationStoreFunc.MarkUsed" aria-label="Go to VerifConfirmationStoreFunc.MarkUsed">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v1.25.3</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (f <a href="#VerifConfirmationStoreFunc">VerifConfirmationStoreFunc</a>) MarkUsed(key <a href="/builtin#string">string</a>, ttl <a href="/time">time</a>.<a href="/time#Duration">Duration</a>) (<a href="/builtin#bool">bool</a>, <a href="/builtin#error">error</a>)</pre>
+    </div>
+  <p>MarkUsed calls f(key, ttl) to implement VerifConfirmationStore.
+</p>
+
+  
+
+  </div>
+  
+
+    </div><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="VerifTokenService" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/verify.go#L201">VerifTokenService</a> <a class="Documentation-idLink" href="#VerifTokenService" title="Go to VerifTokenService" aria-label="Go to VerifTokenService">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.6.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type VerifTokenService interface {
+<span id="VerifTokenService.Token" data-kind="method">	Token(claims <a href="/github.com/go-pkgz/auth@v1.31.0/token">token</a>.<a href="/github.com/go-pkgz/auth@v1.31.0/token#Claims">Claims</a>) (<a href="/builtin#string">string</a>, <a href="/builtin#error">error</a>)
+</span><span id="VerifTokenService.Parse" data-kind="method">	Parse(tokenString <a href="/builtin#string">string</a>) (claims <a href="/github.com/go-pkgz/auth@v1.31.0/token">token</a>.<a href="/github.com/go-pkgz/auth@v1.31.0/token#Claims">Claims</a>, err <a href="/builtin#error">error</a>)
+</span><span id="VerifTokenService.IsExpired" data-kind="method">	IsExpired(claims <a href="/github.com/go-pkgz/auth@v1.31.0/token">token</a>.<a href="/github.com/go-pkgz/auth@v1.31.0/token#Claims">Claims</a>) <a href="/builtin#bool">bool</a>
+</span><span id="VerifTokenService.Set" data-kind="method">	Set(w <a href="/net/http">http</a>.<a href="/net/http#ResponseWriter">ResponseWriter</a>, claims <a href="/github.com/go-pkgz/auth@v1.31.0/token">token</a>.<a href="/github.com/go-pkgz/auth@v1.31.0/token#Claims">Claims</a>) (<a href="/github.com/go-pkgz/auth@v1.31.0/token">token</a>.<a href="/github.com/go-pkgz/auth@v1.31.0/token#Claims">Claims</a>, <a href="/builtin#error">error</a>)
+</span><span id="VerifTokenService.Reset" data-kind="method">	Reset(w <a href="/net/http">http</a>.<a href="/net/http#ResponseWriter">ResponseWriter</a>)
+</span>}</pre>
+    </div>
+  <p>VerifTokenService defines interface accessing tokens
+</p>
+
+  
+
+    </div><div class="Documentation-type">
+      
+  
+  
+    <h4 tabindex="-1" id="VerifyHandler" data-kind="type" class="Documentation-typeHeader">
+      <span>type <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/verify.go#L38">VerifyHandler</a> <a class="Documentation-idLink" href="#VerifyHandler" title="Go to VerifyHandler" aria-label="Go to VerifyHandler">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.6.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>type VerifyHandler struct {
+<span id="VerifyHandler.L" data-kind="field">	<a href="/github.com/go-pkgz/auth@v1.31.0/logger">logger</a>.<a href="/github.com/go-pkgz/auth@v1.31.0/logger#L">L</a>
+</span><span id="VerifyHandler.ProviderName" data-kind="field">	ProviderName <a href="/builtin#string">string</a>
+</span><span id="VerifyHandler.TokenService" data-kind="field">	TokenService <a href="#VerifTokenService">VerifTokenService</a>
+</span><span id="VerifyHandler.Issuer" data-kind="field">	Issuer       <a href="/builtin#string">string</a>
+</span><span id="VerifyHandler.AvatarSaver" data-kind="field">	AvatarSaver  <a href="#AvatarSaver">AvatarSaver</a>
+</span><span id="VerifyHandler.Sender" data-kind="field">	Sender       <a href="#Sender">Sender</a>
+</span><span id="VerifyHandler.Template" data-kind="field">	Template     <a href="/builtin#string">string</a>
+</span><span id="VerifyHandler.UseGravatar" data-kind="field">	UseGravatar  <a href="/builtin#bool">bool</a>
+</span>
+<span id="VerifyHandler.URL" data-kind="field">	<span class="comment">// URL is the service&#39;s own root URL; its host is always permitted as</span>
+</span>	<span class="comment">// a &#34;from&#34; redirect target. Optional but recommended.</span>
+	URL <a href="/builtin#string">string</a>
+<span id="VerifyHandler.AllowedRedirectHosts" data-kind="field">	<span class="comment">// AllowedRedirectHosts lists additional hostnames permitted as &#34;from&#34;</span>
+</span>	<span class="comment">// redirect targets. Setting this field enables host validation: the</span>
+	<span class="comment">// host of URL is always implicit, and any other host must appear</span>
+	<span class="comment">// here. Nil disables validation and preserves legacy permissive</span>
+	<span class="comment">// behavior — any non-empty &#34;from&#34; value is honored.</span>
+	AllowedRedirectHosts <a href="/github.com/go-pkgz/auth@v1.31.0/token">token</a>.<a href="/github.com/go-pkgz/auth@v1.31.0/token#AllowedHosts">AllowedHosts</a>
+
+<span id="VerifyHandler.ConfirmationStore" data-kind="field">	<span class="comment">// ConfirmationStore enforces one-shot consumption of confirmation tokens.</span>
+</span>	<span class="comment">// When non-nil, a token cannot be redeemed twice within its TTL window.</span>
+	<span class="comment">// Leave nil to keep the legacy behavior (token replayable until expiry).</span>
+	ConfirmationStore <a href="#VerifConfirmationStore">VerifConfirmationStore</a>
+}</pre>
+    </div>
+  <p>VerifyHandler implements non-oauth2 provider authorizing users with some confirmation.
+can be email, IM or anything else implementing Sender interface
+</p><p>Identity caveat: the local user id returned to the application is derived
+from the verified address (ProviderName + &#34;_&#34; + hex sha1 of the address). The
+confirmation round-trip proves current control of the address at login
+time; it does not guarantee a stable+unique identity over time. The owner
+of an address can change without the address changing — employer
+offboarding, lapsed free-mail accounts, and recycled domains all hand
+control of an address to the next person who claims it. Integrators that
+need stable identity should map the verified address to a server-side
+immutable user id at first successful verify and key their records on
+that id, not on the value returned here. See the &#34;Email-as-identity
+caveat&#34; section of the README for guidance.
+</p>
+<div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="VerifyHandler.AuthHandler" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (VerifyHandler) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/verify.go#L455">AuthHandler</a> <a class="Documentation-idLink" href="#VerifyHandler.AuthHandler" title="Go to VerifyHandler.AuthHandler" aria-label="Go to VerifyHandler.AuthHandler">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.6.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (e <a href="#VerifyHandler">VerifyHandler</a>) AuthHandler(<a href="/net/http">http</a>.<a href="/net/http#ResponseWriter">ResponseWriter</a>, *<a href="/net/http">http</a>.<a href="/net/http#Request">Request</a>)</pre>
+    </div>
+  <p>AuthHandler is a no-op for verify login — the flow has no provider callback.
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="VerifyHandler.LoginHandler" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (VerifyHandler) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/verify.go#L228">LoginHandler</a> <a class="Documentation-idLink" href="#VerifyHandler.LoginHandler" title="Go to VerifyHandler.LoginHandler" aria-label="Go to VerifyHandler.LoginHandler">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.6.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (e <a href="#VerifyHandler">VerifyHandler</a>) LoginHandler(w <a href="/net/http">http</a>.<a href="/net/http#ResponseWriter">ResponseWriter</a>, r *<a href="/net/http">http</a>.<a href="/net/http#Request">Request</a>)</pre>
+    </div>
+  <p>LoginHandler gets name and address from query, makes confirmation token and sends it to user.
+In case if confirmation token presented in the query uses it to create auth token.
+</p><p>Consumption is final when ConfirmationStore is configured: the token is
+marked used before any further side effects (avatar fetch, token issuance),
+so a transient downstream failure burns the token and the user must request
+a new confirmation email rather than retry the same link. This trade-off
+keeps the replay check atomic with the security boundary.
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="VerifyHandler.LogoutHandler" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (VerifyHandler) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/verify.go#L458">LogoutHandler</a> <a class="Documentation-idLink" href="#VerifyHandler.LogoutHandler" title="Go to VerifyHandler.LogoutHandler" aria-label="Go to VerifyHandler.LogoutHandler">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.6.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (e <a href="#VerifyHandler">VerifyHandler</a>) LogoutHandler(w <a href="/net/http">http</a>.<a href="/net/http#ResponseWriter">ResponseWriter</a>, _ *<a href="/net/http">http</a>.<a href="/net/http#Request">Request</a>)</pre>
+    </div>
+  <p>LogoutHandler - GET /logout
+</p>
+
+  
+
+  </div><div class="Documentation-typeMethod">
+    
+  
+  
+    <h4 tabindex="-1" id="VerifyHandler.Name" data-kind="method" class="Documentation-typeMethodHeader">
+      <span>func (VerifyHandler) <a class="Documentation-source" href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/verify.go#L218">Name</a> <a class="Documentation-idLink" href="#VerifyHandler.Name" title="Go to VerifyHandler.Name" aria-label="Go to VerifyHandler.Name">¶</a></span>
+  <span class="Documentation-sinceVersion">
+    
+      <span class="Documentation-sinceVersionLabel">added in</span>
+      <span class="Documentation-sinceVersionVersion">v0.6.0</span>
+    
+  </span>
+</h4>
+
+    
+    <div class="Documentation-declaration">
+      <pre>func (e <a href="#VerifyHandler">VerifyHandler</a>) Name() <a href="/builtin#string">string</a></pre>
+    </div>
+  <p>Name of the handler
+</p>
+
+  
+
+  </div>
+  
+
+    </div></section></div> 
+
+
+
+
+
+
+
+      
+    </div>
+  </div>
+
+        
+      
+      
+        
+  <div class="UnitFiles js-unitFiles">
+    <h2 class="UnitFiles-title" id="section-sourcefiles">
+      <img class="go-Icon" height="24" width="24" src="/static/shared/icon/insert_drive_file_gm_grey_24dp.svg" alt="">
+      Source Files
+      <a class="UnitFiles-idLink" href="#section-sourcefiles" title="Go to Source Files" aria-label="Go to Source Files">¶</a>
+    </h2><div class="UnitFiles-titleLink">
+      <a href="https://github.com/go-pkgz/auth/tree/v1.31.0/provider" target="_blank" rel="noopener">View all Source files</a>
+    </div><div>
+      <ul class="UnitFiles-fileList"><li><a href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/apple.go" target="_blank" rel="noopener" title="apple.go">apple.go</a></li><li><a href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/apple_pubkeys.go" target="_blank" rel="noopener" title="apple_pubkeys.go">apple_pubkeys.go</a></li><li><a href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/custom_server.go" target="_blank" rel="noopener" title="custom_server.go">custom_server.go</a></li><li><a href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/dev_provider.go" target="_blank" rel="noopener" title="dev_provider.go">dev_provider.go</a></li><li><a href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/direct.go" target="_blank" rel="noopener" title="direct.go">direct.go</a></li><li><a href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/oauth1.go" target="_blank" rel="noopener" title="oauth1.go">oauth1.go</a></li><li><a href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/oauth2.go" target="_blank" rel="noopener" title="oauth2.go">oauth2.go</a></li><li><a href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/providers.go" target="_blank" rel="noopener" title="providers.go">providers.go</a></li><li><a href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/redirect.go" target="_blank" rel="noopener" title="redirect.go">redirect.go</a></li><li><a href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/service.go" target="_blank" rel="noopener" title="service.go">service.go</a></li><li><a href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/telegram.go" target="_blank" rel="noopener" title="telegram.go">telegram.go</a></li><li><a href="https://github.com/go-pkgz/auth/blob/v1.31.0/provider/verify.go" target="_blank" rel="noopener" title="verify.go">verify.go</a></li></ul>
+    </div>
+  </div>
+
+      
+      
+        
+  <div class="UnitDirectories js-unitDirectories">
+    <h2 class="UnitDirectories-title" id="section-directories">
+      <img class="go-Icon" height="24" width="24" src="/static/shared/icon/folder_gm_grey_24dp.svg" alt="">
+      Directories
+      <a class="UnitDirectories-idLink" href="#section-directories" title="Go to Directories" aria-label="Go to Directories">¶</a>
+    </h2>
+    <div class="UnitDirectories-toggles">
+      <div class="UnitDirectories-toggleButtons">
+        <button class="js-showInternalDirectories" data-test-id="internal-directories-toggle"
+            data-gtmc="directories button" aria-label="Show Internal Directories">
+          Show internal
+        </button>
+        <button class="js-expandAllDirectories" data-test-id="directories-toggle"
+            data-gtmc="directories button" aria-label="Expand All Directories">
+          Expand all
+        </button>
+      </div>
+    </div>
+    <table class="UnitDirectories-table UnitDirectories-table--tree js-expandableTable"
+          data-test-id="UnitDirectories-table">
+      <tr class="UnitDirectories-tableHeader UnitDirectories-tableHeader--tree">
+        <th>Path</th>
+        <th class="UnitDirectories-desktopSynopsis">Synopsis</th>
+      </tr>
+      
+          
+  
+  <tr
+      class="">
+    <td data-id="sender" data-aria-owns="">
+      <div class="UnitDirectories-pathCell">
+        <div><a href="/github.com/go-pkgz/auth@v1.31.0/provider/sender">sender</a>
+            
+          </div>
+          <div class="UnitDirectories-mobileSynopsis">Package sender provides email sender</div>
+        </div>
+      </td>
+      <td class="UnitDirectories-desktopSynopsis">Package sender provides email sender</td></tr></tr>
+
+      
+    </table>
+  </div>
+
+      
+    </div>
+  </div>
+  <div id="showInternal-description" hidden> Click to show internal directories. </div>
+  <div id="hideInternal-description" hidden> Click to hide internal directories. </div>
+</article>
+    <footer class="go-Main-footer"></footer>
+  </main>
+
+    
+  <footer class="go-Footer">
+    
+    <div class="go-Footer-links">
+      <div class="go-Footer-linkColumn">
+        <a href="https://go.dev/solutions" class="go-Footer-link go-Footer-link--primary"
+            data-gtmc="footer link">
+          Why Go
+        </a>
+        <a href="https://go.dev/solutions/use-cases" class="go-Footer-link"
+            data-gtmc="footer link">
+          Use Cases
+        </a>
+        <a href="https://go.dev/solutions/case-studies" class="go-Footer-link"
+            data-gtmc="footer link">
+          Case Studies
+        </a>
+      </div>
+      <div class="go-Footer-linkColumn">
+        <a href="https://learn.go.dev/" class="go-Footer-link go-Footer-link--primary"
+            data-gtmc="footer link">
+          Get Started
+        </a>
+        <a href="https://play.golang.org" class="go-Footer-link" data-gtmc="footer link">
+          Playground
+        </a>
+        <a href="https://tour.golang.org" class="go-Footer-link" data-gtmc="footer link">
+          Tour
+        </a>
+        <a href="https://stackoverflow.com/questions/tagged/go?tab=Newest" class="go-Footer-link"
+            data-gtmc="footer link">
+          Stack Overflow
+        </a>
+        <a href="https://go.dev/help" class="go-Footer-link"
+            data-gtmc="footer link">
+          Help
+        </a>
+      </div>
+      <div class="go-Footer-linkColumn">
+        <a href="https://pkg.go.dev" class="go-Footer-link go-Footer-link--primary"
+            data-gtmc="footer link">
+          Packages
+        </a>
+        <a href="/std" class="go-Footer-link" data-gtmc="footer link">
+          Standard Library
+        </a>
+        <a href="/golang.org/x" class="go-Footer-link" data-gtmc="footer link">
+          Sub-repositories
+        </a>
+        <a href="https://pkg.go.dev/about" class="go-Footer-link" data-gtmc="footer link">
+          About Go Packages
+        </a>
+         <a href="/api" class="go-Footer-link" data-gtmc="footer link">
+          pkg.go.dev API
+        </a>
+      </div>
+      <div class="go-Footer-linkColumn">
+        <a href="https://go.dev/project" class="go-Footer-link go-Footer-link--primary"
+            data-gtmc="footer link">
+          About
+        </a>
+        <a href="https://go.dev/dl/" class="go-Footer-link" data-gtmc="footer link">Download</a>
+        <a href="https://go.dev/blog" class="go-Footer-link" data-gtmc="footer link">Blog</a>
+        <a href="https://github.com/golang/go/issues" class="go-Footer-link" data-gtmc="footer link">
+          Issue Tracker
+        </a>
+        <a href="https://go.dev/doc/devel/release.html" class="go-Footer-link"
+            data-gtmc="footer link">
+          Release Notes
+        </a>
+        <a href="https://go.dev/brand" class="go-Footer-link" data-gtmc="footer link">
+          Brand Guidelines
+        </a>
+        <a href="https://go.dev/conduct" class="go-Footer-link" data-gtmc="footer link">
+          Code of Conduct
+        </a>
+      </div>
+      <div class="go-Footer-linkColumn">
+        <a href="https://www.twitter.com/golang" class="go-Footer-link go-Footer-link--primary"
+            data-gtmc="footer link">
+          Connect
+        </a>
+        <a href="https://www.twitter.com/golang" class="go-Footer-link" data-gtmc="footer link">
+          Twitter
+        </a>
+        <a href="https://github.com/golang" class="go-Footer-link" data-gtmc="footer link">GitHub</a>
+        <a href="https://invite.slack.golangbridge.org/" class="go-Footer-link"
+            data-gtmc="footer link">
+          Slack
+        </a>
+        <a href="https://reddit.com/r/golang" class="go-Footer-link" data-gtmc="footer link">
+          r/golang
+        </a>
+        <a href="https://www.meetup.com/pro/go" class="go-Footer-link" data-gtmc="footer link">
+          Meetup
+        </a>
+        <a href="https://golangweekly.com/" class="go-Footer-link" data-gtmc="footer link">
+          Golang Weekly
+        </a>
+      </div>
+    </div>
+    <div class="go-Footer-bottom">
+      <img class="go-Footer-gopher"  width="1431" height="901"
+          src="/static/shared/gopher/pilot-bust-1431x901.svg" alt="Gopher in flight goggles">
+      <ul class="go-Footer-listRow">
+        <li class="go-Footer-listItem">
+          <a href="https://go.dev/copyright" data-gtmc="footer link">Copyright</a>
+        </li>
+        <li class="go-Footer-listItem">
+          <a href="https://go.dev/tos" data-gtmc="footer link">Terms of Service</a>
+        </li>
+        <li class="go-Footer-listItem">
+          <a href="http://www.google.com/intl/en/policies/privacy/" data-gtmc="footer link"
+              target="_blank" rel="noopener">
+            Privacy Policy
+          </a>
+        </li>
+        <li class="go-Footer-listItem">
+          <a href="https://go.dev/s/pkgsite-feedback" target="_blank" rel="noopener"
+              data-gtmc="footer link">
+            Report an Issue
+          </a>
+        </li>
+        <li class="go-Footer-listItem">
+          <button class="go-Button go-Button--text go-Footer-toggleTheme js-toggleTheme" aria-label="Theme Toggle">
+            <img data-value="auto" class="go-Icon go-Icon--inverted" height="24" width="24" src="/static/shared/icon/brightness_6_gm_grey_24dp.svg" alt="System theme">
+            <img data-value="dark" class="go-Icon go-Icon--inverted" height="24" width="24" src="/static/shared/icon/brightness_2_gm_grey_24dp.svg" alt="Dark theme">
+            <img data-value="light" class="go-Icon go-Icon--inverted" height="24" width="24" src="/static/shared/icon/light_mode_gm_grey_24dp.svg" alt="Light theme">
+            <p> Theme Toggle </p>
+          </button>
+        </li>
+        <li class="go-Footer-listItem">
+          <button class="go-Button go-Button--text go-Footer-keyboard js-openShortcuts" aria-label="Shorcuts Modal">
+            <img class="go-Icon go-Icon--inverted" height="24" width="24" src="/static/shared/icon/keyboard_grey_24dp.svg" alt="">
+            <p> Shortcuts Modal </p>
+          </button>
+        </li>
+      </ul>
+      <a class="go-Footer-googleLogo" href="https://google.com" target="_blank"rel="noopener"
+          data-gtmc="footer link">
+        <img class="go-Footer-googleLogoImg" height="24" width="72"
+            src="/static/shared/logo/google-white.svg" alt="Google logo">
+      </a>
+    </div>
+  </footer>
+
+    
+  <dialog id="jump-to-modal" class="JumpDialog go-Modal go-Modal--md js-modal">
+    <form method="dialog" data-gmtc="jump to form" aria-label="Jump to Identifier">
+      <div class="Dialog-title go-Modal-header">
+        <h2>Jump to</h2>
+        <button
+          class="go-Button go-Button--inline"
+          type="button"
+          data-modal-close
+          data-gtmc="modal button"
+          aria-label="Close"
+        >
+          <img
+            class="go-Icon"
+            height="24"
+            width="24"
+            src="/static/shared/icon/close_gm_grey_24dp.svg"
+            alt=""
+          />
+        </button>
+      </div>
+      <div class="JumpDialog-filter">
+        <input class="JumpDialog-input go-Input" autocomplete="off" type="text">
+      </div>
+      <div class="JumpDialog-body go-Modal-body">
+        <div class="JumpDialog-list"></div>
+      </div>
+      <div class="go-Modal-actions">
+        <button class="go-Button" data-test-id="close-dialog">Close</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="ShortcutsDialog go-Modal go-Modal--sm js-modal">
+    <form method="dialog">
+      <div class="go-Modal-header">
+        <h2>Keyboard shortcuts</h2>
+        <button
+          class="go-Button go-Button--inline"
+          type="button"
+          data-modal-close
+          data-gtmc="modal button"
+          aria-label="Close"
+        >
+          <img
+            class="go-Icon"
+            height="24"
+            width="24"
+            src="/static/shared/icon/close_gm_grey_24dp.svg"
+            alt=""
+          />
+        </button>
+      </div>
+      <div class="go-Modal-body">
+        <table>
+          <tbody>
+            <tr><td class="ShortcutsDialog-key">
+              <strong>?</strong></td><td> : This menu</td>
+            </tr>
+            <tr><td class="ShortcutsDialog-key">
+              <strong>/</strong></td><td> : Search site</td>
+            </tr>
+            <tr><td class="ShortcutsDialog-key">
+              <strong>f</strong> or <strong>F</strong></td><td> : Jump to</td>
+            </tr>
+            <tr>
+              <td class="ShortcutsDialog-key"><strong>y</strong> or <strong>Y</strong></td>
+              <td> : Canonical URL</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="go-Modal-actions">
+        <button class="go-Button" data-test-id="close-dialog">Close</button>
+      </div>
+    </form>
+  </dialog>
+
+    
+      <section class="Cookie-notice js-cookieNotice">
+        <div>go.dev uses cookies from Google to deliver and enhance the quality of its services and to
+        analyze traffic. <a target=_blank href="https://policies.google.com/technologies/cookies">Learn more.</a></div>
+        <div><button class="go-Button">Okay</button></div>
+      </section>
+    
+    
+      <script>
+        // this will throw if the querySelector can’t find the element
+        const gtmId = document.querySelector('.js-gtmID').dataset.gtmid;
+        if (!gtmId) {
+          throw new Error('Google Tag Manager ID not found');
+        }
+        loadScript(`https://www.googletagmanager.com/gtm.js?id=${gtmId}`);
+      </script>
+      <noscript>
+        <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W8MVQXG"
+                height="0" width="0" style="display:none;visibility:hidden">
+        </iframe>
+      </noscript>
+    
+    
+  
+  <div class="js-canonicalURLPath" data-canonical-url-path="/github.com/go-pkgz/auth@v1.31.0/provider" hidden></div>
+  <div class="js-playgroundVars" data-modulepath="github.com/go-pkgz/auth" data-version="v1.31.0" hidden></div>
+  <script>
+    loadScript('/static/frontend/unit/main/main.js')
+  </script>
+
+  <script>
+    loadScript('/static/frontend/unit/unit.js')
+  </script>
+
+  </body>
+</html>
