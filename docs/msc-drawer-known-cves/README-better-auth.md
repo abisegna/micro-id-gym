@@ -1,4 +1,4 @@
-## better-auth (GHSA-wxw3-q3m9-c3jr)
+## better-auth (CVE-2026-67335, GHSA-wxw3-q3m9-c3jr)
 
 Second known vulnerability, on a Client library in a different language (TypeScript/Node.js), to check that the result
 of fastapi-sso is not specific to one library. The advisory states that, before 1.6.2, when the OAuth state is kept in
