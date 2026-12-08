@@ -66,7 +66,7 @@ python3 -I evaluation/score.py                                              # de
 
 The reference model was written by the authors and reviewed by two security experts in IdM who are not authors of the
 paper and did not develop MSC Checker; the predictions and the configuration of Dex were written by the authors, and the time needed to write the
-configuration was not measured. One version and one configuration of each
+configuration was not measured (estimated afterwards by the authors, on 2026-12-08, at about two person-days). One version and one configuration of each
 Client and of Dex; the scenarios are those of the earlier experiments, scripted.
 
 ## Results
