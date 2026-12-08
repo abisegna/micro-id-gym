@@ -71,12 +71,16 @@ tmp = os.path.join(out, 'model', '_p')
 os.makedirs(tmp, exist_ok=True)
 subprocess.run(['pdfseparate', '-f', '8', '-l', '8', main_pdf, os.path.join(tmp, 'm%d.pdf')], check=True)
 subprocess.run(['pdfseparate', '-f', '7', '-l', '8', supp_pdf, os.path.join(tmp, 's%d.pdf')], check=True)
-shutil.move(os.path.join(tmp, 'm8.pdf'), os.path.join(out, 'model', 'table-1.pdf'))
+shutil.move(os.path.join(tmp, 'm8.pdf'), os.path.join(tmp, 'table-1-page.pdf'))
 subprocess.run(['pdfunite', os.path.join(tmp, 's7.pdf'), os.path.join(tmp, 's8.pdf'),
-                os.path.join(out, 'model', 'tables-S4-S5.pdf')], check=True)
-for f in os.listdir(tmp):
-    os.remove(os.path.join(tmp, f))
-os.rmdir(tmp)
+                os.path.join(tmp, 'tables-S4-S5-pages.pdf')], check=True)
+# keep only the tables: the rest of the pages names MSC Checker and reports its results (crop boxes in model-crop/)
+for name in ('table-1', 'tables-S4-S5'):
+    shutil.copy(os.path.join(HERE, 'model-crop', name + '.tex'), tmp)
+    subprocess.run(['pdflatex', '-interaction=nonstopmode', name + '.tex'], cwd=tmp, check=True, stdout=subprocess.DEVNULL)
+    shutil.move(os.path.join(tmp, name + '.pdf'), os.path.join(out, 'model', name + '.pdf'))
+shutil.rmtree(tmp)
 shutil.copy(os.path.join(HERE, 'CANDIDATE-INSTRUCTIONS.md'), os.path.join(out, 'INSTRUCTIONS.md'))
+# annotator.html: run make_annotator_page.py <kit folder> <annotator id> on each copy of the kit
 json.dump(key, open(os.path.join(HERE, 'key-candidates.json'), 'w'), indent=1)
 print(len(runs), 'runs,', n, 'candidates ->', out)

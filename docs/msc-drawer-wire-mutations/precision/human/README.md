@@ -11,6 +11,12 @@ items presented as candidates:
   file; the items reported for that run, presented as "candidate deviations" without naming the tool. Built by
   `python3 make_candidate_kit.py <folder> <main.pdf> <supplement.pdf>` (seed 20261208; `key-candidates.json` maps
   identifiers to runs and codes); instructions in `CANDIDATE-INSTRUCTIONS.md`.
+  `python3 make_annotator_page.py <kit folder> H1` (or `H2`) writes `annotator.html` into a copy of the kit: an
+  offline page that shows each candidate with the event log of its run as a table, the requirement of the model it
+  names, and buttons for the label; it exports `labels-H1.csv` in the format of `labels.csv`. It hides the fields
+  `anomalous` and `anomalies` of the events (diagnostics of the logger) and computes no label.
+  The two model PDFs hold only Table 1 and Tables S4-S5: `make_candidate_kit.py` crops the pages with the boxes in
+  `model-crop/`, since the rest of those pages names MSC Checker and reports its results.
 - Each annotator labels each candidate `correct`, `wrong`, or `undecided` (with a reason), alone.
 - `python3 compare_candidates.py labels-H1.csv labels-H2.csv` computes the counts and Cohen's kappa on the two
   independent files, before the annotators discuss. They then discuss the disagreements and write one final file;
@@ -26,6 +32,15 @@ The protocol above was not followed. Two security experts who did not write MSC 
 the event logs and the model and judged none wrong, as reported by the first author; their labels were not recorded
 item by item, so no file of labels, no Cohen's kappa, and no item-level comparison with the language-model annotators
 exists. The paper states this. The kit builder and the scorer remain here for a later validation that records labels.
+
+## Repetition with recorded labels (decided 2026-12-08)
+
+The sheet `../../human-annotation/item-review/annotations.xlsx` holds a verdict and an evidence line per annotator
+for each of the 84 items. Those columns are not used: every evidence line names the run in clear (e.g. `delete-T1-1`), which the kits
+replace with identifiers, so they were not written on a blind kit, and the choices on the open cases that the
+spreadsheet asked for were not recorded. The validation is repeated under "Protocol in use" above, on the kits built
+by `make_candidate_kit.py` with `annotator.html` (one copy per annotator), and scored with `compare_candidates.py`.
+The kit `../../human-annotation/` (125 traces, pass 1 and pass 2) is not used for this step.
 
 ## Superseded blind protocol (not used)
 
