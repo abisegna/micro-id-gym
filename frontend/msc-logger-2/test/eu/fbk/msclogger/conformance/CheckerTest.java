@@ -119,6 +119,18 @@ public final class CheckerTest {
         r = conforming(); ((Map<String, Object>) r.get(4).get("metadata")).remove("state"); r.remove(6); r.remove(5);
         expect(c, r, "callback without state, Client rejects -> C3 (missing), no C7", "field:T3.state", "constraint:C3", "missing:T4", "missing:T5");
 
+        r = conforming(); for (int k = 0; k < 4; k++) r.remove(0);
+        expect(c, r, "login CSRF: callback whose state no authorization request of the capture carries, Client continues -> C3 and C7",
+                "missing:T1", "missing:T2", "constraint:C3", "constraint:C7");
+
+        r = conforming(); for (int k = 0; k < 4; k++) r.remove(0); r.remove(2); r.remove(1);
+        expect(c, r, "login CSRF rejected by the Client -> C3, no C7", "missing:T1", "missing:T2", "missing:T4", "missing:T5", "constraint:C3");
+
+        r = conforming(); r.remove(1); r.add(1, ev("AuthRedirect", "Client", "User-Agent", "state", "S", "query"));
+        r.remove(3);
+        expect(c, r, "T1 and T2 lost by the capture, the redirection of the Client carries the state -> missing only, no C3",
+                "missing:T1", "missing:T2");
+
         r = conforming(); set(r.get(4), "state", "X");
         String msg = "";
         for (Checker.Violation v : c.check(r)) msg += v.message + "\n";

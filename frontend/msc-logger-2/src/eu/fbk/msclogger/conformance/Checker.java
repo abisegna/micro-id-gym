@@ -266,7 +266,14 @@ public final class Checker {
             if (type.equals("equal")) {
                 String fb = (String) c.get("other");
                 String b = field(matched, fb);
-                if (!observed(matched, fa) || !observed(matched, fb)) { status = "not evaluable"; detail = "a transition was not observed"; }
+                if (observed(matched, fa) && !observed(matched, fb) && a != null && !a.isEmpty()
+                        && Boolean.TRUE.equals(c.get("failIfOtherUnobserved")) && !unboundPending(fb, session)
+                        && !seenBefore(events, matched[index(fa.substring(0, fa.indexOf('.')))], fa.substring(fa.indexOf('.') + 1), a)) {
+                    // the value was not issued in this capture: no earlier message, of the model or not, carries it
+                    status = "fail"; detail = "observed " + fa + " = '" + a + "'; no " + fb.substring(0, fb.indexOf('.'))
+                            + " and no earlier message of the capture carries this value";
+                }
+                else if (!observed(matched, fa) || !observed(matched, fb)) { status = "not evaluable"; detail = "a transition was not observed"; }
                 else if (b == null && a != null && !a.isEmpty()) { status = "fail"; detail = "expected " + fa + " = " + fb + "; observed " + fa + " = '" + a + "', " + fb + " missing"; }
                 else if (b == null) { status = "not evaluable"; detail = fb + " is missing"; }
                 else if (a == null) { status = "fail"; detail = "expected " + fa + " = " + fb + "; observed " + fa + " missing, " + fb + " = '" + b + "'"; }
@@ -464,6 +471,21 @@ public final class Checker {
         if (session > 0) m.put("session", session);
         m.put("id", id); m.put("status", status); m.put("detail", detail);
         evaluations.add(m);
+    }
+
+    /** An event before {@code at} carries {@code name} = {@code val}, e.g. the redirection of the Client that issued the state. */
+    private boolean seenBefore(List<Map<String, Object>> events, Map<String, Object> at, String name, String val) {
+        for (Map<String, Object> e : events) {
+            if (e == at) return false;
+            if (val.equals(value(e, name))) return true;
+        }
+        return false;
+    }
+
+    /** The transition of {@code ref} is missing from a session that an unbound message of its label may belong to. */
+    private boolean unboundPending(String ref, int session) {
+        int t = index(ref.substring(0, ref.indexOf('.')));
+        return t >= 0 && session > 0 && unboundLabels.contains(String.valueOf(transitions.get(t).get("label")));
     }
 
     private boolean observed(Map<String, Object>[] matched, String ref) {

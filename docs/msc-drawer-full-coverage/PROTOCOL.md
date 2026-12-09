@@ -75,3 +75,22 @@ candidate of the test set is examined beyond the listing step below.
   does not cover the flaw). Five runs per release and scenario; outcome from the IdP event log and the browser.
 - **Reported as measured:** for how many included CVEs the predicted requirement separated the releases, including
   the ones it did not. A miss is not fixed in this study.
+
+## Amendment 1 (2026-12-09, before the freeze)
+
+The first implementation of M1 failed C3 whenever T1 was missing. The scan of the stored reports
+(`evaluation/scan_c3.py`, 3128 reports) found 21 sessions where M1 could change C3: the 10 login-CSRF runs of Authlib,
+10 mutated traces of the Keycloak evaluation in which the operator deletes T1 (capture loss, where the Client did
+issue the state), and one holdout trace without a state. M1 was therefore narrowed: C3 fails only if, in addition,
+**no earlier message of the capture carries the state of the callback** (for example the redirection of the Client
+that issued it). With this rule the deleted-T1 traces are unchanged and the login-CSRF runs are reported.
+
+## Results so far (development, regression)
+
+- `evaluation/recheck.md`: MSC Checker before and after M1, same models: only the 10 Authlib login-CSRF runs change
+  (C3 in all ten, C7 in the five of 1.6.5); the other 546 runs of the five CVEs, the 316 mutated traces and the 30
+  holdout traces are unchanged.
+- `evaluation/d-criteria.md`: D1-D3 met for all five CVEs (5/5 affected runs, 0/5 fixed runs, event named).
+- `evaluation/regression.md`: 1915 stored runs of unmodified Clients (40-Client measurement, conformance
+  applications and library Clients, prospective test), 0 changed by M1 (R1); 280 conforming logins on the strict
+  models, 215 flagged before and after (R2).
