@@ -131,6 +131,17 @@ public final class CheckerTest {
         expect(c, r, "T1 and T2 lost by the capture, the redirection of the Client carries the state -> missing only, no C3",
                 "missing:T1", "missing:T2");
 
+        r = conforming(); Map<String, Object> pr = ev("PushedAuthRequest", "Client", "AS", "response_type", "code", "body", "client_id", "msc-rp", "body",
+                "redirect_uri", "http://localhost:5050/cb", "body", "scope", "openid", "body", "state", "S", "body", "nonce", "N", "body");
+        pr.put("exchange", "p1"); Map<String, Object> ps = ev("PushedAuthResponse", "AS", "Client", "request_uri", "urn:R", "json body");
+        ps.put("inResponseTo", "p1"); r.add(1, pr); r.add(2, ps);
+        r.set(3, ev("AuthRequest", "User-Agent", "AS", "client_id", "msc-rp", "query", "request_uri", "urn:R", "query"));
+        r.get(3).put("anomalous", true); r.get(3).put("anomalies", java.util.Arrays.asList("missing parameter response_type", "missing parameter redirect_uri"));
+        expect(c, r, "pushed authorization request (RFC 9126): parameters taken from the pushed request -> no deviation");
+
+        List<Map<String, Object>> r2 = new ArrayList<>(r); set(r2.get(6), "state", "X");
+        expect(c, r2, "pushed authorization request, tampered state accepted -> C3 and C7", "constraint:C3", "constraint:C7");
+
         r = conforming(); set(r.get(4), "state", "X");
         String msg = "";
         for (Checker.Violation v : c.check(r)) msg += v.message + "\n";

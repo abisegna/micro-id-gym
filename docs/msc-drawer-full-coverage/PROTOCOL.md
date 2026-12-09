@@ -94,3 +94,18 @@ that issued it). With this rule the deleted-T1 traces are unchanged and the logi
 - `evaluation/regression.md`: 1915 stored runs of unmodified Clients (40-Client measurement, conformance
   applications and library Clients, prospective test), 0 changed by M1 (R1); 280 conforming logins on the strict
   models, 215 flagged before and after (R2).
+
+## Amendment 2 (2026-12-09): M3, pushed authorization requests, before its runs
+
+The relaxed profile still flags the conforming logins of 7 of the 40 Clients. Two are false alarms of the model: the
+PAR Clients (ASP.NET Core OpenIdConnect, OpenIddict) send state, nonce and redirect URI in the back-channel pushed
+request (RFC 9126), and the front-channel authorization request carries only client_id and request_uri.
+**M3**: MSC Logger records the pushed request and its response (PAR endpoint, labels PushedAuthRequest and
+PushedAuthResponse, field request_uri); MSC Checker checks T1 with the parameters of the pushed request whose response
+returned the request_uri of T1 (RFC 9126, Section 4); the merged fields are not compared for location. Without a pushed
+request in the capture nothing changes. These two Clients are development cases for M3.
+
+Expected, before the rerun (`evaluation/par_rerun.py`, 4 scenarios x 5 runs per Client, measurement harness
+unchanged otherwise): no item in the conforming logins with the relaxed profile; C7 exactly in the runs with a
+successful code-to-token exchange after a forged or removed state (none expected); T4 missing exactly when the IdP
+logs no code-to-token event.

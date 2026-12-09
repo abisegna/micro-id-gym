@@ -112,6 +112,7 @@ public final class Checker {
 
     /** Splits the capture into sessions and checks each of them; codes are not prefixed, messages are. */
     public List<Violation> check(List<Map<String, Object>> events) {
+        events = pushed(events);
         evaluations.clear();
         abandoned.clear();
         assignment.clear();
@@ -246,7 +247,8 @@ public final class Checker {
                             + "', expected '" + ev.getValue() + "'"));
             }
             for (Map.Entry<String, Object> el : ((Map<String, Object>) tr.getOrDefault("locations", new LinkedHashMap<>())).entrySet()) {
-                Object got = md.containsKey(el.getKey()) ? ((Map<String, Object>) md.get(el.getKey())).get("location") : null;
+                Object got = md.containsKey(el.getKey()) && !Boolean.TRUE.equals(((Map<String, Object>) md.get(el.getKey())).get("pushed"))
+                        ? ((Map<String, Object>) md.get(el.getKey())).get("location") : null;
                 if (got != null && !String.valueOf(got).equals(String.valueOf(el.getValue())))
                     v.add(new Violation("location:" + id + "." + el.getKey(), "fields", id + "." + el.getKey() + " is carried in "
                             + got + ", expected " + el.getValue()));
@@ -471,6 +473,56 @@ public final class Checker {
         if (session > 0) m.put("session", session);
         m.put("id", id); m.put("status", status); m.put("detail", detail);
         evaluations.add(m);
+    }
+
+    /**
+     * Pushed authorization requests (RFC 9126): when the model declares "pushedAuthorization" (labels of the pushed
+     * request and of its response), an authorization request that carries a request_uri returned in the response to a
+     * pushed request of the capture is checked with the parameters of that pushed request (Section 4: the request_uri
+     * stands for them). The merged fields are marked as pushed, so that their location (the body of the pushed request)
+     * is not compared with the location of the front-channel request, and the anomalies of the authorization request
+     * for parameters now present are dropped. Without a matching pushed request the event is checked as captured.
+     */
+    @SuppressWarnings("unchecked")
+    private List<Map<String, Object>> pushed(List<Map<String, Object>> events) {
+        Map<String, Object> par = (Map<String, Object>) model.get("pushedAuthorization");
+        if (par == null || transitions.isEmpty()) return events;
+        String reqLabel = String.valueOf(par.get("request")), resLabel = String.valueOf(par.get("response"));
+        Map<String, Map<String, Object>> byExchange = new LinkedHashMap<>(), byUri = new LinkedHashMap<>();
+        for (Map<String, Object> e : events)
+            if (reqLabel.equals(String.valueOf(e.get("label"))) && e.get("exchange") != null) byExchange.put(String.valueOf(e.get("exchange")), e);
+        for (Map<String, Object> e : events) {
+            if (!resLabel.equals(String.valueOf(e.get("label"))) || e.get("inResponseTo") == null) continue;
+            String uri = value(e, "request_uri");
+            Map<String, Object> rq = byExchange.get(String.valueOf(e.get("inResponseTo")));
+            if (uri != null && rq != null) byUri.put(uri, rq);
+        }
+        if (byUri.isEmpty()) return events;
+        String t1 = String.valueOf(transitions.get(0).get("label"));
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Map<String, Object> e : events) {
+            String uri = t1.equals(String.valueOf(e.get("label"))) ? value(e, "request_uri") : null;
+            Map<String, Object> rq = uri == null ? null : byUri.get(uri);
+            if (rq == null) { out.add(e); continue; }
+            Map<String, Object> m = new LinkedHashMap<>(e);
+            Map<String, Object> md = new LinkedHashMap<>((Map<String, Object>) e.getOrDefault("metadata", new LinkedHashMap<>()));
+            for (Map.Entry<String, Object> f : ((Map<String, Object>) rq.getOrDefault("metadata", new LinkedHashMap<>())).entrySet())
+                if (!md.containsKey(f.getKey()) && f.getValue() instanceof Map) {
+                    Map<String, Object> v = new LinkedHashMap<>((Map<String, Object>) f.getValue());
+                    v.put("pushed", true);
+                    md.put(f.getKey(), v);
+                }
+            m.put("metadata", md);
+            List<Object> left = new ArrayList<>();
+            for (Object a : (List<Object>) e.getOrDefault("anomalies", new ArrayList<>())) {
+                String s = String.valueOf(a);
+                if (!(s.startsWith("missing parameter ") && md.containsKey(s.substring("missing parameter ".length())))) left.add(a);
+            }
+            m.put("anomalies", left);
+            m.put("anomalous", !left.isEmpty());
+            out.add(m);
+        }
+        return out;
     }
 
     /** An event before {@code at} carries {@code name} = {@code val}, e.g. the redirection of the Client that issued the state. */
