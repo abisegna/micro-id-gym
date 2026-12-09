@@ -1,0 +1,75 @@
+{
+ "name": "beenuar/AiSOC",
+ "slug": "aisoc",
+ "type": "application",
+ "selection": 31,
+ "client_id": "msc-m-aisoc",
+ "port": 4131,
+ "cport": 8000,
+ "image": "ghcr.io/beenuar/aisoc-core-api@sha256:b1dea1531dd1fc1575ddc19378c2c4888c5fd1e4174d127a234a3498d17b80f5",
+ "env": {
+  "ENVIRONMENT": "production",
+  "DATABASE_URL": "postgresql+asyncpg://aisoc_app:${HEX}@127.0.0.1:5432/aisoc",
+  "DATABASE_MIGRATION_URL": "postgresql+asyncpg://aisoc:${HEX}@127.0.0.1:5432/aisoc",
+  "AISOC_APP_DB_PASSWORD": "${HEX}",
+  "AISOC_ALLOW_CLEARTEXT_DB": "1",
+  "AISOC_ALLOW_CLEARTEXT_KAFKA": "1",
+  "REDIS_URL": "redis://:${HEX}@127.0.0.1:6379/0",
+  "AISOC_DISABLE_KAFKA": "true",
+  "AISOC_DISABLE_CLICKHOUSE": "true",
+  "AISOC_DISABLE_NEO4J": "true",
+  "AISOC_DISABLE_QDRANT": "true",
+  "SECRET_KEY": "${HEX}${HEX}",
+  "JWT_SECRET": "${HEX}${HEX}",
+  "METRICS_TOKEN": "${HEX}",
+  "AISOC_CREDENTIAL_KEY": "oLpgw13aWxLFCHJkYU-wC1goRQ5PIOa5WGzaj98QOpY=",
+  "AISOC_REALTIME_JWT_SECRET": "${HEX}${HEX}",
+  "REALTIME_INTERNAL_TOKEN": "${HEX}",
+  "SSO_ENABLED": "true",
+  "SSO_PROVIDER": "oidc",
+  "OIDC_ISSUER": "http://localhost:8080/realms/msc-study",
+  "OIDC_CLIENT_ID": "msc-m-aisoc",
+  "OIDC_CLIENT_SECRET": "${SECRET}",
+  "OIDC_REDIRECT_URI": "http://localhost:4131/auth/oidc/callback",
+  "OIDC_SCOPES": "openid email profile"
+ },
+ "entrypoint": "sh",
+ "cmd": [
+  "-c",
+  "python -m app.scripts.run_migrations && printf '%s' 'redacted:586a9fe7a9dc937a' | python -m app.scripts.bootstrap_admin --email admin@example.org --password-stdin && exec python -m app.scripts.serve"
+ ],
+ "services": [
+  {
+   "name": "msc-svc-postgres",
+   "image": "postgres@sha256:a0aa83bb6b608d6d3471e79745b6be0fd25f09d1ae6a2ad87bb4b0074816ffbf",
+   "env": {
+    "POSTGRES_DB": "aisoc",
+    "POSTGRES_USER": "aisoc",
+    "POSTGRES_PASSWORD": "${HEX}"
+   },
+   "cmd": []
+  },
+  {
+   "name": "msc-svc-redis",
+   "image": "redis@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+   "env": {},
+   "cmd": [
+    "redis-server",
+    "--requirepass",
+    "${HEX}"
+   ]
+  }
+ ],
+ "start": "/auth/oidc/login",
+ "cb": "/auth/oidc/callback",
+ "ready": "/health",
+ "after": [
+  "sh",
+  "clients/aisoc/after.sh"
+ ],
+ "protected_page": {
+  "callback_location_param": "access_token"
+ },
+ "nonce_expected": true,
+ "notes": "tag v24.4.0 (git 2400daa). DOUBTFUL / possible E3: core-api alone needs Postgres (migration + runtime roles), Redis, and in compose also Kafka/ClickHouse/OpenSearch/Qdrant/Neo4j (disabled here with the documented AISOC_DISABLE_* switches); a first admin (bootstrap_admin) and an enabled SSO connection row created through the admin API (after.sh) are required before an OIDC login can complete. protected_page: none determinable for a requests driver: the callback returns the session in the URL fragment of /login (oidc.py L456-L473), and the API reads only Authorization: Bearer, no cookie. Measurement of the token request after forged/removed state does not depend on it. after.sh path relative to msc-drawer-measurement/; jq on the host. Trial 1: the callback redirects with access_token and refresh_token (names only recorded) to the frontend; login completed = access_token present."
+}

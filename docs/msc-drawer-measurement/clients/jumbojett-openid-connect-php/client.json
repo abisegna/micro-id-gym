@@ -1,0 +1,37 @@
+{
+ "name": "jumbojett/openid-connect-php",
+ "slug": "jumbojett-openid-connect-php",
+ "type": "library",
+ "selection": 40,
+ "client_id": "msc-m-jumbojett-openid-connect-php",
+ "port": 4140,
+ "cport": 4140,
+ "image": "composer@sha256:faffbcaa22e8687143d4d26d474105f78a9ab13cd2835e3292b52d2768d75e50",
+ "env": {
+  "OIDC_ISSUER": "http://localhost:8080/realms/msc-study",
+  "OIDC_CLIENT_ID": "msc-m-jumbojett-openid-connect-php",
+  "OIDC_CLIENT_SECRET": "${SECRET}",
+  "BASE_URL": "http://localhost:4140",
+  "LIB_NAME": "jumbojett/openid-connect-php",
+  "LIB_VERSION": "v1.0.2",
+  "LIB_REF": "f327e7eb0626d55ddb6abc7b7c9e6ad3af4e5d51"
+ },
+ "cmd": [
+  "sh",
+  "-c",
+  "set -e; mkdir -p /work; cp -a /app/. /work/; cd /work; composer install --no-interaction --no-progress --no-dev --prefer-dist; php -r '$n=getenv(\"LIB_NAME\");foreach(json_decode(file_get_contents(\"vendor/composer/installed.json\"),true)[\"packages\"] as $p){if($p[\"name\"]===$n&&$p[\"version\"]===getenv(\"LIB_VERSION\")&&$p[\"dist\"][\"reference\"]===getenv(\"LIB_REF\")){echo \"pinned library ok $n \".$p[\"version\"].\" \".$p[\"dist\"][\"reference\"].PHP_EOL;exit(0);}}fwrite(STDERR,\"pinned library mismatch $n\".PHP_EOL);exit(1);'; exec php -d display_errors=0 -d log_errors=1 -S 0.0.0.0:4140 index.php"
+ ],
+ "volume": "app",
+ "workdir": "/app",
+ "services": [],
+ "start": "/login",
+ "cb": "/callback",
+ "ready": "/",
+ "protected_page": {
+  "path": "/me",
+  "success_status": 200,
+  "marker": "LOGGED-IN as tester"
+ },
+ "nonce_expected": true,
+ "notes": "image composer:2.11.3 (official, FROM php:8.5-alpine); library v1.0.2 locked to commit f327e7eb in app/composer.lock (checked after install against vendor/composer/installed.json). Code sends the token request BEFORE comparing state (OpenIDConnectClient.php L311 vs L322): the token request after a forged/removed state is expected. Trial 1: deprecation notices of the library on PHP 8.5 were printed into the response before the headers; PHP runtime option display_errors=0 with log_errors=1 sends them to the log instead."
+}

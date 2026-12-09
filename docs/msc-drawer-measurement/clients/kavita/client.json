@@ -1,0 +1,32 @@
+{
+ "name": "Kavita",
+ "slug": "kavita",
+ "type": "application",
+ "selection": 25,
+ "client_id": "msc-m-kavita",
+ "port": 4125,
+ "cport": 5000,
+ "image": "docker.io/jvmilazz0/kavita@sha256:31181a32f0dda73cae68721867028a7253d57881b58bea5754cd9e578e75421a",
+ "env": {
+  "ASPNETCORE_ENVIRONMENT": "Development",
+  "KAVITA_OIDC_SECRET": "${SECRET}",
+  "KAVITA_TOKEN_KEY": "${HEX}${HEX}${HEX}"
+ },
+ "entrypoint": "/bin/bash",
+ "cmd": [
+  "-c",
+  "set -e\nmkdir -p /kavita/config\ncat > /kavita/config/appsettings.Development.json <<JSON\n{\"TokenKey\": \"${KAVITA_TOKEN_KEY}\", \"Port\": 5000, \"IpAddresses\": \"\", \"BaseUrl\": \"/\", \"Cache\": 75,\n \"OpenIdConnectSettings\": {\"Authority\": \"http://localhost:8080/realms/msc-study\", \"ClientId\": \"msc-m-kavita\",\n  \"Secret\": \"${KAVITA_OIDC_SECRET}\", \"CustomScopes\": []}}\nJSON\nexec /bin/bash /entrypoint.sh"
+ ],
+ "start": "/oidc/login",
+ "driver_start": "/login",
+ "cb": "/signin-oidc",
+ "ready": "/api/health",
+ "protected_page": {
+  "path": "/api/account",
+  "success_status": 200,
+  "marker": "undetermined"
+ },
+ "nonce_expected": true,
+ "notes": "EXCLUDE? E1: tag 0.9.1 (0.9.1.4). Outside the ASP.NET 'Development' environment Kavita disables OIDC when the authority is not https (IdentityServiceExtensions.cs L172-L176); Development is a developer mode (different settings file, Swagger/Hangfire dashboards, dev CORS, Kavita+ API at localhost:5020), not an OIDC setting. Also: ASP.NET correlation and nonce cookies are Secure=Always, so a requests-based driver over plain HTTP does not return them and the conforming login fails before the token request; OIDC users are not provisioned by default (ProvisionAccounts=false, needs an admin set-up in the UI). Config below is the best-effort Development variant, protected page not determined.",
+ "excluded": "E4: see selection.md, Excluded candidates"
+}

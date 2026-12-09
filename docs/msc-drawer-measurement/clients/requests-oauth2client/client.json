@@ -1,0 +1,32 @@
+{
+  "name": "requests-oauth2client",
+  "slug": "requests-oauth2client",
+  "type": "library",
+  "selection": 30,
+  "client_id": "msc-m-requests-oauth2client",
+  "port": 4130,
+  "cport": 4130,
+  "image": "python@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c",
+  "env": {
+    "CLIENT_SECRET": "${SECRET}",
+    "SESSION_SECRET": "${HEX}",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "cmd": [
+    "sh",
+    "-c",
+    "pip install --no-cache-dir --disable-pip-version-check --root-user-action=ignore --require-hashes --only-binary=:all: -r requirements.txt && exec python app.py"
+  ],
+  "volume": "app",
+  "workdir": "/app",
+  "start": "/login",
+  "cb": "/callback",
+  "ready": "/",
+  "protected_page": {
+    "path": "/profile",
+    "success_status": 200,
+    "marker": "tester@example.org"
+  },
+  "nonce_expected": true,
+  "notes": "image tag python:3.12.12-slim-bookworm (index digest). testing=True is required for plain-HTTP endpoints (disables only the https/issuer URL checks). The serialized AuthorizationRequest (state, nonce, code_verifier) is kept in the Flask session; validate_callback() checks state."
+}

@@ -1,0 +1,39 @@
+{
+ "name": "nicotsx/zerobyte",
+ "slug": "zerobyte",
+ "type": "application",
+ "selection": 35,
+ "client_id": "msc-m-zerobyte",
+ "port": 4135,
+ "cport": 4096,
+ "image": "ghcr.io/nicotsx/zerobyte@sha256:6716f979d7bdc5116943304171a86cc2b6292d667ea7c4cdda31953fa5c3f96d",
+ "env": {
+  "BASE_URL": "http://localhost:4135",
+  "APP_SECRET": "${HEX}${HEX}",
+  "TRUSTED_ORIGINS": "http://localhost:8080"
+ },
+ "services": [],
+ "start": "/api/auth/sign-in/sso",
+ "start_method": "POST",
+ "start_body_json": {
+  "providerId": "msc",
+  "callbackURL": "/login"
+ },
+ "driver_start": "/login",
+ "cb": "/api/auth/sso/callback/msc",
+ "ready": "/api/v1/auth/status",
+ "after": [
+  "env",
+  "SECRET=${SECRET}",
+  "sh",
+  "clients/zerobyte/after.sh"
+ ],
+ "protected_page": {
+  "path": "/api/auth/get-session",
+  "success_status": 200,
+  "marker": "tester@example.org"
+ },
+ "nonce_expected": false,
+ "notes": "tag v0.46.0. DOUBTFUL: (1) the login button is JavaScript only: it POSTs JSON {providerId, callbackURL} to /api/auth/sign-in/sso and gets {url, redirect:true}; there is no GET start, so the driver needs a POST-JSON start (start_method/start_body_json are proposed fields, not in SPEC). (2) the provider exists only in the database (UI/API, no env vars) and a first SSO login needs an organization invitation: after.sh signs up an admin, registers the provider and invites tester@example.org. after.sh path is relative to msc-drawer-measurement/ and needs ${SECRET} substituted; jq on the host.",
+ "start_url_field": "url"
+}

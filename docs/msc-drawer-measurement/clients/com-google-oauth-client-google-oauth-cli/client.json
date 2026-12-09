@@ -1,0 +1,33 @@
+{
+ "name": "com.google.oauth-client:google-oauth-client-servlet",
+ "slug": "com-google-oauth-client-google-oauth-cli",
+ "type": "library",
+ "selection": 50,
+ "client_id": "msc-m-com-google-oauth-client-google-oauth-cli",
+ "port": 4150,
+ "cport": 4150,
+ "image": "maven@sha256:cb4a3b073836d89b4d9d5589abac7d3d4bf1fc68fb748a8aae5c5b31ae877f9c",
+ "env": {
+  "CLIENT_SECRET": "${SECRET}"
+ },
+ "cmd": [
+  "mvn",
+  "-B",
+  "-ntp",
+  "-C",
+  "jetty:run"
+ ],
+ "volume": "app",
+ "workdir": "/app",
+ "start": "/protected",
+ "cb": "/oauth2callback",
+ "ready": null,
+ "protected_page": {
+  "path": "/protected",
+  "success_status": 200,
+  "marker": "msc-protected-ok"
+ },
+ "nonce_expected": false,
+ "notes": "EXCLUDE? E4: library leaves the state check to the caller. AbstractAuthorizationCodeServlet sends no state (Javadoc: subclasses 'may override to provide optional parameters such as the recommended state parameter', jakarta/AbstractAuthorizationCodeServlet.java#L166-L177 at v1.39.0) and AbstractAuthorizationCodeCallbackServlet never reads it before the token request (#L101-L124). Configuration kept, runnable: image tag maven:3.10.2-eclipse-temurin-21, jetty-maven-plugin 11.0.26, plain OAuth 2.0 (no nonce/ID Token check), PKCE off, client credentials via BasicAuthentication header as in the Javadoc sample.",
+ "excluded": "E4: see selection.md"
+}

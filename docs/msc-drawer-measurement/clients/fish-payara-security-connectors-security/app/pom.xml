@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- MSC measurement Client: Payara security-connector-oauth2-client 4.1.0 (@OAuth2AuthenticationDefinition) on
+     Payara Micro 7.2026.11, whose runtime bundles exactly this connector jar (sha1 checked at start, see cmd). -->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>msc</groupId>
+  <artifactId>msc-payara-oauth2</artifactId>
+  <version>1</version>
+  <packaging>war</packaging>
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.release>21</maven.compiler.release>
+    <failOnMissingWebXml>false</failOnMissingWebXml>
+  </properties>
+  <dependencies>
+    <dependency>
+      <groupId>jakarta.platform</groupId>
+      <artifactId>jakarta.jakartaee-api</artifactId>
+      <version>11.0.0</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>fish.payara.security.connectors</groupId>
+      <artifactId>security-connectors-api</artifactId>
+      <version>4.1.0</version>
+      <scope>provided</scope>
+    </dependency>
+    <!-- The pinned library; provided by the Payara Micro runtime (MICRO-INF/runtime/security-connector-oauth2-client.jar),
+         resolved here so that Maven checks its published sha1. -->
+    <dependency>
+      <groupId>fish.payara.security.connectors</groupId>
+      <artifactId>security-connector-oauth2-client</artifactId>
+      <version>4.1.0</version>
+      <scope>provided</scope>
+    </dependency>
+  </dependencies>
+  <build>
+    <!-- build output outside the mounted folder -->
+    <directory>/tmp/msc-target</directory>
+    <finalName>ROOT</finalName>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.14.1</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-resources-plugin</artifactId>
+        <version>3.3.1</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.6</version>
+        <configuration><skip>true</skip></configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-war-plugin</artifactId>
+        <version>3.4.0</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <version>3.8.1</version>
+        <executions>
+          <execution>
+            <id>payara-micro</id>
+            <phase>package</phase>
+            <goals><goal>copy</goal></goals>
+            <configuration>
+              <artifactItems>
+                <artifactItem>
+                  <groupId>fish.payara.extras</groupId>
+                  <artifactId>payara-micro</artifactId>
+                  <version>7.2026.11</version>
+                  <destFileName>payara-micro.jar</destFileName>
+                </artifactItem>
+              </artifactItems>
+              <outputDirectory>/tmp/msc-target</outputDirectory>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

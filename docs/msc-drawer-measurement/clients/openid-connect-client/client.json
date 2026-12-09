@@ -1,0 +1,35 @@
+{
+ "name": "openid_connect_client",
+ "slug": "openid-connect-client",
+ "type": "library",
+ "selection": 56,
+ "client_id": "msc-m-openid-connect-client",
+ "port": 4156,
+ "cport": 4156,
+ "image": "ruby@sha256:ee10e54a2f6f8c726fc9bcccd1a1fc130117533a9442618c9ac7c2b753d58a9a",
+ "env": {
+  "PORT": "4156",
+  "BASE_URL": "http://localhost:4156",
+  "OIDC_CLIENT_SECRET": "${SECRET}",
+  "BUNDLE_SILENCE_ROOT_WARNING": "1",
+  "OIDC_CLIENT_ID": "msc-m-openid-connect-client",
+  "OIDC_ISSUER": "http://localhost:8080/realms/msc-study"
+ },
+ "cmd": [
+  "sh",
+  "-c",
+  "set -e; rm -rf /tmp/w; cp -r /app /tmp/w; cd /tmp/w; bundle install --jobs 4 --retry 2; test -f /usr/local/bundle/cache/openid_connect_client-0.1.6.gem; (cd /usr/local/bundle/cache && sha256sum --strict --ignore-missing -c /tmp/w/gems.sha256); cat Gemfile.lock; exec bundle exec ruby app.rb"
+ ],
+ "volume": "app",
+ "workdir": "/app",
+ "start": "/login",
+ "cb": "/callback",
+ "ready": "/",
+ "protected_page": {
+  "path": "/profile",
+  "success_status": 200,
+  "marker": "tester@example.org"
+ },
+ "nonce_expected": true,
+ "notes": "ruby:3.3.14-bookworm (index digest; full image: curb needs libcurl headers and a compiler). Gem sha256 aa0d9a0d... checked after bundle install (gems.sha256, all 12 gems). curb pinned to 0.9.11 by the gem's '~> 0' constraint (2020, C extension: build on Ruby 3.3 to be confirmed). Code reading: the token request is sent BEFORE the state comparison (lib line 466 vs 480), and the ID Token signature check uses OpenSSL::PKey::RSA#n= (line 302), absent from Ruby 3.x openssl: the conforming login is expected to fail after the token request, so the protected page is likely unreachable (doubtful, see SETUP.md). Server-side session (Pool) because oidc.state holds the discovery document. Trial: the token request is sent and accepted by the IdP, then the ID Token signature check fails on Ruby 3 (OpenSSL::PKey::RSA#n=), so the login does not complete; included, with \"login completed: no\" (E3 concerns set-up effort, not a defect of the Client)."
+}

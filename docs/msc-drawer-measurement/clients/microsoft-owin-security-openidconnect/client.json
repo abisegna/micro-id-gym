@@ -1,0 +1,32 @@
+{
+ "name": "Microsoft.Owin.Security.OpenIdConnect",
+ "slug": "microsoft-owin-security-openidconnect",
+ "type": "library",
+ "selection": 38,
+ "client_id": "msc-m-microsoft-owin-security-openidconnect",
+ "port": 4138,
+ "cport": 4138,
+ "image": "mcr.microsoft.com/dotnet/sdk@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d",
+ "env": {
+  "ASPNETCORE_URLS": "http://0.0.0.0:4138",
+  "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+  "DOTNET_NOLOGO": "1",
+  "CLIENT_ID": "msc-m-microsoft-owin-security-openidconnect",
+  "CLIENT_SECRET": "${SECRET}"
+ },
+ "cmd": null,
+ "volume": "app",
+ "workdir": "/app",
+ "services": [],
+ "start": "/login",
+ "cb": "/signin-oidc",
+ "ready": "/",
+ "protected_page": {
+  "path": "/me",
+  "success_status": 200,
+  "marker": "msc-logged-in"
+ },
+ "nonce_expected": true,
+ "notes": "EXCLUDE? E1: the package ships only lib/net45 (Katana = OWIN components 'on .NET Framework', README at v4.2.3); it cannot run on the Linux .NET runtime of the pinned mcr.microsoft.com/dotnet/sdk image (net45 targets need .NET Framework; the default data protection of Microsoft.Owin.Security is Windows DPAPI). Running it would need Windows/.NET Framework or Mono, i.e. not the published runtime of criterion 2 on this host. app/ written for reference only (follows samples/Katana.Sandbox.WebServer at v4.2.3).",
+ "excluded": "E1: see selection.md, Excluded candidates"
+}

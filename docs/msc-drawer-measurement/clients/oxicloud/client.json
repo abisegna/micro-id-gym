@@ -1,0 +1,45 @@
+{
+ "name": "AtalayaLabs/OxiCloud",
+ "slug": "oxicloud",
+ "type": "application",
+ "selection": 59,
+ "client_id": "msc-m-oxicloud",
+ "port": 4159,
+ "cport": 8086,
+ "image": "docker.io/diocrafts/oxicloud@sha256:e51843bdb8967ca825bc9b14dd3a35519591b52d4f9beadedd86646129077cf6",
+ "env": {
+  "OXICLOUD_BASE_URL": "http://localhost:4159",
+  "OXICLOUD_DB_CONNECTION_STRING": "postgres://postgres:${HEX}@127.0.0.1:5432/oxicloud",
+  "OXICLOUD_OIDC_ENABLED": "true",
+  "OXICLOUD_OIDC_ISSUER_URL": "http://localhost:8080/realms/msc-study",
+  "OXICLOUD_OIDC_CLIENT_ID": "msc-m-oxicloud",
+  "OXICLOUD_OIDC_CLIENT_SECRET": "${SECRET}",
+  "OXICLOUD_OIDC_REDIRECT_URI": "http://localhost:4159/api/auth/oidc/callback",
+  "OXICLOUD_OIDC_FRONTEND_URL": "http://localhost:4159",
+  "OXICLOUD_OIDC_SCOPES": "openid email profile",
+  "OXICLOUD_OIDC_PROVIDER_NAME": "Keycloak",
+  "OXICLOUD_SERVER_HOST": "0.0.0.0"
+ },
+ "services": [
+  {
+   "name": "msc-svc-postgres",
+   "image": "postgres@sha256:035b9ab53cfa147d7202b61f5f7782b939ae815b7d6bc81c96b7b42ff1fca950",
+   "env": {
+    "POSTGRES_USER": "postgres",
+    "POSTGRES_PASSWORD": "${HEX}",
+    "POSTGRES_DB": "oxicloud"
+   },
+   "cmd": []
+  }
+ ],
+ "start": "/api/auth/oidc/authorize",
+ "driver_start": "/login",
+ "cb": "/api/auth/oidc/callback",
+ "ready": "/ready",
+ "ready_status": 200,
+ "protected_page": {
+  "callback_location_param": "oidc_code"
+ },
+ "nonce_expected": true,
+ "notes": "tag 0.10.1 (git v0.10.1, bf1b808). Settings: documented OXICLOUD_OIDC_* env vars (docs/config/oidc.md). start GET /api/auth/oidc/authorize answers a 307 redirect to the IdP (auth_handler.rs L1470-L1495); the SPA's SSO button navigates to it (authorize_endpoint published by /api/config, config_handler.rs L425; server-side auto-redirect of /login in interfaces/web/mod.rs L475-L510 applies only when OIDC is the sole login method). The callback is server-side: it checks state, does the token request and validates the ID token, then redirects to <FRONTEND_URL>/login?oidc_code=<one-time code> (failure: /login?login_error=<reason>) (auth_handler.rs L1603-L1678). The session (JWT cookies) is minted only when the SPA's JavaScript POSTs that code to /api/auth/oidc/exchange (L1786-L1840), so there is no server-rendered protected page reachable without JavaScript; login completed = the callback redirect carries oidc_code (as ezbookkeeping). The token request itself is made by the server callback, so the state check is measurable. State is kept server-side in a cache keyed by the state value only, not bound to the browser (auth_application_service.rs L5442-L5470). Users are auto-provisioned (OXICLOUD_OIDC_AUTO_PROVISION default true); no first admin is created (POST /api/setup not needed for the OIDC routes). Cookies are not Secure because OXICLOUD_BASE_URL is http (example.env L46-L74). Trial 1: the server bound 127.0.0.1 (default) and was not reachable through the published port; OXICLOUD_SERVER_HOST=0.0.0.0 as example.env L34-38 says for Docker."
+}

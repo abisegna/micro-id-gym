@@ -1,0 +1,62 @@
+{
+ "name": "CodeWithCJ/SparkyFitness",
+ "slug": "sparkyfitness",
+ "type": "application",
+ "selection": 39,
+ "client_id": "msc-m-sparkyfitness",
+ "port": 4139,
+ "cport": 3010,
+ "image": "docker.io/codewithcj/sparkyfitness_server@sha256:4fb4dbf6b10683c838141574bfe01cd64e0793a321a1c0b3c8f2d9c60e2c043c",
+ "env": {
+  "SPARKY_FITNESS_DB_HOST": "127.0.0.1",
+  "SPARKY_FITNESS_DB_PORT": "5432",
+  "SPARKY_FITNESS_DB_NAME": "sparkyfitness_db",
+  "SPARKY_FITNESS_DB_USER": "sparky",
+  "SPARKY_FITNESS_DB_PASSWORD": "${HEX}",
+  "SPARKY_FITNESS_APP_DB_USER": "sparky_app",
+  "SPARKY_FITNESS_APP_DB_PASSWORD": "${HEX}",
+  "SPARKY_FITNESS_FRONTEND_URL": "http://localhost:4139",
+  "SPARKY_FITNESS_API_ENCRYPTION_KEY": "${HEX}${HEX}",
+  "BETTER_AUTH_SECRET": "${HEX}${HEX}",
+  "SPARKY_FITNESS_SERVER_PORT": "3010",
+  "NODE_ENV": "production",
+  "SPARKY_FITNESS_OIDC_AUTH_ENABLED": "true",
+  "SPARKY_FITNESS_OIDC_PROVIDER_SLUG": "msc",
+  "SPARKY_FITNESS_OIDC_PROVIDER_NAME": "Keycloak",
+  "SPARKY_FITNESS_OIDC_ISSUER_URL": "http://localhost:8080/realms/msc-study",
+  "SPARKY_FITNESS_OIDC_CLIENT_ID": "msc-m-sparkyfitness",
+  "SPARKY_FITNESS_OIDC_CLIENT_SECRET": "${SECRET}",
+  "SPARKY_FITNESS_OIDC_SCOPE": "openid email profile"
+ },
+ "services": [
+  {
+   "name": "msc-svc-postgres",
+   "image": "postgres@sha256:54451ecb8ab38c24c3ec123f2fd501303a3a1856a5c66e98cecf2460d5e1e9d7",
+   "env": {
+    "POSTGRES_DB": "sparkyfitness_db",
+    "POSTGRES_USER": "sparky",
+    "POSTGRES_PASSWORD": "${HEX}"
+   },
+   "cmd": []
+  }
+ ],
+ "start": "/api/auth/sign-in/sso",
+ "start_method": "POST",
+ "start_body_json": {
+  "providerId": "msc",
+  "callbackURL": "http://localhost:4139/",
+  "errorCallbackURL": "http://localhost:4139/",
+  "requestSignUp": false
+ },
+ "cb": "/api/auth/sso/callback/msc",
+ "ready": "/api/health/ready",
+ "after": [],
+ "protected_page": {
+  "path": "/api/auth/get-session",
+  "success_status": 200,
+  "marker": "tester@example.org"
+ },
+ "nonce_expected": false,
+ "notes": "tag v1.13.2; postgres:18.3-alpine (tag of docker-compose.prod.yml) pinned by digest. Server image only: it serves /api/auth itself (the frontend nginx only proxies /api to it). DOUBTFUL: login button is JavaScript only (authClient.signIn.sso = POST JSON to /api/auth/sign-in/sso returning {url}); no GET start, so the driver needs a POST-JSON start (start_method/start_body_json are proposed fields, not in SPEC). The driver should send Origin: http://localhost:4139. callbackURL after login points at the frontend, which is not run (a 404 there is expected).",
+ "start_url_field": "url"
+}

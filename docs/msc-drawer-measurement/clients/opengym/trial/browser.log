@@ -1,0 +1,9 @@
+start login
+  302 /api/oidc/start -> /realms/msc-study/protocol/openid-connect/auth
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /api/oidc/callback
+callback: 302 /api/oidc/callback -> /
+  404 /
+outcome: 404 / {"error":"not found"}
+protected: 200 marker

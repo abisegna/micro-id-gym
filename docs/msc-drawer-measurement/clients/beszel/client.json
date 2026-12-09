@@ -1,0 +1,39 @@
+{
+ "name": "Beszel",
+ "slug": "beszel",
+ "type": "application",
+ "selection": 11,
+ "client_id": "msc-m-beszel",
+ "port": 4111,
+ "cport": 8090,
+ "image": "docker.io/henrygd/beszel@sha256:b0be90bd4aee2993fde763032a5098ce4386fba43cfe5031ec017b8d9e8c97a2",
+ "env": {
+  "APP_URL": "http://localhost:4111",
+  "USER_CREATION": "true",
+  "USER_EMAIL": "admin@example.org",
+  "USER_PASSWORD": "${HEX}"
+ },
+ "start": "/api/collections/users/auth-methods",
+ "driver_start": "/",
+ "cb": "/api/oauth2-redirect",
+ "ready": "/api/health",
+ "after": [
+  "docker",
+  "run",
+  "--rm",
+  "--network",
+  "container:msc-net",
+  "curlimages/curl@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93",
+  "sh",
+  "-c",
+  "T=$(curl -s -X POST -H 'Content-Type: application/json' -d '{\"identity\":\"admin@example.org\",\"password\":\"${HEX}\"}' http://localhost:8090/api/collections/_superusers/auth-with-password | sed -n 's/.*\"token\":\"\\([^\"]*\\)\".*/\\1/p'); curl -sf -X PATCH -H \"Authorization: $T\" -H 'Content-Type: application/json' -d '{\"oauth2\":{\"enabled\":true,\"providers\":[{\"name\":\"oidc\",\"clientId\":\"msc-m-beszel\",\"clientSecret\":\"${SECRET}\",\"authURL\":\"http://localhost:8080/realms/msc-study/protocol/openid-connect/auth\",\"tokenURL\":\"http://localhost:8080/realms/msc-study/protocol/openid-connect/token\",\"userInfoURL\":\"http://localhost:8080/realms/msc-study/protocol/openid-connect/userinfo\",\"displayName\":\"Keycloak\"}]}}' http://localhost:8090/api/collections/users"
+ ],
+ "protected_page": {
+  "path": "/api/beszel/info",
+  "success_status": 200,
+  "marker": "\"key\""
+ },
+ "nonce_expected": false,
+ "notes": "tag 0.21.2. DOUBTFUL: login is JavaScript only (PocketBase JS SDK popup + realtime SSE); no server URL answers with a 302 to the IdP. start returns JSON (authURL, state, codeVerifier); the driver must emulate the SDK: GET /api/realtime (SSE, keep open; PB_CONNECT gives clientId), POST /api/realtime {clientId,subscriptions:['@oauth2']}, open authURL with state=clientId and redirect_uri=http://localhost:4111/api/oauth2-redirect, read the @oauth2 SSE message, then POST /api/collections/users/auth-with-oauth2 {provider:'oidc',code,codeVerifier,redirectURL}. Session is a bearer token (JSON), not a cookie: protected_page needs header 'Authorization: <token>'. OIDC provider is set through the PocketBase superuser API in 'after' (no env vars exist for it); 'after' needs ${SECRET} and the same ${HEX} as USER_PASSWORD substituted.",
+ "excluded": "not measurable: see selection.md"
+}

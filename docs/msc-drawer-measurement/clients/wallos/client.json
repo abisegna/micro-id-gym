@@ -1,0 +1,53 @@
+{
+ "name": "ellite/Wallos",
+ "slug": "wallos",
+ "type": "application",
+ "selection": 33,
+ "client_id": "msc-m-wallos",
+ "port": 4133,
+ "cport": 80,
+ "image": "docker.io/bellamy/wallos@sha256:250a81b57e51c85c76c5763e262183c953226a8404752e8a469e373659fed58e",
+ "env": {
+  "OIDC_ENABLED": "true",
+  "OIDC_PROVIDER_NAME": "Keycloak",
+  "OIDC_CLIENT_ID": "msc-m-wallos",
+  "OIDC_CLIENT_SECRET": "${SECRET}",
+  "OIDC_ISSUER": "http://localhost:8080/realms/msc-study",
+  "OIDC_REDIRECT_URL": "http://localhost:4133/index.php",
+  "OIDC_SCOPES": "openid email profile",
+  "SSRF_ALLOWLIST": "localhost:8080"
+ },
+ "services": [],
+ "start": "/login.php",
+ "cb": "/index.php",
+ "ready": "/health.php",
+ "after": [
+  "curl",
+  "-s",
+  "-o",
+  "/dev/null",
+  "-X",
+  "POST",
+  "http://localhost:4133/registration.php",
+  "--data-urlencode",
+  "username=admin",
+  "--data-urlencode",
+  "email=tester@example.org",
+  "--data-urlencode",
+  "password=redacted:586a9fe7a9dc937a",
+  "--data-urlencode",
+  "confirm_password=redacted:586a9fe7a9dc937a",
+  "--data-urlencode",
+  "main_currency=EUR",
+  "--data-urlencode",
+  "language=en"
+ ],
+ "protected_page": {
+  "path": "/subscriptions.php",
+  "success_status": 200,
+  "marker": "logout.php"
+ },
+ "nonce_expected": false,
+ "notes": "tag 5.13.1 (git v5.13.1, 0cf4a91). start /login.php is a server page whose 'Login with Keycloak' is a plain <a href> to the IdP (login.php:157,408). after creates the first local user (login.php redirects to registration.php while the user table is empty); its email equals the test user's, so the OIDC login links to it by verified email (handle_oidc_callback.php:110-130).",
+ "start_link": "protocol/openid-connect/auth|oidc"
+}

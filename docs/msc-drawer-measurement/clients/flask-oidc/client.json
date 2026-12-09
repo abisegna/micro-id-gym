@@ -1,0 +1,32 @@
+{
+  "name": "flask-oidc",
+  "slug": "flask-oidc",
+  "type": "library",
+  "selection": 44,
+  "client_id": "msc-m-flask-oidc",
+  "port": 4144,
+  "cport": 4144,
+  "image": "python@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c",
+  "env": {
+    "CLIENT_SECRET": "${SECRET}",
+    "SESSION_SECRET": "${HEX}",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "cmd": [
+    "sh",
+    "-c",
+    "pip install --no-cache-dir --disable-pip-version-check --root-user-action=ignore --require-hashes --only-binary=:all: -r requirements.txt && exec python app.py"
+  ],
+  "volume": "app",
+  "workdir": "/app",
+  "start": "/login",
+  "cb": "/authorize",
+  "ready": "/",
+  "protected_page": {
+    "path": "/profile",
+    "success_status": 200,
+    "marker": "tester@example.org"
+  },
+  "nonce_expected": true,
+  "notes": "image tag python:3.12.12-slim-bookworm (index digest). Authlib 1.9.11 underneath; state and nonce kept by Authlib in the Flask session. PKCE off by default."
+}

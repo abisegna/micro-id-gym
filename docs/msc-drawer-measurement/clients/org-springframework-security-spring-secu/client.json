@@ -1,0 +1,33 @@
+{
+ "name": "org.springframework.security:spring-security-oauth2-client",
+ "slug": "org-springframework-security-spring-secu",
+ "type": "library",
+ "selection": 8,
+ "client_id": "msc-m-org-springframework-security-spring-secu",
+ "port": 4108,
+ "cport": 4108,
+ "image": "maven@sha256:cb4a3b073836d89b4d9d5589abac7d3d4bf1fc68fb748a8aae5c5b31ae877f9c",
+ "env": {
+  "CLIENT_SECRET": "${SECRET}"
+ },
+ "cmd": [
+  "mvn",
+  "-B",
+  "-ntp",
+  "-C",
+  "spring-boot:run"
+ ],
+ "volume": "app",
+ "workdir": "/app",
+ "start": "/oauth2/authorization/msc",
+ "cb": "/login/oauth2/code/msc",
+ "ready": "/login",
+ "protected_page": {
+  "path": "/",
+  "success_status": 200,
+  "marker": "msc-protected-ok"
+ },
+ "nonce_expected": true,
+ "notes": "image tag maven:3.10.2-eclipse-temurin-21 (index digest). Spring Boot 4.2.0 parent manages spring-security 7.2.0 (also pinned explicitly); -C makes Maven fail on a checksum mismatch. Default Boot security (oauth2Login); state, nonce and PKCE S256 (requireProofKey defaults to true in 7.2.0) created and checked by the library; client_secret_basic chosen from discovery. First start downloads dependencies (allow several minutes).",
+ "excluded": "not measurable: FAULTS.md F1"
+}

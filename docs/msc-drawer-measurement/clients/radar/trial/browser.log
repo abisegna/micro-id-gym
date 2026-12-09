@@ -1,0 +1,11 @@
+start login
+  302 /auth/login -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /auth/callback
+callback: 302 /auth/callback -> /
+callback-location-params: 
+  200 /
+outcome: 200 / Radar
+protected: 200 marker

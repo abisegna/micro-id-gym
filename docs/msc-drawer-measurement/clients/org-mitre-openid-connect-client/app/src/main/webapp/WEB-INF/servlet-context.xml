@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Follows mitreid-connect/simple-web-app servlet-context.xml: OIDCAuthenticationFilter + OIDCAuthenticationProvider,
+     with the static single issuer, discovery-based server configuration and static client configuration it documents. -->
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:mvc="http://www.springframework.org/schema/mvc"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:security="http://www.springframework.org/schema/security"
+       xsi:schemaLocation="http://www.springframework.org/schema/mvc http://www.springframework.org/schema/mvc/spring-mvc-4.3.xsd
+         http://www.springframework.org/schema/security http://www.springframework.org/schema/security/spring-security-4.2.xsd
+         http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-4.3.xsd
+         http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-4.3.xsd">
+
+  <mvc:annotation-driven />
+  <context:component-scan base-package="msc" />
+
+  <security:http auto-config="false" use-expressions="true" disable-url-rewriting="true"
+                 entry-point-ref="authenticationEntryPoint" pattern="/**">
+    <security:intercept-url pattern="/user" access="hasRole('ROLE_USER')" />
+    <security:custom-filter before="PRE_AUTH_FILTER" ref="openIdConnectAuthenticationFilter" />
+    <security:logout />
+  </security:http>
+
+  <bean id="authenticationEntryPoint" class="org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint">
+    <constructor-arg name="loginFormUrl" value="/openid_connect_login" />
+  </bean>
+
+  <security:authentication-manager alias="authenticationManager">
+    <security:authentication-provider ref="openIdConnectAuthenticationProvider" />
+  </security:authentication-manager>
+
+  <bean id="openIdConnectAuthenticationProvider" class="org.mitre.openid.connect.client.OIDCAuthenticationProvider" />
+
+  <bean id="openIdConnectAuthenticationFilter" class="org.mitre.openid.connect.client.OIDCAuthenticationFilter">
+    <property name="authenticationManager" ref="authenticationManager" />
+    <property name="issuerService" ref="staticIssuerService" />
+    <property name="serverConfigurationService" ref="dynamicServerConfigurationService" />
+    <property name="clientConfigurationService" ref="staticClientConfigurationService" />
+    <property name="authRequestOptionsService" ref="staticAuthRequestOptionsService" />
+    <property name="authRequestUrlBuilder" ref="plainAuthRequestUrlBuilder" />
+  </bean>
+
+  <bean class="org.mitre.openid.connect.client.service.impl.StaticSingleIssuerService" id="staticIssuerService">
+    <property name="issuer" value="http://localhost:8080/realms/msc-study" />
+  </bean>
+
+  <bean class="org.mitre.openid.connect.client.service.impl.DynamicServerConfigurationService" id="dynamicServerConfigurationService" />
+
+  <bean class="org.mitre.openid.connect.client.service.impl.StaticClientConfigurationService" id="staticClientConfigurationService">
+    <property name="clients">
+      <map>
+        <entry key="http://localhost:8080/realms/msc-study">
+          <bean class="org.mitre.oauth2.model.RegisteredClient">
+            <property name="clientId" value="msc-m-org-mitre-openid-connect-client" />
+            <property name="clientSecret" value="#{systemEnvironment['CLIENT_SECRET']}" />
+            <property name="scope">
+              <set value-type="java.lang.String">
+                <value>openid</value>
+                <value>email</value>
+                <value>profile</value>
+              </set>
+            </property>
+            <property name="tokenEndpointAuthMethod" value="SECRET_BASIC" />
+            <property name="redirectUris">
+              <set>
+                <value>http://localhost:4122/openid_connect_login</value>
+              </set>
+            </property>
+          </bean>
+        </entry>
+      </map>
+    </property>
+  </bean>
+
+  <bean class="org.mitre.openid.connect.client.service.impl.StaticAuthRequestOptionsService" id="staticAuthRequestOptionsService" />
+  <bean class="org.mitre.openid.connect.client.service.impl.PlainAuthRequestUrlBuilder" id="plainAuthRequestUrlBuilder" />
+</beans>

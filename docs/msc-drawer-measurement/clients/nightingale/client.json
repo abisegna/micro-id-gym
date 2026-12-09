@@ -1,0 +1,39 @@
+{
+ "name": "Nightingale",
+ "slug": "nightingale",
+ "type": "application",
+ "selection": 21,
+ "client_id": "msc-m-nightingale",
+ "port": 4121,
+ "cport": 17000,
+ "image": "docker.io/flashcatcloud/nightingale@sha256:0c93515bb7d1a1c4e7fa56f5613bda36d543f8823771fdf2bf006945f6d1097a",
+ "env": {
+  "GIN_MODE": "release",
+  "MSC_OIDC_CLIENT_SECRET": "${SECRET}"
+ },
+ "cmd": [
+  "/app/n9e"
+ ],
+ "start": "/api/n9e/auth/redirect?redirect=/",
+ "driver_start": "/login",
+ "cb": "/api/n9e/auth/callback",
+ "ready": "/api/n9e/auth/sso-config",
+ "after": [
+  "docker",
+  "exec",
+  "msc-app",
+  "python3",
+  "-c",
+  "import json,os,urllib.request as u\nB='http://127.0.0.1:17000/api/n9e'\ndef r(m,p,b=None,t=None):\n    h={'Content-Type':'application/json'}\n    if t: h['Authorization']='Bearer '+t\n    q=u.Request(B+p,data=None if b is None else json.dumps(b).encode(),method=m,headers=h)\n    d=json.load(u.urlopen(q,timeout=20))\n    assert not d.get('err'),d\n    return d.get('dat')\nt=r('POST','/auth/login',{'username':'root','password':'root.2020'})['access_token']\nc=[x for x in r('GET','/sso-configs',t=t) if x['name']=='OIDC'][0]\nc['content']=\"\"\"Enable = true\nDisplayName = 'Keycloak'\nRedirectURL = 'http://localhost:4121/api/n9e/auth/callback'\nSsoAddr = 'http://localhost:8080/realms/msc-study'\nSsoLogoutAddr = 'http://localhost:8080/realms/msc-study/protocol/openid-connect/logout'\nClientId = 'msc-m-nightingale'\nClientSecret = '%s'\nCoverAttributes = true\nDefaultRoles = ['Standard']\nDefaultTeams = []\nScopes = ['openid', 'email', 'profile']\n\n[Attributes]\nUsername = 'sub'\nNickname = 'nickname'\nPhone = 'phone_number'\nEmail = 'email'\n\"\"\" % os.environ['MSC_OIDC_CLIENT_SECRET']\nr('PUT','/sso-config',c,t)\nprint('OIDC configured, id', c['id'])\n"
+ ],
+ "protected_page": {
+  "path": "/api/n9e/self/profile",
+  "success_status": 200,
+  "marker": "\"username\"",
+  "auth": "Authorization: Bearer <dat.access_token from the callback response>",
+  "bearer_field": "dat.access_token"
+ },
+ "nonce_expected": false,
+ "notes": "tag 9.4.0. DOUBTFUL for the requests-based driver: SPA with bearer tokens. start returns JSON {dat:<authorization URL>} (HTTP 200, not 302); the documented callback is the SPA route /callback whose JS calls /api/n9e/auth/callback, so the API path is registered as redirect URI and answers JSON with access_token; protected API needs Authorization: Bearer, not a cookie. OIDC settings live in the DB (sso_config), set by the 'after' step through the admin API with the seeded default admin root/root.2020. cmd drops the image's '-h' (Go flag: print help and exit). Code shows the code is exchanged BEFORE the state is looked up and an unknown state is only logged: token request expected after forged/removed state. Trial 1: the PUT of the SSO configuration answers without a 'dat' field, which the set-up script read as an error although the configuration was saved (the login completed); the script now accepts it.",
+ "start_url_field": "dat"
+}

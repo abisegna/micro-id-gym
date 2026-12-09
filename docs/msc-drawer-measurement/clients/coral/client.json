@@ -1,0 +1,43 @@
+{
+ "name": "withcoral/coral",
+ "slug": "coral",
+ "type": "application",
+ "selection": 45,
+ "client_id": "msc-m-coral",
+ "port": 4145,
+ "cport": 4145,
+ "image": "ghcr.io/withcoral/coral@sha256:575af63e1d467206d06144987017a1e7aa9684dce366bda9176c6f3ac57e301f",
+ "env": {
+  "CORAL_OIDC_CLIENT_SECRET": "${SECRET}",
+  "CORAL_SESSION_SIGNING_KEY": "${EC_P256_PKCS8_DER_B64}"
+ },
+ "entrypoint": "/bin/sh",
+ "cmd": [
+  "-c",
+  "export CORAL_CONFIG='[listeners.grpc]\nbind = \"127.0.0.1:14555\"\n\n[listeners.mcp]\nbind = \"127.0.0.1:14556\"\npublic_url = \"http://localhost:14556\"\n\n[listeners.auth]\nbind = \"0.0.0.0:4145\"\npublic_url = \"http://localhost:4145\"\n\n[listeners.web]\npublic_url = \"http://localhost:4245\"\n\n[auth.session]\nsigning_key_env = \"CORAL_SESSION_SIGNING_KEY\"\n\n[auth.provider]\nissuer = \"http://localhost:8080/realms/msc-study\"\nclient_id = \"msc-m-coral\"\nclient_secret_env = \"CORAL_OIDC_CLIENT_SECRET\"\n\n[outbound]\nloopback = \"http-and-https\"\n'; exec /usr/local/bin/entrypoint.sh"
+ ],
+ "services": [
+  {
+   "name": "msc-svc-coral-web",
+   "image": "ghcr.io/withcoral/coral-web@sha256:c48eb6db255c50e72700c5d4b28cd4269af50500b6d73bef09b1a5f71611b283",
+   "env": {
+    "CORAL_ENDPOINT": "http://127.0.0.1:14555",
+    "CORAL_WEB_AUTH_MODE": "required",
+    "CORAL_WEB_PUBLIC_URL": "http://localhost:4245",
+    "CORAL_WEB_AUTH_ISSUER": "http://localhost:4145",
+    "CORAL_WEB_SESSION_SECRET": "${HEX}",
+    "PORT": "4245"
+   },
+   "cmd": [],
+   "extra_port": 4245
+  }
+ ],
+ "start": null,
+ "driver_start": "http://localhost:4245/login",
+ "cb": "/auth/oidc/callback",
+ "ready": "/readyz",
+ "protected_page": null,
+ "nonce_expected": true,
+ "notes": "tag ghcr.io/withcoral/coral:1.14.0 (commit 2fcb7030; linux/amd64 only), UI ghcr.io/withcoral/coral-web:1.14.0. DOUBTFUL (likely E3): needs harness extensions - (1) a second browser-facing origin: the UI coral-web on host port 4245 (msc-net must also publish 4245), the auth server (the OIDC Client) on 4145; (2) CORAL_SESSION_SIGNING_KEY must be a base64 PKCS#8 DER P-256 private key generated per start (not expressible with ${HEX}); (3) amd64 emulation on arm64 hosts; (4) login starts at the UI (/login on 4245), which sends the browser to Coral's own OAuth server (/oauth/authorize on 4145), which then redirects to the IdP; with an http (loopback) UI origin Coral does not trust the UI's client metadata automatically (crates/coral-app/src/auth/config.rs L322-L340), so the UI-to-Coral step may need an explicit OAuth registration. start/protected_page to be fixed at the trial login.",
+ "excluded": "E4: see selection.md"
+}

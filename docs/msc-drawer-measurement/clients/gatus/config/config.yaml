@@ -1,0 +1,16 @@
+# Mounted at /config (replaces the image's example /config/config.yaml). ${...} are expanded by Gatus from the environment.
+web:
+  port: 8081
+security:
+  oidc:
+    issuer-url: "http://localhost:8080/realms/msc-study"
+    redirect-url: "http://localhost:4123/authorization-code/callback"
+    client-id: "msc-m-gatus"
+    client-secret: "${GATUS_OIDC_CLIENT_SECRET}"
+    scopes: ["openid", "email", "profile"]
+endpoints:
+  - name: msc-self
+    url: "http://127.0.0.1:8081/health"
+    interval: 5m
+    conditions:
+      - "[STATUS] == 200"

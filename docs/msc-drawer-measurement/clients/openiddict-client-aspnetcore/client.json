@@ -1,0 +1,35 @@
+{
+  "name": "OpenIddict.Client.AspNetCore",
+  "slug": "openiddict-client-aspnetcore",
+  "type": "library",
+  "selection": 52,
+  "client_id": "msc-m-openiddict-client-aspnetcore",
+  "port": 4152,
+  "cport": 4152,
+  "image": "mcr.microsoft.com/dotnet/sdk@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d",
+  "env": {
+    "ASPNETCORE_URLS": "http://0.0.0.0:4152",
+    "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+    "DOTNET_NOLOGO": "1",
+    "CLIENT_ID": "msc-m-openiddict-client-aspnetcore",
+    "CLIENT_SECRET": "${SECRET}"
+  },
+  "cmd": [
+    "sh",
+    "-c",
+    "set -e; mkdir -p /tmp/w; cp /app/*.cs /app/*.csproj /tmp/w/; if [ -f /app/packages.lock.json ]; then cp /app/packages.lock.json /tmp/w/; L=--locked-mode; else L=; fi; cd /tmp/w; dotnet restore $L; [ -f /app/packages.lock.json ] || cp packages.lock.json /app/; test \"$(cat $HOME/.nuget/packages/openiddict.client.aspnetcore/7.10.1/openiddict.client.aspnetcore.7.10.1.nupkg.sha512)\" = 'Vw/jMbDeuu0jMXQTjAKMQ3fJSiqaSr8B1JVynjXZEz/aKJDmxpdIzhkloCpJC3yB6ih7BcANq6hXWlYleL5CqA==' || { echo 'nupkg SHA512 mismatch'; exit 1; }; exec dotnet run --no-restore"
+  ],
+  "volume": "app",
+  "workdir": "/app",
+  "services": [],
+  "start": "/login",
+  "cb": "/callback/login/msc",
+  "ready": "/",
+  "protected_page": {
+    "path": "/me",
+    "success_status": 200,
+    "marker": "msc-logged-in"
+  },
+  "nonce_expected": true,
+  "notes": "Follows sandbox/OpenIddict.Sandbox.AspNetCore.Client at tag 7.10.1 (commit 101aeb4, = nuspec commit): EF Core SQLite token storage (default; state tokens are reference tokens in the DB), development encryption/signing certificates, redirection endpoint pass-through. Changed for plain-HTTP localhost: DisableTransportSecurityRequirement() and state cookie SecurePolicy=SameAsRequest. Login started by GET /login (sandbox uses an antiforgery-protected POST form; GET used for the requests-based driver). PAR used by default when advertised (Keycloak does): state/nonce/code_challenge travel in the back-channel PAR POST. Lock file written to app/ on the first (trial) run."
+}

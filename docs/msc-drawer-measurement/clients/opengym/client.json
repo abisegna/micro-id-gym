@@ -1,0 +1,29 @@
+{
+  "name": "openGym",
+  "slug": "opengym",
+  "type": "application",
+  "selection": 15,
+  "client_id": "msc-m-opengym",
+  "port": 4115,
+  "cport": 3000,
+  "image": "ghcr.io/duartesantos8/opengym-api@sha256:1913df42d97a3187a02281359b4b8b4835c844ea0f6665cb17cca07e74ec7f00",
+  "env": {
+    "PORT": "3000",
+    "DATA_DIR": "/data",
+    "ORIGIN": "http://localhost:4115",
+    "RP_ID": "localhost",
+    "OIDC_ISSUER": "http://localhost:8080/realms/msc-study",
+    "OIDC_CLIENT_ID": "msc-m-opengym",
+    "OIDC_CLIENT_SECRET": "${SECRET}"
+  },
+  "start": "/api/oidc/start",
+  "cb": "/api/oidc/callback",
+  "ready": "/api/health",
+  "protected_page": {
+    "path": "/api/me",
+    "success_status": 200,
+    "marker": "\"user\""
+  },
+  "nonce_expected": true,
+  "notes": "tag 1.4.6 (API image only; the web/nginx image is not needed: start, callback and /api/me are API routes). After the callback the API redirects to http://localhost:4115/?oidc=signed-in#/ which this image does not serve (expect 404 there; the session cookie gymsid is already set). Failed state checks count toward the per-address sign-in throttle (20 free, then 30 s pauses doubling)."
+}

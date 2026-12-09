@@ -1,0 +1,10 @@
+start login
+  404 /auth/csrf (csrf NOT found)
+  302 /auth/signin/msc (POST) -> /realms/msc-study/protocol/openid-connect/auth
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /auth/callback/msc
+callback: 302 /auth/callback/msc -> /
+  200 /
+outcome: 200 / Signed in as tester@example.org
+protected: 200 marker

@@ -1,0 +1,153 @@
+{
+ "protocol": "OIDC",
+ "sessionId": "keycloak-study",
+ "webapp": "",
+ "eventLog": "clients/org-springframework-security-spring-secu/trial/events.jsonl",
+ "keepAnomalous": true,
+ "defaultSource": "User-Agent",
+ "listeners": {
+  "8081": "User-Agent",
+  "8082": "Client"
+ },
+ "endpoints": [
+  {
+   "actor": "AS",
+   "host": "localhost:8080",
+   "path": "/realms/msc-study/protocol/openid-connect/auth",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "AS",
+   "host": "localhost:8080",
+   "path": "/realms/msc-study/login-actions/authenticate",
+   "methods": [
+    "POST"
+   ],
+   "contentTypes": [
+    "application/x-www-form-urlencoded"
+   ]
+  },
+  {
+   "actor": "AS",
+   "host": "localhost:8080",
+   "path": "/realms/msc-study/protocol/openid-connect/token",
+   "methods": [
+    "POST"
+   ],
+   "contentTypes": [
+    "application/x-www-form-urlencoded"
+   ],
+   "requiredHeaders": [
+    "Authorization"
+   ]
+  },
+  {
+   "actor": "Client",
+   "host": "localhost:4108",
+   "path": "/oauth2/authorization/msc",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "Client",
+   "host": "localhost:4108",
+   "path": "/login/oauth2/code/msc",
+   "methods": [
+    "GET"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "label": "AuthRequest",
+   "generic": "Request",
+   "path": "/realms/msc-study/protocol/openid-connect/auth",
+   "mandatoryParams": [
+    "response_type",
+    "client_id",
+    "redirect_uri"
+   ]
+  },
+  {
+   "label": "AuthResponse",
+   "generic": "Response",
+   "path": "/realms/msc-study/login-actions/authenticate",
+   "requiredParams": [
+    "code"
+   ]
+  },
+  {
+   "label": "AuthResponse",
+   "generic": "Response",
+   "path": "/realms/msc-study/protocol/openid-connect/auth",
+   "requiredParams": [
+    "code"
+   ]
+  },
+  {
+   "label": "Callback",
+   "generic": "Request",
+   "path": "/login/oauth2/code/msc",
+   "mandatoryParams": [
+    "code"
+   ]
+  },
+  {
+   "label": "TokenRequest",
+   "generic": "Request",
+   "path": "/realms/msc-study/protocol/openid-connect/token",
+   "mandatoryParams": [
+    "grant_type",
+    "code"
+   ]
+  },
+  {
+   "label": "TokenResponse",
+   "generic": "Response",
+   "path": "/realms/msc-study/protocol/openid-connect/token",
+   "mandatoryParams": [
+    "access_token"
+   ]
+  },
+  {
+   "label": "LoginInit",
+   "generic": "Request",
+   "path": "/oauth2/authorization/msc"
+  },
+  {
+   "label": "AuthRedirect",
+   "generic": "Response",
+   "path": "/oauth2/authorization/msc",
+   "requiredParams": [
+    "response_type",
+    "client_id",
+    "redirect_uri"
+   ]
+  }
+ ],
+ "metadata": [
+  "response_type",
+  "client_id",
+  "redirect_uri",
+  "scope",
+  "state",
+  "nonce",
+  "code",
+  "iss",
+  "session_state",
+  "grant_type",
+  "access_token",
+  "id_token",
+  "refresh_token",
+  "token_type",
+  "expires_in",
+  "error",
+  "error_description",
+  "Authorization",
+  "Cache-Control",
+  "Pragma"
+ ]
+}

@@ -1,0 +1,9 @@
+start login
+  302 /login -> /realms/msc-study/protocol/openid-connect/auth
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /callback
+callback: 302 /callback -> /profile
+  200 /profile
+outcome: 200 /profile Logged in as tester@example.org
+protected: 200 marker

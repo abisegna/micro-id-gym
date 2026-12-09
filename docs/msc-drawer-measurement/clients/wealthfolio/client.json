@@ -1,0 +1,21 @@
+{
+  "name": "Wealthfolio", "slug": "wealthfolio", "type": "application", "selection": 29,
+  "client_id": "msc-m-wealthfolio", "port": 4129, "cport": 8088,
+  "image": "docker.io/wealthfolio/wealthfolio@sha256:a51bf08440ec3c517b728e4d5a7d9134cc564e1749eec45bd4f0b7f39573336e",
+  "env": {
+    "WF_SECRET_KEY": "${HEX}AAAAAAAAAAA=",
+    "WF_CORS_ALLOW_ORIGINS": "http://localhost:4129",
+    "WF_OIDC_ISSUER_URL": "http://localhost:8080/realms/msc-study",
+    "WF_OIDC_CLIENT_ID": "msc-m-wealthfolio",
+    "WF_OIDC_CLIENT_SECRET": "${SECRET}",
+    "WF_OIDC_REDIRECT_URL": "http://localhost:4129/api/v1/auth/oidc/callback",
+    "WF_OIDC_ALLOWED_EMAILS": "tester@example.org"
+  },
+  "start": "/api/v1/auth/oidc/login",
+  "driver_start": "/",
+  "cb": "/api/v1/auth/oidc/callback",
+  "ready": "/api/v1/healthz",
+  "protected_page": {"path": "/api/v1/auth/me", "success_status": 200, "marker": "\"authenticated\":true"},
+  "nonce_expected": true,
+  "notes": "tag 3.13.1. Login page is an SPA; its OIDC button navigates to the server endpoint /api/v1/auth/oidc/login (302 to the IdP), used as start. WF_SECRET_KEY is ${HEX} + 'AAAAAAAAAAA=': a 44-char standard base64 string = 32 bytes, as required (a bare 32-hex ${HEX} is valid base64 and decodes to 24 bytes, which the server rejects). An allowlist (or WF_OIDC_ALLOW_ANY) is mandatory to start; the test user's verified email is used."
+}

@@ -1,0 +1,35 @@
+{
+  "name": "omniauth-oauth2-generic",
+  "slug": "omniauth-oauth2-generic",
+  "type": "library",
+  "selection": 28,
+  "client_id": "msc-m-omniauth-oauth2-generic",
+  "port": 4128,
+  "cport": 4128,
+  "image": "ruby@sha256:ee10e54a2f6f8c726fc9bcccd1a1fc130117533a9442618c9ac7c2b753d58a9a",
+  "env": {
+    "PORT": "4128",
+    "BASE_URL": "http://localhost:4128",
+    "OIDC_CLIENT_SECRET": "${SECRET}",
+    "BUNDLE_SILENCE_ROOT_WARNING": "1",
+    "OIDC_CLIENT_ID": "msc-m-omniauth-oauth2-generic",
+    "OIDC_SITE": "http://localhost:8080"
+  },
+  "cmd": [
+    "sh",
+    "-c",
+    "set -e; rm -rf /tmp/w; cp -r /app /tmp/w; cd /tmp/w; bundle install --jobs 4 --retry 2; test -f /usr/local/bundle/cache/omniauth-oauth2-generic-0.2.8.gem; (cd /usr/local/bundle/cache && sha256sum --strict --ignore-missing -c /tmp/w/gems.sha256); cat Gemfile.lock; exec bundle exec ruby app.rb"
+  ],
+  "volume": "app",
+  "workdir": "/app",
+  "start": "/auth/oauth2_generic",
+  "cb": "/auth/oauth2_generic/callback",
+  "ready": "/",
+  "protected_page": {
+    "path": "/profile",
+    "success_status": 200,
+    "marker": "tester@example.org"
+  },
+  "nonce_expected": false,
+  "notes": "ruby:3.3.14-bookworm (index digest). Gem sha256 ce6e8539... checked after bundle install (gems.sha256, all 30 gems). Plain OAuth 2.0 strategy (no ID Token, no nonce); state from omniauth-oauth2 1.10.1; scope 'openid email profile' set so the Keycloak userinfo endpoint answers. GET allowed on the request path as for #14 (driver cannot submit a form). PKCE off by default."
+}

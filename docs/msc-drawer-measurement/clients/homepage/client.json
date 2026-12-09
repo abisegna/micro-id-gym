@@ -1,0 +1,42 @@
+{
+ "name": "gethomepage/homepage",
+ "slug": "homepage",
+ "type": "application",
+ "selection": 5,
+ "client_id": "msc-m-homepage",
+ "port": 4105,
+ "cport": 3000,
+ "image": "ghcr.io/gethomepage/homepage@sha256:62d91aa40aaa6ce04facb0d378d683f0b1e1b55c5d529153ecf589d87e5fd35e",
+ "env": {
+  "HOMEPAGE_ALLOWED_HOSTS": "localhost:4105",
+  "HOMEPAGE_AUTH_ENABLED": "true",
+  "HOMEPAGE_AUTH_SECRET": "${HEX}${HEX}",
+  "HOMEPAGE_EXTERNAL_URL": "http://localhost:4105",
+  "HOMEPAGE_OIDC_ISSUER": "http://localhost:8080/realms/msc-study",
+  "HOMEPAGE_OIDC_CLIENT_ID": "msc-m-homepage",
+  "HOMEPAGE_OIDC_CLIENT_SECRET": "${SECRET}",
+  "HOMEPAGE_OIDC_SCOPE": "openid email profile"
+ },
+ "start": "/api/auth/signin/homepage-oidc",
+ "driver_start": "/api/auth/csrf",
+ "cb": "/api/auth/callback/homepage-oidc",
+ "ready": "/api/healthcheck",
+ "protected_page": {
+  "path": "/api/auth/session",
+  "success_status": 200,
+  "marker": "tester@example.org"
+ },
+ "nonce_expected": true,
+ "notes": "tag v2.9.1. The sign-in button is JavaScript (next-auth signIn()). Server endpoint it calls: GET /api/auth/csrf (JSON {csrfToken} + csrf cookie), then POST /api/auth/signin/homepage-oidc with form csrfToken=<token>&callbackUrl=http://localhost:4105/ -> 302 to the IdP (next-auth 4.24.15). /api/auth/session returns 200 {} without login, so the marker decides. Trial 1: the image could not create /app/config (the documentation mounts ./config:/app/config); an empty config folder is mounted there, so Homepage writes its default configuration files.",
+ "csrf": {
+  "path": "/api/auth/csrf",
+  "field": "csrfToken"
+ },
+ "start_method": "POST",
+ "start_form": {
+  "csrfToken": "{csrf}",
+  "callbackUrl": "http://localhost:4105/"
+ },
+ "volume": "config",
+ "workdir": "/app/config"
+}

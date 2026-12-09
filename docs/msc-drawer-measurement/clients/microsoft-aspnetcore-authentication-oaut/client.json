@@ -1,0 +1,35 @@
+{
+  "name": "Microsoft.AspNetCore.Authentication.OAuth",
+  "slug": "microsoft-aspnetcore-authentication-oaut",
+  "type": "library",
+  "selection": 24,
+  "client_id": "msc-m-microsoft-aspnetcore-authentication-oaut",
+  "port": 4124,
+  "cport": 4124,
+  "image": "mcr.microsoft.com/dotnet/sdk@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d",
+  "env": {
+    "ASPNETCORE_URLS": "http://0.0.0.0:4124",
+    "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+    "DOTNET_NOLOGO": "1",
+    "CLIENT_ID": "msc-m-microsoft-aspnetcore-authentication-oaut",
+    "CLIENT_SECRET": "${SECRET}"
+  },
+  "cmd": [
+    "sh",
+    "-c",
+    "set -e; mkdir -p /tmp/w; cp /app/*.cs /app/*.csproj /tmp/w/; if [ -f /app/packages.lock.json ]; then cp /app/packages.lock.json /tmp/w/; L=--locked-mode; else L=; fi; cd /tmp/w; dotnet restore $L; [ -f /app/packages.lock.json ] || cp packages.lock.json /app/; test \"$(cat $HOME/.nuget/packages/microsoft.aspnetcore.authentication.oauth/2.3.14/microsoft.aspnetcore.authentication.oauth.2.3.14.nupkg.sha512)\" = 'gNNp4TQbe/PrFM7BILFg5HJduedvoBLVYAPrXnfIA8ueQWgSUe7RSvnOuT17AeZY5uqw0xDIzUCyBVOAmzo6Pg==' || { echo 'nupkg SHA512 mismatch'; exit 1; }; exec dotnet run --no-restore"
+  ],
+  "volume": "app",
+  "workdir": "/app",
+  "services": [],
+  "start": "/login",
+  "cb": "/signin-oauth",
+  "ready": "/",
+  "protected_page": {
+    "path": "/me",
+    "success_status": 200,
+    "marker": "msc-logged-in"
+  },
+  "nonce_expected": false,
+  "notes": "DOUBTFUL (may become E1): 2.3.14 is the netstandard2.0 ASP.NET Core 2.3 line, supported by Microsoft only on .NET Framework; on .NET 11 the Web SDK would silently use the in-box 11.0.1 OAuth handler, so the app is a plain console project hosting Kestrel 2.3.14 (Microsoft.AspNetCore 2.3.14) on net11.0 so that the 2.3.14 handler is the one loaded. Generic OAuth 2.0 handler: no discovery, endpoints set explicitly; no nonce, no PKCE in 2.3. Userinfo fetched in OnCreatingTicket as in the documented generic-OAuth pattern. Lock file written to app/ on the first (trial) run."
+}

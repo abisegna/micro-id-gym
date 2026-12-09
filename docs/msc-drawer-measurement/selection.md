@@ -37,6 +37,18 @@ Each excluded candidate is recorded in the table of excluded candidates below, w
 
 Archived or deprecated projects were already removed while building the candidate list (`sources/`).
 
+## Candidates that meet the criteria but cannot be measured with the frozen harness
+
+They are not excluded candidates (no criterion E1-E4 applies) and are not among the measured Clients.
+
+| # | Candidate | Why it cannot be measured | Date |
+|---|---|---|---|
+| 8 | spring-security-oauth2-client 7.2.0 | FAULTS.md F1: MSC Logger does not forward a token request that asks for an HTTP/2 cleartext upgrade; without MSC Logger the trial login completes. | 2026-12-09 |
+| 11 | Beszel (PocketBase) | The browser's JavaScript SDK holds a realtime (SSE) connection whose id is the `state`, receives code and state from the server's redirect relay, compares the state in JavaScript and then posts the code to a separate API endpoint that sends the token request without any `state`. The driver runs no JavaScript; reproducing the SDK would put the `state` comparison in the driver's own code. | 2026-12-09 |
+| 37 | BookOrbit | The browser app builds the authorization request (state, nonce, PKCE) and checks the callback `state` in JavaScript (`useOidc.ts`), then posts the code to the backend, which sends the token request. Reproducing it in the driver would measure the driver's own code. | 2026-12-09 |
+| 47 | Grimmory | As BookOrbit: the browser app builds the authorization request and checks the callback `state` in JavaScript before posting the code to the backend. | 2026-12-09 |
+| 53 | Hi.Events v2.2.0 | The redirection URI is a JavaScript page whose script posts code, state and a browser-stored binding value to `/api/auth/sso/exchange`, the only place that checks the state and sends the token request; the driver runs no JavaScript. | 2026-12-09 |
+
 ## Clients already tested (not among the 40)
 
 These 15 OIDC Clients are kept apart in the results ("already tested"):
@@ -116,6 +128,9 @@ Each Client is installed by this digest.
 | 29 | wealthfolio/wealthfolio | application | Rust | v3.13.1 | `docker.io/wealthfolio/wealthfolio:3.13.1` | sha256 `sha256:a51bf08440ec3c517b728e4d5a7d9134cc564e1749eec45bd4f0b7f39573336e` |  |
 | 30 | requests-oauth2client | library | Python | 1.8.0 | `pypi:requests-oauth2client==1.8.0` | sha256 `afff45c7dcabe3d7762bcc3e25c002b3645cee6f3ce99776dff54c1f6048b83d` |  |
 | 31 | beenuar/AiSOC | application | Python | v24.4.0 | `ghcr.io/beenuar/aisoc-core-api:v24.4.0` | sha256 `sha256:b1dea1531dd1fc1575ddc19378c2c4888c5fd1e4174d127a234a3498d17b80f5` |  |
+| 12 | hwi/oauth-bundle | E4 (criterion 4) | With the default `options.csrf: false` of the generic `oauth2` resource owner the library sends no `state` and `isCsrfTokenValid()` returns true; the `state` check is not made by default. | 2026-12-09 |
+| 48 | gobuild-oauth2 (golang.org/x/oauth2 Macaron middleware) | E4 (criterion 4) | The library sends the post-login path as `state` and never checks it in the callback (`oauth2.go` L171, L184-197 at the pinned commit); no `state` check is made. | 2026-12-09 |
+| 50 | google-oauth-client-servlet 1.39.0 | E4 (criterion 4) | The servlet sends no `state` unless a subclass adds it (`AbstractAuthorizationCodeServlet` Javadoc, L164-190 at v1.39.0) and the callback servlet never reads `state` before the token request (`AbstractAuthorizationCodeCallbackServlet` L101-124); the `state` check is left to the caller. | 2026-12-09 |
 | 32 | @auth/sveltekit | library | JavaScript/TypeScript | 1.11.3 | `npm:@auth/sveltekit@1.11.3` | sha512 (SRI) `sha512-nfI/CFHD9hpJG4W+u+xtMrw9XSrA1k6kbgbGc9PvbiEf67oPMuzLAvLDj6/3yd98kFz+51Rq04JLBckKp8T5Kg==` |  |
 | 33 | ellite/Wallos | application | PHP | v5.13.1 | `docker.io/bellamy/wallos:5.13.1` | sha256 `sha256:250a81b57e51c85c76c5763e262183c953226a8404752e8a469e373659fed58e` |  |
 | 34 | github.com/go-pkgz/auth/provider | library | Go | v1.31.0 | `go:github.com/go-pkgz/auth@v1.31.0` | h1 (go dirhash sha256) `h1:30tEcD7aKeICm6SXzxJfSVJfKh+Qpiw+YkYYcK7Y4b0=` | package of module `github.com/go-pkgz/auth` |
@@ -150,5 +165,30 @@ Each Client is installed by this digest.
 
 | # | Candidate | Criterion | Reason | Date |
 |---|---|---|---|---|
+| 1 | LibreChat v0.8.9 | E4 (criterion 4) | Its OpenID strategy calls openid-client 6 `discovery()` without the option that allows plain HTTP (`api/strategies/openidStrategy.js` L978-985 at the tag) and no setting adds it; at the trial login it logged "only requests to HTTPS are allowed" and did not register the strategy. Connecting to the local plain-HTTP IdP needs a code change. | 2026-12-09 |
+| 3 | SiYuan v3.8.12 | E4 (criterion 4) | For a browser that is not on loopback SiYuan requires an https redirection URL (`kernel/model/oidc.go` L563-576 at the tag); at the trial login the start answered "OIDC login failed" ("Public OIDC redirect URL must use HTTPS"). | 2026-12-09 |
+| 45 | withcoral/coral 1.14.0 | E4 (criterion 4) | Coral's OIDC sign-in starts only from its own OAuth server, called by its web UI. With the UI on plain-HTTP localhost Coral does not trust the UI as a client (`crates/coral-app/src/auth/config.rs` L319-340 at the tag: only HTTPS adds client trust, loopback HTTP needs an explicit OAuth registration); at the trial login `/oauth/authorize` answered 400 "client_id or redirect_uri is invalid". Making it work needs an OAuth client registration in Coral or an HTTPS UI, neither an IdP setting. | 2026-12-09 |
+| 7 | Onyx v5.2.0 | E4 (criterion 4) | The SSO client refuses any IdP URL that is not https, including discovered endpoints (`backend/onyx/auth/sso_url_guard.py` L22-54 at the tag); connecting to the local plain-HTTP IdP needs a code change. | 2026-12-09 |
+| 9 | ArchiveBox | E4 (criterion 3) | No OIDC/OAuth client: the documentation at the tag lists OAuth2/OpenID authentication as not yet supported (`docs/Setting-up-Authentication.md` L101-114). | 2026-12-09 |
+| 13 | Dashy | E4 (criterion 3) | Public Client: the authorization request, `state` check and token request run in the browser (oidc-client-ts), without a client secret, as its documentation requires. | 2026-12-09 |
+| 17 | TREK | E4 (criterion 4) | With the image default `NODE_ENV=production` it refuses any issuer that is not https; the only way to connect it to the local plain-HTTP IdP is `NODE_ENV=development`, which is not an IdP setting. | 2026-12-09 |
+| 25 | Kavita | E4 (criterion 4) | Outside the ASP.NET `Development` environment OIDC is turned off when the IdP address is not https (`IdentityServiceExtensions.cs` L172-176 at the tag); `Development` is not an IdP setting. | 2026-12-09 |
+| 38 | Microsoft.Owin.Security.OpenIdConnect 4.2.3 | E1 | The package ships only `lib/net45` (.NET Framework); it cannot run on the Linux .NET runtime of the official SDK image. | 2026-12-09 |
+| 46 | payload-oauth2 1.0.21 | E4 (criterion 4) | The library generates no `state` and never reads it in the callback (`src/authorize-endpoint.ts` L52-54 at the tag); the `state` check would be left to the caller. | 2026-12-09 |
+| 12 | hwi/oauth-bundle | E4 (criterion 4) | With the default `options.csrf: false` of the generic `oauth2` resource owner the library sends no `state` and `isCsrfTokenValid()` returns true; the `state` check is not made by default. | 2026-12-09 |
+| 48 | gobuild-oauth2 (golang.org/x/oauth2 Macaron middleware) | E4 (criterion 4) | The library sends the post-login path as `state` and never checks it in the callback (`oauth2.go` L171, L184-197 at the pinned commit); no `state` check is made. | 2026-12-09 |
+| 50 | google-oauth-client-servlet 1.39.0 | E4 (criterion 4) | The servlet sends no `state` unless a subclass adds it (`AbstractAuthorizationCodeServlet` Javadoc, L164-190 at v1.39.0) and the callback servlet never reads `state` before the token request (`AbstractAuthorizationCodeCallbackServlet` L101-124); the `state` check is left to the caller. | 2026-12-09 |
+| 32 | @auth/sveltekit 1.11.3 | E4 (criterion 4) | With the default configuration (@auth/core 0.41.3, `checks = ["pkce"]`) the library sends no `state` and makes no `state` check in the callback; it relies on PKCE. Criterion 4 requires the library to make the `state` check. | 2026-12-09 |
+| 58 | @auth/qwik 0.9.3 | E4 (criterion 4) | Same core and default as @auth/sveltekit: no `state` sent or checked by default. | 2026-12-09 |
 
-None yet.
+## Outcome of the selection (2026-12-09, before any MSC Checker run)
+
+All 60 candidates were examined in the order of the table. 40 meet the criteria and completed the set-up and the
+trial login, 15 are excluded, and 5 meet the criteria but cannot be measured with the frozen harness (tables
+above). The measurement therefore has **40 new Clients**. Included, by selection number:
+2, 4, 5, 6, 10, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30, 31, 33, 34, 35, 36, 39, 40, 41, 42, 43, 44, 49, 51, 52, 54, 55, 56, 57, 59, 60.
+
+Two included Clients do not complete a conforming login because of a defect of the Client itself after the token
+request (54 yii2-authclient: the ID Token signature is rejected by its JOSE dependency, although the same token verifies
+with another implementation; 56 openid_connect_client: the signature check calls a method that Ruby 3 no longer has).
+They are measured, with "login completed: no"; E3 concerns set-up effort and was not applied to them.

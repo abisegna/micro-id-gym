@@ -1,0 +1,48 @@
+{
+ "name": "next-auth",
+ "slug": "next-auth",
+ "type": "library",
+ "selection": 4,
+ "client_id": "msc-m-next-auth",
+ "port": 4104,
+ "cport": 4104,
+ "image": "node@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f",
+ "env": {
+  "NEXTAUTH_URL": "http://localhost:4104",
+  "NEXTAUTH_SECRET": "${HEX}",
+  "OIDC_ISSUER": "http://localhost:8080/realms/msc-study",
+  "CLIENT_ID": "msc-m-next-auth",
+  "CLIENT_SECRET": "${SECRET}",
+  "NEXT_TELEMETRY_DISABLED": "1",
+  "LIB_NAME": "next-auth",
+  "LIB_VERSION": "4.24.15",
+  "LIB_INTEGRITY": "sha512-NnjYtjrSOAx/TIVFGTX4IfI/9yHnNpi4B7FuLUwuV20v2Zxgr2OGP/YN0ynJuI7y8QOnTBPitfOdEXZrVvhIuA=="
+ },
+ "cmd": [
+  "sh",
+  "-c",
+  "set -e; mkdir -p /work; cp -a /app/. /work/; cd /work; npm install --no-audit --no-fund --loglevel=error; node -e 'const p=require(\"./package-lock.json\").packages[\"node_modules/\"+process.env.LIB_NAME];if(!p||p.version!==process.env.LIB_VERSION||p.integrity!==process.env.LIB_INTEGRITY){console.error(\"pinned library mismatch\",p);process.exit(1)}console.log(\"pinned library ok\",process.env.LIB_NAME,p.version,p.integrity)'; npx next build; exec npx next start -H 0.0.0.0 -p 4104"
+ ],
+ "volume": "app",
+ "workdir": "/app",
+ "start": "/api/auth/signin/msc",
+ "driver_start": "/api/auth/signin",
+ "cb": "/api/auth/callback/msc",
+ "ready": "/api/auth/providers",
+ "protected_page": {
+  "path": "/api/me",
+  "success_status": 200,
+  "marker": "tester@example.org"
+ },
+ "nonce_expected": false,
+ "notes": "image tag node:24.23.0-bookworm-slim (index digest). Next.js 16.5.1 pages router; openid-client 5.x underneath. driver_start is the built-in sign-in page: a form POSTs csrfToken (double-submit cookie) to start. First start runs npm install + next build (several minutes): allow a long ready wait.",
+ "csrf": {
+  "path": "/api/auth/csrf",
+  "field": "csrfToken"
+ },
+ "start_method": "POST",
+ "start_form": {
+  "csrfToken": "{csrf}",
+  "callbackUrl": "http://localhost:4104/"
+ }
+}

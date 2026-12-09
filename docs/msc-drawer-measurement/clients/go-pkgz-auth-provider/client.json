@@ -1,0 +1,33 @@
+{
+  "name": "github.com/go-pkgz/auth/provider",
+  "slug": "go-pkgz-auth-provider",
+  "type": "library",
+  "selection": 34,
+  "client_id": "msc-m-go-pkgz-auth-provider",
+  "port": 4134,
+  "cport": 4134,
+  "image": "golang@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f",
+  "env": {
+    "CLIENT_SECRET": "${SECRET}",
+    "GOTOOLCHAIN": "local",
+    "GOFLAGS": "-buildvcs=false",
+    "SESSION_SECRET": "${HEX}"
+  },
+  "cmd": [
+    "sh",
+    "-c",
+    "go mod tidy && exec go run ."
+  ],
+  "volume": "app",
+  "workdir": "/app",
+  "start": "/auth/msc/login",
+  "cb": "/auth/msc/callback",
+  "ready": "/",
+  "protected_page": {
+    "path": "/private",
+    "success_status": 200,
+    "marker": "MSC private page for "
+  },
+  "nonce_expected": false,
+  "notes": "image tag golang:1.27-bookworm (index digest). go.mod pins the versions, go.sum carries the library h1 hashes of clients-index.csv; go mod tidy adds the remaining go.sum lines, each verified against sum.golang.org. Module github.com/go-pkgz/auth v1.31.0, package provider, used through auth.Service.AddCustomProvider (README 'Custom oauth2'). Plain OAuth 2.0 + userinfo: state and PKCE S256 kept in the signed handshake JWT cookie, checked by the library; no nonce. XSRFIgnoreMethods=GET so the JS-free driver can read /private without the X-XSRF-TOKEN header (does not touch the login flow)."
+}

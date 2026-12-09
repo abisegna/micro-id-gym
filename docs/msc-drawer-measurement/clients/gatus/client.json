@@ -1,0 +1,14 @@
+{
+  "name": "Gatus", "slug": "gatus", "type": "application", "selection": 23,
+  "client_id": "msc-m-gatus", "port": 4123, "cport": 8081,
+  "image": "ghcr.io/twin/gatus@sha256:085ed63da963728965d00a3c78aa6167e3bf135218485b893201758e079e8415",
+  "env": {"GATUS_OIDC_CLIENT_SECRET": "${SECRET}"},
+  "volume": "config", "workdir": "/config",
+  "start": "/oidc/login",
+  "driver_start": "/",
+  "cb": "/authorization-code/callback",
+  "ready": "/health",
+  "protected_page": {"path": "/api/v1/endpoints/statuses", "success_status": 200, "marker": "msc-self"},
+  "nonce_expected": true,
+  "notes": "tag v5.38.0. Config is a YAML file only (no env-only OIDC settings): clients/gatus/config/ must be mounted at /config (uses the volume/workdir fields; image is FROM scratch, no shell). Listens on 8081 because 8080 (Gatus default) is taken by the IdP forwarder in the shared namespace. The single monitored endpoint is Gatus' own /health, so no extra traffic to the IdP or the Internet."
+}

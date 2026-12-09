@@ -1,0 +1,35 @@
+{
+  "name": "omniauth_openid_connect",
+  "slug": "omniauth-openid-connect",
+  "type": "library",
+  "selection": 14,
+  "client_id": "msc-m-omniauth-openid-connect",
+  "port": 4114,
+  "cport": 4114,
+  "image": "ruby@sha256:ee10e54a2f6f8c726fc9bcccd1a1fc130117533a9442618c9ac7c2b753d58a9a",
+  "env": {
+    "PORT": "4114",
+    "BASE_URL": "http://localhost:4114",
+    "OIDC_CLIENT_SECRET": "${SECRET}",
+    "BUNDLE_SILENCE_ROOT_WARNING": "1",
+    "OIDC_CLIENT_ID": "msc-m-omniauth-openid-connect",
+    "OIDC_ISSUER": "http://localhost:8080/realms/msc-study"
+  },
+  "cmd": [
+    "sh",
+    "-c",
+    "set -e; rm -rf /tmp/w; cp -r /app /tmp/w; cd /tmp/w; bundle install --jobs 4 --retry 2; test -f /usr/local/bundle/cache/omniauth_openid_connect-0.8.2.gem; (cd /usr/local/bundle/cache && sha256sum --strict --ignore-missing -c /tmp/w/gems.sha256); cat Gemfile.lock; exec bundle exec ruby app.rb"
+  ],
+  "volume": "app",
+  "workdir": "/app",
+  "start": "/auth/openid_connect",
+  "cb": "/auth/openid_connect/callback",
+  "ready": "/",
+  "protected_page": {
+    "path": "/profile",
+    "success_status": 200,
+    "marker": "tester@example.org"
+  },
+  "nonce_expected": true,
+  "notes": "ruby:3.3.14-bookworm (index digest). Gem sha256 28f5ae42... checked after bundle install (gems.sha256, all 49 gems). Sinatra routing; start is GET /auth/openid_connect because OmniAuth 2 allows only POST+CSRF token by default and the driver cannot submit a form: OmniAuth.config.allowed_request_methods=[:get,:post] set in app.rb (does not touch state/nonce). Discovery on; SWD.url_builder=URI::HTTP for the plain-HTTP issuer. PKCE off by default."
+}

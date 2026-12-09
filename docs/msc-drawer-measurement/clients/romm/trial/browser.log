@@ -1,0 +1,10 @@
+start login
+  302 /api/login/openid -> /realms/msc-study/protocol/openid-connect/auth
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /api/oauth/openid
+callback: 307 /api/oauth/openid -> /
+callback-location-params: 
+  200 /
+outcome: 200 / RomM
+protected: 200 marker

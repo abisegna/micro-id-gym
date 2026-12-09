@@ -1,0 +1,45 @@
+{
+ "name": "siyuan-note/siyuan",
+ "slug": "siyuan",
+ "type": "application",
+ "selection": 3,
+ "client_id": "msc-m-siyuan",
+ "port": 4103,
+ "cport": 6806,
+ "image": "docker.io/b3log/siyuan@sha256:3e1b65ce633e437fed4ed440367d0dc316039b02d4554a47bdda16790b6a973d",
+ "env": {
+  "SIYUAN_ACCESS_AUTH_CODE": "${HEX}",
+  "SIYUAN_OIDC_ENABLED": "true",
+  "SIYUAN_OIDC_PROVIDER": "custom",
+  "SIYUAN_OIDC_ISSUER_URL": "http://localhost:8080/realms/msc-study",
+  "SIYUAN_OIDC_CLIENT_ID": "msc-m-siyuan",
+  "SIYUAN_OIDC_CLIENT_SECRET": "${SECRET}",
+  "SIYUAN_OIDC_SCOPES": "openid,profile,email",
+  "SIYUAN_OIDC_REDIRECT_URL": "http://localhost:4103/api/system/oidc/callback",
+  "SIYUAN_OIDC_ALLOW_ALL": "true"
+ },
+ "entrypoint": "sh",
+ "cmd": [
+  "-c",
+  "mkdir -p /siyuan/workspace && exec /opt/siyuan/entrypoint.sh serve --workspace=/siyuan/workspace/"
+ ],
+ "start": "/api/system/oidc/start",
+ "driver_start": "/check-auth",
+ "cb": "/api/system/oidc/callback",
+ "ready": "/api/system/version",
+ "protected_page": {
+  "path": "/api/system/getConf",
+  "method": "POST",
+  "success_status": 200,
+  "marker": "\"code\":0"
+ },
+ "nonce_expected": true,
+ "notes": "DOUBTFUL: tag v3.8.12. (1) start is a JSON API: POST /api/system/oidc/start body {\"flow\":\"web\",\"to\":\"/\"} returns {data:{authURL}} (no 302; the login button is JavaScript). (2) For a request not from loopback (published Docker port) SiYuan requires an https redirect URL (validatePublicOIDCRedirectURL, kernel/model/oidc.go 563-576), so with plain-HTTP localhost the start is expected to fail; a loopback request instead skips auth entirely (CheckAuth). Possible exclusion after the trial (E1/E3). protected_page is POST.",
+ "start_method": "POST",
+ "start_body_json": {
+  "flow": "web",
+  "to": "/"
+ },
+ "start_url_field": "data.authURL",
+ "excluded": "E4: see selection.md"
+}

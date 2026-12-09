@@ -1,0 +1,25 @@
+# Coral configuration used for the measurement (passed as CORAL_CONFIG by client.json "cmd"; kept here for review).
+[listeners.grpc]
+bind = "127.0.0.1:14555"
+
+[listeners.mcp]
+bind = "127.0.0.1:14556"
+public_url = "http://localhost:14556"
+
+[listeners.auth]
+bind = "0.0.0.0:4145"
+public_url = "http://localhost:4145"
+
+[listeners.web]
+public_url = "http://localhost:4245"
+
+[auth.session]
+signing_key_env = "CORAL_SESSION_SIGNING_KEY"
+
+[auth.provider]
+issuer = "http://localhost:8080/realms/msc-study"
+client_id = "msc-m-coral"
+client_secret_env = "CORAL_OIDC_CLIENT_SECRET"
+
+[outbound]
+loopback = "http-and-https"

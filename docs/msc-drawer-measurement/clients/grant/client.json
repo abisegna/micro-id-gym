@@ -1,0 +1,38 @@
+{
+  "name": "grant",
+  "slug": "grant",
+  "type": "library",
+  "selection": 18,
+  "client_id": "msc-m-grant",
+  "port": 4118,
+  "cport": 4118,
+  "image": "node@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f",
+  "env": {
+    "OIDC_ISSUER": "http://localhost:8080/realms/msc-study",
+    "CLIENT_ID": "msc-m-grant",
+    "CLIENT_SECRET": "${SECRET}",
+    "SESSION_SECRET": "${HEX}",
+    "ORIGIN": "http://localhost:4118",
+    "PORT": "4118",
+    "LIB_NAME": "grant",
+    "LIB_VERSION": "5.4.24",
+    "LIB_INTEGRITY": "sha512-PD5AvSI7wgCBDi2mEd6M/TIe+70c/fVc3Ik4B0s4mloWTy9J800eUEcxivOiyqSP9wvBy2QjWq1JR8gOfDMnEg=="
+  },
+  "cmd": [
+    "sh",
+    "-c",
+    "set -e; mkdir -p /work; cp -a /app/. /work/; cd /work; npm install --no-audit --no-fund --loglevel=error; node -e 'const p=require(\"./package-lock.json\").packages[\"node_modules/\"+process.env.LIB_NAME];if(!p||p.version!==process.env.LIB_VERSION||p.integrity!==process.env.LIB_INTEGRITY){console.error(\"pinned library mismatch\",p);process.exit(1)}console.log(\"pinned library ok\",process.env.LIB_NAME,p.version,p.integrity)'; exec node server.js"
+  ],
+  "volume": "app",
+  "workdir": "/app",
+  "start": "/connect/msc",
+  "cb": "/connect/msc/callback",
+  "ready": "/",
+  "protected_page": {
+    "path": "/hello",
+    "success_status": 200,
+    "marker": "tester@example.org"
+  },
+  "nonce_expected": true,
+  "notes": "image tag node:24.23.0-bookworm-slim (index digest). Express 4.22.3 + express-session 1.19.0 as in the README. state and nonce are opt-in in grant (README \"Configuration: Basics\" sets state: true and nonce: true; both kept). Client secret sent in the token request body. grant has no discovery: endpoints written from the issuer."
+}

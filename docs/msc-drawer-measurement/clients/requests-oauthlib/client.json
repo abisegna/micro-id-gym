@@ -1,0 +1,33 @@
+{
+ "name": "requests-oauthlib",
+ "slug": "requests-oauthlib",
+ "type": "library",
+ "selection": 2,
+ "client_id": "msc-m-requests-oauthlib",
+ "port": 4102,
+ "cport": 4102,
+ "image": "python@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c",
+ "env": {
+  "CLIENT_SECRET": "${SECRET}",
+  "SESSION_SECRET": "${HEX}",
+  "PYTHONDONTWRITEBYTECODE": "1",
+  "OAUTHLIB_INSECURE_TRANSPORT": "1"
+ },
+ "cmd": [
+  "sh",
+  "-c",
+  "pip install --no-cache-dir --disable-pip-version-check --root-user-action=ignore --require-hashes --only-binary=:all: -r requirements.txt && exec python app.py"
+ ],
+ "volume": "app",
+ "workdir": "/app",
+ "start": "/login",
+ "cb": "/callback",
+ "ready": "/",
+ "protected_page": {
+  "path": "/profile",
+  "success_status": 200,
+  "marker": "tester@example.org"
+ },
+ "nonce_expected": false,
+ "notes": "image tag python:3.12.12-slim-bookworm (index digest). Plain OAuth 2.0 library: no nonce, no ID Token check (use the OAuth model). PKCE off by default. State generated and compared by the library; the app keeps it in the Flask session and passes it back, as in the README example."
+}

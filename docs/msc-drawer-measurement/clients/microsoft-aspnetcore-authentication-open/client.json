@@ -1,0 +1,35 @@
+{
+  "name": "Microsoft.AspNetCore.Authentication.OpenIdConnect",
+  "slug": "microsoft-aspnetcore-authentication-open",
+  "type": "library",
+  "selection": 10,
+  "client_id": "msc-m-microsoft-aspnetcore-authentication-open",
+  "port": 4110,
+  "cport": 4110,
+  "image": "mcr.microsoft.com/dotnet/sdk@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d",
+  "env": {
+    "ASPNETCORE_URLS": "http://0.0.0.0:4110",
+    "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+    "DOTNET_NOLOGO": "1",
+    "CLIENT_ID": "msc-m-microsoft-aspnetcore-authentication-open",
+    "CLIENT_SECRET": "${SECRET}"
+  },
+  "cmd": [
+    "sh",
+    "-c",
+    "set -e; mkdir -p /tmp/w; cp /app/*.cs /app/*.csproj /tmp/w/; if [ -f /app/packages.lock.json ]; then cp /app/packages.lock.json /tmp/w/; L=--locked-mode; else L=; fi; cd /tmp/w; dotnet restore $L; [ -f /app/packages.lock.json ] || cp packages.lock.json /app/; test \"$(cat $HOME/.nuget/packages/microsoft.aspnetcore.authentication.openidconnect/11.0.1/microsoft.aspnetcore.authentication.openidconnect.11.0.1.nupkg.sha512)\" = 'w5MPhk4ZNNDmJoVvQluVSZomfVdzhcBPeNAw03p7YiDjJ7zXP/0cyYDFvRA5zmZf2ve9mBTm+4gbirRb3z3DkA==' || { echo 'nupkg SHA512 mismatch'; exit 1; }; exec dotnet run --no-restore"
+  ],
+  "volume": "app",
+  "workdir": "/app",
+  "services": [],
+  "start": "/login",
+  "cb": "/signin-oidc",
+  "ready": "/",
+  "protected_page": {
+    "path": "/me",
+    "success_status": 200,
+    "marker": "msc-logged-in"
+  },
+  "nonce_expected": true,
+  "notes": "SDK image tag 11.0.101 (= 11.0, ASP.NET Core runtime 11.0.1). Library defaults kept except IdP connection, ResponseType=code, RequireHttpsMetadata=false, Correlation/Nonce cookie SecurePolicy=SameAsRequest (plain HTTP). Defaults that matter: PAR is used when the IdP advertises it (Keycloak does), so state/nonce/code_challenge travel in the back-channel PAR POST and the browser request carries only client_id+request_uri; response_mode=form_post (callback is a POST from Keycloak's auto-submit page). Lock file written to app/ on the first (trial) run."
+}

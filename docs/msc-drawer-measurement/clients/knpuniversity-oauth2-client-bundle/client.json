@@ -1,0 +1,41 @@
+{
+ "name": "knpuniversity/oauth2-client-bundle",
+ "slug": "knpuniversity-oauth2-client-bundle",
+ "type": "library",
+ "selection": 26,
+ "client_id": "msc-m-knpuniversity-oauth2-client-bundle",
+ "port": 4126,
+ "cport": 4126,
+ "image": "composer@sha256:faffbcaa22e8687143d4d26d474105f78a9ab13cd2835e3292b52d2768d75e50",
+ "env": {
+  "APP_ENV": "prod",
+  "APP_DEBUG": "0",
+  "APP_SECRET": "${HEX}",
+  "BASE_URL": "http://localhost:4126",
+  "OIDC_ISSUER": "http://localhost:8080/realms/msc-study",
+  "OIDC_CLIENT_ID": "msc-m-knpuniversity-oauth2-client-bundle",
+  "OIDC_CLIENT_SECRET": "${SECRET}",
+  "LIB_NAME": "knpuniversity/oauth2-client-bundle",
+  "LIB_VERSION": "v2.20.2",
+  "LIB_REF": "9ce4fcea69dbbf4d19ee7368b8d623ec2d73d3c7"
+ },
+ "cmd": [
+  "sh",
+  "-c",
+  "set -e; mkdir -p /work; cp -a /app/. /work/; cd /work; composer install --no-interaction --no-progress --no-dev --prefer-dist --optimize-autoloader; php -r '$n=getenv(\"LIB_NAME\");foreach(json_decode(file_get_contents(\"vendor/composer/installed.json\"),true)[\"packages\"] as $p){if($p[\"name\"]===$n&&$p[\"version\"]===getenv(\"LIB_VERSION\")&&$p[\"dist\"][\"reference\"]===getenv(\"LIB_REF\")){echo \"pinned library ok $n \".$p[\"version\"].\" \".$p[\"dist\"][\"reference\"].PHP_EOL;exit(0);}}fwrite(STDERR,\"pinned library mismatch $n\".PHP_EOL);exit(1);'; exec php -S 0.0.0.0:4126 -t public public/index.php"
+ ],
+ "volume": "app",
+ "workdir": "/app",
+ "services": [],
+ "start": "/connect/keycloak",
+ "driver_start": "/",
+ "cb": "/connect/keycloak/check",
+ "ready": "/",
+ "protected_page": {
+  "path": "/me",
+  "success_status": 200,
+  "marker": "LOGGED-IN as tester"
+ },
+ "nonce_expected": false,
+ "notes": "image composer:2.11.3 (official, FROM php:8.5-alpine); bundle v2.20.2 locked to commit 9ce4fcea in app/composer.lock (checked after install against vendor/composer/installed.json), with league/oauth2-client 2.10.0 (GenericProvider) and Symfony 7.4 LTS. Plain OAuth 2.0 code flow (no OIDC: no nonce, no ID Token check); user from the userinfo endpoint. Client credentials in the token request body (league default)."
+}

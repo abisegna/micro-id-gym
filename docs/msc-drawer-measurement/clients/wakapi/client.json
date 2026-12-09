@@ -1,0 +1,25 @@
+{
+  "name": "muety/wakapi",
+  "slug": "wakapi",
+  "type": "application",
+  "selection": 49,
+  "client_id": "msc-m-wakapi",
+  "port": 4149,
+  "cport": 3000,
+  "image": "ghcr.io/muety/wakapi@sha256:37eb795c9c228b95a1e61ee173f6def1bbbed00b686683a62a7218a487aeec51",
+  "env": {
+    "WAKAPI_PUBLIC_URL": "http://localhost:4149",
+    "WAKAPI_OIDC_PROVIDERS_0_NAME": "keycloak",
+    "WAKAPI_OIDC_PROVIDERS_0_CLIENT_ID": "msc-m-wakapi",
+    "WAKAPI_OIDC_PROVIDERS_0_CLIENT_SECRET": "${SECRET}",
+    "WAKAPI_OIDC_PROVIDERS_0_ENDPOINT": "http://localhost:8080/realms/msc-study"
+  },
+  "services": [],
+  "start": "/oidc/keycloak/login",
+  "driver_start": "/login",
+  "cb": "/oidc/keycloak/callback",
+  "ready": "/api/health",
+  "protected_page": {"path": "/settings", "success_status": 200, "marker": "Logout"},
+  "nonce_expected": false,
+  "notes": "tag ghcr.io/muety/wakapi:2.19.0 (commit 3466e6d1). SQLite in /data (image default). Provider discovery runs at start-up (config/oidc.go L85): the IdP must be up before the Client. No nonce, no PKCE; state kept in the encrypted session cookie and compared before Exchange (routes/login.go L438)."
+}

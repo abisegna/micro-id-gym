@@ -1,0 +1,48 @@
+{
+ "name": "bookorbit/bookorbit",
+ "slug": "bookorbit",
+ "type": "application",
+ "selection": 37,
+ "client_id": "msc-m-bookorbit",
+ "port": 4137,
+ "cport": 3000,
+ "image": "ghcr.io/bookorbit/bookorbit@sha256:c0f918854cfe3c19f2e7f0480e38ddadb0a577d182c902ecc7f0dffc0e634a92",
+ "env": {
+  "NODE_ENV": "production",
+  "PORT": "3000",
+  "DATABASE_URL": "postgres://bookorbit:${HEX}@127.0.0.1:5432/bookorbit",
+  "JWT_SECRET": "${HEX}${HEX}",
+  "SETUP_BOOTSTRAP_TOKEN": "${HEX}",
+  "APP_URL": "http://localhost:4137",
+  "CLIENT_URL": "http://localhost:4137",
+  "OIDC_ALLOW_LOCAL_ISSUERS": "true"
+ },
+ "services": [
+  {
+   "name": "msc-svc-postgres",
+   "image": "pgvector/pgvector@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d",
+   "env": {
+    "POSTGRES_USER": "bookorbit",
+    "POSTGRES_PASSWORD": "${HEX}",
+    "POSTGRES_DB": "bookorbit"
+   },
+   "cmd": []
+  }
+ ],
+ "start": "/api/v1/auth/oidc/msc/state",
+ "start_method": "POST",
+ "driver_start": "/login",
+ "cb": "/oauth2-callback",
+ "ready": "/api/v1/health",
+ "after": [
+  "env",
+  "SECRET=${SECRET}",
+  "SETUP_BOOTSTRAP_TOKEN=${HEX}",
+  "sh",
+  "clients/bookorbit/after.sh"
+ ],
+ "protected_page": null,
+ "nonce_expected": true,
+ "notes": "tag 3.12.0 (git v3.12.0, 4814865); pgvector/pgvector:pg18 (compose tag) pinned by digest. DOUBTFUL: the login is driven by the SPA's JavaScript end to end: the browser POSTs /api/v1/auth/oidc/msc/state (JSON {state, authorizationEndpoint}), itself generates PKCE verifier and nonce, builds the authorization URL, and on /oauth2-callback (a client route) POSTs JSON {code, state, codeVerifier, nonce, redirectUri} to /api/v1/auth/oidc/callback, which sends the token request. A requests-based driver cannot do this without an adapter that emulates useOidc.ts. Session = bearer accessToken in the JSON answer, no cookie: protected page only with that adapter (/api/v1/auth/me with Authorization: Bearer). after.sh needs ${SECRET} and the same ${HEX} value as SETUP_BOOTSTRAP_TOKEN; path relative to msc-drawer-measurement/; jq on host.",
+ "excluded": "not measurable: see selection.md"
+}

@@ -1,0 +1,22 @@
+{
+  "name": "crocodilestick/Calibre-Web-Automated",
+  "slug": "calibre-web-automated",
+  "type": "application",
+  "selection": 41,
+  "client_id": "msc-m-calibre-web-automated",
+  "port": 4141,
+  "cport": 8083,
+  "image": "docker.io/crocodilestick/calibre-web-automated@sha256:5e00373854247750cc3e4479b492ae09293ff5e06ed10177f226634d97888679",
+  "env": {
+    "OAUTHLIB_INSECURE_TRANSPORT": "1"
+  },
+  "services": [],
+  "start": "/login/generic",
+  "driver_start": "/login",
+  "cb": "/login/generic/authorized",
+  "ready": "/login",
+  "after": ["python3", "clients/calibre-web-automated/after.py", "http://localhost:4141", "${SECRET}"],
+  "protected_page": {"path": "/me", "success_status": 200, "marker": "id=\"logout\""},
+  "nonce_expected": false,
+  "notes": "tag docker.io/crocodilestick/calibre-web-automated:v4.0.8 (commit 3ce7bf80). OIDC is configured only in the admin UI (stored in app.db): after.py (untested) signs in as the image's default admin and saves Login type=OAuth + generic OIDC via POST /admin/ajaxconfig, which restarts the server. OAUTHLIB_INSECURE_TRANSPORT=1 is needed for plain-HTTP IdP and callback (oauthlib refuses http otherwise). Flask-Dance OAuth2ConsumerBlueprint: state in the Flask session, no nonce, no PKCE, Basic auth."
+}

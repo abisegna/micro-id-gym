@@ -1,0 +1,52 @@
+{
+ "name": "grimmory-tools/grimmory",
+ "slug": "grimmory",
+ "type": "application",
+ "selection": 47,
+ "client_id": "msc-m-grimmory",
+ "port": 4147,
+ "cport": 6060,
+ "image": "ghcr.io/grimmory-tools/grimmory@sha256:678d8e8af92f3587d4cfae28ffbe44854105ea56fed6b9590fc56b454f512585",
+ "env": {
+  "DATABASE_URL": "jdbc:mariadb://127.0.0.1:3306/grimmory",
+  "DATABASE_USERNAME": "grimmory",
+  "DATABASE_PASSWORD": "${HEX}",
+  "OIDC_ALLOW_UNSAFE_HOSTS": "true"
+ },
+ "services": [
+  {
+   "name": "msc-svc-mariadb",
+   "image": "ghcr.io/linuxserver/mariadb@sha256:eef506eab5c5e5aaa3ce6d1237dcfa5742a8dafd9054e668c838fad71b0d1547",
+   "env": {
+    "PUID": "1000",
+    "PGID": "1000",
+    "TZ": "Etc/UTC",
+    "MYSQL_ROOT_PASSWORD": "${HEX}",
+    "MYSQL_DATABASE": "grimmory",
+    "MYSQL_USER": "grimmory",
+    "MYSQL_PASSWORD": "${HEX}"
+   },
+   "cmd": []
+  }
+ ],
+ "start": null,
+ "driver_start": "/login",
+ "cb": "/oauth2-callback",
+ "ready": "/api/v1/healthcheck",
+ "after": [
+  "python3",
+  "clients/grimmory/after.py",
+  "http://localhost:4147",
+  "${SECRET}",
+  "${HEX}"
+ ],
+ "protected_page": {
+  "path": "/api/v1/users/me",
+  "success_status": 200,
+  "marker": "\"username\":\"tester\"",
+  "auth": "Authorization: Bearer <accessToken returned by POST /api/v1/auth/oidc/callback>"
+ },
+ "nonce_expected": true,
+ "notes": "tag ghcr.io/grimmory-tools/grimmory:v3.5.1 (commit dfbf7566); mariadb = ghcr.io/linuxserver/mariadb:11.4.5 (lscr.io in README). DOUBTFUL / possible EXCLUDE? E4: the front channel is done by the Angular SPA in JavaScript - it fetches a state from GET /api/v1/auth/oidc/state, builds the authorization request itself (PKCE S256 + nonce, verifier kept in sessionStorage) and, on /oauth2-callback, checks the state against sessionStorage and POSTs code+state+verifier+nonce to /api/v1/auth/oidc/callback; the backend sends the token request (client_secret in the body). No server endpoint answers a redirect to the IdP, so a requests-based driver cannot start the login without re-implementing the SPA. OIDC is configured only through the admin API/UI (after.py, untested).",
+ "excluded": "not measurable: see selection.md"
+}

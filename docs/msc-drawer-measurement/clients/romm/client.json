@@ -1,0 +1,48 @@
+{
+ "name": "RomM",
+ "slug": "romm",
+ "type": "application",
+ "selection": 19,
+ "client_id": "msc-m-romm",
+ "port": 4119,
+ "cport": 8090,
+ "image": "docker.io/rommapp/romm@sha256:2a25d29b01e74189b6d64565a9a71ca4c5bd578a2acf45abdc13477599da7076",
+ "env": {
+  "DB_HOST": "127.0.0.1",
+  "DB_PORT": "3306",
+  "DB_NAME": "romm",
+  "DB_USER": "romm-user",
+  "DB_PASSWD": "${HEX}",
+  "ROMM_AUTH_SECRET_KEY": "${HEX}",
+  "OIDC_ENABLED": "true",
+  "OIDC_PROVIDER": "Keycloak",
+  "OIDC_CLIENT_ID": "msc-m-romm",
+  "OIDC_CLIENT_SECRET": "${SECRET}",
+  "OIDC_REDIRECT_URI": "http://localhost:4119/api/oauth/openid",
+  "OIDC_SERVER_APPLICATION_URL": "http://localhost:8080/realms/msc-study",
+  "ROMM_PORT": "8090"
+ },
+ "services": [
+  {
+   "name": "msc-svc-mariadb",
+   "image": "docker.io/library/mariadb@sha256:396c449ce655b679f6abca2ecbcf7c2dfe1df233b3f22d83f2db17d5fcd1006c",
+   "env": {
+    "MARIADB_ROOT_PASSWORD": "${HEX}",
+    "MARIADB_DATABASE": "romm",
+    "MARIADB_USER": "romm-user",
+    "MARIADB_PASSWORD": "${HEX}"
+   },
+   "cmd": []
+  }
+ ],
+ "start": "/api/login/openid",
+ "cb": "/api/oauth/openid",
+ "ready": "/api/heartbeat",
+ "protected_page": {
+  "path": "/api/users/me",
+  "success_status": 200,
+  "marker": "\"username\":\"tester\""
+ },
+ "nonce_expected": true,
+ "notes": "tag 5.5.2; service mariadb tag 13.1.2. Redis is the one bundled in the image (REDIS_HOST unset). OIDC through Authlib 1.9.10 (Starlette client), state kept in the Redis-backed session. Start the app only after mariadb accepts connections. Trial 1: nginx could not bind 0.0.0.0:8080, which the IdP forwarder holds in the shared namespace; ROMM_PORT=8090 (docker-entrypoint.sh L40) moves it."
+}

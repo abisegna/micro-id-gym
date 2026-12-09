@@ -1,0 +1,22 @@
+{
+  "name": "org.glassfish.jersey.security:oauth2-client",
+  "slug": "org-glassfish-jersey-security-oauth2-cli",
+  "type": "library",
+  "selection": 36,
+  "client_id": "msc-m-org-glassfish-jersey-security-oauth2-cli",
+  "port": 4136,
+  "cport": 4136,
+  "image": "maven@sha256:cb4a3b073836d89b4d9d5589abac7d3d4bf1fc68fb748a8aae5c5b31ae877f9c",
+  "env": {
+    "CLIENT_SECRET": "${SECRET}"
+  },
+  "cmd": ["mvn", "-B", "-ntp", "-C", "compile", "exec:java"],
+  "volume": "app",
+  "workdir": "/app",
+  "start": "/login",
+  "cb": "/cb",
+  "ready": "/",
+  "protected_page": {"path": "/protected", "success_status": 200, "marker": "msc-protected-ok"},
+  "nonce_expected": false,
+  "notes": "image tag maven:3.10.2-eclipse-temurin-21 (index digest). Plain OAuth 2.0 code flow (no discovery, no nonce, no ID Token check): endpoints set explicitly. Library creates the state in flow.start() and checks it in flow.finish(code, state); the app only keeps the flow object per browser (cookie sid). No PKCE; client_id/client_secret in the token request body. Jersey BOM 4.0.3 pins all Jersey artifacts; Grizzly HTTP server on 0.0.0.0:4136."
+}

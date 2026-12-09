@@ -1,0 +1,41 @@
+{
+ "name": "yiisoft/yii2-authclient",
+ "slug": "yiisoft-yii2-authclient",
+ "type": "library",
+ "selection": 54,
+ "client_id": "msc-m-yiisoft-yii2-authclient",
+ "port": 4154,
+ "cport": 4154,
+ "image": "composer@sha256:faffbcaa22e8687143d4d26d474105f78a9ab13cd2835e3292b52d2768d75e50",
+ "env": {
+  "OIDC_ISSUER": "http://localhost:8080/realms/msc-study",
+  "OIDC_CLIENT_ID": "msc-m-yiisoft-yii2-authclient",
+  "OIDC_CLIENT_SECRET": "${SECRET}",
+  "BASE_URL": "http://localhost:4154",
+  "COOKIE_VALIDATION_KEY": "${HEX}",
+  "LIB_NAME": "yiisoft/yii2-authclient",
+  "LIB_VERSION": "2.2.19",
+  "LIB_REF": "afb7b222ad5433852c0378469f26ca5ecfbb8481"
+ },
+ "cmd": [
+  "sh",
+  "-c",
+  "set -e; mkdir -p /work; cp -a /app/. /work/; cd /work; composer install --no-interaction --no-progress --no-dev --prefer-dist; php -r '$n=getenv(\"LIB_NAME\");foreach(json_decode(file_get_contents(\"vendor/composer/installed.json\"),true)[\"packages\"] as $p){if($p[\"name\"]===$n&&$p[\"version\"]===getenv(\"LIB_VERSION\")&&$p[\"dist\"][\"reference\"]===getenv(\"LIB_REF\")){echo \"pinned library ok $n \".$p[\"version\"].\" \".$p[\"dist\"][\"reference\"].PHP_EOL;exit(0);}}fwrite(STDERR,\"pinned library mismatch $n\".PHP_EOL);exit(1);'; exec php -d display_errors=0 -d log_errors=1 -S 0.0.0.0:4154 -t web web/index.php"
+ ],
+ "volume": "app",
+ "workdir": "/app",
+ "services": [],
+ "start": "/site/auth",
+ "driver_start": "/site/index",
+ "cb": "/site/auth",
+ "ready": "/site/index",
+ "protected_page": {
+  "path": "/site/me",
+  "success_status": 200,
+  "marker": "LOGGED-IN as tester"
+ },
+ "nonce_expected": true,
+ "notes": "image composer:2.11.3 (official, FROM php:8.5-alpine); library 2.2.19 locked to commit afb7b222 in app/composer.lock (checked after install against vendor/composer/installed.json); OpenIdConnect client with web-token v2 (docblock: >=1.0 <3.0). Redirect URI includes the query ?authclient=keycloak (library default, AuthAction is both start and callback). Nonce sent only because Keycloak 26.4.0 lists 'nonce' in claims_supported. The library adds 'nonce' to the token request body. Trial 1: deprecation notices of the library on PHP 8.5 were printed into the response before the headers; PHP runtime option display_errors=0 with log_errors=1 sends them to the log instead. Trial: the token request is sent and accepted by the IdP; the library then rejects the ID Token (\"Unable to verify JWS\"). The same ID Token verifies with Node crypto against the realm JWKS; web-token 2.2.11 RS256 rejects it on PHP 8.5 and 8.3 alike (checked inside the container). Included, with \"login completed: no\".",
+ "start_query": "?authclient=keycloak",
+ "cb_query": "?authclient=keycloak"
+}

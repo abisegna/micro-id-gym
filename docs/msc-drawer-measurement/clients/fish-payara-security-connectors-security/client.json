@@ -1,0 +1,31 @@
+{
+ "name": "fish.payara.security.connectors:security-connector-oauth2-client",
+ "slug": "fish-payara-security-connectors-security",
+ "type": "library",
+ "selection": 60,
+ "client_id": "msc-m-fish-payara-security-connectors-security",
+ "port": 4160,
+ "cport": 4160,
+ "image": "maven@sha256:cb4a3b073836d89b4d9d5589abac7d3d4bf1fc68fb748a8aae5c5b31ae877f9c",
+ "env": {
+  "PAYARA_SECURITY_OAUTH2_CLIENTSECRET": "${SECRET}"
+ },
+ "cmd": [
+  "sh",
+  "-c",
+  "mvn -B -ntp -C package && cd /tmp/msc-target && jar xf payara-micro.jar MICRO-INF/runtime/security-connector-oauth2-client.jar && echo '7db9bb4568dd078b24e683a1c2ba2707f7fa5406  MICRO-INF/runtime/security-connector-oauth2-client.jar' | sha1sum -c - && exec java -jar payara-micro.jar --deploy ROOT.war:/ --port 4160 --nocluster"
+ ],
+ "volume": "app",
+ "workdir": "/app",
+ "start": "/protected",
+ "cb": "/callback",
+ "ready": "/",
+ "protected_page": {
+  "path": "/protected",
+  "success_status": 200,
+  "marker": "msc-protected-ok"
+ },
+ "nonce_expected": false,
+ "notes": "image tag maven:3.10.2-eclipse-temurin-21 (index digest). Library runs inside Payara Micro 7.2026.11 (Central sha1 58c6d1b60912cd277397e6776d31fcf925ccf4ee), which bundles security-connector-oauth2-client.jar with the pinned sha1 7db9bb45... (checked by cmd before start). Plain OAuth 2.0: state (one UUID per HTTP session) checked by the mechanism; no nonce, no PKCE; client_id/client_secret in the body. scope 'openid' only: the connector appends scope to the URL unencoded. Doubtful: Payara docs say the endpoints 'must be HTTPS' (not enforced in the 4.1.0 code). Trial 1: / answered 404 before the WAR was deployed, so the login started too early; ready now waits for 200 on /.",
+ "ready_status": 200
+}

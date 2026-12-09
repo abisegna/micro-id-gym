@@ -1,0 +1,30 @@
+{
+ "name": "mayswind/ezbookkeeping",
+ "slug": "ezbookkeeping",
+ "type": "application",
+ "selection": 43,
+ "client_id": "msc-m-ezbookkeeping",
+ "port": 4143,
+ "cport": 8081,
+ "image": "docker.io/mayswind/ezbookkeeping@sha256:3ffc7b62ac20ccafa6c09c4cd69ba197e257c0dc0adaa0655a0532264c41f982",
+ "env": {
+  "EBK_SERVER_HTTP_PORT": "8081",
+  "EBK_SERVER_ROOT_URL": "http://localhost:4143/",
+  "EBK_SECURITY_SECRET_KEY": "${HEX}",
+  "EBK_AUTH_ENABLE_OAUTH2_AUTH": "true",
+  "EBK_AUTH_OAUTH2_PROVIDER": "oidc",
+  "EBK_AUTH_OAUTH2_CLIENT_ID": "msc-m-ezbookkeeping",
+  "EBK_AUTH_OAUTH2_CLIENT_SECRET": "${SECRET}",
+  "EBK_AUTH_OIDC_PROVIDER_BASE_URL": "http://localhost:8080/realms/msc-study"
+ },
+ "services": [],
+ "start": "/oauth2/login",
+ "cb": "/oauth2/callback",
+ "ready": "/healthz.json",
+ "protected_page": {
+  "callback_location_param": "token"
+ },
+ "nonce_expected": false,
+ "notes": "tag docker.io/mayswind/ezbookkeeping:2.2.0 (commit 056a1ea2). DOUBTFUL for the driver: (1) the login button is JavaScript; start is the server route it navigates to (src/lib/services.ts L1007-L1008), and client_session_id must be fresh per login (a pending value is refused for 300 s, ErrRepeatedRequest, pkg/api/oauth2_authentications.go L401-L406) - ${HEX} is per container start, so the harness needs a per-login random value or a restart per run; (2) no server-rendered protected page: success = callback 302 to '/desktop#/oauth2_callback?platform=desktop&provider=oidc&token=...' (failure: '...?errorCode=...'); the session token is then obtained by the SPA with a POST /api/oauth2/authorize.json carrying that token as Bearer. Port 8081 because msc-net holds 127.0.0.1:8080. Harness: client_session_id is a new random value per login (${RUN}); login completed = the callback redirect carries a token parameter (names only are recorded).",
+ "start_query": "?platform=desktop&client_session_id=${RUN}"
+}

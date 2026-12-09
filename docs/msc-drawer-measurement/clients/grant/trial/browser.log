@@ -1,0 +1,10 @@
+start login
+  302 /connect/msc -> /realms/msc-study/protocol/openid-connect/auth
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /connect/msc/callback
+callback: 302 /connect/msc/callback -> /hello
+callback-location-params: 
+  200 /hello
+outcome: 200 /hello {"email":"tester@example.org"}
+protected: 200 marker

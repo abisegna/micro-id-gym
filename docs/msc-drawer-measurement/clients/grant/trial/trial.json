@@ -1,0 +1,103 @@
+{
+ "idp_events": [
+  "CODE_TO_TOKEN"
+ ],
+ "callback_response": "302 /connect/msc/callback -> /hello",
+ "protected": "200 marker",
+ "ready": true,
+ "callback_location_params": [],
+ "login_completed": true,
+ "seconds": 20,
+ "requests_recorded": [
+  {
+   "src": "User-Agent",
+   "dst": "Client",
+   "label": "LoginInit",
+   "http": "GET /connect/msc",
+   "anomalies": []
+  },
+  {
+   "src": "Client",
+   "dst": "User-Agent",
+   "label": "AuthRedirect",
+   "http": "302 -> http://localhost:8080/realms/msc-study/protocol/openid-connect/auth",
+   "anomalies": []
+  },
+  {
+   "src": "User-Agent",
+   "dst": "AS",
+   "label": "AuthRequest",
+   "http": "GET /realms/msc-study/protocol/openid-connect/auth",
+   "anomalies": []
+  },
+  {
+   "src": "AS",
+   "dst": "User-Agent",
+   "label": "Response",
+   "http": "200",
+   "anomalies": []
+  },
+  {
+   "src": "User-Agent",
+   "dst": "AS",
+   "label": "Request",
+   "http": "POST /realms/msc-study/login-actions/authenticate",
+   "anomalies": []
+  },
+  {
+   "src": "AS",
+   "dst": "User-Agent",
+   "label": "AuthResponse",
+   "http": "302 -> http://localhost:4118/connect/msc/callback",
+   "anomalies": []
+  },
+  {
+   "src": "User-Agent",
+   "dst": "Client",
+   "label": "Callback",
+   "http": "GET /connect/msc/callback",
+   "anomalies": []
+  },
+  {
+   "src": "Client",
+   "dst": "AS",
+   "label": "TokenRequest",
+   "http": "POST /realms/msc-study/protocol/openid-connect/token",
+   "anomalies": [
+    "missing header Authorization"
+   ]
+  },
+  {
+   "src": "AS",
+   "dst": "Client",
+   "label": "TokenResponse",
+   "http": "200",
+   "anomalies": []
+  },
+  {
+   "src": "Client",
+   "dst": "User-Agent",
+   "label": "Response",
+   "http": "302 -> /hello",
+   "anomalies": []
+  },
+  {
+   "src": "User-Agent",
+   "dst": "Client",
+   "label": "Unclassified",
+   "http": "GET /hello",
+   "anomalies": [
+    "endpoint not in the Endpoint List: localhost:4118/hello"
+   ]
+  },
+  {
+   "src": "Client",
+   "dst": "User-Agent",
+   "label": "Unclassified",
+   "http": "200",
+   "anomalies": [
+    "endpoint not in the Endpoint List: localhost:4118/hello"
+   ]
+  }
+ ]
+}

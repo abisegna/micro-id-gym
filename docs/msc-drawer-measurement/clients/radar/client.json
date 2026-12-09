@@ -1,0 +1,37 @@
+{
+ "name": "skyhook-io/radar",
+ "slug": "radar",
+ "type": "application",
+ "selection": 51,
+ "client_id": "msc-m-radar",
+ "port": 4151,
+ "cport": 9280,
+ "image": "ghcr.io/skyhook-io/radar@sha256:2d32004cdf0674ba9dd0590ff904eb6e4ccc9a725f4fb605ef208de2bd428bd9",
+ "env": {},
+ "cmd": [
+  "--no-browser",
+  "--port=9280",
+  "--kubeconfig=/msc-kube/config",
+  "--auth-mode=oidc",
+  "--auth-secret=${HEX}",
+  "--auth-oidc-issuer=http://localhost:8080/realms/msc-study",
+  "--auth-oidc-client-id=msc-m-radar",
+  "--auth-oidc-client-secret=${SECRET}",
+  "--auth-oidc-redirect-url=http://localhost:4151/auth/callback",
+  "--auth-oidc-scopes=openid,email,profile"
+ ],
+ "volume": "kube",
+ "workdir": "/msc-kube",
+ "services": [],
+ "start": "/auth/login",
+ "cb": "/auth/callback",
+ "ready": "/api/health",
+ "ready_status": 200,
+ "protected_page": {
+  "path": "/api/auth/me",
+  "success_status": 200,
+  "marker": "tester@example.org"
+ },
+ "nonce_expected": false,
+ "notes": "tag 1.23.1 (git v1.23.1, d46f965). Settings are command-line flags only (no env equivalents for OIDC); the image ENTRYPOINT is ['/radar','--listen-address=0.0.0.0'], so cmd replaces only its CMD ['--no-browser']. DOUBTFUL (start-up only): Radar is a Kubernetes dashboard and exits at start without a kubeconfig (app.InitializeK8s -> log.Fatalf); no cluster exists here, so a placeholder kubeconfig (kube/config, pointing at an unused https://127.0.0.1:6443) is mounted. The HTTP server and the OIDC routes start before the cluster connection is attempted (cmd/explorer/main.go L594-L634); the login itself does not touch Kubernetes. Default scopes include 'groups', which Keycloak refuses as an unknown scope; scopes set to openid,email,profile. /api/auth/me answers 200 with or without login; the username (email claim) appears only after login, so the marker decides. Session cookie is issued Secure unconditionally (oidc.go L635); the driver sends Secure cookies to http://localhost."
+}

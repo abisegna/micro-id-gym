@@ -1,0 +1,35 @@
+{
+ "name": "FuzzyGrim/Yamtrack",
+ "slug": "yamtrack",
+ "type": "application",
+ "selection": 57,
+ "client_id": "msc-m-yamtrack",
+ "port": 4157,
+ "cport": 8000,
+ "image": "ghcr.io/fuzzygrim/yamtrack@sha256:78497b454b2b52d3b1062f6fd238351d714cff0895db4369e49ace36f4622e75",
+ "env": {
+  "SECRET": "${HEX}${HEX}",
+  "REDIS_URL": "redis://127.0.0.1:6379",
+  "SOCIAL_PROVIDERS": "allauth.socialaccount.providers.openid_connect",
+  "SOCIALACCOUNT_PROVIDERS": "{\"openid_connect\":{\"APPS\":[{\"provider_id\":\"msc-m-yamtrack\",\"name\":\"Keycloak\",\"client_id\":\"msc-m-yamtrack\",\"secret\":\"${SECRET}\",\"settings\":{\"server_url\":\"http://localhost:8080/realms/msc-study/.well-known/openid-configuration\"}}]}}"
+ },
+ "services": [
+  {
+   "name": "msc-svc-redis",
+   "image": "redis@sha256:2bde1a2433be5f310d1be735ac9024348caee9e03de84e20f17bc324d8c04177",
+   "env": {},
+   "cmd": []
+  }
+ ],
+ "start": "/accounts/oidc/msc-m-yamtrack/login/",
+ "driver_start": "/accounts/login/",
+ "cb": "/accounts/oidc/msc-m-yamtrack/login/callback/",
+ "ready": "/health/",
+ "protected_page": {
+  "path": "/",
+  "success_status": 200,
+  "marker": "/accounts/logout/"
+ },
+ "nonce_expected": false,
+ "notes": "tag 0.26.3 (git v0.26.3, 76856f9). django-allauth 65.16.1 (uv.lock L619-L628). OIDC configured only through the documented env vars SOCIAL_PROVIDERS and SOCIALACCOUNT_PROVIDERS (docs/social-auth.md); the docs' example also sets OAUTH_PKCE_ENABLED=true, which is not a connection setting and is left at the library default (false). start: the login page renders the provider as a POST form with a CSRF token (templates/socialaccount/snippets/provider_list.html L17-L23), but SOCIALACCOUNT_LOGIN_ON_GET=True (config/settings.py L632) makes a plain GET of the same URL answer 302 to the IdP, so the driver opens it directly. SQLite (default, no DB_HOST); Redis is required (cache, Celery broker). New users are created at first OIDC login (REGISTRATION default True, allauth auto-signup). protected_page '/' is behind Django's LoginRequiredMiddleware (settings.py L145): anonymous -> 302 to /accounts/login/; logged in -> 200 with the logout form (templates/base.html L217)."
+}

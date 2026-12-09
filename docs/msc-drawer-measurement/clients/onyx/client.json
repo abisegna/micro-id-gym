@@ -1,0 +1,56 @@
+{
+ "name": "onyx-dot-app/onyx",
+ "slug": "onyx",
+ "type": "application",
+ "selection": 7,
+ "client_id": "msc-m-onyx",
+ "port": 4107,
+ "cport": 8090,
+ "image": "docker.io/onyxdotapp/onyx-backend@sha256:c3d3858d5c117267d82a76bc097f3f2c057d3f8fd547850f6d3c2665085347d3",
+ "env": {
+  "AUTH_TYPE": "oidc",
+  "OAUTH_CLIENT_ID": "msc-m-onyx",
+  "OAUTH_CLIENT_SECRET": "${SECRET}",
+  "OPENID_CONFIG_URL": "http://localhost:8080/realms/msc-study/.well-known/openid-configuration",
+  "WEB_DOMAIN": "http://localhost:4107",
+  "USER_AUTH_SECRET": "${HEX}",
+  "POSTGRES_HOST": "127.0.0.1",
+  "POSTGRES_USER": "postgres",
+  "POSTGRES_PASSWORD": "${HEX}",
+  "DISABLE_VECTOR_DB": "true",
+  "FILE_STORE_BACKEND": "postgres",
+  "CACHE_BACKEND": "postgres",
+  "AUTH_BACKEND": "postgres"
+ },
+ "cmd": [
+  "/bin/sh",
+  "-c",
+  "alembic upgrade head && uvicorn onyx.main:app --host 0.0.0.0 --port 8090"
+ ],
+ "services": [
+  {
+   "name": "msc-svc-postgres",
+   "image": "docker.io/library/postgres@sha256:d9c304353c031b21e9a7e33dc4781e272a9fa802a2ab9703fe4199d72ba1422c",
+   "env": {
+    "POSTGRES_USER": "postgres",
+    "POSTGRES_PASSWORD": "${HEX}"
+   },
+   "cmd": [
+    "-c",
+    "max_connections=250"
+   ]
+  }
+ ],
+ "start": "/auth/oidc/openid/authorize",
+ "driver_start": "/auth/oidc/openid/authorize",
+ "cb": "/auth/oidc/callback",
+ "ready": "/health",
+ "protected_page": {
+  "path": "/me",
+  "success_status": 200,
+  "marker": "tester@example.org"
+ },
+ "nonce_expected": false,
+ "notes": "EXCLUDE? E2: the OIDC client refuses any non-https IdP URL: validate_idp_url (backend/onyx/auth/sso_url_guard.py 22-40) calls validate_outbound_http_url with https_only=True for openid_config_url and every discovered endpoint, and the default SSRF level also blocks loopback; the measurement IdP is plain-HTTP localhost, so connecting needs a code change. Otherwise: tag v5.2.0, Onyx Lite settings (backend image only, Postgres only); port 8090 because 8080 is the IdP in the shared namespace; start returns JSON {authorization_url} (button is JavaScript).",
+ "excluded": "E4: see selection.md, Excluded candidates"
+}

@@ -1,0 +1,64 @@
+service msc-svc-postgres: started
+service msc-svc-redis: started
+set-up command: ok
+application ready
+
+────────────────────────────────────────────────────────────────
+  Administrator created. Sign in at http://localhost:3000
+────────────────────────────────────────────────────────────────
+  Email     admin@example.org
+  Password  (the one you supplied — not echoed)
+────────────────────────────────────────────────────────────────
+
+{"version": "unknown", "environment": "production", "event": "AiSOC API starting up", "level": "info", "timestamp": "2026-12-08T23:55:07.074592Z"}
+{"error": "Couldn't connect to localhost:7687 (resolved to ('[::1]:7687', '127.0.0.1:7687')):\nFailed to establish connection to ResolvedIPv6Address(('::1', 7687, 0, 0)) (reason [Errno 111] Connect call failed ('::1', 7687, 0, 0))\nFailed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reason [Errno 111] Connect call failed ('127.0.0.1', 7687))", "event": "Neo4j unavailable at startup \u2013 graph features disabled", "level": "warning", "timestamp": "2026-12-08T23:55:22.106542Z"}
+{"path": "/opt/aisoc/plugins", "event": "plugins directory not found; skipping discovery", "level": "info", "timestamp": "2026-12-08T23:55:22.226412Z"}
+{"count": 0, "plugins": [], "event": "plugin discovery complete", "level": "info", "timestamp": "2026-12-08T23:55:22.226560Z"}
+{"event": "oauth_refresh worker started", "level": "info", "timestamp": "2026-12-08T23:55:22.226674Z"}
+{"event": "weekly_digest worker started", "level": "info", "timestamp": "2026-12-08T23:55:22.226727Z"}
+{"event": "siem_content_sweep worker started", "level": "info", "timestamp": "2026-12-08T23:55:22.226768Z"}
+{"event": "shadow_reconcile worker disabled; closures made in a tenant's own SIEM will not be reconciled. Set SHADOW_RECONCILE_ENABLED=true to poll them", "level": "info", "timestamp": "2026-12-08T23:55:22.226837Z"}
+{"event": "approval_expiry worker started", "level": "info", "timestamp": "2026-12-08T23:55:22.226911Z"}
+{"event": "insider_watchlist_sweep worker started", "level": "info", "timestamp": "2026-12-08T23:55:22.226949Z"}
+{"event": "lake_archive_sweep worker started", "level": "info", "timestamp": "2026-12-08T23:55:22.226977Z"}
+{"event": "operating_model_sweep worker started", "level": "info", "timestamp": "2026-12-08T23:55:22.226987Z"}
+{"event": "case_auto_close worker disabled; cases set to 'resolved' will never reach 'closed'. Set CASE_AUTO_CLOSE_ENABLED=true to sweep them", "level": "info", "timestamp": "2026-12-08T23:55:22.226998Z"}
+{"event": "autonomy_drift worker started", "level": "info", "timestamp": "2026-12-08T23:55:22.227015Z"}
+{"event": "war_room_sync worker started", "level": "info", "timestamp": "2026-12-08T23:55:22.227040Z"}
+{"event": "report_scheduler worker started", "level": "info", "timestamp": "2026-12-08T23:55:22.227208Z"}
+{"event": "outbound_webhook worker started", "level": "info", "timestamp": "2026-12-08T23:55:22.227258Z"}
+2026-12-08 23:55:02,147 INFO ✓ applied 175_escalation_routes.sql
+2026-12-08 23:55:02,153 INFO ✓ applied 176_mcp_manifests.sql
+2026-12-08 23:55:02,161 INFO ✓ applied 177_phishing_vips_and_policies.sql
+2026-12-08 23:55:02,166 INFO ✓ applied 179_hunt_campaign_policies.sql
+2026-12-08 23:55:02,171 INFO ✓ applied 180_siem_content_inventory.sql
+2026-12-08 23:55:02,175 INFO ✓ applied 181_alert_incident_and_chain.sql
+2026-12-08 23:55:02,208 INFO ✓ applied 182_intel_crawl.sql
+2026-12-08 23:55:02,208 INFO ✓ applied 183_llm_cloud_provider_families.sql
+2026-12-08 23:55:02,209 INFO ✓ applied 184_mssp_pack_rule_containment.sql
+2026-12-08 23:55:02,214 INFO runtime role aisoc_app: login credential applied from AISOC_APP_DB_PASSWORD
+opentelemetry-exporter-otlp-proto-grpc not installed; install it or set OTEL_EXPORTER=console
+SQLAlchemyInstrumentor only instruments "sqlalchemy >= 1.0.0, < 2.1.0", but currently installed version ("sqlalchemy 2.1.10") falls outside of that range, so nothing can be instrumented.
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+Neo4j not ready, retrying attempt=1 wait=1
+Neo4j not ready, retrying attempt=2 wait=2
+Neo4j not ready, retrying attempt=3 wait=4
+Neo4j not ready, retrying attempt=4 wait=8
+Neo4j connection failed after retries
+Failed to connect to localhost:9000
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/clickhouse_driver/connection.py", line 428, in connect
+    return self._init_connection(host, port)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/clickhouse_driver/connection.py", line 358, in _init_connection
+    self.socket = self._create_socket(host, port)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/clickhouse_driver/connection.py", line 326, in _create_socket
+    raise err
+  File "/usr/local/lib/python3.11/site-packages/clickhouse_driver/connection.py", line 317, in _create_socket
+    sock.connect(sa)
+ConnectionRefusedError: [Errno 111] Connection refused
+lake migrations could not run: Code: 210. Connection refused (localhost:9000)
+INFO:     Application startup complete.
+INFO:     Uvicorn running on socket ('::', 8000, 0, 0) (Press CTRL+C to quit)

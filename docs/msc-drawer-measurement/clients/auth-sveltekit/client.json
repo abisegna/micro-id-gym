@@ -1,0 +1,50 @@
+{
+ "name": "@auth/sveltekit",
+ "slug": "auth-sveltekit",
+ "type": "library",
+ "selection": 32,
+ "client_id": "msc-m-auth-sveltekit",
+ "port": 4132,
+ "cport": 4132,
+ "image": "node@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f",
+ "env": {
+  "AUTH_SECRET": "${HEX}",
+  "OIDC_ISSUER": "http://localhost:8080/realms/msc-study",
+  "AUTH_CLIENT_ID": "msc-m-auth-sveltekit",
+  "AUTH_CLIENT_SECRET": "${SECRET}",
+  "ORIGIN": "http://localhost:4132",
+  "HOST": "0.0.0.0",
+  "PORT": "4132",
+  "LIB_NAME": "@auth/sveltekit",
+  "LIB_VERSION": "1.11.3",
+  "LIB_INTEGRITY": "sha512-nfI/CFHD9hpJG4W+u+xtMrw9XSrA1k6kbgbGc9PvbiEf67oPMuzLAvLDj6/3yd98kFz+51Rq04JLBckKp8T5Kg=="
+ },
+ "cmd": [
+  "sh",
+  "-c",
+  "set -e; mkdir -p /work; cp -a /app/. /work/; cd /work; npm install --no-audit --no-fund --loglevel=error; node -e 'const p=require(\"./package-lock.json\").packages[\"node_modules/\"+process.env.LIB_NAME];if(!p||p.version!==process.env.LIB_VERSION||p.integrity!==process.env.LIB_INTEGRITY){console.error(\"pinned library mismatch\",p);process.exit(1)}console.log(\"pinned library ok\",process.env.LIB_NAME,p.version,p.integrity)'; npx vite build; exec node build"
+ ],
+ "volume": "app",
+ "workdir": "/app",
+ "start": "/auth/signin/msc",
+ "driver_start": "/auth/signin",
+ "cb": "/auth/callback/msc",
+ "ready": "/auth/providers",
+ "protected_page": {
+  "path": "/me",
+  "success_status": 200,
+  "marker": "tester@example.org"
+ },
+ "nonce_expected": false,
+ "notes": "image tag node:24.23.0-bookworm-slim (index digest). @auth/core 0.41.3 (exact dependency) underneath; SvelteKit 2.70.4 + adapter-node. Default checks of @auth/core for a custom OIDC provider = [\"pkce\"]: NO state sent and state not checked (see PREDICTION.md). The sign-in form POST must carry Origin: http://localhost:4132 (SvelteKit origin check). First start builds the app (minutes).",
+ "csrf": {
+  "path": "/auth/csrf",
+  "field": "csrfToken"
+ },
+ "start_method": "POST",
+ "start_form": {
+  "csrfToken": "{csrf}",
+  "callbackUrl": "http://localhost:4132/"
+ },
+ "excluded": "E4: see selection.md, Excluded candidates"
+}

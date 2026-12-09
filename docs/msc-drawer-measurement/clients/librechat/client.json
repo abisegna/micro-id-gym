@@ -1,0 +1,51 @@
+{
+ "name": "LibreChat-AI/LibreChat",
+ "slug": "librechat",
+ "type": "application",
+ "selection": 1,
+ "client_id": "msc-m-librechat",
+ "port": 4101,
+ "cport": 3080,
+ "image": "registry.librechat.ai/librechat-ai/librechat@sha256:4a3967a47031c1fdba8302a6a341be7671101e40b617f7934ba25aac69fcea2b",
+ "env": {
+  "HOST": "0.0.0.0",
+  "PORT": "3080",
+  "MONGO_URI": "mongodb://127.0.0.1:27017/LibreChat",
+  "DOMAIN_CLIENT": "http://localhost:4101",
+  "DOMAIN_SERVER": "http://localhost:4101",
+  "CREDS_KEY": "${HEX}${HEX}",
+  "CREDS_IV": "${HEX}",
+  "JWT_SECRET": "${HEX}",
+  "JWT_REFRESH_SECRET": "${HEX}${HEX}",
+  "ALLOW_SOCIAL_LOGIN": "true",
+  "ALLOW_SOCIAL_REGISTRATION": "true",
+  "OPENID_CLIENT_ID": "msc-m-librechat",
+  "OPENID_CLIENT_SECRET": "${SECRET}",
+  "OPENID_ISSUER": "http://localhost:8080/realms/msc-study",
+  "OPENID_SESSION_SECRET": "${HEX}",
+  "OPENID_SCOPE": "openid profile email",
+  "OPENID_CALLBACK_URL": "/oauth/openid/callback",
+  "SEARCH": "false"
+ },
+ "services": [
+  {
+   "name": "msc-svc-mongo",
+   "image": "docker.io/library/mongo@sha256:098862b1339f031900ca66cf8fef799e616d6324fa41b9a263f2ec899552c1ef",
+   "env": {},
+   "cmd": []
+  }
+ ],
+ "start": "/oauth/openid",
+ "driver_start": "/oauth/openid",
+ "cb": "/oauth/openid/callback",
+ "ready": "/health",
+ "protected_page": {
+  "path": "/api/auth/refresh",
+  "method": "POST",
+  "success_status": 200,
+  "marker": "tester@example.org"
+ },
+ "nonce_expected": false,
+ "notes": "tag v0.8.9; mongo 8.0.20 (tag of the project's docker-compose.yml). protected_page is POST (route is POST-only; returns 200 'Refresh token not provided' without login, so the marker decides). No nonce expected: openid-client 6 passport Strategy sends PKCE and no nonce when the IdP supports PKCE.",
+ "excluded": "E4: see selection.md"
+}

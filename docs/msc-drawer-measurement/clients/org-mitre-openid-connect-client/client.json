@@ -1,0 +1,22 @@
+{
+  "name": "org.mitre:openid-connect-client",
+  "slug": "org-mitre-openid-connect-client",
+  "type": "library",
+  "selection": 22,
+  "client_id": "msc-m-org-mitre-openid-connect-client",
+  "port": 4122,
+  "cport": 4122,
+  "image": "maven@sha256:3f420db25d46b8dfca245b45949f5e042ced41d83bd30f8e4fa51ddd6d89f7a3",
+  "env": {
+    "CLIENT_SECRET": "${SECRET}"
+  },
+  "cmd": ["mvn", "-B", "-ntp", "-C", "jetty:run"],
+  "volume": "app",
+  "workdir": "/app",
+  "start": "/openid_connect_login",
+  "cb": "/openid_connect_login",
+  "ready": "/",
+  "protected_page": {"path": "/user", "success_status": 200, "marker": "msc-protected-ok"},
+  "nonce_expected": true,
+  "notes": "image tag maven:3.10.2-eclipse-temurin-8 (index digest; MITREid 1.3.4 targets Java 8 / Spring 4.3). Configured as mitreid-connect/simple-web-app (openid-connect-parent 1.3.4 imported as BOM, StaticSingleIssuerService + DynamicServerConfigurationService + StaticClientConfigurationService); run with jetty-maven-plugin 9.4.58. Login and callback are the same filter URL. State and nonce created and checked by the library; PKCE off unless codeChallengeMethod is set. Project archived upstream (last release 2019)."
+}

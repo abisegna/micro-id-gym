@@ -1,0 +1,29 @@
+{
+ "name": "linkding",
+ "slug": "linkding",
+ "type": "application",
+ "selection": 27,
+ "client_id": "msc-m-linkding",
+ "port": 4127,
+ "cport": 9090,
+ "image": "docker.io/sissbruecker/linkding@sha256:e35cb50e0581178f245125ffaa909c565416c94c9f22ace305a7d234a4345522",
+ "env": {
+  "LD_ENABLE_OIDC": "True",
+  "OIDC_OP_AUTHORIZATION_ENDPOINT": "http://localhost:8080/realms/msc-study/protocol/openid-connect/auth",
+  "OIDC_OP_TOKEN_ENDPOINT": "http://localhost:8080/realms/msc-study/protocol/openid-connect/token",
+  "OIDC_OP_USER_ENDPOINT": "http://localhost:8080/realms/msc-study/protocol/openid-connect/userinfo",
+  "OIDC_OP_JWKS_ENDPOINT": "http://localhost:8080/realms/msc-study/protocol/openid-connect/certs",
+  "OIDC_RP_CLIENT_ID": "msc-m-linkding",
+  "OIDC_RP_CLIENT_SECRET": "${SECRET}"
+ },
+ "start": "/oidc/authenticate/",
+ "cb": "/oidc/callback/",
+ "ready": "/health",
+ "protected_page": {
+  "path": "/bookmarks",
+  "success_status": 200,
+  "marker": "Logout"
+ },
+ "nonce_expected": true,
+ "notes": "tag 1.47.0. mozilla-django-oidc 5.0.2 (uv.lock). No discovery support: the four endpoints are set one by one, as documented. Users are created on first OIDC login (library default OIDC_CREATE_USER=True); no admin needed. Trial 1: the driver (no JavaScript, no link following) stopped at /login, which only links to /oidc/authenticate/; driver_start removed so that the driver opens the start path directly."
+}
