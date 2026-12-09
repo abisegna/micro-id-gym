@@ -1,0 +1,77 @@
+# Full coverage of the known vulnerabilities: development and unseen test
+
+Committed before any change to MSC Checker for this study and before any candidate of the test set is examined.
+
+## Why
+
+In RQ3 (five CVEs, affected and fixed release), a requirement of the profile fixed in advance was reported only for
+the affected release for three of five vulnerabilities. For the other two:
+
+- **Authlib, CVE-2025-68158 (login CSRF).** The victim's browser opens the callback with the attacker's code and
+  state; the capture holds no authorization request (T1) for that state. C3 (T3.state = T1.state) is then
+  "not evaluable", so C7 (no token request after a violated C3) is never evaluated: the report lists T1 and T2 as
+  missing in both releases, and T4/T5 as missing only in the fixed one. Cause: **the requirement is incomplete.**
+  RFC 6749, Section 10.12, requires the Client to bind the state to the user-agent's authenticated state; a callback
+  whose state was not issued in this browser session violates it.
+- **python-social-auth, CVE-2026-115910 (foreign nonce accepted).** C8 (ID Token nonce = T1.nonce) is reported in
+  both releases, since the IdP correctly issues the token of the injected code. The flaw is that the affected release
+  then grants access, which is not a protocol message. T6 (access to a protected page of the Client) and C9 (no T6
+  after a violated C8) express it, but were added after seeing the case. Cause: **a message missing from the trace
+  and the model.**
+
+## Change to the profile (made in this study, once)
+
+- **M1.** C3 gains the flag `failIfOtherUnobserved`: when T3 carries a state and no T1 was observed in the session
+  (and the session is not one that an unbound authorization request may belong to), C3 **fails** ("no authorization
+  request with this state was observed") instead of being "not evaluable". C7 then applies unchanged. Source: RFC 6749
+  Section 10.12; OIDC Core 1.0 Section 3.1.2.7 / 3.1.2.1 (state binding). The flag is set on C3 of every OIDC model.
+- **M2.** T6 and C9 (model `reference-oidc-code-confidential-nonce-appaccess.json`) become part of the profile for
+  every deployment in which the protected page of the Client is configured. Source: OIDC Core 1.0 Section 3.1.3.7,
+  item 11 (the Client MUST verify the nonce; a Client that grants access after a mismatching nonce did not).
+
+No other change. The count of requirements of the paper changes only by C9 (and T6), stated as such.
+
+## Development set (seen; used to build the change)
+
+The five CVEs of RQ3 and their stored traces (`docs/msc-drawer-known-cves/runs`, authentik in
+`docs/msc-drawer-conformance-authentik-saml`), re-checked offline with the changed Checker. They are **development
+cases** from now on, not validation. Criteria, all in the advisory scenario:
+
+- D1: the requirement that names the flaw of the Client (C7 for fastapi-sso, better-auth, Authlib; C9 for
+  python-social-auth; C8 Recipient for authentik) is reported in every run of the affected release.
+- D2: it is reported in no run of the fixed release. Requirements that report the attack itself (C3, C8 of the OIDC
+  nonce model), present in the trace of both releases because the attacker altered a message, are allowed in both
+  and are counted separately.
+- D3: the report names the message (event) and the party (the Client) of the violation.
+
+## Regression on conforming logins (false alarms)
+
+Every stored conforming login of the paper (the 105 of RQ4 and the conforming logins of the 40-Client measurement)
+re-checked offline with the changed Checker and the models used originally, with M1 applied:
+
+- R1: M1 adds no report to any conforming login (prediction: 0 new C3 or C7), except in a session whose T1 was not
+  captured, which is listed by hand.
+- R2: totals of flagged conforming logins with the strict and relaxed profile are reported before and after.
+
+## Freeze
+
+After D1–D3 and R1–R2, the jar and every model are hashed into `FROZEN.json`, committed and pushed **before** any
+candidate of the test set is examined beyond the listing step below.
+
+## Unseen test set
+
+- **Source:** GitHub Advisory Database, reviewed advisories, published 2025-01-01 to 2026-12-09, ecosystems pip, npm,
+  Go, Maven, NuGet, Composer, RubyGems, crates.io.
+- **Listing (mechanical, committed as `CANDIDATES.md` before reading any advisory in full):** advisories whose summary
+  or description matches `state`, `nonce`, `csrf`, `audience`, `recipient`, `issuer`, `redirect_uri` together with
+  `oauth`, `openid`, `oidc`, or `saml`, ordered by publication date.
+- **Inclusion, decided per candidate in order and recorded with the reason:** (a) the vulnerable party is a Client,
+  Relying Party or Service Provider (library or application), not an IdP; (b) the flaw is a missing or wrong check, by
+  that party, of a field of a protocol message (state, nonce, code, redirect URI, audience/recipient, issuer); (c) an
+  affected and a fixed release can be installed and run locally against Keycloak 26.4.0; (d) not one of the five
+  development CVEs.
+- **Per included CVE, committed and pushed before its first measured run:** the scenario of the advisory, the model
+  and configuration, and a prediction of the requirement reported for each release (or that none is, if the profile
+  does not cover the flaw). Five runs per release and scenario; outcome from the IdP event log and the browser.
+- **Reported as measured:** for how many included CVEs the predicted requirement separated the releases, including
+  the ones it did not. A miss is not fixed in this study.
