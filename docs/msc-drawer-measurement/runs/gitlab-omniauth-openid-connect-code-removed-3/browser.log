@@ -1,0 +1,11 @@
+protected-without-login: 401 no-marker
+start login
+  302 /auth/openid_connect -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,nonce,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /auth/openid_connect/callback
+  (code removed from the callback)
+callback: 500 /auth/openid_connect/callback
+outcome: 500 /auth/openid_connect/callback NoMethodError at /auth/openid_connect/callback NoMethodError at /auth/openid_connect/callback undef
+protected: 401 no-marker

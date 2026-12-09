@@ -1,0 +1,11 @@
+protected-without-login: 302 no-marker
+start login
+  302 /accounts/oidc/msc-m-adventurelog/login/ -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /accounts/oidc/msc-m-adventurelog/login/callback/
+  (code removed from the callback)
+callback: 200 /accounts/oidc/msc-m-adventurelog/login/callback/
+outcome: 200 /accounts/oidc/msc-m-adventurelog/login/callback/ Third-Party Login Failure Third-Party Login Failure An error occurred while attempting to login via
+protected: 302 no-marker

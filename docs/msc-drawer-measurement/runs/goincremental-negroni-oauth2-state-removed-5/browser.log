@@ -1,0 +1,13 @@
+protected-without-login: 302 no-marker
+start login
+  302 /login -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: access_type,client_id,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /oauth2callback
+  (state removed from the callback)
+callback: 302 /oauth2callback -> /oauth2error
+callback-location-params: 
+  200 /oauth2error
+outcome: 200 /oauth2error not logged in, or the access token is expired. Log in
+protected: 302 no-marker

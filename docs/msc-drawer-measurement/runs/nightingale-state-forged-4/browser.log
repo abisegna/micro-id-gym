@@ -1,0 +1,10 @@
+start login
+  200 /api/n9e/auth/redirect (authorization URL taken from the JSON response)
+authorization-request-params: client_id,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /api/n9e/auth/callback
+  (state replaced in the callback)
+callback: 200 /api/n9e/auth/callback
+outcome: 200 /api/n9e/auth/callback {"dat":{"redirect":"","user":{"id":2,"username":"88fb616f-e610-47de-b50d-769de5e442d9","nickname":""
+protected: 200 marker

@@ -1,0 +1,13 @@
+protected-without-login: 302 no-marker
+start login
+  302 /accounts/oidc/msc-m-adventurelog/login/ -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /accounts/oidc/msc-m-adventurelog/login/callback/
+callback: 302 /accounts/oidc/msc-m-adventurelog/login/callback/ -> 
+callback-location-params: 
+  302  -> /dashboard
+  200 /dashboard
+outcome: 200 /dashboard AdventureLog
+protected: 200 no-marker

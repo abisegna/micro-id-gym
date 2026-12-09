@@ -1,0 +1,9 @@
+start login
+  307 /auth/oidc/login -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,code_challenge,code_challenge_method,nonce,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /auth/oidc/callback
+  (code removed from the callback)
+callback: 422 /auth/oidc/callback
+outcome: 422 /auth/oidc/callback {"detail":[{"type":"missing","loc":["query","code"],"msg":"Field required","input":null}]}

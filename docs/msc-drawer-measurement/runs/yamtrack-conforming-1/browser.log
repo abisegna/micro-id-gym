@@ -1,0 +1,12 @@
+protected-without-login: 302 no-marker
+start login
+  302 /accounts/oidc/msc-m-yamtrack/login/ -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /accounts/oidc/msc-m-yamtrack/login/callback/
+callback: 302 /accounts/oidc/msc-m-yamtrack/login/callback/ -> /
+callback-location-params: 
+  200 /
+outcome: 200 / Home - Yamtrack Yamtrack Home TV Shows TV Seasons Movies Anime Manga Games Books Comics Boardgames
+protected: 200 marker

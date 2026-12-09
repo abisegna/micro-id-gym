@@ -1,0 +1,12 @@
+protected-without-login: 302 no-marker
+start login
+  302 /login/generic -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /login/generic/authorized
+callback: 302 /login/generic/authorized -> /
+callback-location-params: 
+  200 /
+outcome: 200 / Calibre-Web Automated | Books (0) Toggle Navigation Calibre-Web Automated Search Search Advanced Se
+protected: 200 marker

@@ -1,0 +1,11 @@
+protected-without-login: 302 no-marker
+start login
+  302 /openid_connect_login -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,nonce,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /openid_connect_login
+  (state replaced in the callback)
+callback: 401 /openid_connect_login
+outcome: 401 /openid_connect_login Error 401 Authentication Failed: State parameter mismatch on return. Expected 3c93b9c062ba4 got att
+protected: 302 no-marker

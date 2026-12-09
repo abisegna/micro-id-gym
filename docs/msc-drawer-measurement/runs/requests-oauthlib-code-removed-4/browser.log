@@ -1,0 +1,11 @@
+protected-without-login: 401 no-marker
+start login
+  302 /login -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /callback
+  (code removed from the callback)
+callback: 500 /callback
+outcome: 500 /callback 500 Internal Server Error Internal Server Error The server encountered an internal error and was un
+protected: 401 no-marker

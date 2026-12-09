@@ -1,0 +1,11 @@
+protected-without-login: 401 no-marker
+start login
+  302 /connect/keycloak -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: approval_prompt,client_id,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /connect/keycloak/check
+  (code removed from the callback)
+callback: 401 /connect/keycloak/check
+outcome: 401 /connect/keycloak/check login failed: No "code" parameter was found (usually this is a query parameter)!
+protected: 401 no-marker

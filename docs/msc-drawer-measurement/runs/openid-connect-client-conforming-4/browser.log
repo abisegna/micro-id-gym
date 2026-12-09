@@ -1,0 +1,10 @@
+protected-without-login: 401 no-marker
+start login
+  302 /login -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,nonce,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /callback
+callback: 401 /callback
+outcome: 401 /callback login failed: NoMethodError: undefined method `n=&#39; for an instance of OpenSSL::PKey::RSA
+protected: 401 no-marker

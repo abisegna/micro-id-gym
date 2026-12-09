@@ -1,0 +1,13 @@
+protected-without-login: 401 no-marker
+start login
+  302 /api/oidc/start -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,code_challenge,code_challenge_method,nonce,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /api/oidc/callback
+  (state replaced in the callback)
+callback: 302 /api/oidc/callback -> /
+callback-location-params: oidc-error
+  404 /
+outcome: 404 / {"error":"not found"}
+protected: 401 no-marker

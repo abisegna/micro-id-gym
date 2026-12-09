@@ -1,0 +1,10 @@
+protected-without-login: 401 no-marker
+start login
+  302 /auth/msc/login -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,code_challenge,code_challenge_method,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /auth/msc/callback
+callback: 200 /auth/msc/callback
+outcome: 200 /auth/msc/callback {"name":"tester","id":"msc_aa979afdf66e68f3ea181fa07cd1dec3eaa41f6a","picture":""}
+protected: 200 marker

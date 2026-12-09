@@ -1,0 +1,11 @@
+protected-without-login: 401 no-marker
+start login
+  302 /auth/msc/login -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,code_challenge,code_challenge_method,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /auth/msc/callback
+  (code removed from the callback)
+callback: 500 /auth/msc/callback
+outcome: 500 /auth/msc/callback {"error":"exchange failed"}
+protected: 401 no-marker

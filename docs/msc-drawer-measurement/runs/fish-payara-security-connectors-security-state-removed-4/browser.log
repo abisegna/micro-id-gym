@@ -1,0 +1,11 @@
+protected-without-login: 302 no-marker
+start login
+  302 /protected -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /callback
+  (state removed from the callback)
+callback: 200 /callback
+outcome: 200 /callback Not logged in.
+protected: 302 no-marker

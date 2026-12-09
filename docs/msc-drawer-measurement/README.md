@@ -20,3 +20,5 @@ before any MSC Checker run. Runs (Phase 2) follow in later commits.
 
 Test values: the admin passwords and keys in `clients/*/after.*` and `client.json` are throw-away values for local
 containers created and removed by the harness; `${SECRET}` and `${HEX}` are filled in at start and never written to disk.
+- `runs/`, `results/`: Phase 2 runs (800) and MSC Checker results; `results/results.md`: one row per Client.
+- `drafts/`: Phase 4 drafts, not sent. `REPORT.md`: summary and a text proposal for the paper (not applied).

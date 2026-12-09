@@ -1,0 +1,60 @@
+  File "/usr/local/lib/python3.12/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/flask_oidc/views.py", line 86, in authorize_view
+    token = g._oidc_auth.authorize_access_token()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/authlib/integrations/flask_client/apps.py", line 152, in authorize_access_token
+    token = self.fetch_access_token(**params, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/authlib/integrations/base_client/sync_app.py", line 381, in fetch_access_token
+    token = client.fetch_token(token_endpoint, **params)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/authlib/oauth2/client.py", line 257, in fetch_token
+    body = self._prepare_token_endpoint_body(body, grant_type, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/authlib/oauth2/client.py", line 513, in _prepare_token_endpoint_body
+    return prepare_token_request(grant_type, body, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/authlib/oauth2/rfc6749/parameters.py", line 94, in prepare_token_request
+    raise MissingCodeException()
+authlib.oauth2.rfc6749.errors.MissingCodeException: missing_code: Missing 'code' in response.
+172.17.0.1 - - [09/Dec/2026 01:10:15] "[35m[1mGET /authorize?state=ITREtjLVf2R14tjaxhW8SpIuc2lGql&session_state=redacted:c32018a5c63bf378&iss=http://localhost:8080/realms/msc-study HTTP/1.1[0m" 500 -
+172.17.0.1 - - [09/Dec/2026 01:10:15] "[32mGET /profile HTTP/1.1[0m" 302 -
+172.17.0.1 - - [09/Dec/2026 01:10:20] "GET / HTTP/1.1" 200 -
+172.17.0.1 - - [09/Dec/2026 01:10:20] "[32mGET /profile HTTP/1.1[0m" 302 -
+172.17.0.1 - - [09/Dec/2026 01:10:20] "[32mGET /login HTTP/1.1[0m" 302 -
+[2026-12-09 01:10:21,066] ERROR in app: Exception on /authorize [GET]
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/flask/app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/flask/app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/flask_oidc/views.py", line 86, in authorize_view
+    token = g._oidc_auth.authorize_access_token()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/authlib/integrations/flask_client/apps.py", line 152, in authorize_access_token
+    token = self.fetch_access_token(**params, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/authlib/integrations/base_client/sync_app.py", line 381, in fetch_access_token
+    token = client.fetch_token(token_endpoint, **params)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/authlib/oauth2/client.py", line 257, in fetch_token
+    body = self._prepare_token_endpoint_body(body, grant_type, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/authlib/oauth2/client.py", line 513, in _prepare_token_endpoint_body
+    return prepare_token_request(grant_type, body, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/authlib/oauth2/rfc6749/parameters.py", line 94, in prepare_token_request
+    raise MissingCodeException()
+authlib.oauth2.rfc6749.errors.MissingCodeException: missing_code: Missing 'code' in response.
+172.17.0.1 - - [09/Dec/2026 01:10:21] "[35m[1mGET /authorize?state=55SOFtXQ7NEpgNpNSqw6NH2a7o5UiD&session_state=redacted:95111718fe98a6dd&iss=http://localhost:8080/realms/msc-study HTTP/1.1[0m" 500 -
+172.17.0.1 - - [09/Dec/2026 01:10:21] "[32mGET /profile HTTP/1.1[0m" 302 -

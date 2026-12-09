@@ -1,0 +1,12 @@
+protected-without-login: 401 no-marker
+start login
+  302 /login -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,request_uri
+  302 /realms/msc-study/protocol/openid-connect/auth -> /realms/msc-study/login-actions/authenticate
+  200 /realms/msc-study/login-actions/authenticate
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /callback/login/msc
+  (state replaced in the callback)
+callback: 400 /callback/login/msc
+outcome: 400 /callback/login/msc error:invalid_token error_description:The specified token is invalid. error_uri:https://documentatio
+protected: 401 no-marker

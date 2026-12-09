@@ -1,0 +1,12 @@
+protected-without-login: 200 no-marker
+start login
+  302 /login -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /callback
+callback: 302 /callback -> /profile
+callback-location-params: 
+  200 /profile
+outcome: 200 /profile You are logged in!
+protected: 200 marker

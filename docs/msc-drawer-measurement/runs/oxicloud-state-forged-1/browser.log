@@ -1,0 +1,11 @@
+start login
+  307 /api/auth/oidc/authorize -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,code_challenge,code_challenge_method,nonce,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /api/auth/oidc/callback
+  (state replaced in the callback)
+callback: 307 /api/auth/oidc/callback -> /login
+callback-location-params: login_error
+  200 /login
+outcome: 200 /login Oxi Cloud OxiCloud needs JavaScript to run. Please enable it for this site in your browser settings

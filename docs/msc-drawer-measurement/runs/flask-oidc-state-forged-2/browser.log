@@ -1,0 +1,11 @@
+protected-without-login: 302 no-marker
+start login
+  302 /login -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,nonce,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /authorize
+  (state replaced in the callback)
+callback: 401 /authorize
+outcome: 401 /authorize 401 Unauthorized Unauthorized mismatching_state: CSRF Warning! State not equal in request and respo
+protected: 302 no-marker

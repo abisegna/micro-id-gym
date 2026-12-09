@@ -1,0 +1,60 @@
+172.17.0.1 - - [09/Dec/2026 02:07:11] "GET / HTTP/1.1" 200 -
+172.17.0.1 - - [09/Dec/2026 02:07:11] "[31m[1mGET /profile HTTP/1.1[0m" 401 -
+172.17.0.1 - - [09/Dec/2026 02:07:11] "[32mGET /login HTTP/1.1[0m" 302 -
+[2026-12-09 02:07:11,863] ERROR in app: Exception on /callback [GET]
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/flask/app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/flask/app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/app.py", line 39, in callback
+    token = idp.fetch_token(token_url, client_secret=client_secret, authorization_response=request.url)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/requests_oauthlib/oauth2_session.py", line 271, in fetch_token
+    self._client.parse_request_uri_response(
+  File "/usr/local/lib/python3.12/site-packages/oauthlib/oauth2/rfc6749/clients/web_application.py", line 220, in parse_request_uri_response
+    response = parse_authorization_code_response(uri, state=state)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/oauthlib/oauth2/rfc6749/parameters.py", line 282, in parse_authorization_code_response
+    raise MissingCodeError("Missing code parameter in response.")
+oauthlib.oauth2.rfc6749.errors.MissingCodeError: (missing_code) Missing code parameter in response.
+172.17.0.1 - - [09/Dec/2026 02:07:11] "[35m[1mGET /callback?state=bN4E6Hq5Av6vm99LnG3RauB1ZiYOGs&session_state=redacted:402decdf1d97e0df&iss=http://localhost:8080/realms/msc-study HTTP/1.1[0m" 500 -
+172.17.0.1 - - [09/Dec/2026 02:07:11] "[31m[1mGET /profile HTTP/1.1[0m" 401 -
+172.17.0.1 - - [09/Dec/2026 02:07:17] "GET / HTTP/1.1" 200 -
+172.17.0.1 - - [09/Dec/2026 02:07:17] "[31m[1mGET /profile HTTP/1.1[0m" 401 -
+172.17.0.1 - - [09/Dec/2026 02:07:17] "[32mGET /login HTTP/1.1[0m" 302 -
+[2026-12-09 02:07:17,646] ERROR in app: Exception on /callback [GET]
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/flask/app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/flask/app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/app.py", line 39, in callback
+    token = idp.fetch_token(token_url, client_secret=client_secret, authorization_response=request.url)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/requests_oauthlib/oauth2_session.py", line 271, in fetch_token
+    self._client.parse_request_uri_response(
+  File "/usr/local/lib/python3.12/site-packages/oauthlib/oauth2/rfc6749/clients/web_application.py", line 220, in parse_request_uri_response
+    response = parse_authorization_code_response(uri, state=state)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/oauthlib/oauth2/rfc6749/parameters.py", line 282, in parse_authorization_code_response
+    raise MissingCodeError("Missing code parameter in response.")
+oauthlib.oauth2.rfc6749.errors.MissingCodeError: (missing_code) Missing code parameter in response.
+172.17.0.1 - - [09/Dec/2026 02:07:17] "[35m[1mGET /callback?state=auJvJhfEliwTGzQYcid4FxJThGhhjD&session_state=redacted:cb88fade64e88a71&iss=http://localhost:8080/realms/msc-study HTTP/1.1[0m" 500 -
+172.17.0.1 - - [09/Dec/2026 02:07:17] "[31m[1mGET /profile HTTP/1.1[0m" 401 -

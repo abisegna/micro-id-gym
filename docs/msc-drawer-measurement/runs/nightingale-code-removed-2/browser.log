@@ -1,0 +1,10 @@
+start login
+  200 /api/n9e/auth/redirect (authorization URL taken from the JSON response)
+authorization-request-params: client_id,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /api/n9e/auth/callback
+  (code removed from the callback)
+callback: 200 /api/n9e/auth/callback
+outcome: 200 /api/n9e/auth/callback {"err":"sso_exchange_user fail. code:, error:failed to exchange token: oauth2: \"invalid_grant\" \"C
+protected: 401 no-marker

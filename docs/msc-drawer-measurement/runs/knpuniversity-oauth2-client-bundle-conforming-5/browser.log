@@ -1,0 +1,12 @@
+protected-without-login: 401 no-marker
+start login
+  302 /connect/keycloak -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: approval_prompt,client_id,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /connect/keycloak/check
+callback: 302 /connect/keycloak/check -> /me
+callback-location-params: 
+  200 /me
+outcome: 200 /me LOGGED-IN as tester
+protected: 200 marker

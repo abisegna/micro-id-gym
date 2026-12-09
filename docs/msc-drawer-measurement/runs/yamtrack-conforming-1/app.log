@@ -1,0 +1,62 @@
+service msc-svc-redis: started
+application ready
+LocalTime -> 2026-12-09 02:19:57
+Configuration ->
+    . broker -> redis://127.0.0.1:6379//
+    . loader -> celery.loaders.app.AppLoader
+    . scheduler -> django_celery_beat.schedulers.DatabaseScheduler
+
+    . logfile -> [stderr]@%INFO
+    . maxinterval -> 5.00 seconds (5s)
+[2026-12-09 02:19:57 +0000] [32] [INFO] beat: Starting...
+ 
+ -------------- celery@877b8cbe6e2f v5.6.3 (recovery)
+--- ***** ----- 
+-- ******* ---- Linux-6.10.14-linuxkit-aarch64-with 2026-12-09 02:19:57
+- *** --- * --- 
+- ** ---------- [config]
+- ** ---------- .> app:         yamtrack:0xffff91dfaba0
+- ** ---------- .> transport:   redis://127.0.0.1:6379//
+- ** ---------- .> results:     
+- *** --- * --- .> concurrency: 1 (prefork)
+-- ******* ---- .> task events: OFF (enable -E to monitor tasks in this worker)
+--- ***** ----- 
+ -------------- [queues]
+                .> celery           exchange=celery(direct) key=celery
+                
+
+[tasks]
+  . Cleanup user messages
+  . Import from AniList
+  . Import from GoodReads
+  . Import from HowLongToBeat
+  . Import from IMDB
+  . Import from Kitsu
+  . Import from MyAnimeList
+  . Import from SIMKL
+  . Import from Steam
+  . Import from Trakt
+  . Import from Yamtrack
+  . Reload calendar
+  . Send daily digest
+  . Send release notifications
+
+[2026-12-09 02:19:57 +0000] [32] [INFO] DatabaseScheduler: Schedule changed.
+2026-12-09 02:19:57,204 INFO success: nginx entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2026-12-09 02:19:57,204 INFO success: gunicorn entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+[2026-12-09 02:19:57 +0000] [31] [INFO] Connected to redis://127.0.0.1:6379//
+2026-12-09 02:19:57,230 INFO success: celery entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2026-12-09 02:19:57,230 INFO success: celery-beat entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+[2026-12-09 02:19:57 +0000] [31] [INFO] celery@877b8cbe6e2f ready.
+127.0.0.1 - - [09/Dec/2026:02:20:00 +0000] "GET /health/ HTTP/1.0" 200 5333 "-" "Python-urllib/3.15"
+127.0.0.1 - - [09/Dec/2026:02:20:01 +0000] "GET /health/ HTTP/1.0" 200 5333 "-" "Wget"
+172.17.0.1 - - [09/Dec/2026:02:20:01 +0000] "GET / HTTP/1.1" 302 0 "-" "python-requests/2.34.2"
+127.0.0.1 - - [09/Dec/2026:02:20:01 +0000] "GET / HTTP/1.0" 302 0 "-" "python-requests/2.34.2"
+172.17.0.1 - - [09/Dec/2026:02:20:01 +0000] "GET /accounts/oidc/msc-m-yamtrack/login/ HTTP/1.1" 302 0 "-" "python-requests/2.34.2"
+127.0.0.1 - - [09/Dec/2026:02:20:01 +0000] "GET /accounts/oidc/msc-m-yamtrack/login/ HTTP/1.0" 302 0 "-" "python-requests/2.34.2"
+172.17.0.1 - - [09/Dec/2026:02:20:01 +0000] "GET /accounts/oidc/msc-m-yamtrack/login/callback/?state=Ga0DPW64FA9R5F0F&session_state=redacted:14adfd46d8cb9a5f&iss=http%3A%2F%2Flocalhost%3A8080%2Frealms%2Fmsc-study&code=redacted:e18942435fcb6814 HTTP/1.1" 302 0 "-" "python-requests/2.34.2"
+127.0.0.1 - - [09/Dec/2026:02:20:01 +0000] "GET /accounts/oidc/msc-m-yamtrack/login/callback/?state=Ga0DPW64FA9R5F0F&session_state=redacted:14adfd46d8cb9a5f&iss=http%3A%2F%2Flocalhost%3A8080%2Frealms%2Fmsc-study&code=redacted:e18942435fcb6814 HTTP/1.0" 302 0 "-" "python-requests/2.34.2"
+172.17.0.1 - - [09/Dec/2026:02:20:01 +0000] "GET / HTTP/1.1" 200 37089 "-" "python-requests/2.34.2"
+127.0.0.1 - - [09/Dec/2026:02:20:01 +0000] "GET / HTTP/1.0" 200 37089 "-" "python-requests/2.34.2"
+127.0.0.1 - - [09/Dec/2026:02:20:01 +0000] "GET / HTTP/1.0" 200 37089 "-" "python-requests/2.34.2"
+172.17.0.1 - - [09/Dec/2026:02:20:01 +0000] "GET / HTTP/1.1" 200 7230 "-" "python-requests/2.34.2"

@@ -1,0 +1,11 @@
+protected-without-login: 302 no-marker
+start login
+  302 /login/generic -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /login/generic/authorized
+  (state replaced in the callback)
+callback: 500 /login/generic/authorized
+outcome: 500 /login/generic/authorized Calibre-Web Automated | HTTP Error (500 Internal Server Error) Calibre-Web Automated 500 Internal S
+protected: 302 no-marker

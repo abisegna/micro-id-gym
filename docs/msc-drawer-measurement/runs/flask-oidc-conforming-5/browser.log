@@ -1,0 +1,12 @@
+protected-without-login: 302 no-marker
+start login
+  302 /login -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,nonce,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /authorize
+callback: 302 /authorize -> /
+callback-location-params: 
+  200 /
+outcome: 200 / Welcome tester@example.org
+protected: 200 marker

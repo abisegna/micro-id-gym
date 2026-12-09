@@ -1,0 +1,13 @@
+protected-without-login: 401 no-marker
+start login
+  303 /api/v1/auth/oidc/login -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,code_challenge,code_challenge_method,nonce,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /api/v1/auth/oidc/callback
+  (state removed from the callback)
+callback: 303 /api/v1/auth/oidc/callback -> /
+callback-location-params: oidc_error
+  200 /
+outcome: 200 / Wealthfolio here makes Tauri nonce the CSP style-src at runtime, which disables 'unsafe-inline' and
+protected: 401 no-marker

@@ -1,0 +1,13 @@
+protected-without-login: 302 no-marker
+start login
+  302 /oidc/authenticate/ -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,nonce,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /oidc/callback/
+  (state removed from the callback)
+callback: 302 /oidc/callback/ -> /
+callback-location-params: 
+  200 /
+outcome: 200 / mozilla-django-oidc Client. Log in
+protected: 302 no-marker

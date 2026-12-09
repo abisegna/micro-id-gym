@@ -1,0 +1,13 @@
+protected-without-login: 401 no-marker
+start login
+  302 /api/login/openid -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,code_challenge,code_challenge_method,nonce,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /api/oauth/openid
+  (state removed from the callback)
+callback: 307 /api/oauth/openid -> /login
+callback-location-params: bypass_autologin
+  200 /login
+outcome: 200 /login RomM
+protected: 401 no-marker

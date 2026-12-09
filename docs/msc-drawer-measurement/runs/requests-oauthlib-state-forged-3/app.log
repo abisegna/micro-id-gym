@@ -1,0 +1,60 @@
+172.17.0.1 - - [09/Dec/2026 02:06:01] "GET / HTTP/1.1" 200 -
+172.17.0.1 - - [09/Dec/2026 02:06:02] "[31m[1mGET /profile HTTP/1.1[0m" 401 -
+172.17.0.1 - - [09/Dec/2026 02:06:02] "[32mGET /login HTTP/1.1[0m" 302 -
+[2026-12-09 02:06:02,318] ERROR in app: Exception on /callback [GET]
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/flask/app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/flask/app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/app.py", line 39, in callback
+    token = idp.fetch_token(token_url, client_secret=client_secret, authorization_response=request.url)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/requests_oauthlib/oauth2_session.py", line 271, in fetch_token
+    self._client.parse_request_uri_response(
+  File "/usr/local/lib/python3.12/site-packages/oauthlib/oauth2/rfc6749/clients/web_application.py", line 220, in parse_request_uri_response
+    response = parse_authorization_code_response(uri, state=state)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/oauthlib/oauth2/rfc6749/parameters.py", line 276, in parse_authorization_code_response
+    raise MismatchingStateError()
+oauthlib.oauth2.rfc6749.errors.MismatchingStateError: (mismatching_state) CSRF Warning! State not equal in request and response.
+172.17.0.1 - - [09/Dec/2026 02:06:02] "[35m[1mGET /callback?state=attacker-chosen-state&session_state=redacted:e064c6a42b8d6a73&iss=http://localhost:8080/realms/msc-study&code=redacted:1a622430ce6d3d33 HTTP/1.1[0m" 500 -
+172.17.0.1 - - [09/Dec/2026 02:06:02] "[31m[1mGET /profile HTTP/1.1[0m" 401 -
+172.17.0.1 - - [09/Dec/2026 02:06:07] "GET / HTTP/1.1" 200 -
+172.17.0.1 - - [09/Dec/2026 02:06:07] "[31m[1mGET /profile HTTP/1.1[0m" 401 -
+172.17.0.1 - - [09/Dec/2026 02:06:07] "[32mGET /login HTTP/1.1[0m" 302 -
+[2026-12-09 02:06:08,108] ERROR in app: Exception on /callback [GET]
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/flask/app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/flask/app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/app.py", line 39, in callback
+    token = idp.fetch_token(token_url, client_secret=client_secret, authorization_response=request.url)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/requests_oauthlib/oauth2_session.py", line 271, in fetch_token
+    self._client.parse_request_uri_response(
+  File "/usr/local/lib/python3.12/site-packages/oauthlib/oauth2/rfc6749/clients/web_application.py", line 220, in parse_request_uri_response
+    response = parse_authorization_code_response(uri, state=state)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/oauthlib/oauth2/rfc6749/parameters.py", line 276, in parse_authorization_code_response
+    raise MismatchingStateError()
+oauthlib.oauth2.rfc6749.errors.MismatchingStateError: (mismatching_state) CSRF Warning! State not equal in request and response.
+172.17.0.1 - - [09/Dec/2026 02:06:08] "[35m[1mGET /callback?state=attacker-chosen-state&session_state=redacted:ccdb2c899f0155ca&iss=http://localhost:8080/realms/msc-study&code=redacted:39ecd99cd95d0c66 HTTP/1.1[0m" 500 -
+172.17.0.1 - - [09/Dec/2026 02:06:08] "[31m[1mGET /profile HTTP/1.1[0m" 401 -

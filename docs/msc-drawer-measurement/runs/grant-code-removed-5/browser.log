@@ -1,0 +1,13 @@
+protected-without-login: 401 no-marker
+start login
+  302 /connect/msc -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,nonce,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /connect/msc/callback
+  (code removed from the callback)
+callback: 302 /connect/msc/callback -> /hello
+callback-location-params: 
+  401 /hello
+outcome: 401 /hello {"error":"not signed in","response":{"raw":{"state":"da102fbee3b19fc7b3a781160137109a409419ec","sess
+protected: 401 no-marker

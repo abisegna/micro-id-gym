@@ -1,0 +1,10 @@
+start login
+  302 /oauth2/login -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /oauth2/callback
+callback: 302 /oauth2/callback -> /desktop
+callback-location-params: /oauth2_callback?platform,provider,token
+  200 /desktop
+outcome: 200 /desktop ezBookkeeping We're sorry but ezBookkeeping doesn't work properly without JavaScript enabled. Pleas

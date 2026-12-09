@@ -1,0 +1,11 @@
+protected-without-login: 200 no-marker
+start login
+  302 /login -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /callback
+  (code removed from the callback)
+callback: 400 /callback
+outcome: 400 /callback oauth2: Request missing code or state
+protected: 200 no-marker

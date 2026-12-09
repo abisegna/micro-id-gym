@@ -1,0 +1,11 @@
+protected-without-login: 302 no-marker
+start login
+  302 /oidc/authenticate/ -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,code_challenge,code_challenge_method,nonce,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /oidc/callback/
+  (state replaced in the callback)
+callback: 400 /oidc/callback/
+outcome: 400 /oidc/callback/ Bad Request (400) Bad Request (400)
+protected: 302 no-marker

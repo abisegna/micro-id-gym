@@ -1,0 +1,11 @@
+protected-without-login: 401 no-marker
+start login
+  302 /login -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /signin-oauth
+  (state replaced in the callback)
+callback: 500 /signin-oauth
+outcome: 500 /signin-oauth 
+protected: 401 no-marker

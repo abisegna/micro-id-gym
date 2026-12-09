@@ -1,0 +1,15 @@
+protected-without-login: 401 no-marker
+start login
+  200 /api/auth/csrf (csrf found)
+  302 /api/auth/signin/msc (POST) -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,code_challenge,code_challenge_method,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /api/auth/callback/msc
+  (state replaced in the callback)
+callback: 302 /api/auth/callback/msc -> /api/auth/error
+callback-location-params: error
+  302 /api/auth/error -> /api/auth/signin
+  200 /api/auth/signin
+outcome: 200 /api/auth/signin Sign In Try signing in with a different account. Sign in with MSC
+protected: 401 no-marker

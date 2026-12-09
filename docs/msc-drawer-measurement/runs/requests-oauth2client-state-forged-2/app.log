@@ -1,0 +1,60 @@
+172.17.0.1 - - [09/Dec/2026 02:03:35] "[32mGET /login HTTP/1.1[0m" 302 -
+172.17.0.1 - - [09/Dec/2026 02:03:35] "[32mGET /callback?state=qoIzehGAc2T_Y3O8HEXkRko5YYnKkTCI0bdDl4WfJ1c&session_state=redacted:05b4d4d823e6a27e&iss=http://localhost:8080/realms/msc-study&code=redacted:4d8d2bf174bba075 HTTP/1.1[0m" 302 -
+172.17.0.1 - - [09/Dec/2026 02:03:35] "GET /profile HTTP/1.1" 200 -
+172.17.0.1 - - [09/Dec/2026 02:03:35] "GET /profile HTTP/1.1" 200 -
+172.17.0.1 - - [09/Dec/2026 02:03:41] "GET / HTTP/1.1" 200 -
+172.17.0.1 - - [09/Dec/2026 02:03:41] "[31m[1mGET /profile HTTP/1.1[0m" 401 -
+172.17.0.1 - - [09/Dec/2026 02:03:41] "[32mGET /login HTTP/1.1[0m" 302 -
+172.17.0.1 - - [09/Dec/2026 02:03:41] "[32mGET /callback?state=j8ZSrH4-2sTHoCLUZshXgKq_jqsNw68rZvSzJpfsgNA&session_state=redacted:c0ff8a44bdda8b94&iss=http://localhost:8080/realms/msc-study&code=redacted:7e23d0c05149abe3 HTTP/1.1[0m" 302 -
+172.17.0.1 - - [09/Dec/2026 02:03:41] "GET /profile HTTP/1.1" 200 -
+172.17.0.1 - - [09/Dec/2026 02:03:41] "GET /profile HTTP/1.1" 200 -
+172.17.0.1 - - [09/Dec/2026 02:03:46] "GET / HTTP/1.1" 200 -
+172.17.0.1 - - [09/Dec/2026 02:03:47] "[31m[1mGET /profile HTTP/1.1[0m" 401 -
+172.17.0.1 - - [09/Dec/2026 02:03:47] "[32mGET /login HTTP/1.1[0m" 302 -
+[2026-12-09 02:03:47,386] ERROR in app: Exception on /callback [GET]
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/flask/app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/flask/app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/app.py", line 39, in callback
+    az_response = az_request.validate_callback(request.url)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/requests_oauth2client/authorization_request.py", line 541, in validate_callback
+    raise MismatchingState(requested_state, received_state, self, response)
+requests_oauth2client.exceptions.MismatchingState: The Authorization Response is invalid: mismatching `state` (received 'wopyAqGCKfJXqegkckz7JTUwFvkSV-msTQbXGBRIWA0', expected 'attacker-chosen-state')
+172.17.0.1 - - [09/Dec/2026 02:03:47] "[35m[1mGET /callback?state=attacker-chosen-state&session_state=redacted:702d55b4e454a133&iss=http://localhost:8080/realms/msc-study&code=redacted:b5b70c112458b829 HTTP/1.1[0m" 500 -
+172.17.0.1 - - [09/Dec/2026 02:03:47] "[31m[1mGET /profile HTTP/1.1[0m" 401 -
+172.17.0.1 - - [09/Dec/2026 02:03:52] "GET / HTTP/1.1" 200 -
+172.17.0.1 - - [09/Dec/2026 02:03:52] "[31m[1mGET /profile HTTP/1.1[0m" 401 -
+172.17.0.1 - - [09/Dec/2026 02:03:52] "[32mGET /login HTTP/1.1[0m" 302 -
+[2026-12-09 02:03:53,184] ERROR in app: Exception on /callback [GET]
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/flask/app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/flask/app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/app.py", line 39, in callback
+    az_response = az_request.validate_callback(request.url)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/requests_oauth2client/authorization_request.py", line 541, in validate_callback
+    raise MismatchingState(requested_state, received_state, self, response)
+requests_oauth2client.exceptions.MismatchingState: The Authorization Response is invalid: mismatching `state` (received 'MHOAviyHiS7hyftw7tkaI2qN5llaUT2kQFAAAU7OuzI', expected 'attacker-chosen-state')
+172.17.0.1 - - [09/Dec/2026 02:03:53] "[35m[1mGET /callback?state=attacker-chosen-state&session_state=redacted:b1da813414dabaf0&iss=http://localhost:8080/realms/msc-study&code=redacted:0760c6fcf35e14ee HTTP/1.1[0m" 500 -
+172.17.0.1 - - [09/Dec/2026 02:03:53] "[31m[1mGET /profile HTTP/1.1[0m" 401 -

@@ -1,0 +1,60 @@
+      The pushed authorization request was successfully sent to http://localhost:8080/realms/msc-study/protocol/openid-connect/ext/par/request: {
+        "client_id": "msc-m-openiddict-client-aspnetcore",
+        "redirect_uri": "http://localhost:4152/callback/login/msc",
+        "response_type": "code",
+        "response_mode": "query",
+        "scope": "openid email profile",
+        "nonce": "AXhhXQMuIRwNaNrxzO5ywPX_kIysQsh3TyX4erWp4NY",
+        "code_challenge": "QDoSp7V7blrk0a8IYJCRjf8PaYjKHPlIXLJgHZ-Rzl8",
+        "code_challenge_method": "S256",
+        "state": "g2rnUewo29z0POv_emm9rTY4Tt4O6LfYSCZC1gR3fnQ",
+        "client_secret": "[redacted]"
+      }.
+info: OpenIddict.Client.OpenIddictClientDispatcher[6236]
+      The pushed authorization response returned by http://localhost:8080/realms/msc-study/protocol/openid-connect/ext/par/request was successfully extracted: {
+        "request_uri": "urn:ietf:params:oauth:request_uri:11588f9c-63b1-4ae1-918d-e71c43909b93",
+        "expires_in": 60
+      }.
+info: OpenIddict.Client.AspNetCore.OpenIddictClientAspNetCoreHandler[12]
+      AuthenticationScheme: OpenIddict.Client.AspNetCore was challenged.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /login'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://localhost:4152/login - 302 0 - 125.6457ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://localhost:4152/callback/login/msc?state=attacker-chosen-state&session_state=redacted:c7d6e1ba42ee0b1e&iss=http%3A%2F%2Flocalhost%3A8080%2Frealms%2Fmsc-study&code=redacted:b363a5abd823bd6e - - -
+info: OpenIddict.Client.OpenIddictClientDispatcher[6178]
+      The redirection request was successfully extracted: {
+        "state": "attacker-chosen-state",
+        "session_state": "redacted:c7d6e1ba42ee0b1e",
+        "iss": "http://localhost:8080/realms/msc-study",
+        "code": "[redacted]"
+      }.
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@identifier='?' (Size = 44)], CommandType='Text', CommandTimeout='30']
+      SELECT "o"."Id", "o"."ApplicationId", "o"."AuthorizationId", "o"."ConcurrencyToken", "o"."CreationDate", "o"."ExpirationDate", "o"."Payload", "o"."Properties", "o"."RedemptionDate", "o"."ReferenceId", "o"."Status", "o"."Subject", "o"."Type", "o0"."Id", "o0"."ApplicationType", "o0"."ClientId", "o0"."ClientSecret", "o0"."ClientType", "o0"."ConcurrencyToken", "o0"."ConsentType", "o0"."DisplayName", "o0"."DisplayNames", "o0"."JsonWebKeySet", "o0"."Permissions", "o0"."PostLogoutRedirectUris", "o0"."Properties", "o0"."RedirectUris", "o0"."Requirements", "o0"."Settings", "o1"."Id", "o1"."ApplicationId", "o1"."ConcurrencyToken", "o1"."CreationDate", "o1"."Properties", "o1"."Scopes", "o1"."Status", "o1"."Subject", "o1"."Type"
+      FROM "OpenIddictTokens" AS "o"
+      LEFT JOIN "OpenIddictApplications" AS "o0" ON "o"."ApplicationId" = "o0"."Id"
+      LEFT JOIN "OpenIddictAuthorizations" AS "o1" ON "o"."AuthorizationId" = "o1"."Id"
+      WHERE "o"."ReferenceId" = @identifier
+      LIMIT 1
+info: OpenIddict.Client.OpenIddictClientDispatcher[6143]
+      The response was successfully returned as a plain-text document: {
+        "error": "invalid_token",
+        "error_description": "The specified token is invalid.",
+        "error_uri": "https://documentation.openiddict.com/errors/ID2004"
+      }.
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://localhost:4152/callback/login/msc?state=attacker-chosen-state&session_state=redacted:c7d6e1ba42ee0b1e&iss=http%3A%2F%2Flocalhost%3A8080%2Frealms%2Fmsc-study&code=redacted:b363a5abd823bd6e - 400 131 text/plain;charset=UTF-8 2.3791ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://localhost:4152/me - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /me'
+info: Microsoft.AspNetCore.Http.Result.ContentResult[1]
+      Setting HTTP status code 401.
+info: Microsoft.AspNetCore.Http.Result.ContentResult[2]
+      Write content with HTTP Response ContentType of text/plain; charset=utf-8
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /me'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://localhost:4152/me - 401 13 text/plain;+charset=utf-8 0.1979ms

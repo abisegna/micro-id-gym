@@ -1,0 +1,13 @@
+protected-without-login: 401 no-marker
+start login
+  302 /auth/oauth2_generic -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /auth/oauth2_generic/callback
+  (state removed from the callback)
+callback: 302 /auth/oauth2_generic/callback -> /auth/failure
+callback-location-params: message,strategy
+  401 /auth/failure
+outcome: 401 /auth/failure login failed: csrf_detected
+protected: 401 no-marker

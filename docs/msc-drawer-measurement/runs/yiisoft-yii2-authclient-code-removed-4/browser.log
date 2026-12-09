@@ -1,0 +1,32 @@
+protected-without-login: 401 no-marker
+start login
+  302 /site/auth -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,nonce,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /site/auth
+  (code removed from the callback)
+callback: 302 /site/auth -> /realms/msc-study/protocol/openid-connect/auth
+callback-location-params: client_id,nonce,redirect_uri,response_type,scope,state
+authorization-request-params: client_id,nonce,redirect_uri,response_type,scope,state
+  302 /realms/msc-study/protocol/openid-connect/auth -> /site/auth
+  (code removed from the callback)
+callback: 302 /site/auth -> /realms/msc-study/protocol/openid-connect/auth
+callback-location-params: client_id,nonce,redirect_uri,response_type,scope,state
+authorization-request-params: client_id,nonce,redirect_uri,response_type,scope,state
+  302 /realms/msc-study/protocol/openid-connect/auth -> /site/auth
+  (code removed from the callback)
+callback: 302 /site/auth -> /realms/msc-study/protocol/openid-connect/auth
+callback-location-params: client_id,nonce,redirect_uri,response_type,scope,state
+authorization-request-params: client_id,nonce,redirect_uri,response_type,scope,state
+  302 /realms/msc-study/protocol/openid-connect/auth -> /site/auth
+  (code removed from the callback)
+callback: 302 /site/auth -> /realms/msc-study/protocol/openid-connect/auth
+callback-location-params: client_id,nonce,redirect_uri,response_type,scope,state
+authorization-request-params: client_id,nonce,redirect_uri,response_type,scope,state
+  302 /realms/msc-study/protocol/openid-connect/auth -> /site/auth
+  (code removed from the callback)
+callback: 302 /site/auth -> /realms/msc-study/protocol/openid-connect/auth
+callback-location-params: client_id,nonce,redirect_uri,response_type,scope,state
+outcome: 302 /realms/msc-study/protocol/openid-connect/auth 
+protected: 401 no-marker

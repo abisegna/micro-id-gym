@@ -1,0 +1,13 @@
+protected-without-login: 200 no-marker
+start login
+  200 /api/auth/csrf (csrf found)
+  302 /api/auth/signin/homepage-oidc (POST) -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,code_challenge,code_challenge_method,nonce,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /api/auth/callback/homepage-oidc
+callback: 302 /api/auth/callback/homepage-oidc -> /
+callback-location-params: 
+  200 /
+outcome: 200 / Homepage - CPU - Free - Free Search engine: DuckDuckGo My First Group My First Service Homepage is
+protected: 200 marker

@@ -1,0 +1,11 @@
+protected-without-login: 401 no-marker
+start login
+  302 /site/auth -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,nonce,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /site/auth
+  (state removed from the callback)
+callback: 400 /site/auth
+outcome: 400 /site/auth Bad Request (#400) Bad Request (#400) Invalid auth state parameter. The above error occurred while
+protected: 401 no-marker

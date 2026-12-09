@@ -1,0 +1,12 @@
+protected-without-login: 302 no-marker
+start login
+  302 /openid_connect_login -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,nonce,redirect_uri,response_type,scope,state
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /openid_connect_login
+callback: 302 /openid_connect_login -> /
+callback-location-params: 
+  200 /
+outcome: 200 / MITREid openid-connect-client. Log in
+protected: 200 marker
