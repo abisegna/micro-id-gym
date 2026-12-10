@@ -138,3 +138,34 @@ logs no code-to-token event.
   after the token request; sparkyfitness and zerobyte, 1 each, no callback). The 188 completed conforming logins
   have no item.
 - `TOOLS-SURVEY.md`: which tools of the related work can be run on the five cases (read-only survey).
+
+## Amendment 5 (2026-12-10): M6-M9, decided after reading the unseen advisories
+
+Decision of the authors: extend the profile before the freeze with four requirements of the standards that the draft
+predictions (`PREDICTIONS-DRAFT.md`) showed missing. They were chosen after reading the 14 advisories: the unseen CVEs
+remain unseen for the runs, not for the design of these requirements, and the paper says so.
+
+- **M6, binding to the provider.** OIDC C20: the callback arrives at the path of the redirect_uri of the authorization
+  request (RFC 6749, Section 3.1.2; mix-up, RFC 9700, Section 4.4); C21: no token request after a violated C20.
+  SAML C20: the Issuer of the Response received by the SP is the entity of the IdP whose single sign-on service
+  received the AuthnRequest (a map in the model, like the registered ACS URLs of C1); C21: no access after it.
+- **M7, SAML signatures.** The Logger verifies each XML signature of a Response with the certificate of its KeyInfo
+  and records status, covered element, signer fingerprint and the number of Assertion elements. SAML C22: one
+  Assertion, and a valid signature of the Response or of that Assertion by a certificate that the model trusts for
+  the Issuer (`trustedSigners`, from the IdP's SAML descriptor) (SAML Core, Section 5; SAML Profiles, Section
+  4.1.4.3); C23: no access after a violated C22. Not evaluable on captures made before M7.
+- **M8, email_verified (strict profile only).** C24: if the ID Token carries an email, it carries email_verified true
+  (OIDC Core, Section 5.1); C25: no access to the application after a violated C24. A stricter choice: the relaxed
+  profile drops C24 and C25.
+- **M9, callback that answers no flow of this browser.** C22: an earlier message of the session was exchanged with
+  the AS (RFC 6749, Section 10.12); C23: no token request, no access and no token returned to the browser after it.
+
+Results before the freeze (`evaluation/regression-m6.md`): 103 sets, 2511 stored runs re-checked against the jar of
+M5; 546 conforming runs, none gains an item; C20 passes in 542 conforming runs (4 not evaluable: no request line), C22
+in 527. Six non-conforming runs gain an item, all correct: 5 SAML runs whose posted Response was dropped (C20: no
+Issuer), and holdout r3-08 (the callback opened directly, without a login: C22). D1-D3 still met for the five
+development CVEs. A new SAML login against Keycloak (`m6-m9/m7-signature-conforming`) has a valid signature by the
+realm certificate and conforms.
+
+Profiles of the unseen test: strict = the current models; relaxed = the strict models without the required T1
+state and nonce, T2/T3 state, T4 Authorization header (as in the measurement) and without C24-C25.

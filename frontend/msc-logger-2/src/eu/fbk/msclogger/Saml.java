@@ -18,8 +18,11 @@ import org.w3c.dom.NodeList;
 /**
  * Structural enrichment of SAML 2.0 messages (Phase 2): decodes the value of a SAMLRequest or SAMLResponse parameter
  * (Base64, and raw DEFLATE for the HTTP-Redirect binding) and extracts the fields that a reference model can
- * constrain. The XML is parsed with DTDs and external entities disabled; signatures are not verified, only their
- * presence is recorded.
+ * constrain. The XML is parsed with DTDs and external entities disabled. For a Response, the XML signatures of the
+ * Response and of its Assertion are verified with the certificate that each signature carries in its KeyInfo; the
+ * Logger records whether each signature is valid, which element it covers and the SHA-256 fingerprint of the
+ * certificate, and the number of Assertion elements in the document. Whether that certificate is trusted for the
+ * Issuer is decided by the Checker, from the reference model (SAML Core, Section 5; SAML Profiles, Section 4.1.4.3).
  */
 final class Saml {
     static final String PROTOCOL_NS = "urn:oasis:names:tc:SAML:2.0:protocol";
@@ -27,6 +30,11 @@ final class Saml {
     static final String DSIG_NS = "http://www.w3.org/2000/09/xmldsig#";
 
     private Saml() {}
+
+    /** Fields of the signature analysis of a Response (see the class comment). */
+    static final java.util.List<String> SIGNATURE_FIELDS = java.util.List.of("SignatureAnalysis", "AssertionCount",
+            "ResponseSignatureStatus", "ResponseSignatureCovers", "ResponseSignatureSigner",
+            "AssertionSignatureStatus", "AssertionSignatureCovers", "AssertionSignatureSigner");
 
     static boolean isSamlParameter(String name) {
         return name.equals("SAMLRequest") || name.equals("SAMLResponse");
@@ -62,6 +70,7 @@ final class Saml {
             out.put("StatusCode", v.substring(v.lastIndexOf(':') + 1));
         }
         if (child(root, DSIG_NS, "Signature") != null) out.put("ResponseSignature", "present");
+        if ("Response".equals(root.getLocalName())) signatures(d, root, out);
         Element assertion = child(root, ASSERTION_NS, "Assertion");
         if (assertion != null) {
             out.put("Assertion", "present");
@@ -77,6 +86,59 @@ final class Saml {
             out.put("Assertion", "encrypted");
         }
         return out;
+    }
+
+    /** Signature analysis of a Response: see the class comment. */
+    private static void signatures(Document d, Element root, Map<String, String> out) {
+        markIds(root);
+        out.put("SignatureAnalysis", "done");
+        out.put("AssertionCount", String.valueOf(d.getElementsByTagNameNS(ASSERTION_NS, "Assertion").getLength()));
+        Element rs = child(root, DSIG_NS, "Signature");
+        if (rs != null) verify(rs, root, "Response", out);
+        Element assertion = child(root, ASSERTION_NS, "Assertion");
+        Element as = assertion == null ? null : child(assertion, DSIG_NS, "Signature");
+        if (as != null) verify(as, assertion, "Assertion", out);
+    }
+
+    private static void markIds(Element e) {
+        if (e.hasAttribute("ID")) e.setIdAttribute("ID", true);
+        for (Node c = e.getFirstChild(); c != null; c = c.getNextSibling()) if (c instanceof Element) markIds((Element) c);
+    }
+
+    /** Verifies {@code sig}; records Status (valid / invalid / no key), Covers (the signed element or "other") and Signer. */
+    private static void verify(Element sig, Element parent, String prefix, Map<String, String> out) {
+        String status = "invalid", covers = "other", signer = null;
+        try {
+            java.security.cert.X509Certificate cert = null;
+            NodeList certs = sig.getElementsByTagNameNS(DSIG_NS, "X509Certificate");
+            if (certs.getLength() > 0)
+                cert = (java.security.cert.X509Certificate) java.security.cert.CertificateFactory.getInstance("X.509")
+                        .generateCertificate(new ByteArrayInputStream(Base64.getMimeDecoder().decode(certs.item(0).getTextContent().trim())));
+            NodeList refs = sig.getElementsByTagNameNS(DSIG_NS, "Reference");
+            if (refs.getLength() == 1 && ("#" + parent.getAttribute("ID")).equals(((Element) refs.item(0)).getAttribute("URI"))
+                    && !parent.getAttribute("ID").isEmpty())
+                covers = prefix.equals("Response") ? "root" : "assertion";
+            if (cert == null) status = "no key";
+            else {
+                signer = fingerprint(cert);
+                javax.xml.crypto.dsig.dom.DOMValidateContext ctx = new javax.xml.crypto.dsig.dom.DOMValidateContext(cert.getPublicKey(), sig);
+                ctx.setProperty("org.jcp.xml.dsig.secureValidation", Boolean.TRUE);
+                javax.xml.crypto.dsig.XMLSignature xs = javax.xml.crypto.dsig.XMLSignatureFactory.getInstance("DOM").unmarshalXMLSignature(ctx);
+                if (xs.validate(ctx)) status = "valid";
+            }
+        } catch (Exception ex) {
+            status = "invalid";
+        }
+        out.put(prefix + "SignatureStatus", status);
+        out.put(prefix + "SignatureCovers", covers);
+        if (signer != null) out.put(prefix + "SignatureSigner", signer);
+    }
+
+    static String fingerprint(java.security.cert.X509Certificate cert) throws Exception {
+        byte[] h = java.security.MessageDigest.getInstance("SHA-256").digest(cert.getEncoded());
+        StringBuilder b = new StringBuilder();
+        for (byte x : h) b.append(String.format("%02x", x));
+        return b.toString();
     }
 
     private static final Pattern INPUT = Pattern.compile("<input\\b[^>]*>", Pattern.CASE_INSENSITIVE);

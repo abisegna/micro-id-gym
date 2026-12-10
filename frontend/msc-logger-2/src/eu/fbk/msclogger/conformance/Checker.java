@@ -271,12 +271,20 @@ public final class Checker {
             String type = (String) c.get("type");
             if (type.equals("absentIfViolated")) continue;               // evaluated after the others
             String fa = (String) c.get("field");
-            String a = field(matched, fa);
+            String a = fa != null && fa.endsWith(".@path") ? requestPath(matched, fa) : (fa == null || fa.indexOf('.') < 0 ? null : field(matched, fa));
             String status, detail;
             if (type.equals("equal")) {
                 String fb = (String) c.get("other");
                 String b = field(matched, fb);
-                if (observed(matched, fa) && !observed(matched, fb) && a != null && !a.isEmpty()
+                if (c.get("map") instanceof Map && b != null) {
+                    // the value that the other field stands for, declared in the model (e.g. the entity ID of the IdP
+                    // whose single sign-on service received the AuthnRequest)
+                    Object m = ((Map<String, Object>) c.get("map")).get(b);
+                    b = m == null ? null : String.valueOf(m);
+                }
+                if ("path".equals(c.get("compare"))) { a = path(a); b = path(b); }
+                if (fa.endsWith(".@path") && a == null) { status = "not evaluable"; detail = "the request line of " + fa.substring(0, fa.indexOf('.')) + " was not recorded"; }
+                else if (observed(matched, fa) && !observed(matched, fb) && a != null && !a.isEmpty()
                         && Boolean.TRUE.equals(c.get("failIfOtherUnobserved")) && !unboundPending(fb, session)
                         && !seenBefore(events, matched[index(fa.substring(0, fa.indexOf('.')))], fa.substring(fa.indexOf('.') + 1), a)) {
                     // the value was not issued in this capture: no earlier message, of the model or not, carries it
@@ -289,11 +297,42 @@ public final class Checker {
                 else if (a == null) { status = "fail"; detail = "expected " + fa + " = " + fb + "; observed " + fa + " missing, " + fb + " = '" + b + "'"; }
                 else if (a.equals(b)) { status = "pass"; detail = fa + " = " + fb; }
                 else { status = "fail"; detail = "expected " + fa + " = " + fb + "; observed " + fa + " = '" + a + "', " + fb + " = '" + b + "'"; }
+            } else if (type.equals("verifiedIfPresent")) {
+                // a claim that the Client relies on only if the IdP asserts it verified, e.g. the email of an ID Token
+                // (OIDC Core, Section 5.1: email_verified); not evaluable if the claim is absent
+                String vf = (String) c.get("verified");
+                String vv = field(matched, vf);
+                if (!observed(matched, fa)) { status = "not evaluable"; detail = "a transition was not observed"; }
+                else if (a == null) { status = "not evaluable"; detail = fa + " is missing"; }
+                else if ("true".equals(vv)) { status = "pass"; detail = vf + " = true"; }
+                else { status = "fail"; detail = "observed " + fa + " = '" + a + "' with " + vf + " = " + (vv == null ? "missing" : "'" + vv + "'"); }
+            } else if (type.equals("precededBy")) {
+                // a callback that answers a flow of this browser: an earlier message of the session was exchanged with
+                // the party that the first transition is sent to (RFC 6749, Section 10.12; OIDC Core 3.1.2.7)
+                int t = index(fa);
+                String actor = (String) c.get("actor");
+                if (t < 0 || matched[t] == null) { status = "not evaluable"; detail = fa + " was not observed"; }
+                else if (unboundPending(transitions.get(0).get("id") + ".x", session)) { status = "not evaluable"; detail = "an unbound message may belong to this session"; }
+                else {
+                    boolean found = false;
+                    for (Map<String, Object> e : events) {
+                        if (e == matched[t]) break;
+                        if (actor.equals(e.get("src")) || actor.equals(e.get("dst"))) { found = true; break; }
+                    }
+                    if (found) { status = "pass"; detail = "a message exchanged with " + actor + " precedes " + fa; }
+                    else { status = "fail"; detail = "observed " + fa + " with no earlier message of the session exchanged with " + actor; }
+                }
+            } else if (type.equals("signedByTrusted")) {
+                int t = index(fa);
+                status = signature(t < 0 ? null : matched[t], c);
+                detail = status.substring(status.indexOf(':') + 1).trim();
+                status = status.substring(0, status.indexOf(':'));
             } else if (type.equals("oneOf")) {
+                final String av = a;
                 List<Object> vals = (List<Object>) c.get("values");
                 if (!observed(matched, fa)) { status = "not evaluable"; detail = "a transition was not observed"; }
                 else if (a == null) { status = "not evaluable"; detail = fa + " is missing"; }
-                else if (vals.stream().anyMatch(x -> String.valueOf(x).equals(a))) { status = "pass"; detail = fa + " in " + vals; }
+                else if (vals.stream().anyMatch(x -> String.valueOf(x).equals(av))) { status = "pass"; detail = fa + " in " + vals; }
                 else { status = "fail"; detail = "expected " + fa + " in " + vals + "; observed '" + a + "'"; }
             } else continue;
             record(session, id, status, detail);
@@ -307,9 +346,13 @@ public final class Checker {
             String id = (String) c.get("id"), tr = (String) c.get("transition"), dep = (String) c.get("violated");
             int t = index(tr);
             String status, detail;
+            String also = violatedConstraints.contains(dep) ? alsoObserved(events, matched, c, dep) : null;
             if (violatedConstraints.contains(dep) && t >= 0 && matched[t] != null) {
                 status = "fail"; detail = "expected no " + tr + " in a run in which " + dep + " is violated; observed " + tr
                         + position(events, matched, t, dep);
+                v.add(new Violation("constraint:" + id, "constraints", id + " violated: " + detail));
+            } else if (also != null) {
+                status = "fail"; detail = "expected no " + tr + " and no access granted in a run in which " + dep + " is violated; observed " + also;
                 v.add(new Violation("constraint:" + id, "constraints", id + " violated: " + detail));
             } else if (unevaluable.contains(dep)) { status = "not evaluable"; detail = dep + " is not evaluable"; }
             else { status = "pass"; detail = violatedConstraints.contains(dep) ? "no " + tr + " observed" : dep + " holds"; }
@@ -322,6 +365,79 @@ public final class Checker {
     }
 
     /**
+     * Further evidence that a party continued after a violation, declared on an absentIfViolated constraint:
+     * "alsoTransitions" (e.g. the access to the application) and "alsoFields" carried by a later message that the
+     * party "alsoFrom" sends (e.g. an access token returned to the browser). Null if none is observed.
+     */
+    @SuppressWarnings("unchecked")
+    private String alsoObserved(List<Map<String, Object>> events, Map<String, Object>[] matched, Map<String, Object> c, String dep) {
+        for (Object o : (List<Object>) c.getOrDefault("alsoTransitions", new ArrayList<>())) {
+            int k = index(String.valueOf(o));
+            if (k >= 0 && matched[k] != null) return o + position(events, matched, k, dep);
+        }
+        List<Object> fields = (List<Object>) c.getOrDefault("alsoFields", new ArrayList<>());
+        if (fields.isEmpty()) return null;
+        int d = -1;
+        for (Map<String, Object> x : constraints)
+            if (dep.equals(x.get("id")) && x.get("field") != null) {
+                String f = (String) x.get("field");
+                d = index(f.indexOf('.') < 0 ? f : f.substring(0, f.indexOf('.')));
+            }
+        boolean after = d < 0 || matched[d] == null;
+        for (int i = 0; i < events.size(); i++) {
+            Map<String, Object> e = events.get(i);
+            if (d >= 0 && e == matched[d]) { after = true; continue; }
+            if (!after || !String.valueOf(c.get("alsoFrom")).equals(e.get("src"))) continue;
+            for (Object f : fields) if (value(e, String.valueOf(f)) != null) return f + " in event " + (i + 1) + " (" + e.get("label") + ", " + e.get("src") + " -> " + e.get("dst") + ")";
+        }
+        return null;
+    }
+
+    /**
+     * SAML signature of the message of a transition (SAML Core, Section 5; SAML Profiles, Section 4.1.4.3): the document
+     * holds one Assertion, a valid signature covers the Response or that Assertion, and its certificate is one that the
+     * model trusts for the Issuer ("trustedSigners": Issuer -> SHA-256 fingerprints). Returns "status: detail".
+     * Not evaluable if the transition was not observed, if the Logger did not analyse the signatures (captures made
+     * before this analysis), or if the model declares no trusted signer.
+     */
+    @SuppressWarnings("unchecked")
+    private String signature(Map<String, Object> e, Map<String, Object> c) {
+        if (e == null) return "not evaluable: the transition was not observed";
+        if (value(e, "SignatureAnalysis") == null) return "not evaluable: the capture has no signature analysis";
+        Map<String, Object> trust = (Map<String, Object>) model.get("trustedSigners");
+        if (trust == null) return "not evaluable: the model declares no trusted signer";
+        String issuer = value(e, "Issuer"), count = value(e, "AssertionCount");
+        if (!"1".equals(count) && !"encrypted".equals(value(e, "Assertion")))
+            return "fail: the Response holds " + count + " Assertion elements, expected one";
+        List<Object> fps = issuer == null || !(trust.get(issuer) instanceof List) ? new ArrayList<>() : (List<Object>) trust.get(issuer);
+        for (String[] p : new String[][]{{"Response", "root"}, {"Assertion", "assertion"}})
+            if ("valid".equals(value(e, p[0] + "SignatureStatus")) && p[1].equals(value(e, p[0] + "SignatureCovers"))
+                    && fps.contains(value(e, p[0] + "SignatureSigner")))
+                return "pass: valid signature of the " + p[0] + " by a certificate trusted for " + issuer;
+        return "fail: no valid signature of the Response or of its Assertion by a certificate trusted for Issuer '" + issuer
+                + "' (Response: " + value(e, "ResponseSignatureStatus") + ", Assertion: " + value(e, "AssertionSignatureStatus") + ")";
+    }
+
+    /** The path of a URL or of an HTTP request line, without query and fragment; null stays null. */
+    private static String path(String u) {
+        if (u == null) return null;
+        String s = u.trim();
+        int sp = s.indexOf(' ');
+        if (sp > 0 && !s.startsWith("http")) s = s.substring(sp + 1);
+        int sch = s.indexOf("://");
+        if (sch >= 0) { int sl = s.indexOf('/', sch + 3); s = sl < 0 ? "/" : s.substring(sl); }
+        int q = s.indexOf('?'); if (q >= 0) s = s.substring(0, q);
+        int h = s.indexOf('#'); if (h >= 0) s = s.substring(0, h);
+        return s;
+    }
+
+    /** "Tn.@path": the path of the request of transition Tn, from its HTTP request line. */
+    private String requestPath(Map<String, Object>[] matched, String ref) {
+        int t = index(ref.substring(0, ref.indexOf('.')));
+        return t < 0 || matched[t] == null || matched[t].get("http") == null ? null : path(String.valueOf(matched[t].get("http")));
+    }
+
+    /**
      * Where the transition {@code t} of an absentIfViolated constraint was observed with respect to the transition
      * whose field violates the constraint {@code dep}: the report states that the party continued only when the
      * forbidden transition follows the violating one in the same session. The code of the deviation does not change.
@@ -331,7 +447,7 @@ public final class Checker {
         for (Map<String, Object> c : constraints)
             if (dep.equals(c.get("id")) && c.get("field") != null) {
                 String f = (String) c.get("field");
-                d = index(f.substring(0, f.indexOf('.')));
+                d = index(f.indexOf('.') < 0 ? f : f.substring(0, f.indexOf('.')));
             }
         if (d < 0 || matched[d] == null) return "";
         int it = -1, id = -1;
@@ -380,6 +496,7 @@ public final class Checker {
             for (Map<String, Object> c : constraints) {
                 String cid = (String) c.get("id"), type = (String) c.get("type"), fa = (String) c.get("field");
                 if (fa == null || !fa.startsWith(id + ".")) continue;
+                if (fa.contains("@") || c.containsKey("map") || c.containsKey("compare")) continue;   // checked on the first occurrence only
                 String a = value(e, fa.substring(fa.indexOf('.') + 1)), detail = null;
                 if (type.equals("equal")) {
                     String fb = (String) c.get("other");

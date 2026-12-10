@@ -177,6 +177,18 @@
       "transition": "T6",
       "violated": "C8",
       "description": "no access to the application is observed in a run whose ID Token carries a nonce that the authorization request did not send"
-    }
+    },
+    { "id": "C20", "type": "equal", "field": "T3.@path", "other": "T1.redirect_uri", "compare": "path",
+      "description": "the callback arrives at the redirect_uri of the authorization request (RFC 6749, Section 3.1.2; mix-up: RFC 9700, Section 4.4)" },
+    { "id": "C21", "type": "absentIfViolated", "transition": "T4", "violated": "C20", "alsoTransitions": ["T6"],
+      "description": "no token request is observed in a run whose callback arrives at a redirect_uri other than the one requested" },
+    { "id": "C22", "type": "precededBy", "field": "T3", "actor": "AS",
+      "description": "the callback answers a flow of this browser: an earlier message of the session was exchanged with the AS (RFC 6749, Section 10.12)" },
+    { "id": "C23", "type": "absentIfViolated", "transition": "T4", "violated": "C22", "alsoTransitions": ["T6"], "alsoFields": ["access_token", "id_token"], "alsoFrom": "Client",
+      "description": "no token request, access or token returned to the browser after a callback that answers no flow of this browser" },
+    { "id": "C24", "type": "verifiedIfPresent", "field": "T5.id_token.email", "verified": "T5.id_token.email_verified", "profile": "strict",
+      "description": "the ID Token asserts the email verified (OIDC Core, Section 5.1); a stricter choice: the Client relies only on verified emails" },
+    { "id": "C25", "type": "absentIfViolated", "transition": "T6", "violated": "C24", "profile": "strict",
+      "description": "no access to the application after an ID Token whose email is not verified" }
   ]
 }

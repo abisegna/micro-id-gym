@@ -98,7 +98,62 @@ public final class SamlTest {
         check(ev.get(1).body.indexOf(postEncode(RESPONSE).replace("+", "&#43;")) < 0 && ev.get(1).payload.stream().noneMatch(x -> x[2].equals(postEncode(RESPONSE))),
                 "pipeline: the SAMLResponse (it carries the assertion) is redacted in the payload and in the HTML body");
 
+        if (args.length > 0) signatureTests(args[0]);
         System.out.println(failures == 0 ? "ALL SAML TESTS PASSED" : failures + " FAILURE(S)");
         if (failures > 0) System.exit(1);
+    }
+
+    static final String UNSIGNED = "<samlp:Response xmlns:samlp=\"urn:oasis:names:tc:SAML:2.0:protocol\" "
+            + "xmlns:saml=\"urn:oasis:names:tc:SAML:2.0:assertion\" ID=\"id-res-1\" InResponseTo=\"id-req-1\" Version=\"2.0\">"
+            + "<saml:Issuer>http://localhost:8080/realms/r</saml:Issuer>"
+            + "<samlp:Status><samlp:StatusCode Value=\"urn:oasis:names:tc:SAML:2.0:status:Success\"/></samlp:Status>"
+            + "<saml:Assertion ID=\"a1\"><saml:Issuer>http://localhost:8080/realms/r</saml:Issuer>"
+            + "<saml:Subject><saml:NameID>alice</saml:NameID></saml:Subject>"
+            + "<saml:Conditions><saml:AudienceRestriction><saml:Audience>msc-sp</saml:Audience></saml:AudienceRestriction>"
+            + "</saml:Conditions></saml:Assertion></samlp:Response>";
+
+    /** Signs the Response with an enveloped signature of the root, Exclusive C14N, RSA-SHA256, certificate in KeyInfo. */
+    static String sign(String xml, java.security.PrivateKey key, java.security.cert.X509Certificate cert) throws Exception {
+        javax.xml.parsers.DocumentBuilderFactory f = javax.xml.parsers.DocumentBuilderFactory.newInstance();
+        f.setNamespaceAware(true);
+        org.w3c.dom.Document d = f.newDocumentBuilder().parse(new java.io.ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
+        org.w3c.dom.Element root = d.getDocumentElement();
+        root.setIdAttribute("ID", true);
+        javax.xml.crypto.dsig.XMLSignatureFactory x = javax.xml.crypto.dsig.XMLSignatureFactory.getInstance("DOM");
+        javax.xml.crypto.dsig.Reference ref = x.newReference("#id-res-1", x.newDigestMethod(javax.xml.crypto.dsig.DigestMethod.SHA256, null),
+                java.util.List.of(x.newTransform(javax.xml.crypto.dsig.Transform.ENVELOPED, (javax.xml.crypto.dsig.spec.TransformParameterSpec) null),
+                        x.newTransform(javax.xml.crypto.dsig.CanonicalizationMethod.EXCLUSIVE, (javax.xml.crypto.dsig.spec.TransformParameterSpec) null)), null, null);
+        javax.xml.crypto.dsig.SignedInfo si = x.newSignedInfo(
+                x.newCanonicalizationMethod(javax.xml.crypto.dsig.CanonicalizationMethod.EXCLUSIVE, (javax.xml.crypto.dsig.spec.C14NMethodParameterSpec) null),
+                x.newSignatureMethod("http://www.w3.org/2001/04/xmldsig-more#rsa-sha256", null), java.util.List.of(ref));
+        javax.xml.crypto.dsig.keyinfo.KeyInfoFactory kif = x.getKeyInfoFactory();
+        javax.xml.crypto.dsig.keyinfo.KeyInfo ki = kif.newKeyInfo(java.util.List.of(kif.newX509Data(java.util.List.of(cert))));
+        org.w3c.dom.Node status = root.getElementsByTagNameNS(Saml.PROTOCOL_NS, "Status").item(0);
+        javax.xml.crypto.dsig.dom.DOMSignContext ctx = new javax.xml.crypto.dsig.dom.DOMSignContext(key, root, status);
+        x.newXMLSignature(si, ki).sign(ctx);
+        java.io.StringWriter w = new java.io.StringWriter();
+        javax.xml.transform.TransformerFactory.newInstance().newTransformer().transform(new javax.xml.transform.dom.DOMSource(d), new javax.xml.transform.stream.StreamResult(w));
+        return w.toString();
+    }
+
+    static void signatureTests(String keystore) throws Exception {
+        java.security.KeyStore ks = java.security.KeyStore.getInstance("PKCS12");
+        ks.load(new java.io.FileInputStream(keystore), "changeit".toCharArray());
+        java.security.PrivateKey key = (java.security.PrivateKey) ks.getKey("idp", "changeit".toCharArray());
+        java.security.cert.X509Certificate cert = (java.security.cert.X509Certificate) ks.getCertificate("idp");
+        String signed = sign(UNSIGNED, key, cert);
+        Map<String, String> f = Saml.fields(postEncode(signed), false);
+        check("valid".equals(f.get("ResponseSignatureStatus")) && "root".equals(f.get("ResponseSignatureCovers"))
+                && Saml.fingerprint(cert).equals(f.get("ResponseSignatureSigner")) && "1".equals(f.get("AssertionCount")),
+                "signature: a signed Response is valid, covers the root, signer fingerprint recorded");
+        f = Saml.fields(postEncode(signed.replace(">msc-sp<", ">other-sp<")), false);
+        check("invalid".equals(f.get("ResponseSignatureStatus")), "signature: a Response changed after signing is invalid");
+        String wrapped = signed.replace("<saml:Assertion ID=\"a1\">", "<saml:Assertion ID=\"evil\"><saml:Issuer>http://localhost:8080/realms/r</saml:Issuer>"
+                + "<saml:Subject><saml:NameID>admin</saml:NameID></saml:Subject></saml:Assertion><saml:Assertion ID=\"a1\">");
+        f = Saml.fields(postEncode(wrapped), false);
+        check("2".equals(f.get("AssertionCount")), "signature: a wrapped Response holds two assertions");
+        f = Saml.fields(postEncode(UNSIGNED), false);
+        check("done".equals(f.get("SignatureAnalysis")) && !f.containsKey("ResponseSignatureStatus") && !f.containsKey("AssertionSignatureStatus"),
+                "signature: an unsigned Response has no signature status");
     }
 }

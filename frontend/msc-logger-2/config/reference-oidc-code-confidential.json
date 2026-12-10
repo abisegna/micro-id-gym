@@ -47,6 +47,14 @@
     { "id": "C6", "type": "equal", "field": "T4.redirect_uri", "other": "T1.redirect_uri",
       "description": "the token request repeats the redirect_uri of the authorization request" },
     { "id": "C7", "type": "absentIfViolated", "transition": "T4", "violated": "C3",
-      "description": "no token request is observed in a run whose callback has a mismatching state" }
+      "description": "no token request is observed in a run whose callback has a mismatching state" },
+    { "id": "C20", "type": "equal", "field": "T3.@path", "other": "T1.redirect_uri", "compare": "path",
+      "description": "the callback arrives at the redirect_uri of the authorization request (RFC 6749, Section 3.1.2; mix-up: RFC 9700, Section 4.4)" },
+    { "id": "C21", "type": "absentIfViolated", "transition": "T4", "violated": "C20",
+      "description": "no token request is observed in a run whose callback arrives at a redirect_uri other than the one requested" },
+    { "id": "C22", "type": "precededBy", "field": "T3", "actor": "AS",
+      "description": "the callback answers a flow of this browser: an earlier message of the session was exchanged with the AS (RFC 6749, Section 10.12)" },
+    { "id": "C23", "type": "absentIfViolated", "transition": "T4", "violated": "C22", "alsoFields": ["access_token", "id_token"], "alsoFrom": "Client",
+      "description": "no token request, access or token returned to the browser after a callback that answers no flow of this browser" }
   ]
 }

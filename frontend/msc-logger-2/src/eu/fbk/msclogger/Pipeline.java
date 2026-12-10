@@ -195,7 +195,9 @@ public final class Pipeline {
             if (Saml.isSamlParameter(p.getKey()))       // SAML: the fields of the decoded message
                 for (Map.Entry<String, String> f : Saml.fields(p.getValue(), location.endsWith("query")).entrySet()) {
                     e.payload.add(new String[]{location + " " + p.getKey(), f.getKey(), f.getValue()});
-                    if (cfg.metadata.contains(f.getKey())) e.metadata.put(f.getKey(), new String[]{f.getValue(), location + " " + p.getKey()});
+                    // the signature analysis is derived by the Logger and carries no secret: always recorded
+                    if (cfg.metadata.contains(f.getKey()) || Saml.SIGNATURE_FIELDS.contains(f.getKey()))
+                        e.metadata.put(f.getKey(), new String[]{f.getValue(), location + " " + p.getKey()});
                 }
         }
     }
@@ -219,7 +221,7 @@ public final class Pipeline {
 
     /**
      * Decodes the payload of an ID Token (a JWT: header.payload.signature, base64url) and records its claims nonce,
-     * iss, aud, sub, exp, and iat as the fields "id_token.<claim>", so that a model can relate them to other messages
+     * iss, aud, sub, exp, iat, email and email_verified as the fields "id_token.<claim>", so that a model can relate them to other messages
      * (OIDC Core, Section 3.1.3.7). An audience with one value is recorded as that value, one with several values as
      * the values joined by commas. The derived field "id_token.expired" is "true" if exp is not later than the time
      * of capture. The signature is not verified. The fields are taken before the redaction of the token, and are
@@ -233,7 +235,7 @@ public final class Pipeline {
             Object claims = Json.parse(new String(java.util.Base64.getUrlDecoder().decode(parts[1]), java.nio.charset.StandardCharsets.UTF_8));
             if (!(claims instanceof Map)) return;
             Map<String, Object> c = (Map<String, Object>) claims;
-            for (String name : new String[]{"nonce", "iss", "aud", "sub", "exp", "iat"}) {
+            for (String name : new String[]{"nonce", "iss", "aud", "sub", "exp", "iat", "email", "email_verified"}) {
                 Object v = c.get(name);
                 if (v == null) continue;
                 String s;

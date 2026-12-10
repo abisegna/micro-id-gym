@@ -39,6 +39,7 @@ public final class CheckerTest {
         r.add(ev("Response", "AS", "User-Agent"));
         r.add(ev("AuthResponse", "AS", "User-Agent", "code", "C", "location query", "state", "S", "location query", "iss", "I", "location query"));
         r.add(ev("Callback", "User-Agent", "Client", "code", "C", "query", "state", "S", "query"));
+        r.get(r.size() - 1).put("http", "GET /cb?code=C&state=S");
         r.add(ev("TokenRequest", "Client", "AS", "grant_type", "authorization_code", "body", "code", "C", "body",
                 "redirect_uri", "http://localhost:5050/cb", "body", "Authorization", "Basic ...", "header"));
         r.add(ev("TokenResponse", "AS", "Client", "access_token", "A", "json body", "token_type", "Bearer", "json body",
@@ -124,11 +125,11 @@ public final class CheckerTest {
         expect(c, r, "callback without state, Client rejects -> C3 (missing), no C7", "field:T3.state", "constraint:C3", "missing:T4", "missing:T5");
 
         r = conforming(); for (int k = 0; k < 4; k++) r.remove(0);
-        expect(c, r, "login CSRF: callback whose state no authorization request of the capture carries, Client continues -> C3 and C7",
-                "missing:T1", "missing:T2", "constraint:C3", "constraint:C7");
+        expect(c, r, "login CSRF: callback whose state no authorization request of the capture carries, Client continues -> C3, C7, C22, C23",
+                "missing:T1", "missing:T2", "constraint:C3", "constraint:C7", "constraint:C22", "constraint:C23");
 
         r = conforming(); for (int k = 0; k < 4; k++) r.remove(0); r.remove(2); r.remove(1);
-        expect(c, r, "login CSRF rejected by the Client -> C3, no C7", "missing:T1", "missing:T2", "missing:T4", "missing:T5", "constraint:C3");
+        expect(c, r, "login CSRF rejected by the Client -> C3 and C22, no C7 or C23", "missing:T1", "missing:T2", "missing:T4", "missing:T5", "constraint:C3", "constraint:C22");
 
         r = conforming(); r.remove(1); r.add(1, ev("AuthRedirect", "Client", "User-Agent", "state", "S", "query"));
         r.remove(3);
@@ -317,6 +318,79 @@ public final class CheckerTest {
         set(r.get(5), "code", "");
         expect(c, r, "callback without code, token request with an empty code -> C5 not added",
                 "constraint:C4", "field:T3.code");
+
+        // ---- M6: mix-up, the callback arrives at another redirect_uri (RFC 9700, Section 4.4) ----------------------
+        r = conforming(); r.get(4).put("http", "GET /cb-other?code=C&state=S");
+        expect(c, r, "callback at another redirect_uri, Client continues -> C20 and C21", "constraint:C20", "constraint:C21");
+        r.remove(6); r.remove(5);
+        expect(c, r, "callback at another redirect_uri, Client stops -> C20 only", "constraint:C20", "missing:T4", "missing:T5");
+        r = conforming(); r.get(4).put("http", "POST /cb");
+        expect(c, r, "callback posted to the redirect_uri path (form_post) -> no deviation");
+
+        // ---- M9: a callback that answers no flow of this browser ---------------------------------------------------
+        r = new ArrayList<>();
+        Map<String, Object> cb = ev("Callback", "User-Agent", "Client", "profile", "{\"id\":1}", "query"); cb.put("http", "GET /cb?profile=x");
+        r.add(cb);
+        r.add(ev("Response", "Client", "User-Agent", "access_token", "JWT", "location fragment"));
+        expect(c, r, "callback with no flow, Client returns a token -> C22 and C23",
+                "constraint:C22", "constraint:C23", "field:T3.code", "field:T3.state", "missing:T1", "missing:T2", "missing:T4", "missing:T5");
+        r.remove(1);
+        expect(c, r, "callback with no flow, Client rejects it -> C22 only",
+                "constraint:C22", "field:T3.code", "field:T3.state", "missing:T1", "missing:T2", "missing:T4", "missing:T5");
+        r = conforming(); r.remove(1); r.remove(1); r.remove(1);
+        r.add(0, ev("Request", "User-Agent", "AS"));
+        expect(c, r, "authorization request lost from the capture, login page of the AS seen -> no C22",
+                "missing:T1", "missing:T2", "constraint:C3", "constraint:C7");
+
+        if (args.length > 1) {
+            // ---- M8 (strict profile): no access after an ID Token whose email is not verified (OIDC Core 5.1) ------
+            Checker ca = Checker.load(Paths.get(args[1]));
+            r = conforming();
+            set(r.get(1), "redirect_uri", "http://localhost:5050/complete/oidc-kc/"); set(r.get(5), "redirect_uri", "http://localhost:5050/complete/oidc-kc/");
+            r.get(4).put("http", "GET /complete/oidc-kc/?code=C&state=S");
+            ((Map<String, Object>) r.get(6).get("metadata")).put("id_token.nonce", loc("N", "id token"));
+            ((Map<String, Object>) r.get(6).get("metadata")).put("id_token.email", loc("alice@example.org", "id token"));
+            ((Map<String, Object>) r.get(6).get("metadata")).put("id_token.email_verified", loc("true", "id token"));
+            r.add(ev("AppAccess", "User-Agent", "Client"));
+            expect(ca, r, "verified email, access -> no deviation");
+            set(r.get(6), "id_token.email_verified", "false");
+            expect(ca, r, "unverified email, access -> C24 and C25", "constraint:C24", "constraint:C25");
+            ((Map<String, Object>) r.get(6).get("metadata")).remove("id_token.email");
+            ((Map<String, Object>) r.get(6).get("metadata")).remove("id_token.email_verified");
+            expect(ca, r, "no email in the ID Token -> no deviation");
+        }
+        if (args.length > 2) {
+            // ---- M6/M7 for SAML: Issuer of the IdP that received the AuthnRequest; trusted signature -------------------
+            Checker s = Checker.load(Paths.get(args[2]));
+            String kc = "http://localhost:8080/realms/msc-study", fp = "7cab04aa0b0563d9bbc684a917d41653792163534738a9dbd1da80330c7b42a8";
+            List<Map<String, Object>> sr = new ArrayList<>();
+            sr.add(ev("AuthnRequest", "User-Agent", "IdP", "SAMLRequest", "x", "query", "SAMLMessage", "AuthnRequest", "query SAMLRequest",
+                    "ID", "R1", "query SAMLRequest", "Issuer", "sp", "query SAMLRequest", "AssertionConsumerServiceURL", "http://localhost:5060/acs", "query SAMLRequest",
+                    "Destination", kc + "/protocol/saml", "query SAMLRequest", "RelayState", "RS", "query"));
+            String[] resp = {"SAMLResponse", "y", "html form", "SAMLMessage", "Response", "html form SAMLResponse", "ID", "P1", "html form SAMLResponse",
+                    "InResponseTo", "R1", "html form SAMLResponse", "Destination", "http://localhost:5060/acs", "html form SAMLResponse",
+                    "StatusCode", "Success", "html form SAMLResponse", "Assertion", "present", "html form SAMLResponse", "Audience", "sp", "html form SAMLResponse",
+                    "Recipient", "http://localhost:5060/acs", "html form SAMLResponse", "ResponseSignature", "present", "html form SAMLResponse",
+                    "RelayState", "RS", "html form", "Issuer", kc, "html form SAMLResponse", "SignatureAnalysis", "done", "html form SAMLResponse",
+                    "AssertionCount", "1", "html form SAMLResponse", "ResponseSignatureStatus", "valid", "html form SAMLResponse",
+                    "ResponseSignatureCovers", "root", "html form SAMLResponse", "ResponseSignatureSigner", fp, "html form SAMLResponse"};
+            sr.add(ev("SAMLResponse", "IdP", "User-Agent", resp));
+            Map<String, Object> acs = ev("ACS", "User-Agent", "SP", resp);
+            for (Object f : ((Map<String, Object>) acs.get("metadata")).values()) ((Map<String, Object>) f).put("location", "body");
+            sr.add(acs);
+            sr.add(ev("AppAccess", "User-Agent", "SP"));
+            expect(s, sr, "SAML conforming login with a trusted signature -> no deviation");
+            set(acs, "ResponseSignatureStatus", "invalid");
+            expect(s, sr, "SAML Response with an invalid signature accepted -> C22 and C23", "constraint:C22", "constraint:C23");
+            set(acs, "ResponseSignatureStatus", "valid"); set(acs, "ResponseSignatureSigner", "0000");
+            expect(s, sr, "SAML Response signed by an untrusted certificate accepted -> C22 and C23", "constraint:C22", "constraint:C23");
+            set(acs, "ResponseSignatureSigner", fp); set(acs, "AssertionCount", "2");
+            expect(s, sr, "SAML Response with two assertions (wrapping) accepted -> C22 and C23", "constraint:C22", "constraint:C23");
+            set(acs, "AssertionCount", "1"); set(acs, "Issuer", "http://idp-b");
+            expect(s, sr, "SAML Response of another IdP accepted -> C20, C21, C22, C23", "constraint:C20", "constraint:C21", "constraint:C22", "constraint:C23");
+            set(acs, "Issuer", kc); ((Map<String, Object>) acs.get("metadata")).remove("SignatureAnalysis");
+            expect(s, sr, "SAML capture without signature analysis -> C22 not evaluable, no deviation");
+        }
 
         System.out.println(failures == 0 ? "ALL CHECKER TESTS PASSED" : failures + " CHECKER TEST(S) FAILED");
         System.exit(failures == 0 ? 0 : 1);
