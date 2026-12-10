@@ -5,6 +5,7 @@
   candidates).
 - `CANDIDATES.csv`: the candidate list of commit `6493f1aa` (positions within each type).
 - `sources/`: queries, raw responses and screening decisions; `sources/digests/`: version and digest of each candidate.
+  Email addresses in the raw responses (registry maintainers and authors) are replaced with `[email redacted]` (2026-12-10); nothing else in them is changed, and no screening decision depends on them.
 - `FAULTS.md`: faults found during the measurement, recorded and not corrected.
 - `clients-index.csv`: slug, client id and port of each candidate.
 - `clients/`: one folder per candidate (`SPEC.md` gives the format): `client.json`, `SETUP.md` (settings with the

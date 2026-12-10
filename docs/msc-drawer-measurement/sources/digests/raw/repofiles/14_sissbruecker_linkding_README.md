@@ -75,7 +75,7 @@ This sets up a virtual environment using uv, installs NPM dependencies and runs 
 
 Create a user for the frontend:
 ```
-uv run manage.py createsuperuser --username=joe --email=joe@example.com
+uv run manage.py createsuperuser --username=joe --email=[email redacted]
 ```
 
 Run the frontend build for bundling frontend components with:
@@ -119,7 +119,7 @@ Once checked out, only the following commands are required to get started:
 
 Create a user for the frontend:
 ```
-uv run manage.py createsuperuser --username=joe --email=joe@example.com
+uv run manage.py createsuperuser --username=joe --email=[email redacted]
 ```
 Start the Node.js development server (used for compiling JavaScript components like tag auto-completion) with:
 ```

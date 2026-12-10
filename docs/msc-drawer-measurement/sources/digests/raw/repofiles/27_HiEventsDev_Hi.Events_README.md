@@ -185,7 +185,7 @@ licence for production use.
 
 **Commercial licences are available** if you'd like to remove the attribution or need terms that suit a white-labelled
 deployment. [Licensing options](https://hi.events/licensing?utm_source=gh-readme) ·
-[hello@hi.events](mailto:hello@hi.events)
+[[email redacted]](mailto:[email redacted])
 
 <br>
 
@@ -203,7 +203,7 @@ a [CLA](CLA.md).
 
 ## Security
 
-Found a vulnerability? Please report it privately to [security@hi.events](mailto:security@hi.events) rather than opening
+Found a vulnerability? Please report it privately to [[email redacted]](mailto:[email redacted]) rather than opening
 a public issue. See our [security policy](SECURITY.md).
 
 <br>
@@ -213,7 +213,7 @@ a public issue. See our [security policy](SECURITY.md).
 📖 [Documentation](https://hi.events/docs?utm_source=gh-readme) ·
 🐛 [GitHub Issues](https://github.com/HiEventsDev/hi.events/issues) ·
 💬 [Discussions](https://github.com/HiEventsDev/hi.events/discussions) ·
-📧 [hello@hi.events](mailto:hello@hi.events)
+📧 [[email redacted]](mailto:[email redacted])
 
 New features and improvements are listed on
 the [releases page](https://github.com/HiEventsDev/hi.events/releases).

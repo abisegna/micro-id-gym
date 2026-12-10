@@ -912,8 +912,8 @@ alerting:
     access-key-id: "..."
     secret-access-key: "..."
     region: "us-east-1"
-    from: "status@example.com"
-    to: "user@example.com"
+    from: "[email redacted]"
+    to: "[email redacted]"
 
 endpoints:
   - name: website
@@ -1088,19 +1088,19 @@ endpoints:
 ```yaml
 alerting:
   email:
-    from: "from@example.com"
-    username: "from@example.com"
+    from: "[email redacted]"
+    username: "[email redacted]"
     password: "hunter2"
     host: "mail.example.com"
     port: 587
-    to: "recipient1@example.com,recipient2@example.com"
+    to: "[email redacted],[email redacted]"
     client:
       insecure: false
     # You can also add group-specific to keys, which will
     # override the to key above for the specified groups
     overrides:
       - group: "core"
-        to: "recipient3@example.com,recipient4@example.com"
+        to: "[email redacted],[email redacted]"
 
 endpoints:
   - name: website
@@ -2007,7 +2007,7 @@ endpoints:
 |:------------------------------------|:----------------------------------------------------------------------------------------------------|:--------------|
 | `alerting.resend`                   | Configuration for alerts of type `resend`                                                           | `{}`          |
 | `alerting.resend.api-key`           | Resend API key                                                                                      | Required `""` |
-| `alerting.resend.from`              | Email address to send from (e.g. `alerts@example.com` or `Gatus <alerts@example.com>`)              | Required `""` |
+| `alerting.resend.from`              | Email address to send from (e.g. `[email redacted]` or `Gatus <[email redacted]>`)              | Required `""` |
 | `alerting.resend.to`                | Email address(es) to send alerts to (comma-separated for multiple recipients, up to 50)             | Required `""` |
 | `alerting.resend.client`            | Client configuration. <br />See [Client configuration](#client-configuration).                      | `{}`          |
 | `alerting.resend.default-alert`     | Default alert configuration. <br />See [Setting a default alert](#setting-a-default-alert)          | N/A           |
@@ -2021,13 +2021,13 @@ The `from` address must belong to a domain that has been verified in your Resend
 alerting:
   resend:
     api-key: "re_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-    from: "Gatus <alerts@example.com>"
-    to: "admin@example.com,ops@example.com"
+    from: "Gatus <[email redacted]>"
+    to: "[email redacted],[email redacted]"
     # You can also add group-specific to keys, which will
     # override the to key above for the specified groups
     overrides:
       - group: "core"
-        to: "core-team@example.com"
+        to: "[email redacted]"
 
 endpoints:
   - name: website
@@ -2093,8 +2093,8 @@ endpoints:
 alerting:
   sendgrid:
     api-key: "SG.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-    from: "alerts@example.com"
-    to: "admin@example.com,ops@example.com"
+    from: "[email redacted]"
+    to: "[email redacted],[email redacted]"
 
 endpoints:
   - name: website
@@ -2590,7 +2590,7 @@ endpoints:
 ```yaml
 alerting:
   zulip:
-    bot-email: gatus-bot@some.zulip.org
+    bot-email: [email redacted]
     bot-api-key: "********************************"
     domain: some.zulip.org
     channel-id: 123456
@@ -2868,7 +2868,7 @@ security:
     client-secret: "abcdefghijk"
     scopes: ["openid"]
     # You may optionally specify a list of allowed subjects. If this is not specified, all subjects will be allowed.
-    #allowed-subjects: ["johndoe@example.com"]
+    #allowed-subjects: ["[email redacted]"]
     # You may optionally specify a session time-to-live. If this is not specified, defaults to 8 hours.
     #session-ttl: 8h
 ```
