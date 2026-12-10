@@ -1,0 +1,20 @@
+app:
+  baseUrl: http://localhost:${PORT}/api/consent
+backend:
+  baseUrl: http://localhost:${PORT}
+  listen:
+    port: ${PORT}
+  database:
+    client: better-sqlite3
+    connection: ':memory:'
+auth:
+  environment: development
+  session:
+    secret: redacted:218795ac941bee3b
+  providers:
+    guest:
+      dangerouslyAllowOutsideDevelopment: true
+  experimentalDynamicClientRegistration:
+    enabled: true
+    allowedRedirectUriPatterns:
+      - ${PATTERN}

@@ -169,3 +169,35 @@ realm certificate and conforms.
 
 Profiles of the unseen test: strict = the current models; relaxed = the strict models without the required T1
 state and nonce, T2/T3 state, T4 Authorization header (as in the measurement) and without C24-C25.
+
+## Amendment 6 (2026-12-10): IdP-side vulnerabilities, decided after the v1 results
+
+Decision of the authors: the study also covers flaws of the IdP / authorization server. Criterion (a) of the unseen
+test excluded them; the 73 candidates excluded only under (a) are re-screened with criteria (a'), (b), (c) in
+`SCREENING-IDP.md` (advisory text only): 15 included, 58 excluded. The listing (source, window, keywords) is unchanged.
+These 15 advisories were read before the requirements below were written, so they are **not an unseen test**: they
+are reported as a second development set, separately from the 14 Client/SP CVEs, and the paper says so.
+
+Requirements added for the IdP side (profile v3), each from a MUST of the standards:
+
+- **M10, redirect target.** Every redirect of the authorization endpoint that carries a response or an error to the
+  Client goes to a redirect URI registered for that client_id, by exact string comparison (RFC 6749, Sections 3.1.2.2,
+  3.1.2.4 and 4.1.2.1: if the redirect URI is invalid the AS MUST NOT redirect; RFC 9700, Section 4.1.3). SAML: the
+  Response is sent to an ACS URL registered for the Issuer of the AuthnRequest (SAML Profiles, Section 4.1.4.1).
+- **M11, code bound to the client.** No successful token response for a code issued to another client_id (RFC 6749,
+  Section 4.1.3).
+- **M12, PKCE.** No successful token response unless the code_verifier is 43-128 characters of the allowed set and
+  matches the code_challenge of the authorization request, and none for a code already presented in an earlier token
+  request (RFC 7636, Sections 4.1 and 4.6; RFC 6749, Section 4.1.2: a code MUST NOT be used more than once).
+- **M13, signed AuthnRequest.** When the model requires signed AuthnRequests for an SP, no Response after an
+  AuthnRequest without a valid signature by a certificate trusted for that SP (SAML Core, Section 3.4.1; SAML
+  Metadata, `AuthnRequestsSigned`).
+- **M14, scopes of the client.** No ID Token for a client whose registered scopes do not include openid (OIDC Core,
+  Section 3.1.2.1; the registered scopes are model parameters, like the registered redirect URIs).
+- **M15, audience.** The audience of an access token is a resource requested in the authorization request and in the
+  token request (RFC 8707, Section 2.2).
+
+Per CVE, committed before its first measured run: scenario, model, configuration and predicted requirement
+(`PREDICTIONS-IDP.md`). Five runs per release and scenario; misses reported. The comparison tools that test the IdP
+side (OIDF Conformance Suite OP plans, OAuch; PORTA only for brokers it supports) are run on the same releases where
+they apply.

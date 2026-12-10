@@ -335,7 +335,37 @@ public final class Checker {
                 status = signature(t < 0 ? null : matched[t], c);
                 detail = status.substring(status.indexOf(':') + 1).trim();
                 status = status.substring(0, status.indexOf(':'));
+            } else if (type.equals("present")) {
+                // v3: a field that the deployment requires (e.g. the signature of an AuthnRequest of an SP that signs
+                // its requests, SAML Metadata AuthnRequestsSigned)
+                if (!observed(matched, fa)) { status = "not evaluable"; detail = "a transition was not observed"; }
+                else if (a == null || a.isEmpty()) { status = "fail"; detail = "observed " + fa.substring(0, fa.indexOf('.')) + " without " + fa.substring(fa.indexOf('.') + 1); }
+                else { status = "pass"; detail = fa + " present"; }
+            } else if (type.equals("pattern")) {
+                // v3: the value has the syntax that the standard requires (e.g. a PKCE code_verifier, RFC 7636,
+                // Section 4.1: 43-128 characters of [A-Za-z0-9-._~])
+                if (!observed(matched, fa)) { status = "not evaluable"; detail = "a transition was not observed"; }
+                else if (a == null) { status = "not evaluable"; detail = fa + " is missing"; }
+                else if (a.matches((String) c.get("regex"))) { status = "pass"; detail = fa + " matches " + c.get("regex"); }
+                else { status = "fail"; detail = "observed " + fa + " = '" + a + "', which does not match " + c.get("regex"); }
+            } else if (type.equals("subsetOf")) {
+                // v3: every space-separated value of the field is one of the declared values (e.g. the scopes
+                // registered for the client)
+                List<Object> vals = (List<Object>) c.get("values");
+                if (!observed(matched, fa)) { status = "not evaluable"; detail = "a transition was not observed"; }
+                else if (a == null) { status = "not evaluable"; detail = fa + " is missing"; }
+                else {
+                    List<String> extra = new ArrayList<>();
+                    // "consider": only these values are checked (e.g. openid, whose ID Token the AS must not issue)
+                    List<Object> only = (List<Object>) c.get("consider");
+                    for (String x : a.trim().split("\\s+"))
+                        if (!x.isEmpty() && (only == null || only.contains(x)) && vals.stream().noneMatch(y -> String.valueOf(y).equals(x))) extra.add(x);
+                    if (extra.isEmpty()) { status = "pass"; detail = fa + " within " + vals; }
+                    else { status = "fail"; detail = "expected " + fa + " within " + vals + "; observed '" + a + "' (" + String.join(", ", extra) + " not registered)"; }
+                }
             } else if (type.equals("oneOf")) {
+                // v3: "compare": "url" compares the URL without query and fragment (the redirect target of a Location)
+                if ("url".equals(c.get("compare")) && a != null) { int q = a.indexOf('?'), h = a.indexOf('#'); int cut = q >= 0 ? q : h; if (h >= 0 && h < cut) cut = h; if (cut >= 0) a = a.substring(0, cut); }
                 final String av = a;
                 List<Object> vals = (List<Object>) c.get("values");
                 if (!observed(matched, fa)) { status = "not evaluable"; detail = "a transition was not observed"; }

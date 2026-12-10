@@ -1,0 +1,20 @@
+{
+ "name": "reference-saml-idp",
+ "version": "v3",
+ "description": "Web Browser SSO seen from the SAML IdP: the AuthnRequest it receives and the Response it sends. Deployment parameters: the ACS URLs registered for the SP (C1, I1s); I10 applies to SPs whose metadata sets AuthnRequestsSigned.",
+ "transitions": [
+  {"id": "T1", "label": "AuthnRequest", "src": "User-Agent", "dst": "IdP", "required": ["SAMLRequest"]},
+  {"id": "T2", "label": "AuthResponse", "src": "IdP", "dst": "User-Agent", "required": ["SAMLResponse"]}
+ ],
+ "auxiliary": ["Request", "Response"],
+ "constraints": [
+  {"id": "C1", "type": "oneOf", "field": "T1.AssertionConsumerServiceURL", "values": [], "optional": true,
+   "description": "the ACS URL of the AuthnRequest, if any, is registered for the SP (here: the request that the IdP has to validate)"},
+  {"id": "I1", "type": "oneOf", "field": "T2.Destination", "values": [],
+   "description": "the IdP sends the Response only to an ACS URL registered for the SP (SAML Profiles, Section 4.1.4.1; SAML Metadata)"},
+  {"id": "I10", "type": "present", "field": "T1.Signature",
+   "description": "the AuthnRequest of an SP whose metadata sets AuthnRequestsSigned is signed (SAML Metadata, Section 2.4.4; here: the request that the IdP has to verify)"},
+  {"id": "I11", "type": "absentIfViolated", "transition": "T2", "violated": "I10",
+   "description": "no Response to an unsigned AuthnRequest of an SP that signs its requests (SAML Core, Section 3.4.1; SAML Metadata, AuthnRequestsSigned)"}
+ ]
+}

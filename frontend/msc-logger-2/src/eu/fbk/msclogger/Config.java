@@ -40,6 +40,9 @@ public final class Config {
         // metadata keys the message must carry; if one is missing, the message keeps its label and is marked as
         // malformed, so that a missing field does not change the type of the message
         public List<String> mandatoryParams = new ArrayList<>();
+        // v3: metadata keys of which at least one identifies the message (e.g. a redirect of the AS that carries a
+        // code, an error or a token)
+        public List<String> anyParams = new ArrayList<>();
     }
 
     public String protocol = "HTTP";
@@ -57,6 +60,8 @@ public final class Config {
     public static final List<String> DEFAULT_REDACT = java.util.Arrays.asList("code", "access_token", "id_token",
             "refresh_token", "client_secret", "client_assertion", "password", "code_verifier", "SAMLResponse");
     public List<String> redact = new ArrayList<>(DEFAULT_REDACT);
+    // v3: JSON fields of a response that carry the URL to which a single-page app redirects the browser
+    public List<String> redirectFields = new ArrayList<>();
     // Allowlist of what leaves the logger: by default the web app receives only the configured metadata parameters
     // and headers, without the body; "exportAll": true also sends the other parameters, headers, and the body
     public boolean exportAll = false;
@@ -99,10 +104,12 @@ public final class Config {
             r.path = (String) m.get("path");
             r.requiredParams = strings(m, "requiredParams");
             r.mandatoryParams = strings(m, "mandatoryParams");
+            r.anyParams = strings(m, "anyParams");
             c.labels.add(r);
         }
         c.metadata = strings(j, "metadata");
         if (j.get("redact") instanceof List) c.redact = strings(j, "redact");
+        if (j.get("redirectFields") instanceof List) c.redirectFields = strings(j, "redirectFields");
         if (j.get("exportAll") instanceof Boolean) c.exportAll = (Boolean) j.get("exportAll");
         if (j.get("tls") instanceof Map) {
             Map<String, Object> t = (Map<String, Object>) j.get("tls");

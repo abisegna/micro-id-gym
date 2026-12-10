@@ -124,6 +124,7 @@ public final class Pipeline {
             if (!r.generic.equals(e.genericLabel)) continue;
             if (r.path != null && !(r.path.endsWith("*") ? path.startsWith(r.path.substring(0, r.path.length() - 1)) : r.path.equals(path))) continue;
             if (!e.metadata.keySet().containsAll(r.requiredParams)) continue;
+            if (!r.anyParams.isEmpty() && r.anyParams.stream().noneMatch(e.metadata::containsKey)) continue;
             e.label = r.label;
             for (String m : r.mandatoryParams)          // a missing field marks the message as malformed, keeping its label
                 if (!e.metadata.containsKey(m)) { e.anomalous = true; e.anomalies.add("missing parameter " + m); }
@@ -226,6 +227,14 @@ public final class Pipeline {
                 e.payload.add(new String[]{location, p.getKey(), s});
                 if (cfg.metadata.contains(p.getKey())) e.metadata.put(p.getKey(), new String[]{s, location});
                 if (p.getKey().equals("id_token") && cfg.metadata.contains("id_token")) addIdTokenClaims(e, s);
+                // v3: a redirect that a single-page app performs with the URL returned by the AS in a JSON field
+                // (configured in "redirectFields"): recorded as the Location of the response, with its parameters
+                if (location.equals("json body") && cfg.redirectFields.contains(p.getKey()) && s.startsWith("http") && !e.metadata.containsKey("Location")) {
+                    e.metadata.put("Location", new String[]{s, location + " " + p.getKey()});
+                    int q = s.indexOf('?'), f = s.indexOf('#');
+                    if (q >= 0) addParams(e, HttpExchange.parseForm(s.substring(q + 1, f > q ? f : s.length())), "location query");
+                    if (f >= 0) addParams(e, HttpExchange.parseForm(s.substring(f + 1)), "location fragment");
+                }
             }
         } catch (RuntimeException ignored) {
             // not JSON after all: keep the raw body only
@@ -279,6 +288,9 @@ public final class Pipeline {
         try {
             byte[] h = java.security.MessageDigest.getInstance("SHA-256").digest(verifier.getBytes(java.nio.charset.StandardCharsets.US_ASCII));
             e.metadata.put("code_verifier.s256", new String[]{java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(h), location});
+            // v3: whether the verifier has the syntax of RFC 7636, Section 4.1 (43-128 characters of [A-Za-z0-9-._~]),
+            // recorded before the verifier is redacted
+            e.metadata.put("code_verifier.syntax", new String[]{verifier.matches("[A-Za-z0-9._~-]{43,128}") ? "valid" : "invalid", location});
         } catch (java.security.NoSuchAlgorithmException ex) {
             throw new IllegalStateException(ex);
         }
@@ -290,6 +302,16 @@ public final class Pipeline {
                 if (m.equalsIgnoreCase(h[0])) {
                     String v = m.equalsIgnoreCase("Authorization") ? h[1].split(" ")[0] + " ..." : h[1];  // do not keep credentials
                     e.metadata.put(m, new String[]{v, "header"});
+                    // v3: the client that authenticates with HTTP Basic (RFC 6749, Section 2.3.1), the user name
+                    // only; the secret is never kept
+                    if (m.equalsIgnoreCase("Authorization") && h[1].startsWith("Basic ") && cfg.metadata.contains("client_id")
+                            && !e.metadata.containsKey("client_id")) {
+                        try {
+                            String u = new String(java.util.Base64.getDecoder().decode(h[1].substring(6).trim()), java.nio.charset.StandardCharsets.UTF_8);
+                            int c = u.indexOf(':');
+                            if (c > 0) e.metadata.put("client_id", new String[]{java.net.URLDecoder.decode(u.substring(0, c), "UTF-8"), "header basic"});
+                        } catch (Exception ignored) { }
+                    }
                 }
     }
 }
