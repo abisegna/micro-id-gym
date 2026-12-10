@@ -1,0 +1,136 @@
+{
+ "protocol": "SAML",
+ "sessionId": "unseen-gpustack-2.2.1-forge-2",
+ "webapp": "",
+ "eventLog": "runs/gpustack-2.2.1-forge-2/events.jsonl",
+ "keepAnomalous": true,
+ "defaultSource": "User-Agent",
+ "listeners": {
+  "8081": "User-Agent",
+  "8082": "SP"
+ },
+ "endpoints": [
+  {
+   "actor": "IdP",
+   "host": "localhost:8080",
+   "path": "/realms/msc-study/protocol/saml",
+   "methods": [
+    "GET",
+    "POST"
+   ]
+  },
+  {
+   "actor": "IdP",
+   "host": "localhost:8080",
+   "path": "/realms/msc-study/login-actions/authenticate",
+   "methods": [
+    "POST"
+   ],
+   "contentTypes": [
+    "application/x-www-form-urlencoded"
+   ]
+  },
+  {
+   "actor": "SP",
+   "host": "localhost:5070",
+   "path": "/auth/saml/login",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "SP",
+   "host": "localhost:5070",
+   "path": "/auth/saml/callback",
+   "methods": [
+    "POST"
+   ],
+   "contentTypes": [
+    "application/x-www-form-urlencoded"
+   ]
+  },
+  {
+   "actor": "SP",
+   "host": "localhost:5070",
+   "path": "/",
+   "methods": [
+    "GET"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "label": "AuthnRequest",
+   "generic": "Request",
+   "path": "/realms/msc-study/protocol/saml",
+   "requiredParams": [
+    "SAMLRequest"
+   ],
+   "mandatoryParams": [
+    "ID",
+    "Issuer"
+   ]
+  },
+  {
+   "label": "SAMLResponse",
+   "generic": "Response",
+   "path": "/realms/msc-study/login-actions/authenticate",
+   "requiredParams": [
+    "SAMLResponse"
+   ]
+  },
+  {
+   "label": "SAMLResponse",
+   "generic": "Response",
+   "path": "/realms/msc-study/protocol/saml",
+   "requiredParams": [
+    "SAMLResponse"
+   ]
+  },
+  {
+   "label": "ACS",
+   "generic": "Request",
+   "path": "/auth/saml/callback",
+   "mandatoryParams": [
+    "SAMLResponse"
+   ]
+  },
+  {
+   "label": "AppAccess",
+   "generic": "Request",
+   "path": "/"
+  },
+  {
+   "label": "LoginInit",
+   "generic": "Request",
+   "path": "/auth/saml/login"
+  },
+  {
+   "label": "AuthnRedirect",
+   "generic": "Response",
+   "path": "/auth/saml/login",
+   "requiredParams": [
+    "SAMLRequest"
+   ]
+  }
+ ],
+ "metadata": [
+  "SAMLRequest",
+  "SAMLResponse",
+  "RelayState",
+  "SAMLMessage",
+  "ID",
+  "InResponseTo",
+  "Destination",
+  "AssertionConsumerServiceURL",
+  "ProtocolBinding",
+  "Issuer",
+  "StatusCode",
+  "Assertion",
+  "Audience",
+  "Recipient",
+  "SubjectInResponseTo",
+  "ResponseSignature",
+  "AssertionSignature"
+ ]
+}

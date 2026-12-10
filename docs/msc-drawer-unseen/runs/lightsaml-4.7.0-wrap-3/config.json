@@ -1,0 +1,136 @@
+{
+ "protocol": "SAML",
+ "sessionId": "unseen-lightsaml-4.7.0-wrap-3",
+ "webapp": "",
+ "eventLog": "runs/lightsaml-4.7.0-wrap-3/events.jsonl",
+ "keepAnomalous": true,
+ "defaultSource": "User-Agent",
+ "listeners": {
+  "8081": "User-Agent",
+  "8082": "SP"
+ },
+ "endpoints": [
+  {
+   "actor": "IdP",
+   "host": "localhost:8080",
+   "path": "/realms/msc-study/protocol/saml",
+   "methods": [
+    "GET",
+    "POST"
+   ]
+  },
+  {
+   "actor": "IdP",
+   "host": "localhost:8080",
+   "path": "/realms/msc-study/login-actions/authenticate",
+   "methods": [
+    "POST"
+   ],
+   "contentTypes": [
+    "application/x-www-form-urlencoded"
+   ]
+  },
+  {
+   "actor": "SP",
+   "host": "localhost:5060",
+   "path": "/login",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "SP",
+   "host": "localhost:5060",
+   "path": "/acs",
+   "methods": [
+    "POST"
+   ],
+   "contentTypes": [
+    "application/x-www-form-urlencoded"
+   ]
+  },
+  {
+   "actor": "SP",
+   "host": "localhost:5060",
+   "path": "/app",
+   "methods": [
+    "GET"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "label": "AuthnRequest",
+   "generic": "Request",
+   "path": "/realms/msc-study/protocol/saml",
+   "requiredParams": [
+    "SAMLRequest"
+   ],
+   "mandatoryParams": [
+    "ID",
+    "Issuer"
+   ]
+  },
+  {
+   "label": "SAMLResponse",
+   "generic": "Response",
+   "path": "/realms/msc-study/login-actions/authenticate",
+   "requiredParams": [
+    "SAMLResponse"
+   ]
+  },
+  {
+   "label": "SAMLResponse",
+   "generic": "Response",
+   "path": "/realms/msc-study/protocol/saml",
+   "requiredParams": [
+    "SAMLResponse"
+   ]
+  },
+  {
+   "label": "ACS",
+   "generic": "Request",
+   "path": "/acs",
+   "mandatoryParams": [
+    "SAMLResponse"
+   ]
+  },
+  {
+   "label": "AppAccess",
+   "generic": "Request",
+   "path": "/app"
+  },
+  {
+   "label": "LoginInit",
+   "generic": "Request",
+   "path": "/login"
+  },
+  {
+   "label": "AuthnRedirect",
+   "generic": "Response",
+   "path": "/login",
+   "requiredParams": [
+    "SAMLRequest"
+   ]
+  }
+ ],
+ "metadata": [
+  "SAMLRequest",
+  "SAMLResponse",
+  "RelayState",
+  "SAMLMessage",
+  "ID",
+  "InResponseTo",
+  "Destination",
+  "AssertionConsumerServiceURL",
+  "ProtocolBinding",
+  "Issuer",
+  "StatusCode",
+  "Assertion",
+  "Audience",
+  "Recipient",
+  "SubjectInResponseTo",
+  "ResponseSignature",
+  "AssertionSignature"
+ ]
+}

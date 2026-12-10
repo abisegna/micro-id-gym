@@ -1,0 +1,173 @@
+{
+ "protocol": "OIDC",
+ "sessionId": "unseen-vikunja-2.4.0-email-fallback-5",
+ "webapp": "",
+ "eventLog": "runs/vikunja-2.4.0-email-fallback-5/events.jsonl",
+ "keepAnomalous": true,
+ "defaultSource": "User-Agent",
+ "listeners": {
+  "8081": "User-Agent",
+  "8082": "Client"
+ },
+ "endpoints": [
+  {
+   "actor": "AS",
+   "host": "localhost:8080",
+   "path": "/realms/msc-study/protocol/openid-connect/auth",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "AS",
+   "host": "localhost:8080",
+   "path": "/realms/msc-study/login-actions/authenticate",
+   "methods": [
+    "POST"
+   ],
+   "contentTypes": [
+    "application/x-www-form-urlencoded"
+   ]
+  },
+  {
+   "actor": "AS",
+   "host": "localhost:8080",
+   "path": "/realms/msc-study/protocol/openid-connect/token",
+   "methods": [
+    "POST"
+   ],
+   "contentTypes": [
+    "application/x-www-form-urlencoded"
+   ]
+  },
+  {
+   "actor": "Client",
+   "host": "localhost:5090",
+   "path": "/api/v1/info",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "Client",
+   "host": "localhost:5090",
+   "path": "/auth/openid/keycloak",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "Client",
+   "host": "localhost:5090",
+   "path": "/api/v1/auth/openid/keycloak/callback",
+   "methods": [
+    "POST"
+   ]
+  },
+  {
+   "actor": "Client",
+   "host": "localhost:5090",
+   "path": "/api/v1/user",
+   "methods": [
+    "GET"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "label": "AuthRequest",
+   "generic": "Request",
+   "path": "/realms/msc-study/protocol/openid-connect/auth",
+   "mandatoryParams": [
+    "response_type",
+    "client_id",
+    "redirect_uri"
+   ]
+  },
+  {
+   "label": "AuthResponse",
+   "generic": "Response",
+   "path": "/realms/msc-study/login-actions/authenticate",
+   "requiredParams": [
+    "code"
+   ]
+  },
+  {
+   "label": "AuthResponse",
+   "generic": "Response",
+   "path": "/realms/msc-study/protocol/openid-connect/auth",
+   "requiredParams": [
+    "code"
+   ]
+  },
+  {
+   "label": "TokenRequest",
+   "generic": "Request",
+   "path": "/realms/msc-study/protocol/openid-connect/token",
+   "mandatoryParams": [
+    "grant_type",
+    "code"
+   ]
+  },
+  {
+   "label": "TokenResponse",
+   "generic": "Response",
+   "path": "/realms/msc-study/protocol/openid-connect/token",
+   "mandatoryParams": [
+    "access_token"
+   ]
+  },
+  {
+   "label": "Callback",
+   "generic": "Request",
+   "path": "/auth/openid/keycloak",
+   "mandatoryParams": [
+    "code"
+   ]
+  },
+  {
+   "label": "LoginInit",
+   "generic": "Request",
+   "path": "/api/v1/info"
+  },
+  {
+   "label": "AuthRedirect",
+   "generic": "Response",
+   "path": "/api/v1/info",
+   "requiredParams": [
+    "response_type",
+    "client_id",
+    "redirect_uri"
+   ]
+  },
+  {
+   "label": "AppAccess",
+   "generic": "Request",
+   "path": "/api/v1/user"
+  }
+ ],
+ "metadata": [
+  "response_type",
+  "client_id",
+  "redirect_uri",
+  "scope",
+  "state",
+  "nonce",
+  "code",
+  "iss",
+  "session_state",
+  "grant_type",
+  "access_token",
+  "id_token",
+  "refresh_token",
+  "token_type",
+  "expires_in",
+  "error",
+  "error_description",
+  "Authorization",
+  "Cache-Control",
+  "Pragma",
+  "response_mode",
+  "request_uri"
+ ]
+}
