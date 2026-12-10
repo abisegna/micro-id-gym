@@ -36,7 +36,7 @@ def victim_sub():
 
 def forged(name, rel):
     """The run of the forged-profile scenario (the generic runner has no such scenario)."""
-    d = os.path.join(R.ROOT, 'runs', name); os.makedirs(d, exist_ok=True)
+    d = os.path.join(R.ROOT, R.RUNS, name); os.makedirs(d, exist_ok=True)
     for f in ('events.jsonl', 'idp-events.json', 'browser.log'):
         if os.path.exists(os.path.join(d, f)): os.remove(os.path.join(d, f))
     cfg = R.logger_config(name, PORT, '/oauth/keycloak', [CB])
@@ -46,7 +46,7 @@ def forged(name, rel):
     setup = R.flow('--start', 'http://localhost:5050/oauth/keycloak', '--callback-path', CB, proxy=False)   # the victim's account
     log = 'victim login (not captured): ' + next((l for l in setup.stdout.splitlines() if l.startswith('outcome:')), 'none') + '\n'
     R.setup_realm.events(CID)
-    proxy = subprocess.Popen([R.JAVA, '-cp', R.JAR, 'eu.fbk.msclogger.StandaloneProxy', f'runs/{name}/config.json'], cwd=R.ROOT,
+    proxy = subprocess.Popen([R.JAVA, '-cp', R.JAR, 'eu.fbk.msclogger.StandaloneProxy', f'{R.RUNS}/{name}/config.json'], cwd=R.ROOT,
                              stdout=open(os.path.join(d, 'proxy.log'), 'w'), stderr=subprocess.STDOUT)
     time.sleep(2)
     url = f'http://localhost:{PORT}{CB}?' + urllib.parse.urlencode({'profile[sub]': victim_sub(), 'profile[email]': 'victim@example.org'})
@@ -71,7 +71,7 @@ for rel in RELEASES:
     for sc in ('conforming', 'forged-profile'):
         for k in range(1, reps + 1):
             n = f'{SLUG}-{rel}-{sc}-{k}'
-            if '--reuse' in sys.argv and os.path.exists(os.path.join(R.ROOT, 'runs', n, 'idp-events.json')): continue
+            if '--reuse' in sys.argv and os.path.exists(os.path.join(R.ROOT, R.RUNS, n, 'idp-events.json')): continue
             if sc == 'conforming':
                 R.run(n, R.logger_config(n, PORT, '/oauth/keycloak', [CB]), starter(rel), PORT, sc, CID, 'http://localhost:5050/oauth/keycloak', CB)
             else:

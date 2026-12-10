@@ -37,7 +37,7 @@ final class Saml {
             "AssertionSignatureStatus", "AssertionSignatureCovers", "AssertionSignatureSigner");
 
     static boolean isSamlParameter(String name) {
-        return name.equals("SAMLRequest") || name.equals("SAMLResponse");
+        return name.equals("SAMLRequest") || name.equals("SAMLResponse");   // SAMLart (HTTP-Artifact) is a plain field
     }
 
     /** Fields of the encoded SAML message; {"SAMLMessage": "undecodable"} if it cannot be decoded. */
@@ -57,7 +57,53 @@ final class Saml {
             out.put("SAMLMessage", "undecodable");
             return out;
         }
-        Element root = d.getDocumentElement();
+        messageFields(d, d.getDocumentElement(), out);
+        return out;
+    }
+
+    static final String SOAP_NS = "http://schemas.xmlsoap.org/soap/envelope/";
+
+    /**
+     * Fields of a SAML SOAP message of the HTTP-Artifact binding (SAML Bindings, Section 3.6; SAML Core, Section 3.5):
+     * an ArtifactResolve (SAMLMessage, ID, Destination, Issuer, Artifact) or an ArtifactResponse, whose embedded
+     * message is decoded as a Response sent through the browser (Issuer, InResponseTo, Destination, the signature
+     * analysis, ...), with SAMLMessage = ArtifactResponse, EmbeddedMessage = its local name, and the ArtifactResponse's
+     * own ID, InResponseTo and Issuer as ArtifactResponseID, ArtifactResponseInResponseTo and ArtifactResponseIssuer.
+     * Empty if the body is not a SOAP envelope with a SAML message.
+     */
+    static Map<String, String> soapFields(String body) {
+        Map<String, String> out = new LinkedHashMap<>();
+        Document d = body == null ? null : parseXml(body.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        if (d == null || !"Envelope".equals(d.getDocumentElement().getLocalName())
+                || !SOAP_NS.equals(d.getDocumentElement().getNamespaceURI())) return out;
+        Element bodyEl = child(d.getDocumentElement(), SOAP_NS, "Body");
+        Element msg = null;
+        if (bodyEl != null) for (Node c = bodyEl.getFirstChild(); c != null; c = c.getNextSibling()) if (c instanceof Element) { msg = (Element) c; break; }
+        if (msg == null || !PROTOCOL_NS.equals(msg.getNamespaceURI())) return out;
+        if ("ArtifactResponse".equals(msg.getLocalName())) {
+            Element inner = null;
+            for (Node c = msg.getFirstChild(); c != null; c = c.getNextSibling())
+                if (c instanceof Element && PROTOCOL_NS.equals(c.getNamespaceURI()) && !"Status".equals(c.getLocalName())
+                        && !"Extensions".equals(c.getLocalName())) { inner = (Element) c; break; }
+            Element ai = child(msg, ASSERTION_NS, "Issuer");
+            if (inner != null) {
+                messageFields(d, inner, out);
+                out.put("EmbeddedMessage", inner.getLocalName());
+            }
+            out.put("SAMLMessage", "ArtifactResponse");
+            out.put("ArtifactResponseID", msg.getAttribute("ID"));
+            if (msg.hasAttribute("InResponseTo")) out.put("ArtifactResponseInResponseTo", msg.getAttribute("InResponseTo"));
+            if (ai != null) out.put("ArtifactResponseIssuer", ai.getTextContent().trim());
+        } else {
+            messageFields(d, msg, out);
+            Element art = child(msg, PROTOCOL_NS, "Artifact");
+            if (art != null) out.put("Artifact", art.getTextContent().trim());
+        }
+        return out;
+    }
+
+    /** The fields of one SAML protocol message (the root of a decoded parameter, or a message carried in SOAP). */
+    private static void messageFields(Document d, Element root, Map<String, String> out) {
         out.put("SAMLMessage", root.getLocalName());
         for (String a : new String[]{"ID", "InResponseTo", "Destination", "AssertionConsumerServiceURL", "ProtocolBinding"})
             if (root.hasAttribute(a)) out.put(a, root.getAttribute(a));
@@ -85,7 +131,6 @@ final class Saml {
         } else if (child(root, ASSERTION_NS, "EncryptedAssertion") != null) {
             out.put("Assertion", "encrypted");
         }
-        return out;
     }
 
     /** Signature analysis of a Response: see the class comment. */
@@ -157,7 +202,7 @@ final class Saml {
         }
         // SAML POST binding, or the OAuth 2.0 Form Post Response Mode (OpenID Foundation, 2015): an authorization
         // response whose parameters are the hidden fields of a form that the browser posts to the Client
-        boolean saml = html.contains("SAMLResponse") || html.contains("SAMLRequest");
+        boolean saml = html.contains("SAMLResponse") || html.contains("SAMLRequest") || all.containsKey("SAMLart");   // SAMLart: HTTP-Artifact (v2)
         boolean formPost = all.containsKey("code") || all.containsKey("id_token") || all.containsKey("error");
         return saml || formPost ? all : out;
     }
@@ -191,6 +236,12 @@ final class Saml {
     }
 
     private static Document parse(byte[] xml) {
+        Document d = parseXml(xml);
+        return d != null && PROTOCOL_NS.equals(d.getDocumentElement().getNamespaceURI()) ? d : null;
+    }
+
+    /** Any well-formed XML document without DTD, or null. */
+    private static Document parseXml(byte[] xml) {
         if (xml.length == 0) return null;
         try {
             DocumentBuilderFactory f = DocumentBuilderFactory.newInstance();
@@ -201,9 +252,7 @@ final class Saml {
             f.setExpandEntityReferences(false);
             javax.xml.parsers.DocumentBuilder db = f.newDocumentBuilder();
             db.setErrorHandler(new org.xml.sax.helpers.DefaultHandler());   // rejected documents are not printed
-            Document d = db.parse(new ByteArrayInputStream(xml));
-            String ns = d.getDocumentElement().getNamespaceURI();
-            return PROTOCOL_NS.equals(ns) ? d : null;
+            return db.parse(new ByteArrayInputStream(xml));
         } catch (Exception ex) {
             return null;
         }

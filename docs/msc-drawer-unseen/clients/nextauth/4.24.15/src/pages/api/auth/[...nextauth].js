@@ -3,8 +3,10 @@
 // only (no PKCE), the precondition of the advisory. The library performs the flow, the checks and the token request.
 import NextAuth from 'next-auth'
 const KC = 'http://localhost:8080/realms/msc-study'
+// KC_A_ISSUER / KC_B_ISSUER: for the related-tool runs only (PrOfESSOS's Honest and Attacker OP); default Keycloak
+const ISS = { 'kc-a': process.env.KC_A_ISSUER || KC, 'kc-b': process.env.KC_B_ISSUER || KC }
 const provider = (id, clientId) => ({
-  id, name: id, type: 'oauth', wellKnown: KC + '/.well-known/openid-configuration', idToken: true,
+  id, name: id, type: 'oauth', wellKnown: ISS[id] + '/.well-known/openid-configuration', idToken: true,
   clientId, clientSecret: process.env.CLIENT_SECRET, authorization: { params: { scope: 'openid profile email' } },
   checks: ['state'],
   profile: (p) => ({ id: p.sub, name: p.preferred_username, email: p.email })

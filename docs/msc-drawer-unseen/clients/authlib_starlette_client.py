@@ -7,7 +7,7 @@ from authlib.integrations.starlette_client import OAuth
 from starlette.applications import Starlette
 from starlette.middleware import Middleware
 from starlette.middleware.sessions import SessionMiddleware
-from starlette.responses import PlainTextResponse
+from starlette.responses import PlainTextResponse, RedirectResponse
 from starlette.routing import Route
 
 
@@ -29,10 +29,17 @@ async def index(request): return PlainTextResponse('Authlib Starlette Client. /l
 async def login(request): return await oauth.kc.authorize_redirect(request, REDIRECT)
 async def cb(request):
     try:
-        await oauth.kc.authorize_access_token(request)
+        token = await oauth.kc.authorize_access_token(request)
     except Exception as e:
         return PlainTextResponse(f'Callback rejected by the library ({type(e).__name__}).', status_code=400)
+    if os.environ.get('MSC_SHOW_USER'):
+        # for the related-tool runs only: MoScan and PrOfESSOS need a page that names the account, PrOfESSOS at a fixed URL
+        ui = token.get('userinfo') or {}
+        request.session['user'] = f"{ui.get('preferred_username')} {ui.get('email')} {ui.get('name')}"
+        return RedirectResponse('/app', status_code=302)
     return PlainTextResponse('Login completed (ok).')
+async def app_page(request):
+    return PlainTextResponse('Logged in as ' + request.session['user'] if request.session.get('user') else 'Not logged in.')
 
-app = Starlette(routes=[Route('/', index), Route('/login', login), Route('/cb', cb)],
+app = Starlette(routes=[Route('/', index), Route('/login', login), Route('/cb', cb), Route('/app', app_page)],
                 middleware=[Middleware(SessionMiddleware, secret_key=os.urandom(16).hex())])

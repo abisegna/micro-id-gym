@@ -31,7 +31,7 @@ for rel in RELEASES:
     for sc, tr in (('conforming', ['none']), ('wrap', ['wrap', 'admin'])):
         for k in range(1, reps + 1):
             n = f'{SLUG}-{rel}-{sc}-{k}'
-            if '--reuse' in sys.argv and os.path.exists(os.path.join(R.ROOT, 'runs', n, 'idp-events.json')): continue
+            if '--reuse' in sys.argv and os.path.exists(os.path.join(R.ROOT, R.RUNS, n, 'idp-events.json')): continue
             R.saml_run(n, R.saml_logger_config(n, PORT, '/login', '/acs', '/app'), starter(rel, pem), PORT, SP, tr, CID)
 strict, relaxed = R.saml_models(SLUG, [ACS])
 R.summarize(SLUG, RELEASES, ['conforming', 'wrap'], strict, relaxed, 'C23')

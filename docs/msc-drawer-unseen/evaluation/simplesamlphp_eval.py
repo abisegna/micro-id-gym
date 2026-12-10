@@ -37,7 +37,7 @@ for rel in RELEASES:
     for sc, tr in (('conforming', ['none']), ('swap-idp', ['swap-idp', IDP_B_INIT])):
         for k in range(1, reps + 1):
             n = f'{SLUG}-{rel}-{sc}-{k}'
-            if '--reuse' in sys.argv and os.path.exists(os.path.join(R.ROOT, 'runs', n, 'idp-events.json')): continue
+            if '--reuse' in sys.argv and os.path.exists(os.path.join(R.ROOT, R.RUNS, n, 'idp-events.json')): continue
             R.saml_run(n, R.saml_logger_config(n, PORT, '/login.php', ACS_PATH, '/app.php'), starter(rel), PORT, SP, tr, CID)
 strict, relaxed = R.saml_models(SLUG, [ACS], trusted_realms=['msc-study', 'msc-study-b'])
 R.summarize(SLUG, RELEASES, ['conforming', 'swap-idp'], strict, relaxed, 'C21')

@@ -27,7 +27,7 @@ def start(rel):
     return Container(name)
 
 def run(name, rel, scenario):
-    d = os.path.join(R.ROOT, 'runs', name); os.makedirs(d, exist_ok=True)
+    d = os.path.join(R.ROOT, R.RUNS, name); os.makedirs(d, exist_ok=True)
     for f in ('events.jsonl', 'idp-events.json', 'browser.log'):
         if os.path.exists(os.path.join(d, f)): os.remove(os.path.join(d, f))
     cfg = R.logger_config(name, PORT, '/login', ['/callback'])
@@ -36,7 +36,7 @@ def run(name, rel, scenario):
     json.dump(cfg, open(os.path.join(d, 'config.json'), 'w'), indent=1)
     for p in (8081, 8082, PORT): R.kill_port(p)
     time.sleep(1)
-    proxy = subprocess.Popen([R.JAVA, '-cp', R.JAR, 'eu.fbk.msclogger.StandaloneProxy', f'runs/{name}/config.json'], cwd=R.ROOT,
+    proxy = subprocess.Popen([R.JAVA, '-cp', R.JAR, 'eu.fbk.msclogger.StandaloneProxy', f'{R.RUNS}/{name}/config.json'], cwd=R.ROOT,
                              stdout=open(os.path.join(d, 'proxy.log'), 'w'), stderr=subprocess.STDOUT)
     time.sleep(1.5)
     c = start(rel); R.wait(PORT); time.sleep(1)
@@ -61,7 +61,7 @@ for rel in RELEASES:
     for sc in ('conforming', 'code-injection'):
         for k in range(1, reps + 1):
             n = f'{SLUG}-{rel}-{sc}-{k}'
-            if '--reuse' in sys.argv and os.path.exists(os.path.join(R.ROOT, 'runs', n, 'idp-events.json')): continue
+            if '--reuse' in sys.argv and os.path.exists(os.path.join(R.ROOT, R.RUNS, n, 'idp-events.json')): continue
             run(n, rel, sc)
 strict, relaxed = R.models(SLUG, REDIRECTS, base='reference-oidc-code-confidential-nonce-appaccess.json')
 R.summarize(SLUG, RELEASES, ['conforming', 'code-injection'], strict, relaxed, 'C9')

@@ -106,6 +106,7 @@
     "token_type"
   ],
   "notes": [
+    "Profile v2, after the unseen-CVE evaluation of the frozen profile v1: C22 counts only the browser's messages with the AS (via); C26 (no completed login after a state this session did not issue) and C27 (account binding) added.",
     "iss in the authorization response (RFC 9207) is not required: it is optional in RFC 6749 and OIDC Core.",
     "token_type is compared case-insensitively, as RFC 6749 (Section 5.1) prescribes.",
     "Cache-Control: no-store and Pragma: no-cache are both required by RFC 6749 (Section 5.1); Pragma was added after the first evaluation.",
@@ -182,13 +183,17 @@
       "description": "the callback arrives at the redirect_uri of the authorization request (RFC 6749, Section 3.1.2; mix-up: RFC 9700, Section 4.4)" },
     { "id": "C21", "type": "absentIfViolated", "transition": "T4", "violated": "C20", "alsoTransitions": ["T6"],
       "description": "no token request is observed in a run whose callback arrives at a redirect_uri other than the one requested" },
-    { "id": "C22", "type": "precededBy", "field": "T3", "actor": "AS",
+    { "id": "C22", "type": "precededBy", "field": "T3", "actor": "AS", "via": "User-Agent",
       "description": "the callback answers a flow of this browser: an earlier message of the session was exchanged with the AS (RFC 6749, Section 10.12)" },
     { "id": "C23", "type": "absentIfViolated", "transition": "T4", "violated": "C22", "alsoTransitions": ["T6"], "alsoFields": ["access_token", "id_token"], "alsoFrom": "Client",
       "description": "no token request, access or token returned to the browser after a callback that answers no flow of this browser" },
     { "id": "C24", "type": "verifiedIfPresent", "field": "T5.id_token.email", "verified": "T5.id_token.email_verified", "profile": "strict",
       "description": "the ID Token asserts the email verified (OIDC Core, Section 5.1); a stricter choice: the Client relies only on verified emails" },
     { "id": "C25", "type": "absentIfViolated", "transition": "T6", "violated": "C24", "profile": "strict",
-      "description": "no access to the application after an ID Token whose email is not verified" }
+      "description": "no access to the application after an ID Token whose email is not verified" },
+    { "id": "C26", "type": "absentIfViolated", "transition": "T6", "violated": "C3", "alsoFields": ["access_token", "id_token"], "alsoFrom": "Client", "version": "v2",
+      "description": "no access to the application and no token returned to the browser after a callback whose state this session did not issue (RFC 6749, Section 10.12: login CSRF); the Client may have redeemed the code (C7), but it does not complete the login" },
+    { "id": "C27", "type": "equal", "field": "T6.@response.username", "other": "T5.id_token.preferred_username", "optional": true, "version": "v2",
+      "description": "the account that the Client serves after the login is the one the ID Token asserts (OIDC Core, Section 5.7: no account binding through a claim such as an unverified email); evaluated where the response to the access to the application names the account" }
   ]
 }

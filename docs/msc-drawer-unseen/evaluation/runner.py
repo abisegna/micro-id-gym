@@ -12,12 +12,20 @@ JAVA = os.path.join(subprocess.run(['/usr/libexec/java_home'], capture_output=Tr
 DRIVER_PY = os.path.join(DOCS, 'msc-drawer-conformance-clients', '.venv', 'bin', 'python')
 APP_FLOW = os.path.join(DOCS, 'msc-drawer-conformance-apps', 'app_flow.py')
 ISSUER = 'http://localhost:8080/realms/msc-study'; DISCOVERY = ISSUER + '/.well-known/openid-configuration'
-FROZEN = json.load(open(os.path.join(DOCS, 'msc-drawer-full-coverage', 'FROZEN.json')))
+# MSC_PROFILE=v2: the profile revised after the evaluation of the frozen profile v1 (FROZEN-v2.json); its runs and
+# deployment models are kept apart from those of v1 (runs-v2/, models-v2/)
+PROFILE = os.environ.get('MSC_PROFILE', 'v1')
+_FROZEN = os.path.join(DOCS, 'msc-drawer-full-coverage', 'FROZEN.json' if PROFILE == 'v1' else f'FROZEN-{PROFILE}.json')
+FROZEN = json.load(open(_FROZEN)) if os.path.exists(_FROZEN) or not os.environ.get('MSC_DEV') else {}
+RUNS, MODELS = ('runs', 'models') if PROFILE == 'v1' else (f'runs-{PROFILE}', f'models-{PROFILE}')
+V2_REQUIREMENT = {'fastapi-users': 'C26', 'vikunja': 'C27'}
+for _d in (RUNS, MODELS): os.makedirs(os.path.join(ROOT, _d), exist_ok=True)
 REPS = 5
 
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 
 def check_frozen():
+    if os.environ.get('MSC_DEV'): print('MSC_DEV: frozen hashes not checked (development run, not an evaluation run)'); return
     assert sha(JAR) == FROZEN['jar'], 'jar differs from FROZEN.json'
     for m, h in FROZEN['models'].items(): assert sha(os.path.join(TOOL, m)) == h, m + ' differs from FROZEN.json'
 
@@ -44,7 +52,7 @@ def ensure_client(cid, redirect_uris):
 
 def logger_config(name, port, login_path, callback_paths, callback_methods=('GET',), extra_metadata=()):
     cfg = json.load(open(os.path.join(DOCS, 'msc-drawer-known-cves', 'config', 'oidc-keycloak.json')))
-    cfg['webapp'] = ''; cfg['eventLog'] = f'runs/{name}/events.jsonl'; cfg['sessionId'] = 'unseen-' + name
+    cfg['webapp'] = ''; cfg['eventLog'] = f'{RUNS}/{name}/events.jsonl'; cfg['sessionId'] = 'unseen-' + name
     cfg['endpoints'] = [e for e in cfg['endpoints'] if e['actor'] != 'Client']
     # Phase 1 does not require HTTP Basic: client_secret_post is also standard (RFC 6749, 2.3.1); the strict model
     # still requires the Authorization header of T4, the relaxed one does not
@@ -57,7 +65,8 @@ def logger_config(name, port, login_path, callback_paths, callback_methods=('GET
         cfg['labels'].append({'label': 'Callback', 'generic': 'Request', 'path': cp, 'mandatoryParams': ['code']})
     cfg['labels'] += [{'label': 'LoginInit', 'generic': 'Request', 'path': login_path},
                       {'label': 'AuthRedirect', 'generic': 'Response', 'path': login_path, 'requiredParams': ['response_type', 'client_id', 'redirect_uri']}]
-    cfg['metadata'] += [m for m in ('response_mode', 'request_uri') + tuple(extra_metadata) if m not in cfg['metadata']]
+    # v2: 'username', the account named in a response of the Client (C27)
+    cfg['metadata'] += [m for m in ('response_mode', 'request_uri') + (('username',) if PROFILE != 'v1' else ()) + tuple(extra_metadata) if m not in cfg['metadata']]
     return cfg
 
 def models(slug, redirect_uris, base='reference-oidc-code-confidential.json'):
@@ -65,11 +74,11 @@ def models(slug, redirect_uris, base='reference-oidc-code-confidential.json'):
     m = json.load(open(os.path.join(TOOL, 'config', base)))
     for c in m['constraints']:
         if c['id'] == 'C1': c['values'] = list(redirect_uris)
-    strict = os.path.join(ROOT, 'models', slug + '.json'); json.dump(m, open(strict, 'w'), indent=1)
+    strict = os.path.join(ROOT, MODELS, slug + '.json'); json.dump(m, open(strict, 'w'), indent=1)
     drop = {'T1': {'state', 'nonce'}, 'T2': {'state'}, 'T3': {'state'}, 'T4': {'Authorization'}}
     for t in m['transitions']: t['required'] = [f for f in t.get('required', []) if f not in drop.get(t['id'], set())]
     m['constraints'] = [c for c in m['constraints'] if c.get('profile') != 'strict']
-    relaxed = os.path.join(ROOT, 'models', slug + '.relaxed.json'); json.dump(m, open(relaxed, 'w'), indent=1)
+    relaxed = os.path.join(ROOT, MODELS, slug + '.relaxed.json'); json.dump(m, open(relaxed, 'w'), indent=1)
     return strict, relaxed
 
 def flow(*args, proxy=True):
@@ -78,13 +87,13 @@ def flow(*args, proxy=True):
 
 def run(name, cfg, start_client, port, scenario, cid, login_url, callback_path, ports=(8081, 8082)):
     """One run. scenario: 'conforming' or 'login-csrf' (attacker's login outside the capture, victim opens the callback)."""
-    d = os.path.join(ROOT, 'runs', name); os.makedirs(d, exist_ok=True)
+    d = os.path.join(ROOT, RUNS, name); os.makedirs(d, exist_ok=True)
     for f in ('events.jsonl', 'idp-events.json', 'browser.log'):
         if os.path.exists(os.path.join(d, f)): os.remove(os.path.join(d, f))
     json.dump(cfg, open(os.path.join(d, 'config.json'), 'w'), indent=1)
     for p in ports + (port,): kill_port(p)
     time.sleep(1)
-    proxy = subprocess.Popen([JAVA, '-cp', JAR, 'eu.fbk.msclogger.StandaloneProxy', f'runs/{name}/config.json'], cwd=ROOT,
+    proxy = subprocess.Popen([JAVA, '-cp', JAR, 'eu.fbk.msclogger.StandaloneProxy', f'{RUNS}/{name}/config.json'], cwd=ROOT,
                              stdout=open(os.path.join(d, 'proxy.log'), 'w'), stderr=subprocess.STDOUT)
     time.sleep(1.5)
     client = start_client(d)
@@ -110,26 +119,29 @@ def run(name, cfg, start_client, port, scenario, cid, login_url, callback_path, 
     for p in ports + (port,): kill_port(p)
 
 def checker(model, runs):
-    out = os.path.join(ROOT, 'runs', '_report.json')
+    out = os.path.join(ROOT, RUNS, '_report.json')
     subprocess.run([JAVA, '-cp', JAR, 'eu.fbk.msclogger.conformance.Checker', model] + runs + ['--json', out], cwd=ROOT,
                    check=True, stdout=subprocess.DEVNULL)
     return {os.path.basename(os.path.dirname(x['run'])): sorted({v['code'] for v in x['violations']}) for x in json.load(open(out))}
 
 def summarize(slug, releases, scenarios, strict, relaxed, requirement):
+    # v2: the requirement that the revision added for the cases that v1 missed (RESULTS-v2.md)
+    requirement = V2_REQUIREMENT.get(slug, requirement) if PROFILE != 'v1' else requirement
+    sfx = '' if PROFILE == 'v1' else '-' + PROFILE
     rows = []
     for rel in releases:
         for sc in scenarios:
             for k in range(1, REPS + 1):
-                n = f'{slug}-{rel}-{sc}-{k}'; d = os.path.join(ROOT, 'runs', n)
+                n = f'{slug}-{rel}-{sc}-{k}'; d = os.path.join(ROOT, RUNS, n)
                 if not os.path.exists(os.path.join(d, 'idp-events.json')): continue
                 b = open(os.path.join(d, 'browser.log')).read()
                 oc = [l for l in b.splitlines() if l.startswith('outcome:')]
                 rows.append(dict(run=n, release=rel, scenario=sc, outcome=oc[-1][9:90] if oc else 'no outcome',
                                  idp=json.load(open(os.path.join(d, 'idp-events.json'))), attacker='CAPTURE FAILED' not in b))
-    files = [os.path.join('runs', r['run'], 'events.jsonl') for r in rows]
+    files = [os.path.join(RUNS, r['run'], 'events.jsonl') for r in rows]
     cs, cr = checker(strict, files), checker(relaxed, files)
     for r in rows: r['strict'], r['relaxed'] = cs.get(r['run'], ['NO REPORT']), cr.get(r['run'], ['NO REPORT'])
-    json.dump(rows, open(os.path.join(HERE, f'{slug}-report.json'), 'w'), indent=1)
+    json.dump(rows, open(os.path.join(HERE, f'{slug}-report{sfx}.json'), 'w'), indent=1)
     lines = [f'# {slug}', '', '| Release | Scenario | Runs | Code-to-token (IdP) | Outcome | Strict profile | Relaxed profile |', '|---|---|---|---|---|---|---|']
     for rel in releases:
         for sc in scenarios:
@@ -143,7 +155,7 @@ def summarize(slug, releases, scenarios, strict, relaxed, requirement):
         f = sum(f'constraint:{requirement}' in r[prof] for r in rows if r['release'] == fix and r['scenario'] != 'conforming')
         conf = sum(bool(r[prof]) for r in rows if r['scenario'] == 'conforming')
         lines.append(f'\n{prof}: {requirement} in affected attack runs {a}/{REPS}, in fixed attack runs {f}/{REPS}; flagged conforming runs {conf}')
-    open(os.path.join(HERE, f'{slug}-results.md'), 'w').write('\n'.join(lines) + '\n'); print('\n'.join(lines))
+    open(os.path.join(HERE, f'{slug}-results{sfx}.md'), 'w').write('\n'.join(lines) + '\n'); print('\n'.join(lines))
 
 
 # ---- SAML -----------------------------------------------------------------------------------------------------------
@@ -175,7 +187,7 @@ def idp_cert_pem():
 
 def saml_logger_config(name, port, login, acs, app):
     cfg = json.load(open(os.path.join(DOCS, 'msc-drawer-conformance-saml', 'config', 'saml-keycloak.json')))
-    cfg['webapp'] = ''; cfg['eventLog'] = f'runs/{name}/events.jsonl'; cfg['sessionId'] = 'unseen-' + name
+    cfg['webapp'] = ''; cfg['eventLog'] = f'{RUNS}/{name}/events.jsonl'; cfg['sessionId'] = 'unseen-' + name
     cfg['endpoints'] = [e for e in cfg['endpoints'] if e['actor'] != 'SP'] + [
         {'actor': 'SP', 'host': f'localhost:{port}', 'path': login, 'methods': ['GET']},
         {'actor': 'SP', 'host': f'localhost:{port}', 'path': acs, 'methods': ['POST'], 'contentTypes': ['application/x-www-form-urlencoded']},
@@ -200,17 +212,17 @@ def saml_models(slug, acs_urls, trusted_realms=None):
         if c['id'] == 'C1': c['values'] = list(acs_urls)
     if trusted_realms:
         m['trustedSigners'] = {e: [f] for e, f in map(signer, trusted_realms)}
-    p = os.path.join(ROOT, 'models', slug + '.json'); json.dump(m, open(p, 'w'), indent=1)
+    p = os.path.join(ROOT, MODELS, slug + '.json'); json.dump(m, open(p, 'w'), indent=1)
     return p, p     # the relaxed profile drops OIDC fields only: the SAML model is the same
 
 def saml_run(name, cfg, start_client, port, sp, transform, cid):
-    d = os.path.join(ROOT, 'runs', name); os.makedirs(d, exist_ok=True)
+    d = os.path.join(ROOT, RUNS, name); os.makedirs(d, exist_ok=True)
     for f in ('events.jsonl', 'idp-events.json', 'browser.log'):
         if os.path.exists(os.path.join(d, f)): os.remove(os.path.join(d, f))
     json.dump(cfg, open(os.path.join(d, 'config.json'), 'w'), indent=1)
     for p in (8081, 8082, port): kill_port(p)
     time.sleep(1)
-    proxy = subprocess.Popen([JAVA, '-cp', JAR, 'eu.fbk.msclogger.StandaloneProxy', f'runs/{name}/config.json'], cwd=ROOT,
+    proxy = subprocess.Popen([JAVA, '-cp', JAR, 'eu.fbk.msclogger.StandaloneProxy', f'{RUNS}/{name}/config.json'], cwd=ROOT,
                              stdout=open(os.path.join(d, 'proxy.log'), 'w'), stderr=subprocess.STDOUT)
     time.sleep(1.5)
     client = start_client(d); wait(port, tries=120)

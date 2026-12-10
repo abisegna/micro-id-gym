@@ -29,6 +29,7 @@
   ],
   "caseInsensitive": ["token_type"],
   "notes": [
+    "Profile v2, after the unseen-CVE evaluation of the frozen profile v1: C22 counts only the browser's messages with the AS (via); C26 (no completed login after a state this session did not issue) added.",
     "iss in the authorization response (RFC 9207) is not required: it is optional in RFC 6749 and OIDC Core.",
     "token_type is compared case-insensitively, as RFC 6749 (Section 5.1) prescribes.",
     "Cache-Control: no-store and Pragma: no-cache are both required by RFC 6749 (Section 5.1); Pragma was added after the first evaluation."
@@ -52,9 +53,11 @@
       "description": "the callback arrives at the redirect_uri of the authorization request (RFC 6749, Section 3.1.2; mix-up: RFC 9700, Section 4.4)" },
     { "id": "C21", "type": "absentIfViolated", "transition": "T4", "violated": "C20",
       "description": "no token request is observed in a run whose callback arrives at a redirect_uri other than the one requested" },
-    { "id": "C22", "type": "precededBy", "field": "T3", "actor": "AS",
+    { "id": "C22", "type": "precededBy", "field": "T3", "actor": "AS", "via": "User-Agent",
       "description": "the callback answers a flow of this browser: an earlier message of the session was exchanged with the AS (RFC 6749, Section 10.12)" },
     { "id": "C23", "type": "absentIfViolated", "transition": "T4", "violated": "C22", "alsoFields": ["access_token", "id_token"], "alsoFrom": "Client",
-      "description": "no token request, access or token returned to the browser after a callback that answers no flow of this browser" }
+      "description": "no token request, access or token returned to the browser after a callback that answers no flow of this browser" },
+    { "id": "C26", "type": "absentIfViolated", "transition": "T6", "violated": "C3", "alsoFields": ["access_token", "id_token"], "alsoFrom": "Client", "version": "v2",
+      "description": "no access to the application and no token returned to the browser after a callback whose state this session did not issue (RFC 6749, Section 10.12: login CSRF); the Client may have redeemed the code (C7), but it does not complete the login" }
   ]
 }

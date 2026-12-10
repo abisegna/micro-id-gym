@@ -70,6 +70,7 @@ public final class Pipeline {
         String rct = x.requestContentType();
         if (rct.equals("application/x-www-form-urlencoded")) addParams(req, HttpExchange.parseForm(x.requestBody), "body");
         else if (rct.contains("json")) addJson(req, x.requestBody, "json");
+        else if (rct.contains("xml")) addSoap(req, x.requestBody);
         addHeaderMetadata(req, x.requestHeaders);
         req.genericLabel = req.metadata.containsKey("error") ? "Error" : (ep != null && ep.notification ? "Notification" : "Request");
         finish(req, x.path, anomalies, ep != null);
@@ -94,6 +95,7 @@ public final class Pipeline {
             }
             String sct = x.responseContentType();
             if (sct.contains("json")) addJson(res, x.responseBody, "json body");
+            else if (sct.contains("xml")) addSoap(res, x.responseBody);
             else if (sct.contains("html")) addParams(res, Saml.formFields(x.responseBody), "html form");
             addHeaderMetadata(res, x.responseHeaders);
             res.genericLabel = (x.status >= 400 || res.metadata.containsKey("error")) ? "Error" : "Response";
@@ -192,6 +194,8 @@ public final class Pipeline {
             e.payload.add(new String[]{location, p.getKey(), p.getValue()});
             if (cfg.metadata.contains(p.getKey())) e.metadata.put(p.getKey(), new String[]{p.getValue(), location});
             if (p.getKey().equals("code_verifier") && cfg.metadata.contains("code_verifier")) addVerifierS256(e, p.getValue(), location);
+            // an ID Token in the front channel (implicit and hybrid flows: fragment or form_post) is decoded as in a token response
+            if (p.getKey().equals("id_token") && cfg.metadata.contains("id_token")) addIdTokenClaims(e, p.getValue());
             if (Saml.isSamlParameter(p.getKey()))       // SAML: the fields of the decoded message
                 for (Map.Entry<String, String> f : Saml.fields(p.getValue(), location.endsWith("query")).entrySet()) {
                     e.payload.add(new String[]{location + " " + p.getKey(), f.getKey(), f.getValue()});
@@ -203,6 +207,15 @@ public final class Pipeline {
     }
 
     @SuppressWarnings("unchecked")
+    /** A SAML message carried in a SOAP body (HTTP-Artifact back channel): see Saml.soapFields. */
+    private void addSoap(Event e, String body) {
+        for (Map.Entry<String, String> f : Saml.soapFields(body).entrySet()) {
+            e.payload.add(new String[]{"soap body", f.getKey(), f.getValue()});
+            if (cfg.metadata.contains(f.getKey()) || Saml.SIGNATURE_FIELDS.contains(f.getKey()))
+                e.metadata.put(f.getKey(), new String[]{f.getValue(), "soap body"});
+        }
+    }
+
     private void addJson(Event e, String body, String location) {
         try {
             Object o = Json.parse(body);
@@ -221,7 +234,7 @@ public final class Pipeline {
 
     /**
      * Decodes the payload of an ID Token (a JWT: header.payload.signature, base64url) and records its claims nonce,
-     * iss, aud, sub, exp, iat, email and email_verified as the fields "id_token.<claim>", so that a model can relate them to other messages
+     * iss, aud, sub, exp, iat, email, email_verified and preferred_username as the fields "id_token.<claim>", so that a model can relate them to other messages
      * (OIDC Core, Section 3.1.3.7). An audience with one value is recorded as that value, one with several values as
      * the values joined by commas. The derived field "id_token.expired" is "true" if exp is not later than the time
      * of capture. The signature is not verified. The fields are taken before the redaction of the token, and are
@@ -235,7 +248,7 @@ public final class Pipeline {
             Object claims = Json.parse(new String(java.util.Base64.getUrlDecoder().decode(parts[1]), java.nio.charset.StandardCharsets.UTF_8));
             if (!(claims instanceof Map)) return;
             Map<String, Object> c = (Map<String, Object>) claims;
-            for (String name : new String[]{"nonce", "iss", "aud", "sub", "exp", "iat", "email", "email_verified"}) {
+            for (String name : new String[]{"nonce", "iss", "aud", "sub", "exp", "iat", "email", "email_verified", "preferred_username"}) {
                 Object v = c.get(name);
                 if (v == null) continue;
                 String s;

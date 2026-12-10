@@ -106,6 +106,8 @@ public final class Checker {
     /** Session of each event in the last call to {@link #check}: 1-based index, or 0 if the event was left unbound. */
     public final List<Integer> assignment = new ArrayList<>();
     private final List<String> unboundLabels = new ArrayList<>();
+    /** The events of the session being checked, for the fields of a response ("Tn.@response.X"). */
+    private List<Map<String, Object>> sessionEvents = new ArrayList<>();
     /** Sessions of the last call to {@link #check} that were abandoned after the first transition (1-based). */
     public final List<Integer> abandoned = new ArrayList<>();
     private boolean onlyFirstMatched;
@@ -148,6 +150,7 @@ public final class Checker {
     @SuppressWarnings("unchecked")
     private List<Violation> checkSession(List<Map<String, Object>> events, int session) {
         List<Violation> v = new ArrayList<>();
+        sessionEvents = events;
         int n = transitions.size();
         Map<String, Object>[] matched = new Map[n];
         List<Integer> observedOrder = new ArrayList<>();
@@ -294,6 +297,7 @@ public final class Checker {
                 else if (!observed(matched, fa) || !observed(matched, fb)) { status = "not evaluable"; detail = "a transition was not observed"; }
                 else if (b == null && a != null && !a.isEmpty()) { status = "fail"; detail = "expected " + fa + " = " + fb + "; observed " + fa + " = '" + a + "', " + fb + " missing"; }
                 else if (b == null) { status = "not evaluable"; detail = fb + " is missing"; }
+                else if (a == null && Boolean.TRUE.equals(c.get("optional"))) { status = "not evaluable"; detail = fa + " is missing"; }
                 else if (a == null) { status = "fail"; detail = "expected " + fa + " = " + fb + "; observed " + fa + " missing, " + fb + " = '" + b + "'"; }
                 else if (a.equals(b)) { status = "pass"; detail = fa + " = " + fb; }
                 else { status = "fail"; detail = "expected " + fa + " = " + fb + "; observed " + fa + " = '" + a + "', " + fb + " = '" + b + "'"; }
@@ -311,16 +315,20 @@ public final class Checker {
                 // the party that the first transition is sent to (RFC 6749, Section 10.12; OIDC Core 3.1.2.7)
                 int t = index(fa);
                 String actor = (String) c.get("actor");
+                // "via": only the messages exchanged between the actor and this party count (e.g. the browser's
+                // messages with the AS, not the Client's own back-channel requests to the AS such as discovery)
+                String via = (String) c.get("via");
                 if (t < 0 || matched[t] == null) { status = "not evaluable"; detail = fa + " was not observed"; }
                 else if (unboundPending(transitions.get(0).get("id") + ".x", session)) { status = "not evaluable"; detail = "an unbound message may belong to this session"; }
                 else {
                     boolean found = false;
                     for (Map<String, Object> e : events) {
                         if (e == matched[t]) break;
-                        if (actor.equals(e.get("src")) || actor.equals(e.get("dst"))) { found = true; break; }
+                        if ((actor.equals(e.get("src")) && (via == null || via.equals(e.get("dst"))))
+                                || (actor.equals(e.get("dst")) && (via == null || via.equals(e.get("src"))))) { found = true; break; }
                     }
                     if (found) { status = "pass"; detail = "a message exchanged with " + actor + " precedes " + fa; }
-                    else { status = "fail"; detail = "observed " + fa + " with no earlier message of the session exchanged with " + actor; }
+                    else { status = "fail"; detail = "observed " + fa + " with no earlier message of the session exchanged" + (via == null ? "" : " by " + via) + " with " + actor; }
                 }
             } else if (type.equals("signedByTrusted")) {
                 int t = index(fa);
@@ -520,6 +528,7 @@ public final class Checker {
         }
         for (Map<String, Object> c : constraints) {
             if (!"absentIfViolated".equals(c.get("type"))) continue;
+            if (index((String) c.get("transition")) < 0) continue;   // a transition that this model does not have (e.g. T6)
             String cid = (String) c.get("id"), label = String.valueOf(transitions.get(index((String) c.get("transition"))).get("label"));
             for (int j = 0; j < violating.size(); j++) {
                 if (!violatingIds.get(j).equals(c.get("violated"))) continue;
@@ -749,8 +758,20 @@ public final class Checker {
         int dot = ref.indexOf('.');
         int t = index(ref.substring(0, dot));
         if (t < 0 || matched[t] == null) return null;
-        Map<String, Object> md = (Map<String, Object>) matched[t].getOrDefault("metadata", new LinkedHashMap<>());
-        Object f = md.get(ref.substring(dot + 1));
+        String name = ref.substring(dot + 1);
+        Map<String, Object> e = matched[t];
+        if (name.startsWith("@response.")) {
+            // "Tn.@response.X": the field X of the response to the request of Tn (e.g. the account that the Client
+            // serves to the browser at the access to the application)
+            e = null;
+            Object ex = matched[t].get("exchange");
+            for (Map<String, Object> r : sessionEvents)
+                if (ex != null && String.valueOf(ex).equals(String.valueOf(r.get("inResponseTo")))) { e = r; break; }
+            if (e == null) return null;
+            name = name.substring("@response.".length());
+        }
+        Map<String, Object> md = (Map<String, Object>) e.getOrDefault("metadata", new LinkedHashMap<>());
+        Object f = md.get(name);
         return f == null ? null : String.valueOf(((Map<String, Object>) f).get("value"));
     }
 

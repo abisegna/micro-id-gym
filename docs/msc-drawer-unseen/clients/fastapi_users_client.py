@@ -62,6 +62,34 @@ router = get_oauth_router(client, backend, get_user_manager, SECRET, redirect_ur
 app = FastAPI()
 app.include_router(router)
 
+if os.environ.get("MSC_SHOW_USER"):
+    # for the related-tool runs only (MoScan and PrOfESSOS need a page that names the account, PrOfESSOS at a fixed URL):
+    # /me is the profile request a frontend makes with the bearer token; /app is the page a frontend shows after the
+    # callback: the callback's token is kept in a cookie and the browser is sent to /app
+    import json as _json
+    from fastapi.responses import PlainTextResponse
+    from starlette.middleware.base import BaseHTTPMiddleware
+
+    @app.get("/me")
+    async def me(user=Depends(fau.current_user(active=True))):
+        return {"email": user.email}
+
+    @app.get("/app")
+    async def app_page(request: Request):
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://localhost:5050", trust_env=False) as c:
+            r = await c.get("/me", headers={"Authorization": "Bearer " + request.cookies.get("app_token", "")})
+        return PlainTextResponse("Logged in as " + r.json()["email"] if r.status_code == 200 else "Not logged in.")
+
+    async def to_app(request, call_next):
+        resp = await call_next(request)
+        if request.url.path == "/callback" and resp.status_code == 200:
+            body = b"".join([b async for b in resp.body_iterator])
+            out = RedirectResponse("/app", status_code=302)
+            out.set_cookie("app_token", _json.loads(body)["access_token"])
+            return out
+        return resp
+    app.add_middleware(BaseHTTPMiddleware, dispatch=to_app)
+
 
 @app.on_event("startup")
 async def init():

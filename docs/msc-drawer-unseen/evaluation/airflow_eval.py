@@ -41,7 +41,7 @@ for rel, image in RELEASES.items():
     for sc in scen:
         for k in range(1, reps + 1):
             n = f'{SLUG}-{rel}-{sc}-{k}'
-            if '--reuse' in sys.argv and os.path.exists(os.path.join(R.ROOT, 'runs', n, 'idp-events.json')): continue
+            if '--reuse' in sys.argv and os.path.exists(os.path.join(R.ROOT, R.RUNS, n, 'idp-events.json')): continue
             R.run(n, cfg(n), starter(image), PORT, sc, CID, 'http://localhost:5050/auth/login', '/auth/login_callback')
 strict, relaxed = R.models(SLUG, REDIRECTS)
 R.summarize(SLUG, list(RELEASES), scen, strict, relaxed, 'C23')
