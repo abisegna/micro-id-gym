@@ -1,0 +1,60 @@
+        "code_challenge_method": "S256",
+        "state": "v3VaYN60VtpREBXaQxfeYX0jvs6zxh3YmohZSZ1gzmc",
+        "client_secret": "[redacted]"
+      }.
+info: OpenIddict.Client.OpenIddictClientDispatcher[6236]
+      The pushed authorization response returned by http://localhost:8080/realms/msc-study/protocol/openid-connect/ext/par/request was successfully extracted: {
+        "request_uri": "urn:ietf:params:oauth:request_uri:fdf7d226-b93b-48ec-973d-0008200e5b5c",
+        "expires_in": 60
+      }.
+info: OpenIddict.Client.AspNetCore.OpenIddictClientAspNetCoreHandler[12]
+      AuthenticationScheme: OpenIddict.Client.AspNetCore was challenged.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /login'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://localhost:4152/login - 302 0 - 197.3661ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://localhost:4152/callback/login/msc?state=v3VaYN60VtpREBXaQxfeYX0jvs6zxh3YmohZSZ1gzmc&session_state=redacted:d6873ff1cf3da177&iss=http%3A%2F%2Flocalhost%3A8080%2Frealms%2Fmsc-study - - -
+info: OpenIddict.Client.OpenIddictClientDispatcher[6178]
+      The redirection request was successfully extracted: {
+        "state": "v3VaYN60VtpREBXaQxfeYX0jvs6zxh3YmohZSZ1gzmc",
+        "session_state": "redacted:d6873ff1cf3da177",
+        "iss": "http://localhost:8080/realms/msc-study"
+      }.
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@identifier='?' (Size = 44)], CommandType='Text', CommandTimeout='30']
+      SELECT "o"."Id", "o"."ApplicationId", "o"."AuthorizationId", "o"."ConcurrencyToken", "o"."CreationDate", "o"."ExpirationDate", "o"."Payload", "o"."Properties", "o"."RedemptionDate", "o"."ReferenceId", "o"."Status", "o"."Subject", "o"."Type", "o0"."Id", "o0"."ApplicationType", "o0"."ClientId", "o0"."ClientSecret", "o0"."ClientType", "o0"."ConcurrencyToken", "o0"."ConsentType", "o0"."DisplayName", "o0"."DisplayNames", "o0"."JsonWebKeySet", "o0"."Permissions", "o0"."PostLogoutRedirectUris", "o0"."Properties", "o0"."RedirectUris", "o0"."Requirements", "o0"."Settings", "o1"."Id", "o1"."ApplicationId", "o1"."ConcurrencyToken", "o1"."CreationDate", "o1"."Properties", "o1"."Scopes", "o1"."Status", "o1"."Subject", "o1"."Type"
+      FROM "OpenIddictTokens" AS "o"
+      LEFT JOIN "OpenIddictApplications" AS "o0" ON "o"."ApplicationId" = "o0"."Id"
+      LEFT JOIN "OpenIddictAuthorizations" AS "o1" ON "o"."AuthorizationId" = "o1"."Id"
+      WHERE "o"."ReferenceId" = @identifier
+      LIMIT 1
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p12='?' (Size = 36), @p0='?', @p1='?', @p2='?' (Size = 36), @p13='?' (Size = 36), @p3='?' (DbType = DateTime), @p4='?' (DbType = DateTime), @p5='?' (Size = 3240), @p6='?', @p7='?' (DbType = DateTime), @p8='?' (Size = 44), @p9='?' (Size = 8), @p10='?', @p11='?' (Size = 50)], CommandType='Text', CommandTimeout='30']
+      UPDATE "OpenIddictTokens" SET "ApplicationId" = @p0, "AuthorizationId" = @p1, "ConcurrencyToken" = @p2, "CreationDate" = @p3, "ExpirationDate" = @p4, "Payload" = @p5, "Properties" = @p6, "RedemptionDate" = @p7, "ReferenceId" = @p8, "Status" = @p9, "Subject" = @p10, "Type" = @p11
+      WHERE "Id" = @p12 AND "ConcurrencyToken" = @p13
+      RETURNING 1;
+info: OpenIddict.Core.OpenIddictTokenManager[6168]
+      The token 'c72ca692-b9b8-40cc-aff8-35841433f5f4' was successfully marked as redeemed.
+warn: Microsoft.AspNetCore.Http.ResponseCookies[1]
+      The cookie 'OpenIddict.Client.State.TkvyYnOlBrnhpkN3w41k7LomIxaBm7CRr3DJt-cVhUw' has set 'SameSite=None' and must also set 'Secure'.
+info: OpenIddict.Client.OpenIddictClientDispatcher[6143]
+      The response was successfully returned as a plain-text document: {
+        "error": "missing_token",
+        "error_description": "The security token is missing.",
+        "error_uri": "https://documentation.openiddict.com/errors/ID2000"
+      }.
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://localhost:4152/callback/login/msc?state=v3VaYN60VtpREBXaQxfeYX0jvs6zxh3YmohZSZ1gzmc&session_state=redacted:d6873ff1cf3da177&iss=http%3A%2F%2Flocalhost%3A8080%2Frealms%2Fmsc-study - 400 130 text/plain;charset=UTF-8 20.1402ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://localhost:4152/me - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /me'
+info: Microsoft.AspNetCore.Http.Result.ContentResult[1]
+      Setting HTTP status code 401.
+info: Microsoft.AspNetCore.Http.Result.ContentResult[2]
+      Write content with HTTP Response ContentType of text/plain; charset=utf-8
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /me'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://localhost:4152/me - 401 13 text/plain;+charset=utf-8 0.4025ms

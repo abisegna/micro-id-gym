@@ -109,3 +109,22 @@ Expected, before the rerun (`evaluation/par_rerun.py`, 4 scenarios x 5 runs per 
 unchanged otherwise): no item in the conforming logins with the relaxed profile; C7 exactly in the runs with a
 successful code-to-token exchange after a forged or removed state (none expected); T4 missing exactly when the IdP
 logs no code-to-token event.
+
+## Amendment 3 (2026-12-10): results of M3, and M4-M5 before their runs
+
+- M3 rerun (`par/`, 40 runs): OpenIddict, no item in the 5 conforming logins with the relaxed profile; C7 as predicted
+  in 40/40 runs (no false C7). ASP.NET Core still showed T2 missing and T3 malformed: it uses the form_post response
+  mode (code and state in a hidden HTML form posted to the Client). Its 20 runs are kept in `par/runs-m3`.
+- **M4** (MSC Checker): outside the Endpoint List, a message whose `error` field is not a registered OAuth error code
+  (RFC 6749, Section 11.4, and the codes of OIDC Core, RFC 6750, RFC 9126) is a page of the application and is
+  ignored, as other pages outside the protocol already are. Regression against M1 (`evaluation/regression.md`,
+  `recheck.md`): 162 + 25 runs change, all by removing `unexpected:anomalous` for application pages (Auth.js
+  `OAuthCallback`, `state_mismatch`, `not found`, ...); nothing is added; D1-D3 still met for all five CVEs.
+- **M5** (MSC Logger and MSC Checker): the hidden fields of an HTML form carrying `code`, `id_token` or `error` are
+  recorded (OAuth 2.0 Form Post Response Mode); T2 accepts code and state in that form when T1 requested
+  `response_mode=form_post`; the Phase 1 configuration allows POST on the callback. ASP.NET Core is rerun with M5
+  (20 runs). Expected: no item in its conforming logins with the relaxed profile; C7 and T4 as in M3.
+- Remaining flagged conforming logins of the 40 Clients with the relaxed profile (`evaluation/false-alarms.md`, before
+  the M5 rerun): openid-connect-client and yii2-authclient (5 each), whose login fails with an error of the Client after
+  the token request; sparkyfitness and zerobyte (1 each), runs in which the callback never arrived. These are logins
+  that did not complete, reported as such, not false alarms of the profile.

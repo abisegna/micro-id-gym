@@ -12,7 +12,7 @@ TOOL = os.path.abspath(os.path.join(DOCS, '..', 'frontend', 'msc-logger-2'))
 ME = os.path.join(DOCS, 'msc-drawer-measurement', 'evaluation', 'measure_eval.py')
 OUT = os.path.abspath(os.path.join(HERE, '..', 'par'))
 PAR = '/realms/msc-study/protocol/openid-connect/ext/par/request'
-SLUGS = 'microsoft-aspnetcore-authentication-open,openiddict-client-aspnetcore'
+SLUGS = os.environ.get('PAR_ONLY', 'microsoft-aspnetcore-authentication-open,openiddict-client-aspnetcore')
 JAR = os.path.join(TOOL, 'msc-logger-2.jar'); MODEL = os.path.join(TOOL, 'config', 'reference-oidc-code-confidential.json')
 os.makedirs(OUT, exist_ok=True)
 json.dump({p: hashlib.sha256(open(p, 'rb').read()).hexdigest() for p in (JAR, MODEL, ME)},
@@ -26,7 +26,9 @@ subs = [
         f"cfg['endpoints'].append(dict(actor='AS', host='localhost:8080', path={PAR!r}, methods=['POST'])); "
         f"cfg['labels'] += [dict(label='PushedAuthRequest', generic='Request', path={PAR!r}), "
         f"dict(label='PushedAuthResponse', generic='Response', path={PAR!r}, requiredParams=['request_uri'])]; "
-        "cfg['metadata'].append('request_uri'); ")),
+        "cfg['metadata'] += ['request_uri', 'response_mode']; "
+        # M5: a callback of the form_post response mode is a POST of a form (OAuth 2.0 Form Post Response Mode)
+        "[e.update(methods=['GET', 'POST']) for e in cfg['endpoints'] if e['actor'] == 'Client' and e['path'] == '/cb']; ")),
     ("os.path.join(ROOT, 'runs', '_models')", f"os.path.join({OUT!r}, 'runs', '_models')"),
     ("os.path.join(ROOT, 'work'", f"os.path.join({OUT!r}, 'work'"),
     ("os.path.join(ROOT, 'results'", f"os.path.join({OUT!r}, 'results'"),

@@ -86,13 +86,18 @@ final class Saml {
     /** Hidden fields of an HTML form that posts a SAML message (HTTP-POST binding), name to unescaped value. */
     static Map<String, String> formFields(String html) {
         Map<String, String> out = new LinkedHashMap<>();
-        if (html == null || !(html.contains("SAMLResponse") || html.contains("SAMLRequest"))) return out;
+        if (html == null) return out;
+        Map<String, String> all = new LinkedHashMap<>();
         Matcher m = INPUT.matcher(html);
         while (m.find()) {
             Matcher n = NAME.matcher(m.group()), v = VALUE.matcher(m.group());
-            if (n.find() && v.find()) out.put(n.group(1), unescape(v.group(1)));
+            if (n.find() && v.find()) all.put(n.group(1), unescape(v.group(1)));
         }
-        return out;
+        // SAML POST binding, or the OAuth 2.0 Form Post Response Mode (OpenID Foundation, 2015): an authorization
+        // response whose parameters are the hidden fields of a form that the browser posts to the Client
+        boolean saml = html.contains("SAMLResponse") || html.contains("SAMLRequest");
+        boolean formPost = all.containsKey("code") || all.containsKey("id_token") || all.containsKey("error");
+        return saml || formPost ? all : out;
     }
 
     private static String unescape(String s) {

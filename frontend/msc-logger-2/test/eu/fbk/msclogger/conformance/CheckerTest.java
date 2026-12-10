@@ -27,6 +27,10 @@ public final class CheckerTest {
         return e;
     }
 
+    private static Map<String, Object> loc(String value, String location) {
+        Map<String, Object> m = new LinkedHashMap<>(); m.put("value", value); m.put("location", location); return m;
+    }
+
     private static List<Map<String, Object>> conforming() {
         List<Map<String, Object>> r = new ArrayList<>();
         r.add(ev("LoginInit", "User-Agent", "Client"));
@@ -141,6 +145,23 @@ public final class CheckerTest {
 
         List<Map<String, Object>> r2 = new ArrayList<>(r); set(r2.get(6), "state", "X");
         expect(c, r2, "pushed authorization request, tampered state accepted -> C3 and C7", "constraint:C3", "constraint:C7");
+
+        r = conforming(); Map<String, Object> pg = ev("Unclassified", "Client", "User-Agent", "error", "not found", "json body");
+        pg.put("anomalous", true); pg.put("anomalies", java.util.Arrays.asList("endpoint not in the Endpoint List: localhost:5050/"));
+        r.add(pg);
+        expect(c, r, "page of the Client outside the Endpoint List with an unregistered error value -> ignored");
+
+        r = conforming(); pg = ev("Unclassified", "Client", "User-Agent", "error", "access_denied", "query");
+        pg.put("anomalous", true); pg.put("anomalies", java.util.Arrays.asList("endpoint not in the Endpoint List: localhost:5050/x"));
+        r.add(pg);
+        expect(c, r, "message outside the Endpoint List with a registered error code -> unexpected", "unexpected:anomalous");
+
+        r = conforming(); ((Map<String, Object>) r.get(1).get("metadata")).put("response_mode", loc("form_post", "query"));
+        r.set(3, ev("AuthResponse", "AS", "User-Agent", "code", "C", "html form", "state", "S", "html form"));
+        expect(c, r, "form_post response mode requested: code and state in the hidden form of T2 -> no deviation");
+
+        r = conforming(); r.set(3, ev("AuthResponse", "AS", "User-Agent", "code", "C", "html form", "state", "S", "html form"));
+        expect(c, r, "code and state in a form without response_mode=form_post -> location", "location:T2.code", "location:T2.state");
 
         r = conforming(); set(r.get(4), "state", "X");
         String msg = "";

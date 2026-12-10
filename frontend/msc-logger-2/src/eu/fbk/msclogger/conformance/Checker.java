@@ -246,7 +246,15 @@ public final class Checker {
                     v.add(new Violation("value:" + id + "." + ev.getKey(), "fields", id + "." + ev.getKey() + " is '" + got
                             + "', expected '" + ev.getValue() + "'"));
             }
-            for (Map.Entry<String, Object> el : ((Map<String, Object>) tr.getOrDefault("locations", new LinkedHashMap<>())).entrySet()) {
+            Map<String, Object> locs = new LinkedHashMap<>((Map<String, Object>) tr.getOrDefault("locations", new LinkedHashMap<>()));
+            // locations that depend on another field of the run, e.g. the response mode requested in T1
+            for (Object alt : (List<Object>) tr.getOrDefault("alternativeLocations", new ArrayList<>())) {
+                Map<String, Object> al = (Map<String, Object>) alt;
+                Map<String, Object> when = (Map<String, Object>) al.get("when");
+                if (when != null && String.valueOf(when.get("value")).equals(field(matched, String.valueOf(when.get("field")))))
+                    locs.putAll((Map<String, Object>) al.get("locations"));
+            }
+            for (Map.Entry<String, Object> el : locs.entrySet()) {
                 Object got = md.containsKey(el.getKey()) && !Boolean.TRUE.equals(((Map<String, Object>) md.get(el.getKey())).get("pushed"))
                         ? ((Map<String, Object>) md.get(el.getKey())).get("location") : null;
                 if (got != null && !String.valueOf(got).equals(String.valueOf(el.getValue())))
@@ -561,8 +569,30 @@ public final class Checker {
         for (Object a : (List<Object>) an)
             if (!String.valueOf(a).startsWith("endpoint not in the Endpoint List")) return false;
         Map<String, Object> md = e.get("metadata") instanceof Map ? (Map<String, Object>) e.get("metadata") : Map.of();
-        for (String f : PROTOCOL_FIELDS) if (md.containsKey(f)) return false;
+        for (String f : PROTOCOL_FIELDS) {
+            if (!md.containsKey(f)) continue;
+            if (f.equals("error") && !REGISTERED_ERRORS.contains(fieldValue(md, f))) continue;   // e.g. a 404 page of the Client
+            return false;
+        }
         return true;
+    }
+
+    /**
+     * Error codes of the OAuth Extensions Error Registry (RFC 6749, Section 11.4) and of the specifications that the
+     * models use: an error field with another value, outside the Endpoint List, is a page of an application, not a
+     * protocol error response (RFC 6749, Sections 4.1.2.1 and 5.2; OIDC Core 1.0, Section 3.1.2.6; RFC 6750; RFC 9126).
+     */
+    private static final List<String> REGISTERED_ERRORS = List.of("invalid_request", "unauthorized_client", "access_denied",
+            "unsupported_response_type", "invalid_scope", "server_error", "temporarily_unavailable", "invalid_client",
+            "invalid_grant", "unsupported_grant_type", "interaction_required", "login_required", "account_selection_required",
+            "consent_required", "invalid_request_uri", "invalid_request_object", "request_not_supported",
+            "request_uri_not_supported", "registration_not_supported", "invalid_token", "insufficient_scope",
+            "invalid_target", "invalid_dpop_proof", "use_dpop_nonce", "authorization_pending", "slow_down", "expired_token");
+
+    @SuppressWarnings("unchecked")
+    private static String fieldValue(Map<String, Object> md, String f) {
+        Object o = md.get(f);
+        return o instanceof Map ? String.valueOf(((Map<String, Object>) o).get("value")) : String.valueOf(o);
     }
 
     /**
