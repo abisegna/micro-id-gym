@@ -1,6 +1,6 @@
 # Screening of the 231 candidates
 
-Counts: include 14, uncertain 8, exclude 205, development 4 (total 231).
+Counts: include 14, exclude 213, development 4 (total 231). The 8 uncertain rows were closed as exclude on 2026-12-10 (reasons in their rows).
 
 Criteria (a)-(d) as pre-registered; decisions taken from the advisory text (summary, details, affected, references) only.
 
@@ -9,10 +9,10 @@ Criteria (a)-(d) as pre-registered; decisions taken from the advisory text (summ
 | 1 | GHSA-237r-r8m4-4q88 | guzzlehttp/oauth-subscriber | exclude | b | OAuth 1.0 nonce entropy when signing outgoing requests; no check of a login message. |  |  |
 | 2 | GHSA-v4mq-x674-ff73 | aws-cdk-lib | exclude | a | CDK custom resource TLS setting when fetching IdP thumbprints; not a login client. |  |  |
 | 3 | GHSA-qjw6-xvrm-5f2h | io.jenkins.plugins:atlassian-bitbucket-server-integration | exclude | b | Jenkins CSRF exemption too permissive; not a protocol field check. |  |  |
-| 4 | GHSA-36h8-r92j-w9vw | SPID.AspNetCore.Authentication | uncertain | c | SP accepts SAML Response with bypassed signature verification, but the library targets the SPID federation; advisory does not say a generic SAML IdP can be configured. | SPID.AspNetCore.Authentication < 3.4.0 (last affected 3.3.0); fixed 3.4.0 | Attacker crafts a SAML Response whose signature check is bypassed and impersonates any user. |
-| 5 | GHSA-vq63-8f72-f486 | CIE.AspNetCore.Authentication | uncertain | c | SP accepts SAML Response with bypassed signature verification, but the library targets the CIE federation; advisory does not say a generic SAML IdP can be configured. | CIE.AspNetCore.Authentication < 2.1.0 (last affected 2.0.4); fixed 2.1.0 | Attacker crafts a SAML Response whose signature check is bypassed and impersonates any user. |
+| 4 | GHSA-36h8-r92j-w9vw | SPID.AspNetCore.Authentication | exclude | b | Signature verification bypass: the profile checks no SAML signature (not a field of a message); the library also targets the SPID federation metadata. (closed 2026-12-10) | SPID.AspNetCore.Authentication < 3.4.0 (last affected 3.3.0); fixed 3.4.0 | Attacker crafts a SAML Response whose signature check is bypassed and impersonates any user. |
+| 5 | GHSA-vq63-8f72-f486 | CIE.AspNetCore.Authentication | exclude | b | Signature verification bypass: the profile checks no SAML signature (not a field of a message); the library also targets the CIE federation metadata. (closed 2026-12-10) | CIE.AspNetCore.Authentication < 2.1.0 (last affected 2.0.4); fixed 2.1.0 | Attacker crafts a SAML Response whose signature check is bypassed and impersonates any user. |
 | 6 | GHSA-pwhh-q4h6-w599 | spotipy | exclude | b | Token cache file permissions. |  |  |
-| 7 | GHSA-6chf-hhqf-749c | drupal/oauth2_client | uncertain | a | Advisory only says "CSRF" in an OAuth2 client module; neither the vulnerable request nor whether it is a user login is stated. | drupal/oauth2_client < 4.1.3; fixed 4.1.3 | Advisory gives no scenario beyond a generic CSRF. |
+| 7 | GHSA-6chf-hhqf-749c | drupal/oauth2_client | exclude | a | Drupal SA-CONTRIB-2025-013: missing CSRF token on the admin route that enables an OAuth2 client, not a user login. (closed 2026-12-10) | drupal/oauth2_client < 4.1.3; fixed 4.1.3 | Advisory gives no scenario beyond a generic CSRF. |
 | 8 | GHSA-4pc9-x2fx-p7vj | @cloudflare/workers-oauth-provider | exclude | a | Authorization server (workers-oauth-provider) redirect_uri validation. |  |  |
 | 9 | GHSA-c37v-3c8w-crq8 | zotregistry.dev/zot | exclude | b | Client secret written to logs. |  |  |
 | 10 | GHSA-9g4j-v8w5-7x42 | goauthentik.io | exclude | b | Deactivated-user status not checked after source login; no protocol field. |  |  |
@@ -31,7 +31,7 @@ Criteria (a)-(d) as pre-registered; decisions taken from the advisory text (summ
 | 23 | GHSA-59jp-pj84-45mr | github.com/sigstore/fulcio | exclude | a | Fulcio (certificate issuer) SSRF. |  |  |
 | 24 | GHSA-whqx-f9j3-ch6m | github.com/sigstore/cosign/v3, github.com/sigstore/cosign/v2 | exclude | b | Cosign Rekor entry verification. |  |  |
 | 25 | GHSA-j8hf-cp34-g4j7 | d7y.io/dragonfly/v2 | exclude | b | Unauthenticated API. |  |  |
-| 26 | GHSA-hm8f-75xx-w2vr | sigstore | uncertain | a | Missing state check, but the client is the sigstore-python signing CLI, not an application logging users in. | sigstore < 4.2.0; fixed 4.2.0 | A man-in-the-middle returns the response of an attacker-created authentication request, so the user signs with the attacker's identity. |
+| 26 | GHSA-hm8f-75xx-w2vr | sigstore | exclude | a | sigstore-python signing CLI with a loopback redirect: no browser session of a web application whose login could be checked. (closed 2026-12-10) | sigstore < 4.2.0; fixed 4.2.0 | A man-in-the-middle returns the response of an attacker-created authentication request, so the user signs with the attacker's identity. |
 | 27 | GHSA-6whj-7qmg-86qj | khoj | exclude | c | Notion-only integration callback; no fixed release in ranges. |  |  |
 | 28 | GHSA-7rcp-mxpq-72pj | openclaw | exclude | c | Chutes-provider manual login flow only. |  |  |
 | 29 | GHSA-qmjj-p7m9-wjrv | @actual-app/sync-server | exclude | b | Missing authorization on sync endpoints. |  |  |
@@ -49,7 +49,7 @@ Criteria (a)-(d) as pre-registered; decisions taken from the advisory text (summ
 | 41 | GHSA-4v26-v6cg-g6f9 | robrichards/xmlseclibs | exclude | b | AES-GCM tag length in XML decryption primitive; no protocol field check. |  |  |
 | 42 | GHSA-r353-4845-pr5p | simplesamlphp/xml-security | exclude | b | AES-GCM tag length in XML decryption primitive; no protocol field check. |  |  |
 | 43 | GHSA-5h2m-4q8j-pqpj | fastmcp | exclude | a | FastMCP OAuth proxy acting as token issuer. |  |  |
-| 44 | GHSA-m344-f55w-2m6j | authlib | uncertain | c | RP fails open on at_hash/c_hash with unknown alg, but needs hybrid/implicit flow and an ID Token with an unrecognised alg, which a generic provider would not issue. | authlib < 1.6.9 (last affected 1.6.8); fixed 1.6.9 | Attacker supplies an ID Token with an unrecognised alg header so at_hash/c_hash checks pass, enabling token substitution. |
+| 44 | GHSA-m344-f55w-2m6j | authlib | exclude | c | Needs an ID Token with an unrecognised alg in a hybrid/implicit flow; Keycloak 26.4.0 does not issue one. (closed 2026-12-10) | authlib < 1.6.9 (last affected 1.6.8); fixed 1.6.9 | Attacker supplies an ID Token with an unrecognised alg header so at_hash/c_hash checks pass, enabling token substitution. |
 | 45 | GHSA-hwqm-qvj9-4jr2 | github.com/russellhaering/gosaml2 | exclude | b | Panic (DoS) in AES-CBC decryption. |  |  |
 | 46 | GHSA-pcgw-qcv5-h8ch | github.com/russellhaering/gosaml2 | exclude | b | Unsigned SAML LogoutRequest accepted: logout, not a login message. |  |  |
 | 47 | GHSA-69fq-xp46-6x23 | github.com/aquasecurity/trivy, aquasecurity/trivy-action, aquasecurity/setup-trivy | exclude | b | Supply-chain compromise. |  |  |
@@ -101,7 +101,7 @@ Criteria (a)-(d) as pre-registered; decisions taken from the advisory text (summ
 | 93 | GHSA-wwqh-7jm5-gj7w | github.com/free5gc/pcf | exclude | b | free5GC DoS. |  |  |
 | 94 | GHSA-8jr5-6gvj-rfpf | @yoda.digital/gitlab-mcp-server | exclude | b | Unauthenticated SSE transport. |  |  |
 | 95 | GHSA-9mqq-jqxf-grvw | PraisonAI | exclude | b | Path traversal. |  |  |
-| 96 | GHSA-qqcj-rghw-829x | io.unitycatalog:unitycatalog-server | uncertain | a | Issuer not validated, but in a token-exchange API endpoint that validates externally supplied JWTs rather than a browser login callback. | io.unitycatalog:unitycatalog-server < 0.4.1 (last affected 0.4.0); fixed 0.4.1 | Attacker signs a JWT with their own issuer/JWKS naming any user and exchanges it for a Unity Catalog access token. |
+| 96 | GHSA-qqcj-rghw-829x | io.unitycatalog:unitycatalog-server | exclude | a | Token-exchange API validating externally supplied JWTs, not a browser login callback. (closed 2026-12-10) | io.unitycatalog:unitycatalog-server < 0.4.1 (last affected 0.4.0); fixed 0.4.1 | Attacker signs a JWT with their own issuer/JWKS naming any user and exchanges it for a Unity Catalog access token. |
 | 97 | GHSA-c73c-x77g-854r | @gitlawb/openclaude | exclude | b | DoS of local callback server via error parameter. |  |  |
 | 98 | GHSA-j274-39qw-32c9 | getgrav/grav | exclude | b | Twig sandbox secret leak. |  |  |
 | 99 | GHSA-r95x-qfjj-fjj2 | authlib | exclude | a | Authorization server open redirect. |  |  |
@@ -177,11 +177,11 @@ Criteria (a)-(d) as pre-registered; decisions taken from the advisory text (summ
 | 169 | GHSA-w6p7-2fxx-4f44 | github.com/pocket-id/pocket-id/backend | exclude | a | IdP (Pocket ID) refresh token flow. |  |  |
 | 170 | GHSA-8hm4-r66f-29wr | alextselegidis/easyappointments | exclude | c | Google Calendar OAuth binding, not login. |  |  |
 | 171 | GHSA-xpxj-f2fm-rqch | github.com/OliveTin/OliveTin | exclude | b | State map DoS. |  |  |
-| 172 | GHSA-rq84-p6rr-vf89 | open-webui | uncertain | a | Accepts provider access tokens issued to any client, but in a token-exchange API (validated via userinfo), not the browser login callback. | open-webui 0.8.0-<0.11.0; fixed 0.11.0 | Attacker holding an access token minted for any client of the same provider exchanges it for an Open WebUI session as that user. |
+| 172 | GHSA-rq84-p6rr-vf89 | open-webui | exclude | a | Token-exchange API validating access tokens via userinfo, not a browser login callback. (closed 2026-12-10) | open-webui 0.8.0-<0.11.0; fixed 0.11.0 | Attacker holding an access token minted for any client of the same provider exchanges it for an Open WebUI session as that user. |
 | 173 | GHSA-wch5-xp77-fxg4 | flowise | exclude | a | OAuth2 credential storage for integrations, not login. |  |  |
 | 174 | GHSA-fpmh-vx4h-xc33 | org.openidentityplatform.openam:openam-core | exclude | a | IdP (OpenAM) cookie setting. |  |  |
 | 175 | GHSA-8g4w-4ffg-8vgx | 9router | exclude | b | SSRF; no fixed release. |  |  |
-| 176 | GHSA-m44r-7c5h-m6mj | @medplum/core | uncertain | a | Prefix redirect-URI match and trusted raw state in the external-IdP callback, but the redirect URI checked is that of Medplum's own OAuth clients (authorization-server role). | @medplum/core < 5.1.6 (last affected 5.1.5); fixed 5.1.6 | Attacker tampers with state.redirectUri so that, after the external IdP login, Medplum sends the login code to an attacker URL sharing a registered prefix. |
+| 176 | GHSA-m44r-7c5h-m6mj | @medplum/core | exclude | a | The redirect URI checked is that of Medplum's own OAuth clients (authorization-server role). (closed 2026-12-10) | @medplum/core < 5.1.6 (last affected 5.1.5); fixed 5.1.6 | Attacker tampers with state.redirectUri so that, after the external IdP login, Medplum sends the login code to an attacker URL sharing a registered prefix. |
 | 177 | GHSA-m5w8-4gq2-6f8x | vm2 | exclude | b | Sandbox escape. |  |  |
 | 178 | GHSA-qqff-5854-px68 | github.com/vouch/vouch-proxy | exclude | b | Cookie DoS. |  |  |
 | 179 | GHSA-ppx3-28rw-8fpf | utcp-gql, utcp-websocket | exclude | b | SSRF. |  |  |
