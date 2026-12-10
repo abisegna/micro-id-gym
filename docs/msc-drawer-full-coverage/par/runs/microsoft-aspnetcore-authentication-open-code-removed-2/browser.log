@@ -1,0 +1,12 @@
+protected-without-login: 401 no-marker
+start login
+  302 /login -> /realms/msc-study/protocol/openid-connect/auth
+authorization-request-params: client_id,request_uri,x-client-SKU,x-client-ver
+  302 /realms/msc-study/protocol/openid-connect/auth -> /realms/msc-study/login-actions/authenticate
+  200 /realms/msc-study/login-actions/authenticate
+submit credentials
+  200 /realms/msc-study/login-actions/authenticate
+  (code removed from the callback)
+callback: 500 /signin-oidc (form_post)
+outcome: 500 /signin-oidc 
+protected: 401 no-marker

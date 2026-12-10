@@ -7,7 +7,7 @@
       "locations": { "response_type": "query", "client_id": "query", "redirect_uri": "query", "state": "query" } },
     { "id": "T2", "label": "AuthResponse", "src": "AS", "dst": "User-Agent",
       "required": ["code", "state"],
-      "locations": { "code": "location query", "state": "location query" } },
+      "locations": { "code": "location query", "state": "location query" }, "alternativeLocations": [{"when": {"field": "T1.response_mode", "value": "form_post"}, "locations": {"code": "html form", "state": "html form"}}] },
     { "id": "T3", "label": "Callback", "src": "User-Agent", "dst": "Client",
       "required": ["code", "state"] },
     { "id": "T4", "label": "TokenRequest", "src": "Client", "dst": "AS",

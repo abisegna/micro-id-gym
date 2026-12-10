@@ -128,3 +128,13 @@ logs no code-to-token event.
   the M5 rerun): openid-connect-client and yii2-authclient (5 each), whose login fails with an error of the Client after
   the token request; sparkyfitness and zerobyte (1 each), runs in which the callback never arrived. These are logins
   that did not complete, reported as such, not false alarms of the profile.
+
+## Amendment 4 (2026-12-10): results of M5; tool survey
+
+- ASP.NET Core rerun with M5 (`par/runs`, 20 runs; the M3 runs are in `par/runs-m3`): no item in the 5 conforming
+  logins with the relaxed profile; C7 and T4 as predicted in 20/20. Both PAR Clients: 40/40.
+- `evaluation/false-alarms.md`: of the 200 conforming logins of the 40 Clients, 12 are flagged with the relaxed
+  profile, all logins that did not complete (openid-connect-client and yii2-authclient, 5 each, error of the Client
+  after the token request; sparkyfitness and zerobyte, 1 each, no callback). The 188 completed conforming logins
+  have no item.
+- `TOOLS-SURVEY.md`: which tools of the related work can be run on the five cases (read-only survey).
