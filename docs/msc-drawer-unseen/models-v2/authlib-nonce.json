@@ -1,0 +1,281 @@
+{
+ "name": "OIDC Authorization Code Flow, confidential client (client_secret_basic), with the nonce of the ID Token and the access to the application",
+ "transitions": [
+  {
+   "id": "T1",
+   "label": "AuthRequest",
+   "src": "User-Agent",
+   "dst": "AS",
+   "required": [
+    "response_type",
+    "client_id",
+    "redirect_uri",
+    "scope",
+    "state",
+    "nonce"
+   ],
+   "values": {
+    "response_type": "code"
+   },
+   "locations": {
+    "response_type": "query",
+    "client_id": "query",
+    "redirect_uri": "query",
+    "state": "query"
+   }
+  },
+  {
+   "id": "T2",
+   "label": "AuthResponse",
+   "src": "AS",
+   "dst": "User-Agent",
+   "required": [
+    "code",
+    "state"
+   ],
+   "locations": {
+    "code": "location query",
+    "state": "location query"
+   },
+   "alternativeLocations": [
+    {
+     "when": {
+      "field": "T1.response_mode",
+      "value": "form_post"
+     },
+     "locations": {
+      "code": "html form",
+      "state": "html form"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T3",
+   "label": "Callback",
+   "src": "User-Agent",
+   "dst": "Client",
+   "required": [
+    "code",
+    "state"
+   ]
+  },
+  {
+   "id": "T4",
+   "label": "TokenRequest",
+   "src": "Client",
+   "dst": "AS",
+   "required": [
+    "grant_type",
+    "code",
+    "redirect_uri",
+    "Authorization"
+   ],
+   "values": {
+    "grant_type": "authorization_code"
+   },
+   "locations": {
+    "grant_type": "body",
+    "code": "body",
+    "Authorization": "header"
+   }
+  },
+  {
+   "id": "T5",
+   "label": "TokenResponse",
+   "src": "AS",
+   "dst": "Client",
+   "required": [
+    "access_token",
+    "token_type",
+    "id_token",
+    "Cache-Control",
+    "Pragma"
+   ],
+   "values": {
+    "token_type": "Bearer",
+    "Cache-Control": "no-store",
+    "Pragma": "no-cache"
+   },
+   "locations": {
+    "access_token": "json body"
+   }
+  },
+  {
+   "id": "T6",
+   "label": "AppAccess",
+   "src": "User-Agent",
+   "dst": "Client"
+  }
+ ],
+ "auxiliary": [
+  "LoginInit",
+  "AuthRedirect",
+  "Request",
+  "Response",
+  "PushedAuthRequest",
+  "PushedAuthResponse"
+ ],
+ "pushedAuthorization": {
+  "request": "PushedAuthRequest",
+  "response": "PushedAuthResponse"
+ },
+ "caseInsensitive": [
+  "token_type"
+ ],
+ "notes": [
+  "Profile v2, after the unseen-CVE evaluation of the frozen profile v1: C22 counts only the browser's messages with the AS (via); C26 (no completed login after a state this session did not issue) and C27 (account binding) added.",
+  "iss in the authorization response (RFC 9207) is not required: it is optional in RFC 6749 and OIDC Core.",
+  "token_type is compared case-insensitively, as RFC 6749 (Section 5.1) prescribes.",
+  "Cache-Control: no-store and Pragma: no-cache are both required by RFC 6749 (Section 5.1); Pragma was added after the first evaluation.",
+  "C8 needs events recorded by a logger that decodes the ID Token (field id_token.nonce); on older events the field is missing and C8 fails, so this model is kept apart from the profile used in the evaluation.",
+  "T6 is the first request to a protected resource of the Client after the login; C9 is the nonce analogue of C7, and follows the shape of C8 of the SAML model (no access to the application after a Response that does not answer the run's request). A Client that aborts the login on a nonce mismatch does not reach T6, which the Checker then reports as missing, as it reports T4 and T5 missing for a Client that rejects a forged state."
+ ],
+ "constraints": [
+  {
+   "id": "C1",
+   "type": "oneOf",
+   "field": "T1.redirect_uri",
+   "values": [
+    "http://localhost:5050/cb"
+   ],
+   "description": "the redirect_uri is one of those registered for the Client"
+  },
+  {
+   "id": "C2",
+   "type": "equal",
+   "field": "T2.state",
+   "other": "T1.state",
+   "description": "the AS returns the state sent in the authorization request"
+  },
+  {
+   "id": "C3",
+   "type": "equal",
+   "failIfOtherUnobserved": true,
+   "field": "T3.state",
+   "other": "T1.state",
+   "description": "the state received by the Client equals the one it sent"
+  },
+  {
+   "id": "C4",
+   "type": "equal",
+   "field": "T3.code",
+   "other": "T2.code",
+   "description": "the Client receives the code issued by the AS"
+  },
+  {
+   "id": "C5",
+   "type": "equal",
+   "field": "T4.code",
+   "other": "T3.code",
+   "description": "the token request carries the code observed in the callback"
+  },
+  {
+   "id": "C6",
+   "type": "equal",
+   "field": "T4.redirect_uri",
+   "other": "T1.redirect_uri",
+   "description": "the token request repeats the redirect_uri of the authorization request"
+  },
+  {
+   "id": "C7",
+   "type": "absentIfViolated",
+   "transition": "T4",
+   "violated": "C3",
+   "description": "no token request is observed in a run whose callback has a mismatching state"
+  },
+  {
+   "id": "C8",
+   "type": "equal",
+   "field": "T5.id_token.nonce",
+   "other": "T1.nonce",
+   "description": "the ID Token carries the nonce of the authorization request (OIDC Core, Section 3.1.3.7)"
+  },
+  {
+   "id": "C9",
+   "type": "absentIfViolated",
+   "transition": "T6",
+   "violated": "C8",
+   "description": "no access to the application is observed in a run whose ID Token carries a nonce that the authorization request did not send"
+  },
+  {
+   "id": "C20",
+   "type": "equal",
+   "field": "T3.@path",
+   "other": "T1.redirect_uri",
+   "compare": "path",
+   "description": "the callback arrives at the redirect_uri of the authorization request (RFC 6749, Section 3.1.2; mix-up: RFC 9700, Section 4.4)"
+  },
+  {
+   "id": "C21",
+   "type": "absentIfViolated",
+   "transition": "T4",
+   "violated": "C20",
+   "alsoTransitions": [
+    "T6"
+   ],
+   "description": "no token request is observed in a run whose callback arrives at a redirect_uri other than the one requested"
+  },
+  {
+   "id": "C22",
+   "type": "precededBy",
+   "field": "T3",
+   "actor": "AS",
+   "via": "User-Agent",
+   "description": "the callback answers a flow of this browser: an earlier message of the session was exchanged with the AS (RFC 6749, Section 10.12)"
+  },
+  {
+   "id": "C23",
+   "type": "absentIfViolated",
+   "transition": "T4",
+   "violated": "C22",
+   "alsoTransitions": [
+    "T6"
+   ],
+   "alsoFields": [
+    "access_token",
+    "id_token"
+   ],
+   "alsoFrom": "Client",
+   "description": "no token request, access or token returned to the browser after a callback that answers no flow of this browser"
+  },
+  {
+   "id": "C24",
+   "type": "verifiedIfPresent",
+   "field": "T5.id_token.email",
+   "verified": "T5.id_token.email_verified",
+   "profile": "strict",
+   "description": "the ID Token asserts the email verified (OIDC Core, Section 5.1); a stricter choice: the Client relies only on verified emails"
+  },
+  {
+   "id": "C25",
+   "type": "absentIfViolated",
+   "transition": "T6",
+   "violated": "C24",
+   "profile": "strict",
+   "description": "no access to the application after an ID Token whose email is not verified"
+  },
+  {
+   "id": "C26",
+   "type": "absentIfViolated",
+   "transition": "T6",
+   "violated": "C3",
+   "alsoFields": [
+    "access_token",
+    "id_token"
+   ],
+   "alsoFrom": "Client",
+   "version": "v2",
+   "description": "no access to the application and no token returned to the browser after a callback whose state this session did not issue (RFC 6749, Section 10.12: login CSRF); the Client may have redeemed the code (C7), but it does not complete the login"
+  },
+  {
+   "id": "C27",
+   "type": "equal",
+   "field": "T6.@response.username",
+   "other": "T5.id_token.preferred_username",
+   "optional": true,
+   "version": "v2",
+   "description": "the account that the Client serves after the login is the one the ID Token asserts (OIDC Core, Section 5.7: no account binding through a claim such as an unverified email); evaluated where the response to the access to the application names the account"
+  }
+ ]
+}

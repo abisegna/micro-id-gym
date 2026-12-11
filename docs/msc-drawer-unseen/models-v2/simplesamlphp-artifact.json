@@ -1,0 +1,177 @@
+{
+ "name": "SAML 2.0 Web Browser SSO, Response delivered with the HTTP-Artifact binding and resolved over SOAP (profile v2)",
+ "version": "v2",
+ "transitions": [
+  {
+   "id": "T1",
+   "label": "AuthnRequest",
+   "src": "User-Agent",
+   "dst": "IdP",
+   "required": [
+    "SAMLRequest",
+    "ID",
+    "Issuer",
+    "AssertionConsumerServiceURL"
+   ],
+   "values": {
+    "SAMLMessage": "AuthnRequest"
+   }
+  },
+  {
+   "id": "T2",
+   "label": "Artifact",
+   "src": "IdP",
+   "dst": "User-Agent",
+   "required": [
+    "SAMLart"
+   ]
+  },
+  {
+   "id": "T3",
+   "label": "ACS",
+   "src": "User-Agent",
+   "dst": "SP",
+   "required": [
+    "SAMLart"
+   ]
+  },
+  {
+   "id": "T4",
+   "label": "ArtifactResolve",
+   "src": "SP",
+   "dst": "IdP",
+   "required": [
+    "ID",
+    "Issuer",
+    "Artifact"
+   ],
+   "values": {
+    "SAMLMessage": "ArtifactResolve"
+   }
+  },
+  {
+   "id": "T5",
+   "label": "ArtifactResponse",
+   "src": "IdP",
+   "dst": "SP",
+   "required": [
+    "ArtifactResponseID",
+    "ArtifactResponseInResponseTo",
+    "ArtifactResponseIssuer",
+    "EmbeddedMessage",
+    "Issuer",
+    "StatusCode",
+    "Assertion"
+   ],
+   "values": {
+    "SAMLMessage": "ArtifactResponse",
+    "EmbeddedMessage": "Response",
+    "StatusCode": "Success"
+   }
+  },
+  {
+   "id": "T6",
+   "label": "AppAccess",
+   "src": "User-Agent",
+   "dst": "SP",
+   "required": []
+  }
+ ],
+ "auxiliary": [
+  "LoginInit",
+  "AuthnRedirect",
+  "Request",
+  "Response"
+ ],
+ "notes": [
+  "Profile v2 (post-freeze revision of 2026-12-10). The Logger decodes the SOAP messages of the artifact resolution (SAML Bindings, Section 3.6.5): the fields of the Response embedded in the ArtifactResponse (Issuer, InResponseTo, Audience, Recipient, signature analysis) are those of T5; the ArtifactResponse's own ID, InResponseTo and Issuer are ArtifactResponseID, ArtifactResponseInResponseTo and ArtifactResponseIssuer.",
+  "T1 is absent from an IdP-initiated login (unsolicited Response); the constraints on T1 are then not evaluable.",
+  "Signatures: as in reference-saml-sso.json, C22 trusts only the certificates listed in trustedSigners for the Issuer of the embedded Response. A TLS connection to the artifact resolution service of one IdP does not authenticate a Response issued in the name of another IdP (SAML Bindings, Section 3.6.5.2; SAML Profiles, Section 4.1.4.3).",
+  "T6 (the first request to the application after the ACS) is observed only if the SP accepted the Response."
+ ],
+ "constraints": [
+  {
+   "id": "C1",
+   "type": "oneOf",
+   "field": "T1.AssertionConsumerServiceURL",
+   "values": [
+    "http://localhost:5080/module.php/saml/sp/saml2-acs.php/default-sp"
+   ],
+   "description": "the AssertionConsumerServiceURL is the one registered for the SP"
+  },
+  {
+   "id": "C2",
+   "type": "equal",
+   "field": "T4.Artifact",
+   "other": "T3.SAMLart",
+   "description": "the SP resolves the artifact it received at the ACS (SAML Bindings, Section 3.6.4)"
+  },
+  {
+   "id": "C3",
+   "type": "equal",
+   "field": "T5.ArtifactResponseInResponseTo",
+   "other": "T4.ID",
+   "description": "the ArtifactResponse answers the SP's ArtifactResolve (SAML Core, Section 3.5)"
+  },
+  {
+   "id": "C4",
+   "type": "equal",
+   "field": "T5.InResponseTo",
+   "other": "T1.ID",
+   "description": "the embedded Response answers the AuthnRequest of the run"
+  },
+  {
+   "id": "C5",
+   "type": "oneOf",
+   "field": "T5.Audience",
+   "values": [
+    "msc-unseen-ssp-art"
+   ],
+   "description": "the Assertion is restricted to the SP"
+  },
+  {
+   "id": "C6",
+   "type": "oneOf",
+   "field": "T5.Recipient",
+   "values": [
+    "http://localhost:5080/module.php/saml/sp/saml2-acs.php/default-sp"
+   ],
+   "description": "the Assertion is addressed to the SP's AssertionConsumerServiceURL"
+  },
+  {
+   "id": "C20",
+   "type": "equal",
+   "field": "T5.Issuer",
+   "other": "T5.ArtifactResponseIssuer",
+   "description": "the embedded Response is issued by the IdP that answers the artifact resolution, the one named by the artifact's SourceID (SAML Bindings, Section 3.6.4)"
+  },
+  {
+   "id": "C21",
+   "type": "absentIfViolated",
+   "transition": "T6",
+   "violated": "C20",
+   "description": "no access to the application after a Response that an IdP resolved in the name of another IdP"
+  },
+  {
+   "id": "C22",
+   "type": "signedByTrusted",
+   "field": "T5",
+   "description": "the embedded Response holds one Assertion, and a valid signature of the Response or of that Assertion by a certificate trusted for its Issuer (SAML Core, Section 5; SAML Profiles, Section 4.1.4.3)"
+  },
+  {
+   "id": "C23",
+   "type": "absentIfViolated",
+   "transition": "T6",
+   "violated": "C22",
+   "description": "no access to the application after a Response without a trusted signature"
+  }
+ ],
+ "trustedSigners": {
+  "http://localhost:8080/realms/msc-study": [
+   "7cab04aa0b0563d9bbc684a917d41653792163534738a9dbd1da80330c7b42a8"
+  ],
+  "http://localhost:8703/idp-b": [
+   "dd2d560b4d4e6c35186999a282c0ca9710b37b45719794ea4314ce46cdf5b620"
+  ]
+ }
+}
