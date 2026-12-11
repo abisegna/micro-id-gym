@@ -1,0 +1,366 @@
+{
+ "StepReference": {
+  "Description": "\n\t\t\t<h3>Token Substitution Attack</h3>\n\t\t\tA client using an implicit grant may be subject to a Token Substitution Attack.\n\t\t\tThis is a <em>Cut and Paste</em> attack, in which a malicious user copies a code or token from one session and\n\t\t\tplaces it inside a message that belongs to another session, e.g., of a legitimate user. \n\n\n\t\t\tPrOfESSOS tests the validation of Access Token on the client by issuing maliciously crafted ID Tokens. In this \n\t\t\ttest, the Access Token is not bound to the ID Token, i.e., the value of the <code>at_hash</code> claim contained \n\t\t\tin the ID Token does not match. \n\n\t\t\t<h4>Prerequisites.</h4>\n\t\t\tThe target client supports the implicit flow or the code flow. Note that validation of the Access Token Hash \n\t\t\tis optional (<q>MAY</q>) when using the code flow and recommended (<q>SHOULD</q>) when using implicit grants.\n\n\t\t\t<h4>Execution.</h4>\n\t\t\tPrOfESSOS issues an ID Token containing an <code>at_hash</code> claim initialized with a random value.\n\n\t\t\t<h4>Result Evaluation.</h4>\n\t\t\tThe attack is successful if the Access Token is accepted by the client and submitted to the UserInfo endpoint.\n\n\t\t\t<h4>Mitigation</h4>\n\t\t\tAs per <cite><a href=\"https://tools.ietf.org/html/rfc6749#page-61\" target=\"_blank\">RFC 6749, Section 10.16</a></cite>\n\t\t\t <q>Any specification that uses the authorization process\n   as a form of delegated end-user authentication to the client (e.g.,\n   third-party sign-in service) MUST NOT use the implicit flow without\n   additional security mechanisms that would enable the client to\n   determine if the access token was issued for its use (e.g., audience-\n   restricting the access token).</q>\n\n\t\t\tOpenID Connect clients SHOULD validate Access Tokens and Authorization Codes retrieved with implicit grants \n\t\t\tusing the binding to the ID Token provided in the <code>at_hash</code> and <code>c_hash</code> claims, according to \n\t\t\t<cite><a href=\"https://openid.net/specs/openid-connect-core-1_0.html#ImplicitTokenValidation\" target=\"_blank\">OpenID Connect-Core 1.0, Sections 3.2.2.9 and 3.3.2.10</a></cite>.\n\t\t\n\t\t",
+  "TestParameters": {
+   "Parameter": [
+    {
+     "value": "false",
+     "Key": "discovery_support_needed",
+     "Type": null
+    },
+    {
+     "value": "true",
+     "Key": "step-condition-response-type-contains-token",
+     "Type": null
+    },
+    {
+     "value": "true",
+     "Key": "step-condition-response-type-contains-idtoken",
+     "Type": null
+    }
+   ]
+  },
+  "BrowserSimulator": {
+   "ImplementationClass": "de.rub.nds.oidc.browser.TokenSubstRPBrowser",
+   "Parameter": [
+    {
+     "value": "true",
+     "Key": "force_userinfo_requested_fails",
+     "Type": null
+    },
+    {
+     "value": "true",
+     "Key": "use_evil_needle",
+     "Type": null
+    }
+   ]
+  },
+  "OPConfig-1": {
+   "ImplementationClass": "de.rub.nds.oidc.server.op.DefaultOP",
+   "Parameter": []
+  },
+  "OPConfig-2": {
+   "ImplementationClass": "de.rub.nds.oidc.server.op.DefaultOP",
+   "Parameter": [
+    {
+     "value": "true",
+     "Key": "force_idtoken_at_hash_invalid",
+     "Type": null
+    }
+   ]
+  },
+  "RPConfig-1": null,
+  "RPConfig-2": null,
+  "Name": "Token Substitution - AccessToken",
+  "DisplayGroup": "Token Substitution"
+ },
+ "Result": "UNDETERMINED",
+ "LogEntry": [
+  {
+   "Date": 1797028178010,
+   "Text": "Permission to perform test on remote server not evaluated.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028181762,
+   "Text": "Opening browser with URL 'http://localhost:5201/login'.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028185309,
+   "Text": "Provider configuration requested.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028185311,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": {
+    "RequestLine": "GET /IzjJSrpOpsY/.well-known/openid-configuration HTTP/1.1",
+    "Header": [
+     {
+      "value": "http",
+      "Key": "X-Protocol-Scheme"
+     },
+     {
+      "value": "8722",
+      "Key": "X-Protocol-Port"
+     },
+     {
+      "value": "close",
+      "Key": "Connection"
+     },
+     {
+      "value": "http",
+      "Key": "X-Forwarded-Proto"
+     },
+     {
+      "value": "Go-http-client/1.1",
+      "Key": "User-Agent"
+     },
+     {
+      "value": "localhost:8722",
+      "Key": "X-Forwarded-Host"
+     },
+     {
+      "value": "192.168.65.1",
+      "Key": "X-Forwarded-For"
+     },
+     {
+      "value": "localhost:8722",
+      "Key": "Host"
+     },
+     {
+      "value": "172.17.0.4",
+      "Key": "X-Forwarded-Server"
+     }
+    ],
+    "Body": null
+   },
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028185314,
+   "Text": "Returning default provider config.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028185315,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": {
+    "Status": 200,
+    "Header": [
+     {
+      "value": "EVIL-OP",
+      "Key": "X-Prof-Sender"
+     },
+     {
+      "value": "close",
+      "Key": "Connection"
+     },
+     {
+      "value": "Fri, 11 Dec 2026 22:29:45 GMT",
+      "Key": "Date"
+     },
+     {
+      "value": "application/json;charset=ISO-8859-1",
+      "Key": "Content-Type"
+     }
+    ],
+    "Body": "\n{\n    \"authorization_endpoint\": \"http://localhost:8722/IzjJSrpOpsY/auth-req\",\n    \"token_endpoint\": \"http://localhost:8722/IzjJSrpOpsY/token-req\",\n    \"registration_endpoint\": \"http://localhost:8722/IzjJSrpOpsY/register\",\n    \"issuer\": \"http://localhost:8722/IzjJSrpOpsY\",\n    \"jwks_uri\": \"http://localhost:8722/IzjJSrpOpsY/jwks\",\n    \"scopes_supported\": [\n        \"openid\",\n        \"name\",\n        \"preferred_username\",\n        \"email\"\n    ],\n    \"response_types_supported\": [\n        \"code\",\n        \"id_token\",\n        \"id_token token\",\n        \"code id_token token\"\n    ],\n    \"response_modes_supported\": [\n        \"query\",\n        \"fragment\",\n        \"form_post\"\n    ],\n    \"grant_types_supported\": [\n        \"authorization_code\",\n        \"implicit\"\n    ],\n    \"token_endpoint_auth_methods_supported\": [\n        \"client_secret_basic\"\n    ],\n    \"subject_types_supported\": [\n        \"public\"\n    ],\n    \"userinfo_endpoint\": \"http://localhost:8722/IzjJSrpOpsY/user-info\",\n    \"id_token_signing_alg_values_supported\": [\n        \"RS256\",\n        \"none\"\n    ],\n    \"display_values_supported\": [\n        \"page\"\n    ],\n    \"claim_types_supported\": [\n        \"normal\"\n    ]\n}"
+   }
+  },
+  {
+   "Date": 1797028185342,
+   "Text": "Authentication requested.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028185342,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": {
+    "RequestLine": "GET /IzjJSrpOpsY/auth-req?response_type=code&client_id=msc-related-mattermost&redirect_uri=http%3A%2F%2Flocalhost%3A5201%2Fsignup%2Fopenid%2Fcomplete&state=eyJhY3Rpb24iOiJsb2dpbiIsImlzTW9iaWxlIjoiZmFsc2UiLCJ0b2tlbiI6Im53cmoxb3JpNHFuNWppaGt5bm9pOHVlaTQ4eW9kZ2piazdhYnA0eXRjbXI3NXRpbWY2Zmgxa2tud2I2dHN5ZW4ifQ%3D%3D&scope=openid%20profile HTTP/1.1",
+    "Header": [
+     {
+      "value": "http",
+      "Key": "X-Protocol-Scheme"
+     },
+     {
+      "value": "8722",
+      "Key": "X-Protocol-Port"
+     },
+     {
+      "value": "MMOAUTH=bb5hw9njdpfpxxunuhjrcffpbh",
+      "Key": "Cookie"
+     },
+     {
+      "value": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "Key": "Accept"
+     },
+     {
+      "value": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/112.0.5615.49 Safari/537.36",
+      "Key": "User-Agent"
+     },
+     {
+      "value": "close",
+      "Key": "Connection"
+     },
+     {
+      "value": "http",
+      "Key": "X-Forwarded-Proto"
+     },
+     {
+      "value": "localhost:8722",
+      "Key": "X-Forwarded-Host"
+     },
+     {
+      "value": "document",
+      "Key": "Sec-Fetch-Dest"
+     },
+     {
+      "value": "same-site",
+      "Key": "Sec-Fetch-Site"
+     },
+     {
+      "value": "localhost:8722",
+      "Key": "Host"
+     },
+     {
+      "value": "gzip, deflate, br",
+      "Key": "Accept-Encoding"
+     },
+     {
+      "value": "navigate",
+      "Key": "Sec-Fetch-Mode"
+     },
+     {
+      "value": "1",
+      "Key": "Upgrade-Insecure-Requests"
+     },
+     {
+      "value": "127.0.0.1",
+      "Key": "X-Forwarded-For"
+     },
+     {
+      "value": "en-US",
+      "Key": "Accept-Language"
+     },
+     {
+      "value": "172.17.0.4",
+      "Key": "X-Forwarded-Server"
+     }
+    ],
+    "Body": null
+   },
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028185343,
+   "Text": "Test precondition not fulfilled, test aborted.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028185344,
+   "Text": null,
+   "CodeBlock": {
+    "Description": "Authentication Request processing resulted in:",
+    "Content": "de.rub.nds.oidc.server.TestNotApplicableException: Requested response_type not Supported"
+   },
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028185344,
+   "Text": "Returning Authorization Error Response.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028185344,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": {
+    "Status": 302,
+    "Header": [
+     {
+      "value": "EVIL-OP",
+      "Key": "X-Prof-Sender"
+     },
+     {
+      "value": "close",
+      "Key": "Connection"
+     },
+     {
+      "value": "Fri, 11 Dec 2026 22:29:45 GMT",
+      "Key": "Date"
+     },
+     {
+      "value": "http://localhost:5201/signup/openid/complete?error=server_error&error_description=Unexpected+server+error&state=eyJhY3Rpb24iOiJsb2dpbiIsImlzTW9iaWxlIjoiZmFsc2UiLCJ0b2tlbiI6Im53cmoxb3JpNHFuNWppaGt5bm9pOHVlaTQ4eW9kZ2piazdhYnA0eXRjbXI3NXRpbWY2Zmgxa2tud2I2dHN5ZW4ifQ%3D%3D",
+      "Key": "Location"
+     }
+    ],
+    "Body": null
+   }
+  },
+  {
+   "Date": 1797028185883,
+   "Text": "Webfinger identity entered into the login form.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028186388,
+   "Text": "HTML element found in Browser.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028187389,
+   "Text": "Finished login procedure, please check if it succeeded and correct the success URL and the user needle accordingly.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028187447,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": {
+    "Data": "iVBORw0KGgoAAAANSUhEUgAABAAAAAMACAYAAAC6uhUNAAAAAXNSR0IArs4c6QAAEuFJREFUeJzt2MENgDAQwLDS/de9N0yBKjX2BHnnmZl3AQAAAFfbpwMAAACA/xkAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAwAfovwne29KI4gAAAABJRU5ErkJggg==",
+    "MimeType": "image/png"
+   },
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028187449,
+   "Text": "TestStep could not be executed, reason: Test not applicable for requested response type. Expected response_type to contain \"id_token token\"",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028187449,
+   "Text": "Result returned from check condition function: UNDETERMINED",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  }
+ ]
+}

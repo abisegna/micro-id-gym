@@ -1,0 +1,510 @@
+{
+ "StepReference": {
+  "Description": "\n\t\t\t<h3>CSRF Protection via the <code>state</code> parameter</h3>\n\t\t\tPrOfESSOS tests the validation of the <code>state</code> parameter on the client.\n\n\t\t\t<h4>Prerequisites.</h4>\n\t\t\tThe target client supports the implicit flow or the code flow.\n\n\t\t\t<h4>Execution.</h4>\n\t\t\tPrOfESSOS returns <code>state</code> parameter issued in another browser session.\n\t\t\t\tStep 1: The browser is startet, the authentication with the MaliciousOP is initiated and the received parameter is cached. Then, the connection is dropped.\n\t\t\t\tStep 2: A new session in the browser is started and the authentication with the MaliciousOP is initiated.\n\t\t\t\tAfter receiving the Authentication Request, the Authentication Response is generated. But, now the received <code>state</code> parameter from step 1 is sent back to the client.\n\n\t\t\t<h4>Result Evaluation.</h4>\n\t\t\tThe attack is successful if the Authentication Response is accepted despite the fact the the <code>state</code> parameter is missing or invalid and the next protocol steps are executed.\n\t\t\t\tCode flow: A token request containing the <code>code</code> is sent to the Attacker OP and afterwards the attacker is successfully logged on his account.\n\t\t\t\tImplicit flow: The attacker is successfully logged on his account.\n\n\t\t\t<h4>Mitigation</h4>\n\t\t\tThe <code>state</code> parameter MUST be validated, see Section 3.2.2.5. in OpenIDConnect-Core.\n\t\t\t\t1) The <code>state</code> must be bound to the End-User Session (e.g. cookies)\n\t\t\t\t2) The <code>state</code> must be bound to the sent Authentication Request.\n\t\t\n\t\t",
+  "TestParameters": {
+   "Parameter": [
+    {
+     "value": "false",
+     "Key": "discovery_support_needed",
+     "Type": null
+    },
+    {
+     "value": "false",
+     "Key": "dynamic_client_registration_support_needed",
+     "Type": null
+    },
+    {
+     "value": "true",
+     "Key": "step-condition-scope-openid-not-needed",
+     "Type": null
+    }
+   ]
+  },
+  "BrowserSimulator": {
+   "ImplementationClass": "de.rub.nds.oidc.browser.InvalidStateRPTestBrowser",
+   "Parameter": [
+    {
+     "value": "true",
+     "Key": "force_success_url_fails",
+     "Type": null
+    }
+   ]
+  },
+  "OPConfig-1": {
+   "ImplementationClass": "de.rub.nds.oidc.server.op.DefaultOP",
+   "Parameter": []
+  },
+  "OPConfig-2": {
+   "ImplementationClass": "de.rub.nds.oidc.server.op.InvalidStateOP",
+   "Parameter": [
+    {
+     "value": "true",
+     "Key": "force_state_fromotherSession",
+     "Type": null
+    }
+   ]
+  },
+  "RPConfig-1": null,
+  "RPConfig-2": null,
+  "Name": "CSRF 2",
+  "DisplayGroup": "CSRF"
+ },
+ "Result": "PASS",
+ "LogEntry": [
+  {
+   "Date": 1797026770257,
+   "Text": "Permission to perform test on remote server not evaluated.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797026774093,
+   "Text": "Opening browser with URL 'http://localhost:5050/'.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797026775722,
+   "Text": "Authentication requested.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797026775736,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": {
+    "RequestLine": "GET /IR6xhZup3xw/auth-req?response_type=code&client_id=msc-unseen-fastapi-users&redirect_uri=http%3A%2F%2Flocalhost%3A5050%2Fcallback&state=redacted:c9901b7198d4438d&scope=openid+email HTTP/1.1",
+    "Header": [
+     {
+      "value": "http",
+      "Key": "X-Protocol-Scheme"
+     },
+     {
+      "value": "8702",
+      "Key": "X-Protocol-Port"
+     },
+     {
+      "value": "fastapiusersoauthcsrf=awq0-ADuoCbs6MOrJOLIJCxt-MZcNXahLKB6JnB5zJU",
+      "Key": "Cookie"
+     },
+     {
+      "value": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "Key": "Accept"
+     },
+     {
+      "value": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/112.0.5615.49 Safari/537.36",
+      "Key": "User-Agent"
+     },
+     {
+      "value": "close",
+      "Key": "Connection"
+     },
+     {
+      "value": "http",
+      "Key": "X-Forwarded-Proto"
+     },
+     {
+      "value": "http://localhost:5050/",
+      "Key": "Referer"
+     },
+     {
+      "value": "localhost:8702",
+      "Key": "X-Forwarded-Host"
+     },
+     {
+      "value": "document",
+      "Key": "Sec-Fetch-Dest"
+     },
+     {
+      "value": "same-site",
+      "Key": "Sec-Fetch-Site"
+     },
+     {
+      "value": "localhost:8702",
+      "Key": "Host"
+     },
+     {
+      "value": "gzip, deflate, br",
+      "Key": "Accept-Encoding"
+     },
+     {
+      "value": "navigate",
+      "Key": "Sec-Fetch-Mode"
+     },
+     {
+      "value": "1",
+      "Key": "Upgrade-Insecure-Requests"
+     },
+     {
+      "value": "127.0.0.1",
+      "Key": "X-Forwarded-For"
+     },
+     {
+      "value": "en-US",
+      "Key": "Accept-Language"
+     },
+     {
+      "value": "172.17.0.2",
+      "Key": "X-Forwarded-Server"
+     }
+    ],
+    "Body": null
+   },
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797026835769,
+   "Text": null,
+   "CodeBlock": {
+    "Description": "Failed to process request.",
+    "Content": "java.lang.RuntimeException: This call is never answered correctly.\n\tat deployment.professos.war//de.rub.nds.oidc.server.op.InvalidStateOP.getState(InvalidStateOP.java:52)\n\tat deployment.professos.war//de.rub.nds.oidc.server.op.DefaultOP.authRequest(DefaultOP.java:222)\n\tat deployment.professos.war//de.rub.nds.oidc.server.RequestDispatcher.handleOP(RequestDispatcher.java:129)\n\tat deployment.professos.war//de.rub.nds.oidc.server.RequestDispatcher.service(RequestDispatcher.java:83)\n\tat javax.servlet.api@1.0.0.Final//javax.servlet.http.HttpServlet.service(HttpServlet.java:791)\n\tat io.undertow.servlet@2.0.21.Final//io.undertow.servlet.handlers.ServletHandler.handleRequest(ServletHandler.java:74)\n\tat io.undertow.servlet@2.0.21.Final//io.undertow.servlet.handlers.FilterHandler$FilterChainImpl.doFilter(FilterHandler.java:129)\n\tat io.opentracing.contrib.opentracing-jaxrs2//io.opentracing.contrib.jaxrs2.server.SpanFinishingFilter.doFilter(SpanFinishingFilter.java:55)\n\tat io.undertow.servlet@2.0.21.Final//io.undertow.servlet.core.ManagedFilter.doFilter(ManagedFilter.java:61)\n\tat io.undertow.servlet@2.0.21.Final//io.undertow.servlet.handlers.FilterHandler$FilterChainImpl.doFilter(FilterHandler.java:131)\n\tat io.undertow.servlet@2.0.21.Final//io.undertow.servlet.handlers.FilterHandler.handleRequest(FilterHandler.java:84)\n\tat io.undertow.servlet@2.0.21.Final//io.undertow.servlet.handlers.security.ServletSecurityRoleHandler.handleRequest(ServletSecurityRoleHandler.java:62)\n\tat io.undertow.servlet@2.0.21.Final//io.undertow.servlet.handlers.ServletChain$1.handleRequest(ServletChain.java:68)\n\tat io.undertow.servlet@2.0.21.Final//io.undertow.servlet.handlers.ServletDispatchingHandler.handleRequest(ServletDispatchingHandler.java:36)\n\tat org.wildfly.extension.undertow@17.0.0.Final//org.wildfly.extension.undertow.security.SecurityContextAssociationHandler.handleRequest(SecurityContextAssociationHandler.java:78)\n\tat io.undertow.core@2.0.21.Final//io.undertow.server.handlers.PredicateHandler.handleRequest(PredicateHandler.java:43)\n\tat io.undertow.servlet@2.0.21.Final//io.undertow.servlet.handlers.security.SSLInformationAssociationHandler.handleRequest(SSLInformationAssociationHandler.java:132)\n\tat io.undertow.servlet@2.0.21.Final//io.undertow.servlet.handlers.security.ServletAuthenticationCallHandler.handleRequest(ServletAuthenticationCallHandler.java:57)\n\tat io.undertow.core@2.0.21.Final//io.undertow.server.handlers.PredicateHandler.handleRequest(PredicateHandler.java:43)\n\tat io.undertow.core@2.0.21.Final//io.undertow.security.handlers.AbstractConfidentialityHandler.handleRequest(AbstractConfidentialityHandler.java:46)\n\tat io.undertow.servlet@2.0.21.Final//io.undertow.servlet.handlers.security.ServletConfidentialityConstraintHandler.handleRequest(ServletConfidentialityConstraintHandler.java:64)\n\tat io.undertow.core@2.0.21.Final//io.undertow.security.handlers.AuthenticationMechanismsHandler.handleRequest(AuthenticationMechanismsHandler.java:60)\n\tat io.undertow.servlet@2.0.21.Final//io.undertow.servlet.handlers.security.CachedAuthenticatedSessionHandler.handleRequest(CachedAuthenticatedSessionHandler.java:77)\n\tat io.undertow.core@2.0.21.Final//io.undertow.security.handlers.NotificationReceiverHandler.handleRequest(NotificationReceiverHandler.java:50)\n\tat io.undertow.core@2.0.21.Final//io.undertow.security.handlers.AbstractSecurityContextAssociationHandler.handleRequest(AbstractSecurityContextAssociationHandler.java:43)\n\tat io.undertow.core@2.0.21.Final//io.undertow.server.handlers.PredicateHandler.handleRequest(PredicateHandler.java:43)\n\tat org.wildfly.extension.undertow@17.0.0.Final//org.wildfly.extension.undertow.security.jacc.JACCContextIdHandler.handleRequest(JACCContextIdHandler.java:61)\n\tat io.undertow.core@2.0.21.Final//io.undertow.server.handlers.PredicateHandler.handleRequest(PredicateHandler.java:43)\n\tat org.wildfly.extension.undertow@17.0.0.Final//org.wildfly.extension.undertow.deployment.GlobalRequestControllerHandler.handleRequest(GlobalRequestControllerHandler.java:68)\n\tat io.undertow.core@2.0.21.Final//io.undertow.server.handlers.PredicateHandler.handleRequest(PredicateHandler.java:43)\n\tat io.undertow.servlet@2.0.21.Final//io.undertow.servlet.handlers.ServletInitialHandler.handleFirstRequest(ServletInitialHandler.java:292)\n\tat io.undertow.servlet@2.0.21.Final//io.undertow.servlet.handlers.ServletInitialHandler.access$100(ServletInitialHandler.java:81)\n\tat io.undertow.servlet@2.0.21.Final//io.undertow.servlet.handlers.ServletInitialHandler$2.call(ServletInitialHandler.java:138)\n\tat io.undertow.servlet@2.0.21.Final//io.undertow.servlet.handlers.ServletInitialHandler$2.call(ServletInitialHandler.java:135)\n\tat io.undertow.servlet@2.0.21.Final//io.undertow.servlet.core.ServletRequestContextThreadSetupAction$1.call(ServletRequestContextThreadSetupAction.java:48)\n\tat io.undertow.servlet@2.0.21.Final//io.undertow.servlet.core.ContextClassLoaderSetupAction$1.call(ContextClassLoaderSetupAction.java:43)\n\tat org.wildfly.extension.undertow@17.0.0.Final//org.wildfly.extension.undertow.security.SecurityContextThreadSetupAction.lambda$create$0(SecurityContextThreadSetupAction.java:105)\n\tat org.wildfly.extension.undertow@17.0.0.Final//org.wildfly.extension.undertow.deployment.UndertowDeploymentInfoService$UndertowThreadSetupAction.lambda$create$0(UndertowDeploymentInfoService.java:1502)\n\tat org.wildfly.extension.undertow@17.0.0.Final//org.wildfly.extension.undertow.deployment.UndertowDeploymentInfoService$UndertowThreadSetupAction.lambda$create$0(UndertowDeploymentInfoService.java:1502)\n\tat org.wildfly.extension.undertow@17.0.0.Final//org.wildfly.extension.undertow.deployment.UndertowDeploymentInfoService$UndertowThreadSetupAction.lambda$create$0(UndertowDeploymentInfoService.java:1502)\n\tat org.wildfly.extension.undertow@17.0.0.Final//org.wildfly.extension.undertow.deployment.UndertowDeploymentInfoService$UndertowThreadSetupAction.lambda$create$0(UndertowDeploymentInfoService.java:1502)\n\tat io.undertow.servlet@2.0.21.Final//io.undertow.servlet.handlers.ServletInitialHandler.dispatchRequest(ServletInitialHandler.java:272)\n\tat io.undertow.servlet@2.0.21.Final//io.undertow.servlet.handlers.ServletInitialHandler.access$000(ServletInitialHandler.java:81)\n\tat io.undertow.servlet@2.0.21.Final//io.undertow.servlet.handlers.ServletInitialHandler$1.handleRequest(ServletInitialHandler.java:104)\n\tat io.undertow.core@2.0.21.Final//io.undertow.server.Connectors.executeRootHandler(Connectors.java:364)\n\tat io.undertow.core@2.0.21.Final//io.undertow.server.HttpServerExchange$1.run(HttpServerExchange.java:830)\n\tat org.jboss.threads@2.3.3.Final//org.jboss.threads.ContextClassLoaderSavingRunnable.run(ContextClassLoaderSavingRunnable.java:35)\n\tat org.jboss.threads@2.3.3.Final//org.jboss.threads.EnhancedQueueExecutor.safeRun(EnhancedQueueExecutor.java:1982)\n\tat org.jboss.threads@2.3.3.Final//org.jboss.threads.EnhancedQueueExecutor$ThreadBody.doRunTask(EnhancedQueueExecutor.java:1486)\n\tat org.jboss.threads@2.3.3.Final//org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1377)\n\tat java.base/java.lang.Thread.run(Thread.java:829)\n"
+   },
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797026835863,
+   "Text": "Webfinger identity entered into the login form.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797026835864,
+   "Text": "Waiting for reload signal.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797026835864,
+   "Text": "Reload signal received.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797026839947,
+   "Text": "Opening browser with URL 'http://localhost:5050/'.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797026841635,
+   "Text": "Authentication requested.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797026841636,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": {
+    "RequestLine": "GET /IR6xhZup3xw/auth-req?response_type=code&client_id=msc-unseen-fastapi-users&redirect_uri=http%3A%2F%2Flocalhost%3A5050%2Fcallback&state=redacted:5e72dd9cf19e348d&scope=openid+email HTTP/1.1",
+    "Header": [
+     {
+      "value": "http",
+      "Key": "X-Protocol-Scheme"
+     },
+     {
+      "value": "8702",
+      "Key": "X-Protocol-Port"
+     },
+     {
+      "value": "fastapiusersoauthcsrf=Jx-E4Up4chWT_DZciht474Qena4g35HJLvv1-esP1qU",
+      "Key": "Cookie"
+     },
+     {
+      "value": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "Key": "Accept"
+     },
+     {
+      "value": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/112.0.5615.49 Safari/537.36",
+      "Key": "User-Agent"
+     },
+     {
+      "value": "close",
+      "Key": "Connection"
+     },
+     {
+      "value": "http",
+      "Key": "X-Forwarded-Proto"
+     },
+     {
+      "value": "http://localhost:5050/",
+      "Key": "Referer"
+     },
+     {
+      "value": "localhost:8702",
+      "Key": "X-Forwarded-Host"
+     },
+     {
+      "value": "document",
+      "Key": "Sec-Fetch-Dest"
+     },
+     {
+      "value": "same-site",
+      "Key": "Sec-Fetch-Site"
+     },
+     {
+      "value": "localhost:8702",
+      "Key": "Host"
+     },
+     {
+      "value": "gzip, deflate, br",
+      "Key": "Accept-Encoding"
+     },
+     {
+      "value": "navigate",
+      "Key": "Sec-Fetch-Mode"
+     },
+     {
+      "value": "1",
+      "Key": "Upgrade-Insecure-Requests"
+     },
+     {
+      "value": "127.0.0.1",
+      "Key": "X-Forwarded-For"
+     },
+     {
+      "value": "en-US",
+      "Key": "Accept-Language"
+     },
+     {
+      "value": "172.17.0.2",
+      "Key": "X-Forwarded-Server"
+     }
+    ],
+    "Body": null
+   },
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797026841638,
+   "Text": "Returning default Authorization Response.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797026841639,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": {
+    "Status": 302,
+    "Header": [
+     {
+      "value": "EVIL-OP",
+      "Key": "X-Prof-Sender"
+     },
+     {
+      "value": "close",
+      "Key": "Connection"
+     },
+     {
+      "value": "Fri, 11 Dec 2026 22:07:21 GMT",
+      "Key": "Date"
+     },
+     {
+      "value": "http://localhost:5050/callback?code=redacted:8ddadd3601fc37ca&state=redacted:c9901b7198d4438d",
+      "Key": "Location"
+     }
+    ],
+    "Body": null
+   }
+  },
+  {
+   "Date": 1797026841679,
+   "Text": "Token requested.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797026841681,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": {
+    "RequestLine": "POST /IR6xhZup3xw/token-req HTTP/1.1",
+    "Header": [
+     {
+      "value": "http",
+      "Key": "X-Protocol-Scheme"
+     },
+     {
+      "value": "8702",
+      "Key": "X-Protocol-Port"
+     },
+     {
+      "value": "Basic bXNjLXVuc2Vlbi1mYXN0YXBpLXVzZXJzOkNCV0lld2xSMVNlM3FTa1Bod1N3YkI0QVNZLXdMa1dp",
+      "Key": "Authorization"
+     },
+     {
+      "value": "application/json",
+      "Key": "Accept"
+     },
+     {
+      "value": "python-httpx/0.29.0",
+      "Key": "User-Agent"
+     },
+     {
+      "value": "close",
+      "Key": "Connection"
+     },
+     {
+      "value": "http",
+      "Key": "X-Forwarded-Proto"
+     },
+     {
+      "value": "localhost:8702",
+      "Key": "X-Forwarded-Host"
+     },
+     {
+      "value": "192.168.65.1",
+      "Key": "X-Forwarded-For"
+     },
+     {
+      "value": "localhost:8702",
+      "Key": "Host"
+     },
+     {
+      "value": "132",
+      "Key": "Content-Length"
+     },
+     {
+      "value": "172.17.0.2",
+      "Key": "X-Forwarded-Server"
+     },
+     {
+      "value": "application/x-www-form-urlencoded",
+      "Key": "Content-Type"
+     }
+    ],
+    "Body": "code=LRXnL66lQvH4RfeZgJS00P7DeW6M-uYRPuDpVa260VI&grant_type=authorization_code&redirect_uri=http%3A%2F%2Flocalhost%3A5050%2Fcallback"
+   },
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797026841682,
+   "Text": "Executing getTokenIssuerString",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797026841689,
+   "Text": "EVILOP is returning Token Response.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797026841691,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": {
+    "Status": 200,
+    "Header": [
+     {
+      "value": "no-store",
+      "Key": "Cache-Control"
+     },
+     {
+      "value": "EVIL-OP",
+      "Key": "X-Prof-Sender"
+     },
+     {
+      "value": "close",
+      "Key": "Connection"
+     },
+     {
+      "value": "no-cache",
+      "Key": "Pragma"
+     },
+     {
+      "value": "868",
+      "Key": "Content-Length"
+     },
+     {
+      "value": "Fri, 11 Dec 2026 22:07:21 GMT",
+      "Key": "Date"
+     },
+     {
+      "value": "application/json;charset=UTF-8",
+      "Key": "Content-Type"
+     }
+    ],
+    "Body": "\n{\n    \"access_token\": \"LhYLcTF70HSVTisYE-fpZcp80Eaqilz_rZ84u4UZpt0\",\n    \"id_token\": \"redacted:90b64eddf8956057\",\n    \"token_type\": \"Bearer\"\n}"
+   }
+  },
+  {
+   "Date": 1797026841726,
+   "Text": "Webfinger identity entered into the login form.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797026842170,
+   "Text": "HTML element found in Browser.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797026843170,
+   "Text": "Finished login procedure, please check if it succeeded and correct the success URL and the user needle accordingly.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797026843301,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": {
+    "Data": "iVBORw0KGgoAAAANSUhEUgAABAAAAAMACAYAAAC6uhUNAAAAAXNSR0IArs4c6QAAIABJREFUeJzt3X+s1nX9//HnOaBwAFEECdEPMsVGooZIGIoKYxYBQSBNM3VqZLkF/khcOVc5Xel0i6nlGq25pkungAZlopiyuRIosdSpQOJvRSVJ1gFB+P7h1+vj6UiewzQ/9rjdtvPHef+6Xu/rOueP9/3942rasWPHjgIAAAD+qzV/1AMAAAAAPnwCAAAAAAQQAAAAACCAAAAAAAABBAAAAAAIIAAAAABAAAEAAAAAAggAAAAAEEAAAAAAgAACAAAAAAQQAAAAACCAAAAAAAABBAAAAAAIIAAAAABAgE4FgMcee6w+/elP18CBA+uXv/zlLr/oyJEj68Ybb9zl9XfFhRdeWDNnzmwzbeXKlTV48ODaZ599avjw4f/R8cBHYfz48TVgwICaNWvWRz0UAADgP6xTAWDevHl10EEH1QsvvFCnn356Y/pzzz1XTU1NVVU1Y8aMmjt37gc6yG3btlVTU1OtWbNml7cxbdq0+upXv9pm2siRI2vdunX14x//eKfr3XjjjTV27NiqqurXr1+tWrWqU687c+bM+sEPflCPPPJI7bXXXm3mbdiwob785S9Xz549q2/fvjV79uzatm1bm2XeeOON6t69ew0dOrTN9Ntvv726d+/eZtqpp55ap556aq1cubKampp2+rN58+Y644wz6uSTT26z/qGHHlpXX311h/ZrwoQJ7bb7ne98p6qq1q1bV01NTTVx4sTG8osXL27s//jx42v27NlttnffffdV165d67XXXmtMu/jii6upqaluvvnmNsv+/Oc/rwEDBux0bFdccUW7sX32s59tM7ampqbq3bt3HX/88XXXXXd1aJ/fce+999bo0aOrV69e1b9//5o0aVK99NJLHXrf33H00UdXc3NzvfDCC41pV1999U7XfWf8Y8eObTdv8ODBjW283//i0qVLa/ny5XXddde1eW0AAOC/X6cCwKuvvloHHnjghzWWD9UxxxxT48aN+6iH0cY3v/nNevHFF2v16tW1bNmyuuOOO+pHP/pRm2V+85vfVL9+/WrNmjX16KOPdmi7Rx55ZLW2tlZra2vdf//9VVX10ksvNab9azjYFYsWLarW1tYaN25cnXfeedXa2lqXX355m2Xuv//+euKJJ9qt+6UvfandQfeSJUtqzJgx1bdv38a0BQsW1AEHHFDz58/v1NjmzJlTra2t9f3vf79GjBhRra2ttWzZsjbL/PWvf61HHnmkpk+fXlOnTq177rmnQ9t+5plnasqUKXX22WfX+vXra9WqVTVt2rTatm1bh9/3F154oR588MEaNGhQLVy4sLHt888/v7HsZZddVocffnjj93eP/8ILL2xMb21tfc/3+N8ZNGhQdevWrV555ZVOrQcAAHy8dSoAbNu2rZqbO//YgLvvvruGDRtWe+yxR5199tn11ltvtZl/77331lFHHVV77bVXHXrooXXnnXc25o0aNapx9nv8+PE1ZMiQmjZtWmP+H/7whxozZkz16dOnBgwYUNOmTWtzZnPBggU1ZMiQ6tOnT7tbAD4ot912Ww0dOrTDB+hVVZs2baqFCxfW9773vRo4cGANGzasZs2a1e7Wivnz59f06dPr6KOP7vCBcFNTU3Xv3r26d+9eu+++e1VVdevWrTHtg7DbbrtV9+7dq7m5ubp06VLdu3evrl27tlnm5JNPrmuvvbbdulOnTq0nn3yynn766ca0u+66q6ZOndr4/dFHH63Vq1fXlVdeWXfeeWe1trZ2eGzvHs8778U778M7unbtWoMGDapzzz23TjvttLryyis7tO0VK1ZUr1696swzz6wePXrUwIEDa+bMmbX//vt3+H1fuHBhDRs2rE4//fQ2n+k74/7Xsf/r+N+9XPfu3atbt24dfm/e0dzc3O5qEwAA4L9bh4/mX3/99Vq5cuV7XgGw995717x586qq6pxzzqkTTjihMe+1116rE088sb797W/Xhg0b6lOf+lSby+gfe+yxmjRpUs2ZM6dee+21+slPflInnXRSPfXUU1VVtXz58nr88cer6u3Ll9esWdPmrOmWLVtqzpw59dxzz9VTTz1VPXr0aHN7wvTp02vNmjX1ta99raO72sbo0aNrzpw5VVU1d+7cGjRo0Hu+N0888cR7HqSeccYZNWXKlNpvv/3aHAyvXr26tm3b1ubS/qFDh9batWvrzTffrKqq1tbWuvPOO+sLX/hCTZw4sRYsWLBL+/BR+cY3vlE333xzbdy4sc30QYMG1fDhw2vJkiVVVfXKK6/UQw891CYAzJ8/v0aOHFnTp0+v5ubmTl+m3xmjRo2qFStWdGjZI444ol5//fW64IILasWKFbV169ZOv978+fMbn+myZcvq1Vdf7fQ2dubf/S++2+DBgzt81QMAAPDfoUMB4OKLL65+/fpVv3793vNAukePHo2z6+PHj69hw4Y15t19993Vu3fvOuuss2q33Xarc889t81l3vPmzasJEybUjBkzqkuXLnX88cfXcccdV3fccUeHdmDs2LE1derU6tmzZ7W0tNTXv/71WrlyZYfW7YiDDjqoJk2aVFVv32O/9957t1tm5syZtWPHjho5cmS7eWPGjKkRI0ZUnz596rTTTmtM37RpU1VVtbS0NKb16NGjduzYUf/85z+r6u2z4tu3b69x48bVpEmT6uGHH661a9d+YPu2cOHCxufar1+/Rmj5oPTv378mT55cv/jFL9rNmzp1auOgfsmSJTVs2LA2cWnBggU1ceLE2m233eqEE07o9G0AndG7d+/auHFj7dix432XPfDAA+uBBx6ol19+uSZNmlT9+/ev888/v839/f/Oq6++WsuWLauJEyfWqFGjau+99+7w3/o7rrnmmjaf27uD17/7X3y3a6+9ti699NLaa6+96sknn+zU6wMAAB9PHQoAP/zhD+v555+vZ599tm699dZOvcBLL71U++233/++YHNzDRw4sPH7008/XcuWLauhQ4c2flatWlUbNmzo0PaffvrpOuWUU+rggw+uwYMH1ymnnFJbtmzp1Bg/Cj179qyqanPVQGtrazU1NVWPHj2q6u0zxePGjavu3bvXYYcdVv/zP//TOBDe2a0YnblFY8KECbVq1arGz5AhQ3Z1d3Zq9uzZdd1119X27dvbTJ86dWotXbq03nrrrXaX/69du7YefvjhxkMEJ06cWIsWLdqls+0d8cYbb9See+7ZeHje+znyyCPrpptuqvXr19c999xTixcv7vDDE++4447q2bNnHXPMMdXc3Fyf//znOx03zjzzzDaf2797iOXOXHLJJXXeeefV3//+9/rkJz/Z6fUBAICPn67vv8jbPvGJT9To0aPrkUce6dQL7Lvvvu0O5t99yfMBBxxQM2bMqJ/97Gc73cY7B2bvdYb2jDPOqGHDhtVf/vKXamlpqXvvvbfN0+c7Yvfdd2/3XIIP28EHH1xdu3atJ554onFbweOPP14HHXRQ7b777rV169ZavHhxbdq0qXH/+LZt22rBggV10UUXVc+ePduNeevWrW2urng/LS0ttf/++zd+/9d7+D8II0aMqH333bcWLVrUZvoRRxxRvXv3ruXLl9fdd99dv/71rxvz5s+fX01NTXXsscc2pm3ZsqWWLl1aEyZM+MDH+OCDD9ZnPvOZXVr3yCOPrKlTp3b42yHmz59fmzZtql69elVV1fbt26upqak2btxYe+65Z4e2sccee7T53HbFo48+WnPnzu1w9AAAAD7+OvVEv27dujXuT++oz33uc7V+/fp64IEHqurtr4N78cUXG/PPOuusuuWWW+q3v/1tbdu2rXHf++rVqxvLdOnSpQYMGFAPPfRQu+1v2LChDj/88GppaamtW7fW9ddf36nxVVUdcsghtXbt2nrmmWc6vW5V1a233lpDhgzpVBzZY489avLkyXXZZZfViy++WI899lhde+21deqpp1bV2887eOONN+r555+vzZs31+bNm2vJkiW1fPnyeu6552r48OHVs2fPuv7662vTpk21YsWKuu++++qoo47apX3orK1bt9bmzZtr+/bt9dZbb9XmzZt3+lC52bNn10033dRu+pQpU+qqq66q5ubmNrdPLFiwoL71rW819nvz5s117LHHtjtT/u75mzdvbgSRd49nx44dtXnz5nZ/t9u2batnn322rrnmmrrxxhvroosu6tB+r1q1qq644or629/+Vlu2bKk//elPNX/+/Bo1atT7rvuPf/yjli5dWrfeemtjzBs2bKiuXbvW4sWLO/T6796/d/901ptvvrlLDw8EAAA+vjoVAJqbm9tdyv1++vTpUwsWLKhZs2bV6NGj61e/+lWbB98ddthhNX/+/Lr88strn332qf3337+uueaadmcmr7rqqpozZ07tt99+jXvyq6quu+66+ulPf1pjxoypyZMnt7sPf8yYMTV48OCaN29e3XLLLTV48OA6/PDD2yxz6KGH1gUXXFDDhw+vXr16depgrKpq48aNtXbt2k4fiM2bN6/69u1bQ4YMqWOOOaYmTZpUF198cVX97+X//fv3byw/duzYGjBgQC1YsKD69u1bt912W82bN6/22Wefmj59es2aNavN/eAfpi9+8YvV0tJSv//972vu3LnV0tJSl1xyyXsuO3369Pe8MmHq1Km1cOHCmjJlSuPzfv7552v58uV10kkntVn2K1/5St1+++2Ng/yXX365Wlpa2vy88xWKV111VbW0tNSll15af/7zn6ulpaWOO+64Nts77LDD6pBDDqnbbrutFi5cuNOH5f2rPn361B//+McaPXp09e7du0488cQ6+eST64ILLnjfdRctWlTdunVrc4VKr169avLkyZ26DeDqq69ut++dtX379urSpUun1wMAAD6+mnZ05Mln/993v/vdWrFiRf3ud7/7UC4XBz58q1atqhEjRtT69eurX79+H/VwAACA/5BOXQFwzjnnVFNTUw0ePLjd99UD//eNHz++ZsyYUZdffrmDfwAACNOpKwDIcMMNN9S6det2Ov+iiy5qfFPBf5N169bVDTfcsNP5o0aN6vQDJgEAAP6vEAAAAAAgQKduAQAAAAA+ngQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAABG7eZlAAABO0lEQVQAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQAABAAAAAAIIAAAAABBAAAAAAIAAAgAAAAAEEAAAAAAggAAAAAAAAQQAAAAACCAAAAAAQID/B/FF8o8/rntDAAAAAElFTkSuQmCC",
+    "MimeType": "image/png"
+   },
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797026843308,
+   "Text": "Target URL not reached. Assuming login is not successful.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  }
+ ]
+}

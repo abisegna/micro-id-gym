@@ -1,0 +1,33 @@
+# The conformance suite of ../../msc-drawer-third-party-oidf/suite (release v5.3.5, same images, development mode), as a
+# separate Compose project for the Client (RP) runs on the screening cases, with one change: no TLS. The suite's nginx
+# image runs nginx-http.conf (its own configuration, plain http on 8446, X-Forwarded-Proto https as after TLS
+# termination); BASE_URL is http://localhost:8446. The Clients under test reach their
+# OpenID Provider through the same back-channel forwarding (MSC Logger listener 8082, or socat) that the screening
+# harness uses for Keycloak at http://localhost:8080, so they need no extra CA. The RP modules do not depend on TLS.
+name: msc-client-oidf
+services:
+  mongodb:
+    image: mongo:6.0.13
+    volumes:
+     - ${MONGO_DIR}:/data/db
+  nginx:
+    image: registry.gitlab.com/openid/conformance-suite/nginx:release-v5.3.5
+    ports:
+     - "127.0.0.1:8446:8446"
+    volumes:
+     - ./nginx-http.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+     - server
+  server:
+    image: registry.gitlab.com/openid/conformance-suite:release-v5.3.5
+    environment:
+      BASE_URL: http://localhost:8446
+      BASE_MTLS_URL: http://localhost:8446
+      MONGODB_HOST: mongodb
+      SPRING_PROFILES_ACTIVE: dev
+      OIDC_GOOGLE_CLIENTID: google-client
+      OIDC_GOOGLE_SECRET: google-secret
+      OIDC_GITLAB_CLIENTID: gitlab-client
+      OIDC_GITLAB_SECRET: gitlab-secret
+    depends_on:
+     - mongodb

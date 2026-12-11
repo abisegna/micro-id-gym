@@ -87,8 +87,23 @@ Checker report of the same capture (requirements C1 and I1 violated). Regenerate
 Per-case results: `docs/msc-drawer-unseen/RESULTS.md` and `evaluation/*-results-v2.md` (Client/SP),
 `docs/msc-drawer-idp/evaluation/*-results.md` (IdP). Case list, requirements and predictions:
 `docs/msc-drawer-full-coverage/` (`PROTOCOL.md`, `PREDICTIONS.md`, `PREDICTIONS-IDP.md`, `FROZEN-v2.json`,
-`FROZEN-v3.json`). Comparison with other tools (MoScan, PrOfESSOS, OpenID Foundation Conformance Suite, OAuch):
-`docs/msc-drawer-related-tools/`.
+`FROZEN-v3.json`).
+
+Comparison with other tools on the same releases (a tool detects a CVE when the verdict of one of its tests about the
+flaw differs between the affected and the fixed release; n.a. cases excluded):
+
+| Tool | Tests | Detected / applicable |
+|---|---|---|
+| MSC Drawer | Clients/SPs and IdPs; OAuth, OIDC, SAML | 34 / 34 |
+| MoScan | OAuth/OIDC Clients | 5 / 13 |
+| PrOfESSOS | OIDC Clients | 5 / 12 |
+| OpenID Foundation Conformance Suite 5.3.5 | OIDC Clients (RP plan) and IdPs (OP plans) | 0 / 23 |
+| OAuch | OAuth/OIDC IdPs | 3 / 13 |
+
+None of the four tools tests SAML (8 of the 34 CVEs). The other tools generate their own test runs; MSC Drawer checked
+recorded runs of the attack of each advisory, and most of its requirements were written after reading the advisories.
+Full table: `docs/msc-drawer-full-coverage/FINAL-TABLE.md`; per-tool results and raw outputs:
+`docs/msc-drawer-related-tools/` (`CLIENT-RESULTS.md`, `CLIENT-OIDF-RESULTS.md`, `IDP-RESULTS.md`).
 
 ### Running the CVE evaluation
 

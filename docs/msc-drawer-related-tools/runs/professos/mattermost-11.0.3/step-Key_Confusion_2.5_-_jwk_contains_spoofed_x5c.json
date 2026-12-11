@@ -1,0 +1,685 @@
+{
+ "StepReference": {
+  "Description": "\n                       <h3>Key Confusion</h3>\n\t\t\tIn a Key Confusion attack, the attacker attempts to induce the client to use a key of the attacker's choice to validate the ID Token.\n\n                       <h4>Prerequisites.</h4>\n                       The target client supports the implicit flow or the code flow.\n\n                       <h4>Execution.</h4>\n                       PrOfESSOS issues an ID Token containing valid signature signed with an untrusted key.\n                       The signing key is included in the JWK's <code>x5c</code> member.\n\n                       <h4>Result Evaluation.</h4>\n                       The attack is successful if the ID Token is accepted by the client.\n\n                       <h4>Mitigation</h4>\n                       As per <cite><a href=\"https://openid.net/specs/openid-connect-core-1_0.html#IDToken\" target=\"_blank\">OpenID Connect Core 1.0, Section 2</a></cite>, <q>ID Tokens SHOULD NOT use the JWS or JWE x5u, x5c, jku, or jwk Header Parameter fields. Instead, references to keys used are communicated in advance using Discovery and Registration parameters.</q>\n               \n\t\t",
+  "TestParameters": {
+   "Parameter": [
+    {
+     "value": "false",
+     "Key": "discovery_support_needed",
+     "Type": null
+    },
+    {
+     "value": "false",
+     "Key": "dynamic_client_registration_support_needed",
+     "Type": null
+    }
+   ]
+  },
+  "BrowserSimulator": {
+   "ImplementationClass": "de.rub.nds.oidc.browser.DefaultRPTestBrowser",
+   "Parameter": [
+    {
+     "value": "true",
+     "Key": "force_success_url_fails",
+     "Type": null
+    }
+   ]
+  },
+  "OPConfig-1": {
+   "ImplementationClass": "de.rub.nds.oidc.server.op.DefaultOP",
+   "Parameter": []
+  },
+  "OPConfig-2": {
+   "ImplementationClass": "de.rub.nds.oidc.server.op.KeyConfusionOP",
+   "Parameter": [
+    {
+     "value": "true",
+     "Key": "idtoken_spoofed_x5c_in_jwk",
+     "Type": null
+    },
+    {
+     "value": "true",
+     "Key": "include_fresh_keyid_in_jwt_and_jwk",
+     "Type": null
+    },
+    {
+     "value": "true",
+     "Key": "idtoken_crit_jwk",
+     "Type": null
+    },
+    {
+     "value": "true",
+     "Key": "request_to_untrusted_key_uri_fails_test",
+     "Type": null
+    }
+   ]
+  },
+  "RPConfig-1": null,
+  "RPConfig-2": null,
+  "Name": "Key Confusion 2.5 - jwk contains spoofed x5c",
+  "DisplayGroup": "Key Confusion"
+ },
+ "Result": "PASS",
+ "LogEntry": [
+  {
+   "Date": 1797028718996,
+   "Text": "Permission to perform test on remote server not evaluated.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028723059,
+   "Text": "Opening browser with URL 'http://localhost:5050/login'.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028726692,
+   "Text": "Provider configuration requested.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028726697,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": {
+    "RequestLine": "GET /HgRcTu1UXk0/.well-known/openid-configuration HTTP/1.1",
+    "Header": [
+     {
+      "value": "http",
+      "Key": "X-Protocol-Scheme"
+     },
+     {
+      "value": "8702",
+      "Key": "X-Protocol-Port"
+     },
+     {
+      "value": "close",
+      "Key": "Connection"
+     },
+     {
+      "value": "http",
+      "Key": "X-Forwarded-Proto"
+     },
+     {
+      "value": "Go-http-client/1.1",
+      "Key": "User-Agent"
+     },
+     {
+      "value": "localhost:8702",
+      "Key": "X-Forwarded-Host"
+     },
+     {
+      "value": "192.168.65.1",
+      "Key": "X-Forwarded-For"
+     },
+     {
+      "value": "localhost:8702",
+      "Key": "Host"
+     },
+     {
+      "value": "172.17.0.2",
+      "Key": "X-Forwarded-Server"
+     }
+    ],
+    "Body": null
+   },
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028726701,
+   "Text": "Returning default provider config.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028726704,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": {
+    "Status": 200,
+    "Header": [
+     {
+      "value": "EVIL-OP",
+      "Key": "X-Prof-Sender"
+     },
+     {
+      "value": "close",
+      "Key": "Connection"
+     },
+     {
+      "value": "Fri, 11 Dec 2026 22:38:46 GMT",
+      "Key": "Date"
+     },
+     {
+      "value": "application/json;charset=ISO-8859-1",
+      "Key": "Content-Type"
+     }
+    ],
+    "Body": "\n{\n    \"authorization_endpoint\": \"http://localhost:8702/HgRcTu1UXk0/auth-req\",\n    \"token_endpoint\": \"http://localhost:8702/HgRcTu1UXk0/token-req\",\n    \"registration_endpoint\": \"http://localhost:8702/HgRcTu1UXk0/register\",\n    \"issuer\": \"http://localhost:8702/HgRcTu1UXk0\",\n    \"jwks_uri\": \"http://localhost:8702/HgRcTu1UXk0/jwks\",\n    \"scopes_supported\": [\n        \"openid\",\n        \"name\",\n        \"preferred_username\",\n        \"email\"\n    ],\n    \"response_types_supported\": [\n        \"code\",\n        \"id_token\",\n        \"id_token token\",\n        \"code id_token token\"\n    ],\n    \"response_modes_supported\": [\n        \"query\",\n        \"fragment\",\n        \"form_post\"\n    ],\n    \"grant_types_supported\": [\n        \"authorization_code\",\n        \"implicit\"\n    ],\n    \"token_endpoint_auth_methods_supported\": [\n        \"client_secret_basic\"\n    ],\n    \"subject_types_supported\": [\n        \"public\"\n    ],\n    \"userinfo_endpoint\": \"http://localhost:8702/HgRcTu1UXk0/user-info\",\n    \"id_token_signing_alg_values_supported\": [\n        \"RS256\",\n        \"none\"\n    ],\n    \"display_values_supported\": [\n        \"page\"\n    ],\n    \"claim_types_supported\": [\n        \"normal\"\n    ]\n}"
+   }
+  },
+  {
+   "Date": 1797028726744,
+   "Text": "Authentication requested.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028726744,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": {
+    "RequestLine": "GET /HgRcTu1UXk0/auth-req?response_type=code&client_id=msc-related-mattermost&redirect_uri=http%3A%2F%2Flocalhost%3A5050%2Fsignup%2Fopenid%2Fcomplete&state=eyJhY3Rpb24iOiJsb2dpbiIsImlzTW9iaWxlIjoiZmFsc2UiLCJ0b2tlbiI6IjY1NnNvcjNjam5iamN1azlnOHc1dWR5MXpzYXg0eTVoY3M4cDRnNTlpZnU1b2luM3NwN2s5MW5nN3J6cmVpN3gifQ%3D%3D&scope=openid%20profile HTTP/1.1",
+    "Header": [
+     {
+      "value": "http",
+      "Key": "X-Protocol-Scheme"
+     },
+     {
+      "value": "8702",
+      "Key": "X-Protocol-Port"
+     },
+     {
+      "value": "MMOAUTH=at6ustxid38c3x4fookjnaappc",
+      "Key": "Cookie"
+     },
+     {
+      "value": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "Key": "Accept"
+     },
+     {
+      "value": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/112.0.5615.49 Safari/537.36",
+      "Key": "User-Agent"
+     },
+     {
+      "value": "close",
+      "Key": "Connection"
+     },
+     {
+      "value": "http",
+      "Key": "X-Forwarded-Proto"
+     },
+     {
+      "value": "localhost:8702",
+      "Key": "X-Forwarded-Host"
+     },
+     {
+      "value": "document",
+      "Key": "Sec-Fetch-Dest"
+     },
+     {
+      "value": "same-site",
+      "Key": "Sec-Fetch-Site"
+     },
+     {
+      "value": "localhost:8702",
+      "Key": "Host"
+     },
+     {
+      "value": "gzip, deflate, br",
+      "Key": "Accept-Encoding"
+     },
+     {
+      "value": "navigate",
+      "Key": "Sec-Fetch-Mode"
+     },
+     {
+      "value": "1",
+      "Key": "Upgrade-Insecure-Requests"
+     },
+     {
+      "value": "127.0.0.1",
+      "Key": "X-Forwarded-For"
+     },
+     {
+      "value": "en-US",
+      "Key": "Accept-Language"
+     },
+     {
+      "value": "172.17.0.2",
+      "Key": "X-Forwarded-Server"
+     }
+    ],
+    "Body": null
+   },
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028726746,
+   "Text": "Returning default Authorization Response.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028726746,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": {
+    "Status": 302,
+    "Header": [
+     {
+      "value": "EVIL-OP",
+      "Key": "X-Prof-Sender"
+     },
+     {
+      "value": "close",
+      "Key": "Connection"
+     },
+     {
+      "value": "Fri, 11 Dec 2026 22:38:46 GMT",
+      "Key": "Date"
+     },
+     {
+      "value": "http://localhost:5050/signup/openid/complete?code=redacted:de849b6728e7ff73&state=eyJhY3Rpb24iOiJsb2dpbiIsImlzTW9iaWxlIjoiZmFsc2UiLCJ0b2tlbiI6IjY1NnNvcjNjam5iamN1azlnOHc1dWR5MXpzYXg0eTVoY3M4cDRnNTlpZnU1b2luM3NwN2s5MW5nN3J6cmVpN3gifQ%3D%3D",
+      "Key": "Location"
+     }
+    ],
+    "Body": null
+   }
+  },
+  {
+   "Date": 1797028726758,
+   "Text": "Provider configuration requested.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028726758,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": {
+    "RequestLine": "GET /HgRcTu1UXk0/.well-known/openid-configuration HTTP/1.1",
+    "Header": [
+     {
+      "value": "http",
+      "Key": "X-Protocol-Scheme"
+     },
+     {
+      "value": "8702",
+      "Key": "X-Protocol-Port"
+     },
+     {
+      "value": "close",
+      "Key": "Connection"
+     },
+     {
+      "value": "http",
+      "Key": "X-Forwarded-Proto"
+     },
+     {
+      "value": "Go-http-client/1.1",
+      "Key": "User-Agent"
+     },
+     {
+      "value": "localhost:8702",
+      "Key": "X-Forwarded-Host"
+     },
+     {
+      "value": "192.168.65.1",
+      "Key": "X-Forwarded-For"
+     },
+     {
+      "value": "localhost:8702",
+      "Key": "Host"
+     },
+     {
+      "value": "172.17.0.2",
+      "Key": "X-Forwarded-Server"
+     }
+    ],
+    "Body": null
+   },
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028726759,
+   "Text": "Returning default provider config.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028726761,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": {
+    "Status": 200,
+    "Header": [
+     {
+      "value": "EVIL-OP",
+      "Key": "X-Prof-Sender"
+     },
+     {
+      "value": "close",
+      "Key": "Connection"
+     },
+     {
+      "value": "Fri, 11 Dec 2026 22:38:46 GMT",
+      "Key": "Date"
+     },
+     {
+      "value": "application/json;charset=ISO-8859-1",
+      "Key": "Content-Type"
+     }
+    ],
+    "Body": "\n{\n    \"authorization_endpoint\": \"http://localhost:8702/HgRcTu1UXk0/auth-req\",\n    \"token_endpoint\": \"http://localhost:8702/HgRcTu1UXk0/token-req\",\n    \"registration_endpoint\": \"http://localhost:8702/HgRcTu1UXk0/register\",\n    \"issuer\": \"http://localhost:8702/HgRcTu1UXk0\",\n    \"jwks_uri\": \"http://localhost:8702/HgRcTu1UXk0/jwks\",\n    \"scopes_supported\": [\n        \"openid\",\n        \"name\",\n        \"preferred_username\",\n        \"email\"\n    ],\n    \"response_types_supported\": [\n        \"code\",\n        \"id_token\",\n        \"id_token token\",\n        \"code id_token token\"\n    ],\n    \"response_modes_supported\": [\n        \"query\",\n        \"fragment\",\n        \"form_post\"\n    ],\n    \"grant_types_supported\": [\n        \"authorization_code\",\n        \"implicit\"\n    ],\n    \"token_endpoint_auth_methods_supported\": [\n        \"client_secret_basic\"\n    ],\n    \"subject_types_supported\": [\n        \"public\"\n    ],\n    \"userinfo_endpoint\": \"http://localhost:8702/HgRcTu1UXk0/user-info\",\n    \"id_token_signing_alg_values_supported\": [\n        \"RS256\",\n        \"none\"\n    ],\n    \"display_values_supported\": [\n        \"page\"\n    ],\n    \"claim_types_supported\": [\n        \"normal\"\n    ]\n}"
+   }
+  },
+  {
+   "Date": 1797028726776,
+   "Text": "Token requested.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028726777,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": {
+    "RequestLine": "POST /HgRcTu1UXk0/token-req HTTP/1.1",
+    "Header": [
+     {
+      "value": "http",
+      "Key": "X-Protocol-Scheme"
+     },
+     {
+      "value": "8702",
+      "Key": "X-Protocol-Port"
+     },
+     {
+      "value": "application/json",
+      "Key": "Accept"
+     },
+     {
+      "value": "Mattermost-Bot/1.1",
+      "Key": "User-Agent"
+     },
+     {
+      "value": "close",
+      "Key": "Connection"
+     },
+     {
+      "value": "http",
+      "Key": "X-Forwarded-Proto"
+     },
+     {
+      "value": "localhost:8702",
+      "Key": "X-Forwarded-Host"
+     },
+     {
+      "value": "192.168.65.1",
+      "Key": "X-Forwarded-For"
+     },
+     {
+      "value": "localhost:8702",
+      "Key": "Host"
+     },
+     {
+      "value": "207",
+      "Key": "Content-Length"
+     },
+     {
+      "value": "172.17.0.2",
+      "Key": "X-Forwarded-Server"
+     },
+     {
+      "value": "application/x-www-form-urlencoded",
+      "Key": "Content-Type"
+     }
+    ],
+    "Body": "code=1NhzTOWkt_sPYRz4-lLSo2eYb3YavWA80RVj6LWRbRk&grant_type=authorization_code&client_secret=professos&redirect_uri=http%3A%2F%2Flocalhost%3A5050%2Fsignup%2Fopenid%2Fcomplete&client_id=msc-related-mattermost"
+   },
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028726777,
+   "Text": "Executing getTokenIssuerString",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028726814,
+   "Text": null,
+   "CodeBlock": {
+    "Description": "Generated id_token header:",
+    "Content": "{\"crit\":[\"jwk\"],\"kid\":\"hItOlbCNMIRz\",\"typ\":\"JWT\",\"alg\":\"RS256\",\"jwk\":{\"kty\":\"RSA\",\"e\":\"AQAB\",\"use\":\"sig\",\"kid\":\"hItOlbCNMIRz\",\"x5c\":[\"MIIDVzCCAj+gAwIBAgIRAOpwaBvs2EFcu6FBg5iY+IMwDQYJKoZIhvcNAQEFBQAwTzEkMCIGA1UEAwwbT1BJViBVbnRydXN0ZWQgVG9rZW4gU2lnbmVyMQswCQYDVQQGEwJkZTEMMAoGA1UECgwDUlVCMQwwCgYDVQQLDANORFMwHhcNMTkwMzExMTEyMDU1WhcNMjIwMjI2MTEyMDU1WjBPMSQwIgYDVQQDDBtPUElWIFVudHJ1c3RlZCBUb2tlbiBTaWduZXIxCzAJBgNVBAYTAmRlMQwwCgYDVQQKDANSVUIxDDAKBgNVBAsMA05EUzCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAOA\\/slFdAkyTG6zxzoug003n8\\/fa5uf+F3vuN2FOMUHMKh3lUM4pwUxAtFl0Iz2QH8BojogYrHDs2Egz4Se4SVco1hiOyyWwPIXlUBEieC4AxjjjpXdNiaq88GjiqeQK7rRNZBtOcZ5bYLP6Jd9mB8XZ1gVgFe6b2pjOE9n9wXnhB2WuDSAtV72zr0cxVbCZWF4VQCkcHUUcD34ZqrxLDXyp1lCRx+fNb0LbnMIaoatNJbTf7DG7pqlYFGDWDBRui7P9lwDSXQI8KG5aLPghAN9DCSPePthcxQMAFhjrR+Cz2ECYVeyqyFTKhnqaSHhnEt6PcZlKc94gfCwLHxZI\\/gMCAwEAAaMuMCwwHQYDVR0OBBYEFA5tpmEMYb44bn2E36X55eGuzlmlMAsGA1UdDwQEAwID+DANBgkqhkiG9w0BAQUFAAOCAQEAD\\/PXjqISnUmBQOS8NgMwS\\/jWfYKXopncl2ckOSX0YFmj6DkGWckJMpiPyiC3RRBdxUbpSDYO6BUkahEKV1trGmGOeGZ+YXXYKCQHkHLzGlnuXaPrPuFZ3HNgsQPMAKBr5TcAtEvgoICL67MrXIKeakpqPgfNjTAm8gk4G9nCRXwNmQ3m3MQskbAsK0J7c5DbG0CiLzsM54O5ha0I+tEwoimflTPe1XLJoh653K63rVipr7pScWqCSsfrRO48FfRs7Jd\\/AlSZhjfO7j9Vr88OaCdGYhUR4K\\/lgfvTIlIam+aYbQA7fXJwB5fyrEwRfIUgTxDPMY+uxBT8woLIwaK1GA==\"],\"alg\":\"RS256\",\"n\":\"4D-yUV0CTJMbrPHOi6DTTefz99rm5_4Xe-43YU4xQcwqHeVQzinBTEC0WXQjPZAfwGiOiBiscOzYSDPhJ7hJVyjWGI7LJbA8heVQESJ4LgDGOOOld02JqrzwaOKp5ArutE1kG05xnltgs_ol32YHxdnWBWAV7pvamM4T2f3BeeEHZa4NIC1XvbOvRzFVsJlYXhVAKRwdRRwPfhmqvEsNfKnWUJHH581vQtucwhqhq00ltN_sMbumqVgUYNYMFG6Ls_2XANJdAjwoblos-CEA30MJI94-2FzFAwAWGOtH4LPYQJhV7KrIVMqGeppIeGcS3o9xmUpz3iB8LAsfFkj-Aw\"}}"
+   },
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028726817,
+   "Text": "EVILOP is returning Token Response.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028726826,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": {
+    "Status": 200,
+    "Header": [
+     {
+      "value": "no-store",
+      "Key": "Cache-Control"
+     },
+     {
+      "value": "EVIL-OP",
+      "Key": "X-Prof-Sender"
+     },
+     {
+      "value": "close",
+      "Key": "Connection"
+     },
+     {
+      "value": "no-cache",
+      "Key": "Pragma"
+     },
+     {
+      "value": "3037",
+      "Key": "Content-Length"
+     },
+     {
+      "value": "Fri, 11 Dec 2026 22:38:46 GMT",
+      "Key": "Date"
+     },
+     {
+      "value": "application/json;charset=UTF-8",
+      "Key": "Content-Type"
+     }
+    ],
+    "Body": "\n{\n    \"access_token\": \"1lgFsRBXepP3CSqy3hNm_8n5hUrYvxIrsQejO7eBiYs\",\n    \"id_token\": \"redacted:dd91edc41d5663b3\",\n    \"token_type\": \"Bearer\"\n}"
+   }
+  },
+  {
+   "Date": 1797028726834,
+   "Text": "User Info requested.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028726836,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": {
+    "RequestLine": "GET /HgRcTu1UXk0/user-info HTTP/1.1",
+    "Header": [
+     {
+      "value": "http",
+      "Key": "X-Protocol-Scheme"
+     },
+     {
+      "value": "8702",
+      "Key": "X-Protocol-Port"
+     },
+     {
+      "value": "Bearer 1lgFsRBXepP3CSqy3hNm_8n5hUrYvxIrsQejO7eBiYs",
+      "Key": "Authorization"
+     },
+     {
+      "value": "application/json",
+      "Key": "Accept"
+     },
+     {
+      "value": "Mattermost-Bot/1.1",
+      "Key": "User-Agent"
+     },
+     {
+      "value": "close",
+      "Key": "Connection"
+     },
+     {
+      "value": "http",
+      "Key": "X-Forwarded-Proto"
+     },
+     {
+      "value": "localhost:8702",
+      "Key": "X-Forwarded-Host"
+     },
+     {
+      "value": "192.168.65.1",
+      "Key": "X-Forwarded-For"
+     },
+     {
+      "value": "localhost:8702",
+      "Key": "Host"
+     },
+     {
+      "value": "172.17.0.2",
+      "Key": "X-Forwarded-Server"
+     },
+     {
+      "value": "application/x-www-form-urlencoded",
+      "Key": "Content-Type"
+     }
+    ],
+    "Body": null
+   },
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028726836,
+   "Text": "EVILOP is returning User Info Response.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028726837,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": {
+    "Status": 200,
+    "Header": [
+     {
+      "value": "EVIL-OP",
+      "Key": "X-Prof-Sender"
+     },
+     {
+      "value": "close",
+      "Key": "Connection"
+     },
+     {
+      "value": "111",
+      "Key": "Content-Length"
+     },
+     {
+      "value": "Fri, 11 Dec 2026 22:38:46 GMT",
+      "Key": "Date"
+     },
+     {
+      "value": "application/json;charset=UTF-8",
+      "Key": "Content-Type"
+     }
+    ],
+    "Body": "\n{\n    \"name\": \"Evil User\",\n    \"sub\": \"evil-op-test-subject\",\n    \"preferred_username\": \"evil-user-name\",\n    \"email\": \"user@evil.com\"\n}"
+   }
+  },
+  {
+   "Date": 1797028727490,
+   "Text": "Webfinger identity entered into the login form.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028727971,
+   "Text": "HTML element found in Browser.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028728973,
+   "Text": "Finished login procedure, please check if it succeeded and correct the success URL and the user needle accordingly.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028729038,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": {
+    "Data": "iVBORw0KGgoAAAANSUhEUgAABAAAAAMACAYAAAC6uhUNAAAAAXNSR0IArs4c6QAAEuFJREFUeJzt2MENgDAQwLDS/de9N0yBKjX2BHnnmZl3AQAAAFfbpwMAAACA/xkAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAgAEAAAAAAQYAAAAABBgAAAAAEGAAAAAAQIABAAAAAAEGAAAAAAQYAAAAABBgAAAAAECAAQAAAAABBgAAAAAEGAAAAAAQYAAAAABAwAfovwne29KI4gAAAABJRU5ErkJggg==",
+    "MimeType": "image/png"
+   },
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797028729043,
+   "Text": "Target URL not reached. Assuming login is not successful.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  }
+ ]
+}

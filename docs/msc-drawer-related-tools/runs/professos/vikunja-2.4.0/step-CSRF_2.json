@@ -1,0 +1,95 @@
+{
+ "StepReference": {
+  "Description": "\n\t\t\t<h3>CSRF Protection via the <code>state</code> parameter</h3>\n\t\t\tPrOfESSOS tests the validation of the <code>state</code> parameter on the client.\n\n\t\t\t<h4>Prerequisites.</h4>\n\t\t\tThe target client supports the implicit flow or the code flow.\n\n\t\t\t<h4>Execution.</h4>\n\t\t\tPrOfESSOS returns <code>state</code> parameter issued in another browser session.\n\t\t\t\tStep 1: The browser is startet, the authentication with the MaliciousOP is initiated and the received parameter is cached. Then, the connection is dropped.\n\t\t\t\tStep 2: A new session in the browser is started and the authentication with the MaliciousOP is initiated.\n\t\t\t\tAfter receiving the Authentication Request, the Authentication Response is generated. But, now the received <code>state</code> parameter from step 1 is sent back to the client.\n\n\t\t\t<h4>Result Evaluation.</h4>\n\t\t\tThe attack is successful if the Authentication Response is accepted despite the fact the the <code>state</code> parameter is missing or invalid and the next protocol steps are executed.\n\t\t\t\tCode flow: A token request containing the <code>code</code> is sent to the Attacker OP and afterwards the attacker is successfully logged on his account.\n\t\t\t\tImplicit flow: The attacker is successfully logged on his account.\n\n\t\t\t<h4>Mitigation</h4>\n\t\t\tThe <code>state</code> parameter MUST be validated, see Section 3.2.2.5. in OpenIDConnect-Core.\n\t\t\t\t1) The <code>state</code> must be bound to the End-User Session (e.g. cookies)\n\t\t\t\t2) The <code>state</code> must be bound to the sent Authentication Request.\n\t\t\n\t\t",
+  "TestParameters": {
+   "Parameter": [
+    {
+     "value": "false",
+     "Key": "discovery_support_needed",
+     "Type": null
+    },
+    {
+     "value": "false",
+     "Key": "dynamic_client_registration_support_needed",
+     "Type": null
+    },
+    {
+     "value": "true",
+     "Key": "step-condition-scope-openid-not-needed",
+     "Type": null
+    }
+   ]
+  },
+  "BrowserSimulator": {
+   "ImplementationClass": "de.rub.nds.oidc.browser.InvalidStateRPTestBrowser",
+   "Parameter": [
+    {
+     "value": "true",
+     "Key": "force_success_url_fails",
+     "Type": null
+    }
+   ]
+  },
+  "OPConfig-1": {
+   "ImplementationClass": "de.rub.nds.oidc.server.op.DefaultOP",
+   "Parameter": []
+  },
+  "OPConfig-2": {
+   "ImplementationClass": "de.rub.nds.oidc.server.op.InvalidStateOP",
+   "Parameter": [
+    {
+     "value": "true",
+     "Key": "force_state_fromotherSession",
+     "Type": null
+    }
+   ]
+  },
+  "RPConfig-1": null,
+  "RPConfig-2": null,
+  "Name": "CSRF 2",
+  "DisplayGroup": "CSRF"
+ },
+ "Result": "UNDETERMINED",
+ "LogEntry": [
+  {
+   "Date": 1797027773811,
+   "Text": "Permission to perform test on remote server not evaluated.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797027778826,
+   "Text": "Opening browser with URL 'http://localhost:5090/login'.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797027780897,
+   "Text": "Webfinger identity entered into the login form.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797027780897,
+   "Text": "Waiting for reload signal.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797027840899,
+   "Text": "Error while waiting for reload signal.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  }
+ ]
+}

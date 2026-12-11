@@ -1,0 +1,12 @@
+attacker browser:
+  303 /login
+  200 /realms/msc-study/protocol/openid-connect/auth
+exceptions.ProxyError: HTTPConnectionPool(host='127.0.0.1', port=8092): Max retries exceeded with url: http://localhost:8080/realms/msc-study/login-actions/authenticate?session_code=1QUIPI2RhegLUf4kYra9WPFOMpXqr5r8pCCcedW0snk&execution=23a34d57-4de4-48e0-9850-20c567c81ad6&client_id=msc-rp&tab_id=kQByfXzBlUc&client_data=eyJydSI6Imh0dHA6Ly9sb2NhbGhvc3Q6NTA2MC9jYiIsInJ0IjoiY29kZSIsInN0IjoialhSTUs4bjdRS1ItNnB3VG5zQVphQ3J3dzdWSnoyV2Ryajk3ZWdCcTYzWU84Q2JXbEF2elpMQjFBdVE3N2trViJ9 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))
+
+victim browser:
+  303 /login
+  200 /realms/msc-study/protocol/openid-connect/auth
+  302 /realms/msc-study/login-actions/authenticate
+  302 /cb
+  200 /app
+page: 200 /app Logged in as moscan-attacker moscan-attacker@example.org moscan attacker

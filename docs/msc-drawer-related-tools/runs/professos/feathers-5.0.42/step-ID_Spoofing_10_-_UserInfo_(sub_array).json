@@ -1,0 +1,494 @@
+{
+ "StepReference": {
+  "Description": "\n\t\t\t<h3>ID Spoofing</h3>\n\t\t\t<p>PrOfESSOS tests the validation of the <code>sub</code> claim on the client by returning a maliciously crafted \n\t\t\tUserInfo response.</p>\n\n\n\t\t\t<h4>Prerequisites.</h4>\n\t\t\tThe target client supports the implicit flow or the code flow and processes the UserInfo response.\n\n\t\t\t<h4>Execution.</h4>\n\t\t\tPrOfESSOS issues an ID Token, which contains a <code>sub</code> claim initialized with the <code>client_id</code> \n\t\t\tof the client registered at the Evil OP. When the client requests UserInfo, the provided UserInfo response \n\t\t\tincludes a JSON-Array as value of the <code>sub</code> claim. This array contains two entries: the identity \n\t\t\tthat was contained in the ID Token in the first position and the identity of the victim (which is controlled \n\t\t\tby another Issuer - Honest OP) in the second position.\n\n\t\t\t<h4>Result Evaluation.</h4>\n\t\t\tThe attack is successful if the attacker is logged in the victim's account (registered with Honest OP).\n\n\t\t\t<h4>Mitigation</h4>\n\t\t\t<p>As per <cite><a href=\"https://openid.net/specs/openid-connect-core-1_0.html#UserInfoResponse\" target=\"_blank\">Section 5.3.2 of \n\t\t\tOpenID-Connect Core</a></cite>, <q>The sub Claim in the UserInfo Response MUST be verified \n\t\t\tto exactly match the sub Claim in the ID Token; if they do not match, the UserInfo Response \n\t\t\tvalues MUST NOT be used.</q></p>\n\t\t\n\t\t",
+  "TestParameters": {
+   "Parameter": [
+    {
+     "value": "false",
+     "Key": "discovery_support_needed",
+     "Type": null
+    },
+    {
+     "value": "false",
+     "Key": "dynamic_client_registration_support_needed",
+     "Type": null
+    }
+   ]
+  },
+  "BrowserSimulator": {
+   "ImplementationClass": "de.rub.nds.oidc.browser.IDSpoofingRPBrowser",
+   "Parameter": [
+    {
+     "value": "false",
+     "Key": "use_evil_needle",
+     "Type": null
+    }
+   ]
+  },
+  "OPConfig-1": {
+   "ImplementationClass": "de.rub.nds.oidc.server.op.DefaultOP",
+   "Parameter": []
+  },
+  "OPConfig-2": {
+   "ImplementationClass": "de.rub.nds.oidc.server.op.UserInfoIDSpoofingOP",
+   "Parameter": [
+    {
+     "value": "true",
+     "Key": "force_token_userclaims_excluded",
+     "Type": null
+    },
+    {
+     "value": "true",
+     "Key": "include_sub_claims_as_json_array",
+     "Type": null
+    },
+    {
+     "value": "true",
+     "Key": "include_evil_sub_in_userinfo",
+     "Type": null
+    },
+    {
+     "value": "true",
+     "Key": "include_honest_sub_in_userinfo",
+     "Type": null
+    },
+    {
+     "value": "true",
+     "Key": "include_honest_iss_in_userinfo",
+     "Type": null
+    },
+    {
+     "value": "true",
+     "Key": "force_honest_userinfo_name",
+     "Type": null
+    },
+    {
+     "value": "true",
+     "Key": "force_honest_userinfo_username",
+     "Type": null
+    },
+    {
+     "value": "true",
+     "Key": "force_honest_userinfo_email",
+     "Type": null
+    }
+   ]
+  },
+  "RPConfig-1": null,
+  "RPConfig-2": null,
+  "Name": "ID Spoofing 10 - UserInfo (sub array)",
+  "DisplayGroup": "ID Spoofing"
+ },
+ "Result": "FAIL",
+ "LogEntry": [
+  {
+   "Date": 1797024046734,
+   "Text": "Permission to perform test on remote server not evaluated.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797024063636,
+   "Text": "Opening browser with URL 'http://localhost:5050/'.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797024070068,
+   "Text": "Authentication requested.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797024070123,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": {
+    "RequestLine": "GET /iM9pcWOJwPc/auth-req?client_id=msc-unseen-feathers&response_type=code&redirect_uri=http%3A%2F%2Flocalhost%3A5050%2Foauth%2Fkeycloak%2Fcallback&scope=openid%20profile&nonce=80230c8627c2d335056f62edaa03265b2e47bda9 HTTP/1.1",
+    "Header": [
+     {
+      "value": "http",
+      "Key": "X-Protocol-Scheme"
+     },
+     {
+      "value": "8702",
+      "Key": "X-Protocol-Port"
+     },
+     {
+      "value": "feathers.oauth=eyJxdWVyeSI6e30sImhlYWRlcnMiOnsicmVmZXJlciI6Imh0dHA6Ly9sb2NhbGhvc3Q6NTA1MC8ifSwiZ3JhbnQiOnsicHJvdmlkZXIiOiJrZXljbG9hayIsIm5vbmNlIjoiODAyMzBjODYyN2MyZDMzNTA1NmY2MmVkYWEwMzI2NWIyZTQ3YmRhOSJ9fQ==; feathers.oauth.sig=Z7XF2iR8XXE_B7YBLpn5woWcqnM",
+      "Key": "Cookie"
+     },
+     {
+      "value": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "Key": "Accept"
+     },
+     {
+      "value": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/112.0.5615.49 Safari/537.36",
+      "Key": "User-Agent"
+     },
+     {
+      "value": "close",
+      "Key": "Connection"
+     },
+     {
+      "value": "http",
+      "Key": "X-Forwarded-Proto"
+     },
+     {
+      "value": "http://localhost:5050/",
+      "Key": "Referer"
+     },
+     {
+      "value": "localhost:8702",
+      "Key": "X-Forwarded-Host"
+     },
+     {
+      "value": "document",
+      "Key": "Sec-Fetch-Dest"
+     },
+     {
+      "value": "same-site",
+      "Key": "Sec-Fetch-Site"
+     },
+     {
+      "value": "localhost:8702",
+      "Key": "Host"
+     },
+     {
+      "value": "gzip, deflate, br",
+      "Key": "Accept-Encoding"
+     },
+     {
+      "value": "navigate",
+      "Key": "Sec-Fetch-Mode"
+     },
+     {
+      "value": "1",
+      "Key": "Upgrade-Insecure-Requests"
+     },
+     {
+      "value": "127.0.0.1",
+      "Key": "X-Forwarded-For"
+     },
+     {
+      "value": "en-US",
+      "Key": "Accept-Language"
+     },
+     {
+      "value": "172.17.0.2",
+      "Key": "X-Forwarded-Server"
+     }
+    ],
+    "Body": null
+   },
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797024070181,
+   "Text": "Returning default Authorization Response.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797024070186,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": {
+    "Status": 302,
+    "Header": [
+     {
+      "value": "EVIL-OP",
+      "Key": "X-Prof-Sender"
+     },
+     {
+      "value": "close",
+      "Key": "Connection"
+     },
+     {
+      "value": "Fri, 11 Dec 2026 21:21:10 GMT",
+      "Key": "Date"
+     },
+     {
+      "value": "http://localhost:5050/oauth/keycloak/callback?code=redacted:fa13a7094effe2fd",
+      "Key": "Location"
+     }
+    ],
+    "Body": null
+   }
+  },
+  {
+   "Date": 1797024070395,
+   "Text": "Token requested.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797024070400,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": {
+    "RequestLine": "POST /iM9pcWOJwPc/token-req HTTP/1.1",
+    "Header": [
+     {
+      "value": "http",
+      "Key": "X-Protocol-Scheme"
+     },
+     {
+      "value": "8702",
+      "Key": "X-Protocol-Port"
+     },
+     {
+      "value": "close",
+      "Key": "Connection"
+     },
+     {
+      "value": "http",
+      "Key": "X-Forwarded-Proto"
+     },
+     {
+      "value": "localhost:8702",
+      "Key": "X-Forwarded-Host"
+     },
+     {
+      "value": "192.168.65.1",
+      "Key": "X-Forwarded-For"
+     },
+     {
+      "value": "application/x-www-form-urlencoded",
+      "Key": "content-type"
+     },
+     {
+      "value": "localhost:8702",
+      "Key": "Host"
+     },
+     {
+      "value": "205",
+      "Key": "Content-Length"
+     },
+     {
+      "value": "172.17.0.2",
+      "Key": "X-Forwarded-Server"
+     },
+     {
+      "value": "simov/grant/5.4.24",
+      "Key": "user-agent"
+     }
+    ],
+    "Body": "code=cCLBKuCTbwrjq6yAFHtU7ATyXcIzWD4FmzCufsFC1TY&grant_type=authorization_code&client_secret=professos&redirect_uri=http%3A%2F%2Flocalhost%3A5050%2Foauth%2Fkeycloak%2Fcallback&client_id=msc-unseen-feathers"
+   },
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797024070412,
+   "Text": "Executing getTokenIssuerString",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797024070471,
+   "Text": "EVILOP is returning Token Response.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797024070481,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": {
+    "Status": 200,
+    "Header": [
+     {
+      "value": "no-store",
+      "Key": "Cache-Control"
+     },
+     {
+      "value": "EVIL-OP",
+      "Key": "X-Prof-Sender"
+     },
+     {
+      "value": "close",
+      "Key": "Connection"
+     },
+     {
+      "value": "no-cache",
+      "Key": "Pragma"
+     },
+     {
+      "value": "821",
+      "Key": "Content-Length"
+     },
+     {
+      "value": "Fri, 11 Dec 2026 21:21:10 GMT",
+      "Key": "Date"
+     },
+     {
+      "value": "application/json;charset=UTF-8",
+      "Key": "Content-Type"
+     }
+    ],
+    "Body": "\n{\n    \"access_token\": \"KUhUrRNvqDWbdy-ft6dWRD0JDY7iMHhB-DhOTXJ8TZc\",\n    \"id_token\": \"redacted:215ee5522bdea9d6\",\n    \"token_type\": \"Bearer\"\n}"
+   }
+  },
+  {
+   "Date": 1797024070534,
+   "Text": "User Info requested.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797024070535,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": {
+    "RequestLine": "GET /iM9pcWOJwPc/user-info HTTP/1.1",
+    "Header": [
+     {
+      "value": "http",
+      "Key": "X-Protocol-Scheme"
+     },
+     {
+      "value": "8702",
+      "Key": "X-Protocol-Port"
+     },
+     {
+      "value": "Bearer KUhUrRNvqDWbdy-ft6dWRD0JDY7iMHhB-DhOTXJ8TZc",
+      "Key": "authorization"
+     },
+     {
+      "value": "close",
+      "Key": "Connection"
+     },
+     {
+      "value": "http",
+      "Key": "X-Forwarded-Proto"
+     },
+     {
+      "value": "localhost:8702",
+      "Key": "X-Forwarded-Host"
+     },
+     {
+      "value": "192.168.65.1",
+      "Key": "X-Forwarded-For"
+     },
+     {
+      "value": "localhost:8702",
+      "Key": "Host"
+     },
+     {
+      "value": "172.17.0.2",
+      "Key": "X-Forwarded-Server"
+     },
+     {
+      "value": "simov/grant/5.4.24",
+      "Key": "user-agent"
+     }
+    ],
+    "Body": null
+   },
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797024070555,
+   "Text": "Returning UserInfo Response.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797024070555,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": {
+    "Status": 200,
+    "Header": [
+     {
+      "value": "EVIL-OP",
+      "Key": "X-Prof-Sender"
+     },
+     {
+      "value": "close",
+      "Key": "Connection"
+     },
+     {
+      "value": "Fri, 11 Dec 2026 21:21:10 GMT",
+      "Key": "Date"
+     },
+     {
+      "value": "application/json;charset=UTF-8",
+      "Key": "Content-Type"
+     }
+    ],
+    "Body": "{\"sub\": [\"evil-op-test-subject\",\"honest-op-test-subject\"], \"iss\": \"http:\\/\\/localhost:8701\\/iM9pcWOJwPc\", \"name\": \"Honest User\", \"email\": \"user@honest.com\", \"preferred_username\": \"honest-user-name\"}"
+   }
+  },
+  {
+   "Date": 1797024071172,
+   "Text": "Webfinger identity entered into the login form.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797024071969,
+   "Text": "HTML element found in Browser.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797024072978,
+   "Text": "Finished login procedure, please check if it succeeded and correct the success URL and the user needle accordingly.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797024073400,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": {
+    "Data": "iVBORw0KGgoAAAANSUhEUgAABAAAAAMACAYAAAC6uhUNAAAAAXNSR0IArs4c6QAAIABJREFUeJzt3XmwX/P9+PHXJ7lkIS5iS2nFGobSkok0lihpSC2xzIiIbaJoR6fSQauldl+1DdPSJUMtoZZBaTVq32upaEoqYhdrERJbRJb37w9z78/NvTf33JvlJl6Px4wZ+dzzeX/OeZ/zvjf3mc9SK6WUAAAAAL7SunT2DgAAAACLnwAAAAAACQgAAAAAkIAAAAAAAAkIAAAAAJCAAAAAAAAJCAAAAACQgAAAAAAACQgAAAAAkIAAAAAAAAlUCgAXXXRR1Gq1ePbZZxf3/ixxQ4YMid13332B25xxxhmx4oorLqE9WjRmzpwZhxxySKy55prRtWvXmDhxYuPXzjvvvOjbt29ERJxyyimx+eabN37t2GOPjbXWWmuJ729rFvfcVzne9lz/819PC5rrlhx66KFRq9WiVqvFXnvt1eFxOmr++V4Wr/1lUdV11xnno73X3rL0/YWl27K6Li688MLG7+MN23RknKrHtbA/dz799NP4/e9/HwMHDoxevXpFnz59Yo899ohHH3202bZdunSJVVZZJYYNGxavv/56m/sGwNLHMwC+oq6++uoYN25cXHPNNfHZZ5/Ft771rc7eJSracssto5QSN998c2fvylLnxBNPjJVXXnmZHX9plvnYq1pa58i6WHw6cuxjxoyJUkocddRRi2mvFq3rr78+Xn755bj44ovj7bffjoceeii6desWO+ywQ/zrX/9qsu2cOXPikUceiccffzzOPvvsTtpjABaGAFDBiSeeGB9//HFn70a7TJkyJdZYY43YaaedYrnlluvs3WEZsSxe65k4P9DcV3VdLKnjOvTQQ+Occ86JrbfeOlZYYYXYYIMN4rLLLou5c+fGVVdd1WTbLl26xCabbBL9+/ePKVOmLPZ9A2DRW6QB4O67747tttsuevbsGfX19bHnnnu2+LTp66+/PjbddNPo0aNHDBw4MP7973+3+FT8qts9/fTTMXz48FhllVWiR48eMWjQoHjggQeaPe4NN9zQbLwq5n8aXsPTEt97773Ye++9Y8UVV4x11lknfvOb37Q51iWXXNL41MCuXbvGuuuuGwcffHC89tprTbZ77bXX4oADDog+ffpEr169YsCAAXHddddV2t+IiNmzZ0f37t0rb78gV155ZSy//PJxxhlnRETb8/2Xv/wlarVai/M7dOjQ6N+/f+Ofn3766dhnn31itdVWi5VWWimGDh0aEyZMWOD+VLnOqs5zleNtTUevp8WhrXNy/fXXR61Wi6eeeqrZfYcNG9b4DJGFeSptlfPSsHbefPPNGDZsWKywwgqx7rrrxgUXXNDm+GPGjIkzzzwzZsyY0Xhu11lnncpzELHgddXW+C1pa50eeOCBTa73BjvuuGOTl3g0aGteWjo/Vb//LWitdeTYF0aV753tuZ6qjNcZ10d7j8O6yL0u5tfScS2pnztdu3aNWq0WPXv2bPHrPXr0iM8//3yxPDYAi1mp4Le//W2JiDJ58uRWt7nrrrtK165dy09+8pPy1ltvleeff74MGTKkrLrqquXVV19t3O6ee+4ptVqtnHzyyeXdd98tzzzzTBk+fHjp379/2W233dq93cSJE8sKK6xQRo4cWV588cUybdq0cuqpp5bll1++PPHEE43b3XfffaVWq5UTTzyxvPvuu2XSpEllt912azZeS04//fSywgorNP75mGOOKWussUYZNWpUeeCBB8r06dPL2WefXSKi/POf/6wypaWUUmbPnl0mTZpUhgwZUrbYYosye/bsxq8NHDiw7LzzzuWFF14on376aZkwYUIZOXJkefvttyuNffTRR5e+fftW3pcvH9uaa67Z+Oezzz671NXVlUsuuaSUUm2+Z8+eXfr06VOOOuqoJmO/8sorpUuXLuUPf/hDKaWUCRMmlJ49e5a99967PPPMM+XDDz8sd955ZznssMMa7zP/3Fe9zr5sQfPc1vGW0vL1vzDXU4OXX365RET5+c9/3njbIYccUrbccstK929Q5ZzMnDmz1NfXl+OOO67Jfd9+++1SV1dXzjvvvFJK8/me/8+tqXpeGtbOPvvsUx588MHywQcflLFjx5a6uroyduzYNh/nhBNOKPX19R2ag1LaXletjd+atsYbNWpU2XrrrZvdb/DgwWX48OHtnpf5z0fV466y1tp77B1R9Xtne6+ntsbrrOvDusi9Lo466qiy7rrrdui+LR3X4vq582Xz5s0rr776ajnwwAPLWmutVV555ZUWt9trr73K4MGD239QAHS6RRYABg4cWLbYYosmt7333nulZ8+eTX4R3GGHHcp2223XZLsXX3yxdOnSpckPsKrbDR06tGy66aZNfqlruP+X/yIxePDgMmjQoCbbPPfcc6VWq3UoAEREGT9+fJPt1ltvvXLEEUcscKyWTJkypUREefzxx0sppXz++eelVquVP/3pT+0eq8FBBx1UNt9883bfr+EX4nnz5pUxY8aUHj16lFtuuaXx61Xn+4QTTigrr7xymTlzZuNtJ510UllxxRXLhx9+WEopZaeddiobbbRRs7G+bP65r3qdtWT+ea5yvKW0fP0vzPXUYFEFgKrn5Ac/+EFZe+21y9y5cxtvu+CCC0rXrl3Lm2++WUrpeACoel4a1s7NN9/cZNvDDjusfO1rX1vgtVBK638ZrzIHVdZVe/6yX2W89vyiU2Ve5j8fVc99lbW2pAJAle+d7b2e2hqvM66PjhyHdfHVWheLOgAsrp87DbbddtsSESUiylprrVUefvjhVscZNWpU+eY3v1nxSABYmiySlwB89tln8fjjjzd7an7v3r1j2223jfvuu6/h2Qbx2GOPxa677tpku/XXXz823njjLz8rodJ2n3/+edx7772x++67R11dXZNtBw8eHA899FDjeI8++mgMGzasyTYbbbRRbLTRRh065q5du8b3vve9Jrdtuumm8corryzwfrNmzYqzzjorNttss+jVq1fUarXo169fRES89NJLERGx3HLLRb9+/eKss86K6667LqZPn155v+bMmRMTJkyI8ePHx4477tjOo/rC3Llz44ADDogrrrgi7rjjjthzzz0jovp8R0Qcfvjh8eGHH8aNN94YERHz5s2Lyy+/PPbff//o1atXzJo1Kx544IHYZ599mo3VmqrXWUS1eW7reFuzqK6nvn37Riklfv3rX1e+z/zac04OOuigeOONN+Kee+5pvG3cuHExZMiQ6NOnT4f3oT3nJSKiVqs1m7vddtst3nzzzTbXT0uqzsHCrKuWLOrx2jsvVY+7I2ttcWrre2d7r6e2xuus68O6sC4WpSXxc+ehhx6KOXPmxPPPPx877bRTDBkyJO6///4Wx9l+++1j0qRJccstt8SsWbPadzAAdKpFEgCmT58e8+bNizXWWKPZ19Zcc82YNm1aRES8//77MWvWrFh99dWbbbfaaqs1/n/V7T744IOYPXt2nHvuuY2vz2v47/TTT4/333+/yXgt7V9Lt1XRu3fvZn9p6NWrV8yYMWOB9zv22GPj/PPPj3PPPTdef/31mDdvXuNH6cyePbtxu5tvvjk23njjOPjgg6N3797xne98J6699to292u55ZaL/v37xze+8Y0488wzO3BkER9//HH87W9/i4EDB8bAgQMbb6863xER6667bgwdOjQuvfTSiIi48847Y+rUqXH44YdHxBfXzJw5c9r1kWBVr7OI6vO8oONtzeK4njqqPedk++23j759+8a4ceMiImLy5Mnx5JNPxkEHHVTpsR599NFmjxHRvvMSEVFfXx/LL798k9sa7vvGG2+0+jiLYg46sq4WtD8dXaellGa3tTUvHT3ujqy1xamt753tvZ7aGq+zrg/rwrpYlJbUz52uXbvGhhtuGFdccUWstdZacfLJJ7e43RFHHBF777137LXXXtG9e/cmHzUMwNJtkQSAlVdeObp06RLvvvtus6+988470bt374iIWHXVVaNbt24tbvfee+81/n/V7err66Nr165x6qmnRvni5QxN/ps3b16b473zzjvtP+CINv/y1Zprr702jjrqqPj+978f9fX1UavVYurUqc2269evX9x6663xwQcfxG233RZrr712jBw5Mv7+978vcPzZs2fHk08+GW+++Wb86le/6tA+1tfXx/jx4+PBBx+M/fffP+bMmdN4e5X5bnDkkUfGfffdFy+++GJccsklseWWW8aAAQMi4otrpq6uLt5+++3K+1X1OouoPs8LOt7WLI7rqaPac05qtVoceOCBcdNNN8Wnn34a48aNixVXXDH23nvvSo81cODAZuNHtO+8RETMmDGj2ZtHNczb2muv3erjLIo56Mi6WtD+tDXeSiut1OK7eL/11lvNbmtrXjp63B1Za4tTW98723s9tTVeZ10f1oV1sSgt6Z87dXV10a9fv1affXLJJZfELbfcEuPHj/dRwwDLmEUSALp37x4DBgxo9peF999/Px5++OEYPHhwRHzxF7Vtttkm7rjjjibbvfzyy/Hcc881/rnqdt27d48dd9wxbrnllpg7d26r+9cw3j/+8Y8mtz///PPxwgsvtO9gF0IpJT799NPo1q1bk9uvueaaVu/Ts2fPGDp0aFx//fXRrVu3eOyxxxb4GHV1dfHtb387dttttyZP9W6vHXbYIW677ba4/fbbY8SIEY2fKlBlvhvsvvvu0adPnzjnnHPir3/9axxxxBGNX2v4jOGbbrqpzV+4G1S9zjoyzy0db2uWluspovoaaHDQQQfFxx9/HDfddFNcffXVse+++7b6Ls/t2Ycq56VBKaXZ3I0fPz769OkTffv2XeBj9ezZs9kvA+2dg4ZxWlpXLY2/MOOtt956MXXq1Pjkk08at33hhReavQwlov3zUvW4q661jh77otbe66nKeJ1xfVgX1sWitKR/7syaNSsmTZrU5GWXX3b//ffHlltuGcOGDWv2sxaApdsi+xjA0047LZ5++un46U9/Gv/73//ipZdeipEjR8Zyyy0XP/vZzxq3O+WUU+LBBx+M0047LaZNmxbPPvtsHHPMMbHVVls1Ga/qdueff34899xzMWrUqJg8eXLMnDkzpkyZEhdeeGEcc8wxTcZ7+OGH4+STT4733nsvJk+e3OJ4i1OtVotdd901/vjHP8bEiRNj+vTp8bvf/a7Zv3pMnTo19txzz7jrrrti2rRp8dFHH8XYsWPj888/j+9+97uVHqtXr14L/fnB2223Xdx+++1x5513xn777RezZ8+uPN8RX8SI0aNHx9ixY6Ouri5GjRrV5OvnnntuvPHGG7HffvvFs88+Gx999FHcfffdjS8TaEmV66zqPFc53tYsiuvplVdeiVqtFscff3zl+7SkPedk4403jm222SaOP/74mDp1auWn/7el6vqPiFh99dXjyiuvjIcffjhmzJgRl156aVxxxRVx8sknt/la3E033TRmzpwZ9957b5N/wawyB1XWVWvjt6TKeCNHjow5c+bEL37xi5g+fXo8/fTTcfzxx7f4r2UdmZeq577KWmvPsTdYVNfw/NpzPVXRGddHe4/DuvjqrIvWLOx6WVw/d0aPHh1//vOfY+rUqTFz5sx46qmnYsSIEfHuu++2+hKATz75JHr16tWh4wCgk1V5p8CGd0Fv6b/NNtuscbs77rijDBo0qHTv3r306tWr7L777uW///1vs/Guvfba0q9fv9KtW7cyYMCA8uSTT5ZBgwaVfffdt0PbTZ48uYwYMaKsvvrqpXv37mWTTTYpxxxzTHnjjTeabHfdddc1jte/f//yxBNPlJ133rlDnwLw5Y+OazBixIiyzTbbLHCsd955p4wYMaKsvPLKZdVVVy0/+tGPyuuvv14ioowbN65xu1tvvbXssssupXfv3mWllVYqAwcOLDfeeOMCx/6yo48+ukPvPtzSsT3yyCNlpZVWKsOHDy+zZs2qPN+l/P93HD700ENbfLyJEyeWPfbYo9TX15f6+vqyyy67lAkTJjR+vaV3oa9ynVWd5yrH29qnYHT0epp/bhb2UwBKqb4GSinloosuKhHR7BMBSun4pwCUUu28NMz3a6+9VoYOHVp69OhR1llnncaPIWzL3Llzy+jRo8sqq6zSeAztmYO21tWCxm9JlXV6ww03lA033LB069atbL/99uXZZ59t8d3Oq8xLS+ej6rlva62199hLKWXSpEklIsoFF1zQ5rZfPs75tfS9sz3XU5XxOuP6aO9xWBdfjXXRYP5PAWjvemnpuBbHz53nn3++HHnkkWX99dcv3bt3LxtssEE58MADyzPPPNPqOMOHD/cxgADLqFopbbyQcAn45JNP4utf/3r88Ic/jP/7v/9b6O2IOO6442LcuHGd/vrGe++9N3baaad45JFHKr3BXnaHHnpoTJw48Sv7hkrHHntsXHXVVZ1+XS6rTjjhhLj88stbfPOzzjB27Ng4/vjj49VXX/WvgQvBulg4S9u6aPDjH/84br311sbX0X+V1suuu+4a8+bNa/ZSTQCWfovsJQBVzZgxI0aPHh1PPfVUzJw5M5555pkYNWpUzJo1Kw477LB2b0fLNt5443jnnXfinnvuWeBT2RenadOmxS9/+cvYYYcd/PLfDv/5z3+iVqvFXnvt1dm7wlLkgw8+iHvvvTe23nrrzt6VRvfff3+MGTNmmf9lhmXX0rguLrzwwqjVanHxxRc3uf2rsF7mzZsXU6ZMiSeeeKLV9wcAYOm2xANAfX19DB48OEaPHh2rrbZaDBo0KD777LO45557YoMNNmj3drRs1KhRccABB8T+++/fKR/R0/DZ8rVaLS677LIl+tjLsssvv7zx3apvvvnmzt4dlhK33nprrL322lFXVxfnn39+Z+9Oo6uvvjpOOumkzt4Nklpa18WYMWMav49/+V30vwrrpa6uLgYMGBBbbbVVh96PA4DOt1S8BAAAAABYvJb4MwAAAACAJU8AAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABARD5OufAAAHG0lEQVQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEjg/wGX64l2wvSp5gAAAABJRU5ErkJggg==",
+    "MimeType": "image/png"
+   },
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797024073802,
+   "Text": "User needle search result: needle-found=true",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  }
+ ]
+}

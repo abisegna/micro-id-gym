@@ -1,0 +1,119 @@
+{
+ "plan_id": "rExngcDlQkod8",
+ "plan": "oidcc-implicit-certification-test-plan",
+ "variant": {
+  "server_metadata": "static",
+  "client_registration": "static_client"
+ },
+ "config": {
+  "alias": "authlib-1_9_0",
+  "description": "authlib-1_9_0",
+  "server": {
+   "issuer": "http://idp.localhost:5170",
+   "authorization_endpoint": "http://idp.localhost:5170/authorize",
+   "token_endpoint": "http://idp.localhost:5170/token",
+   "jwks_uri": "http://idp.localhost:5170/jwks",
+   "userinfo_endpoint": "http://idp.localhost:5170/userinfo"
+  },
+  "client": {
+   "client_id": "msc-idp-client",
+   "client_secret": "redacted:0c79cab4310324ec",
+   "scope": "openid profile"
+  },
+  "client2": {
+   "client_id": "msc-idp-restricted",
+   "client_secret": "redacted:0c79cab4310324ec",
+   "scope": "profile"
+  },
+  "client_secret_post": {
+   "client_id": "msc-idp-client",
+   "client_secret": "redacted:0c79cab4310324ec"
+  }
+ },
+ "rows": [
+  {
+   "module": "oidcc-server",
+   "module_id": "qJeGTVfPNqjFOfV",
+   "status": "FINISHED",
+   "result": "WARNING",
+   "verdict": "FINISHED/WARNING",
+   "variant": {
+    "client_auth_type": "client_secret_basic",
+    "response_type": "id_token",
+    "response_mode": "default"
+   }
+  },
+  {
+   "module": "oidcc-prompt-none-not-logged-in",
+   "module_id": "WPHTG7KMq68rGX2",
+   "status": "FINISHED",
+   "result": "FAILED",
+   "verdict": "FINISHED/FAILED",
+   "variant": {
+    "client_auth_type": "client_secret_basic",
+    "response_type": "id_token",
+    "response_mode": "default"
+   }
+  },
+  {
+   "module": "oidcc-ensure-registered-redirect-uri",
+   "module_id": "bwvygxSrStVwe1l",
+   "status": "INTERRUPTED",
+   "result": null,
+   "verdict": "WAITING (stopped)",
+   "variant": {
+    "client_auth_type": "client_secret_basic",
+    "response_type": "id_token",
+    "response_mode": "default"
+   }
+  },
+  {
+   "module": "oidcc-server",
+   "module_id": "ARpizkEaAlANb1U",
+   "status": "FINISHED",
+   "result": "FAILED",
+   "verdict": "FINISHED/FAILED",
+   "variant": {
+    "client_auth_type": "client_secret_basic",
+    "response_type": "id_token token",
+    "response_mode": "default"
+   }
+  },
+  {
+   "module": "oidcc-prompt-none-not-logged-in",
+   "module_id": "jiyiWDSQ2c0GqAa",
+   "status": "FINISHED",
+   "result": "FAILED",
+   "verdict": "FINISHED/FAILED",
+   "variant": {
+    "client_auth_type": "client_secret_basic",
+    "response_type": "id_token token",
+    "response_mode": "default"
+   }
+  },
+  {
+   "module": "oidcc-ensure-registered-redirect-uri",
+   "module_id": "FQII7cbnMp7BCaY",
+   "status": "INTERRUPTED",
+   "result": null,
+   "verdict": "WAITING (stopped)",
+   "variant": {
+    "client_auth_type": "client_secret_basic",
+    "response_type": "id_token token",
+    "response_mode": "default"
+   }
+  },
+  {
+   "module": "oidcc-response-type-missing",
+   "module_id": "3PYAFrKYkZcSnzD",
+   "status": "FINISHED",
+   "result": "PASSED",
+   "verdict": "FINISHED/PASSED",
+   "variant": {
+    "client_auth_type": "client_secret_basic",
+    "response_type": "id_token token",
+    "response_mode": "default"
+   }
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+{
+ "_id": "oeXmyZUWfFp0g4g",
+ "testId": "oeXmyZUWfFp0g4g",
+ "testName": "oidcc-ensure-request-object-with-redirect-uri",
+ "variant": {
+  "client_auth_type": "client_secret_basic",
+  "server_metadata": "discovery",
+  "response_type": "code",
+  "response_mode": "default",
+  "client_registration": "static_client"
+ },
+ "started": "2026-12-11T13:27:24.895298375Z",
+ "config": {
+  "alias": "authorizer-2_1_0",
+  "description": "authorizer-2_1_0",
+  "server": {
+   "discoveryUrl": "http://idp.localhost:5186/.well-known/openid-configuration"
+  },
+  "client": {
+   "client_id": "msc-authorizer-client",
+   "client_secret": "redacted:0c79cab4310324ec",
+   "scope": "openid profile email"
+  },
+  "client2": {
+   "client_id": "msc-authorizer-client",
+   "client_secret": "redacted:0c79cab4310324ec",
+   "scope": "openid profile email"
+  },
+  "client_secret_post": {
+   "client_id": "msc-authorizer-client",
+   "client_secret": "redacted:0c79cab4310324ec"
+  }
+ },
+ "description": "authorizer-2_1_0",
+ "alias": "authorizer-2_1_0",
+ "owner": {
+  "sub": "developer",
+  "iss": "https://developer.com"
+ },
+ "planId": "A4CQMsCNrvkKx",
+ "status": "INTERRUPTED",
+ "version": "5.3.5",
+ "summary": "This test includes two redirect URIs, one in the request object (passed by value) and one as a normal request parameter. The server must either use the redirect_uri in the request object (as per OIDCC-6.1) and process the authentication correctly, or show an invalid redirect_uri error - upload a screenshot of the error page. This is an extra test that wasn't present in the python suite, and ensures implementations are processing request objects correctly. The test will be skipped if the server discovery document indicates the server only supports signed request objects (i.e. the server does not support unsigned request objects, indicated by 'request_object_signing_alg_values_supported' not containing 'none').",
+ "publish": null,
+ "result": "FAILED"
+}

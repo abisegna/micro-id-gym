@@ -1,0 +1,15 @@
+attacker browser:
+  303 /oauth/keycloak
+  200 /realms/msc-study/protocol/openid-connect/auth
+send
+    raise ProxyError(e, request=request)
+requests.exceptions.ProxyError: HTTPConnectionPool(host='127.0.0.1', port=8092): Max retries exceeded with url: http://localhost:8080/realms/msc-study/login-actions/authenticate?session_code=7BaS3IVvCh5azee2fP4uquBxgazStU60Fm-EDg0pH1U&execution=23a34d57-4de4-48e0-9850-20c567c81ad6&client_id=msc-unseen-feathers&tab_id=pIaIoIe45ds&client_data=eyJydSI6Imh0dHA6Ly9sb2NhbGhvc3Q6NTA1MC9vYXV0aC9rZXljbG9hay9jYWxsYmFjayIsInJ0IjoiY29kZSJ9 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))
+
+victim browser:
+  303 /oauth/keycloak
+  200 /realms/msc-study/protocol/openid-connect/auth
+  302 /realms/msc-study/login-actions/authenticate
+  303 /oauth/keycloak/callback
+  200 /done
+page: 200 /done Login completed (ok). Token in the fragment.
+authentication: 201 {"accessToken":"eyJhbGciOiJIUzI1NiIsInR5cCI6ImFjY2VzcyJ9.eyJpYXQiOjE3OTY5OTY1NDgsImV4cCI6MTc5NzA4Mjk0OCwiYXVkIjoiaHR0cDovL2xvY2FsaG9zdDo1MDUwIiwic3ViIjoiMCIsImp0aSI6ImI5YTIyNGFiLWY3OTYtNDkzYy1iNmI4LTk

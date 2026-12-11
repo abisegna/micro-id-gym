@@ -1,0 +1,176 @@
+diff -ru -x l ../../../related-tools/moscan/scripts/checker.py moscan/checker.py
+--- ../../../related-tools/moscan/scripts/checker.py	2026-12-10 20:01:40
++++ moscan/checker.py	2026-12-10 20:05:15
+@@ -2,7 +2,9 @@
+ from urllib.parse import urlparse
+ import re
+ 
+-websites = [
++import os
++# MSC study: the Client under test (host:port), from the environment
++websites = [os.environ.get("MOSCAN_RP", "localhost:5050")] + [
+     # facebook
+     "ask.fm",
+     "biblegateway.com",
+@@ -23,14 +25,14 @@
+     ]
+ 
+ def check_host(flow: mitmproxy.http.HTTPFlow):
+-    host = flow.request.host
++    host = flow.request.host_header or flow.request.host   # MSC study: host:port
+     for site in websites:
+         if site in host:
+             return site
+     return ""
+ 
+ def check_IdP(flow: mitmproxy.http.HTTPFlow, IdP):
+-    host = flow.request.host
++    host = flow.request.host_header or flow.request.host   # MSC study: host:port
+     if IdP in host:
+         return host
+     return ""
+Only in ../../../related-tools/moscan/scripts: clear.sh
+diff -ru -x l ../../../related-tools/moscan/scripts/csrf.py moscan/csrf.py
+--- ../../../related-tools/moscan/scripts/csrf.py	2026-12-10 20:01:40
++++ moscan/csrf.py	2026-12-10 20:07:47
+@@ -1,6 +1,11 @@
+ import mitmproxy
+ from urllib.parse import urlparse
+-import mitmproxy.ctx as ctx
++import logging
++# MSC study: header names are compared case-insensitively (Keycloak answers over HTTP/1.1 with "Location";
++# MoScan was written against HTTP/2 sites, whose header names are lowercase)
++class _Ctx:   # MSC study: mitmproxy >= 9 removed ctx.log
++    log = logging.getLogger("moscan")
++ctx = _Ctx()
+ from logger import Log
+ 
+ class CSRF():
+@@ -14,13 +19,13 @@
+         csrf on value in location header
+     """
+     def csrf_substitude_code_in_location(self, target, flow: mitmproxy.http.HTTPFlow):
+-        if "location" in flow.response.headers.keys():
++        if "location" in flow.response.headers:
+             location = flow.response.headers["location"]
+             if target not in location:
+                 return False
+             self.logger.write_info("csrf on key value in location header")
+             self.logger.write_info("[location]: " + location)
+-            if self.browserID in flow.request.headers.keys():
++            if self.browserID in flow.request.headers:
+                 key_value = extract_code_from_content(location, target)
+                 self.logger.write_info("[target] " + target + " " + key_value)
+                 self.logger.write_file(self.RAM + target, key_value)
+@@ -43,7 +48,7 @@
+     def csrf_substitude_code_in_text(self, target, flow: mitmproxy.http.HTTPFlow):
+         if target in flow.response.text:
+             self.logger.write_info("csrf on value in response text")
+-            if self.browserID in flow.request.headers.keys():
++            if self.browserID in flow.request.headers:
+                 key_value = extract_code_from_content(flow.response.text, target)
+                 self.logger.write_info("[target] " + target + " " + key_value)
+                 self.logger.write_file(self.RAM + target, key_value)
+@@ -64,10 +69,10 @@
+        csrf, change a whole header value
+     """
+     def csrf_substitude_header(self, target, flow: mitmproxy.http.HTTPFlow):
+-        if target in flow.response.headers.keys():
++        if target in flow.response.headers:
+             self.logger.write_info("csrf change a whole header value")
+             value = flow.response.headers[target]
+-            if self.browserID in flow.request.headers.keys():
++            if self.browserID in flow.request.headers:
+                 key_value = value
+                 self.logger.write_info("[target] " + target + " " + key_value)
+                 self.logger.write_file(self.RAM + target, key_value)
+diff -ru -x l ../../../related-tools/moscan/scripts/logger.py moscan/logger.py
+--- ../../../related-tools/moscan/scripts/logger.py	2026-12-10 20:01:40
++++ moscan/logger.py	2026-12-10 20:05:15
+@@ -1,4 +1,4 @@
+-from mitmproxy import ctx
++import logging
+ 
+ class Log():
+ 
+@@ -6,7 +6,7 @@
+         self.log_file = log_file
+ 
+     def info(self, str):
+-        ctx.log.info(str)
++        logging.getLogger("moscan").info(str)
+ 
+     def write_info(self, content):
+         with open(self.log_file, 'a+') as f:
+diff -ru -x l ../../../related-tools/moscan/scripts/main.py moscan/main.py
+--- ../../../related-tools/moscan/scripts/main.py	2026-12-10 20:01:40
++++ moscan/main.py	2026-12-10 20:07:47
+@@ -14,7 +14,7 @@
+ count = 0
+ access_token = ""
+ 
+-IdP = "api.twitter.com"
++IdP = os.environ.get("MOSCAN_IDP", "localhost:8080")   # MSC study (was "api.twitter.com")
+ # IdP = "facebook.com"
+ logger.write_info("IdP: " + IdP)
+ 
+@@ -90,8 +90,8 @@
+         content = flow.response.text
+         # string of username and its variation
+         # facebook
+-        user_info = ["Ross", "David", "ross", "david", "rossdavid", "RossDavid"]
+-        user_info2 = ["Alice", "Nus", "alice", "nus", "alicenus", "AliceNus"]
++        user_info = os.environ.get("MOSCAN_VICTIM", "tester").split(",")        # MSC study: the victim's account
++        user_info2 = os.environ.get("MOSCAN_ATTACKER", "moscan-attacker").split(",")   # the attacker's account
+         # twitter
+         # user_info = ["tamaxi"]
+         # user_info2 = ["Zhang"]
+@@ -112,7 +112,7 @@
+     global count
+     if cur_state.state > 1:
+         if (host and checker.check_host_path(flow)) or checker.check_IdP(flow, IdP):
+-            if "longming" in flow.request.headers.keys():
++            if "longming" in flow.request.headers:   # MSC study: case-insensitive
+                 serialize.writeBunchobj("Req2/" + str(count) + "-" + str(cur_state.state), flow.request)
+                 serialize.writeBunchobj("Res2/" + str(count) + "-" + str(cur_state.state), flow.response)
+             else:
+@@ -130,6 +130,11 @@
+ 
+         target = "fb-ar"
+         CSRF.csrf_substitude_header(target, flow)
++
++    # MSC study: Keycloak redirects to the Client with code and state in Location; the parameter to substitute is
++    # MOSCAN_TARGET ("code=" as in MoScan's Facebook branch, or "state=" as in its Twitter branch)
++    if IdP in (flow.request.host_header or ""):
++        CSRF.csrf_substitude_code_in_location(os.environ.get("MOSCAN_TARGET", "code="), flow)
+ 
+     if "api.twitter.com" in flow.request.pretty_url:
+         target = "oauth_verifier="
+diff -ru -x l ../../../related-tools/moscan/scripts/state.py moscan/state.py
+--- ../../../related-tools/moscan/scripts/state.py	2026-12-10 20:01:40
++++ moscan/state.py	2026-12-10 20:05:15
+@@ -36,7 +36,7 @@
+ 
+     def renew_state(self, flow, IdP):
+         # 0 to 1
+-        if self.state == 0 and self.current_web in flow.request.host:
++        if self.state == 0 and self.current_web in (flow.request.host_header or flow.request.host):
+             self.set_state(1)
+             return 1
+         # 1 to 2
+@@ -52,8 +52,14 @@
+                 if "/oauth/authenticate" in path or "/x/oauth" in path:
+                     self.set_state(2)
+                     return 2
++        # MSC study: Keycloak as the IdP
++        if IdP.startswith("localhost:8080"):
++            if self.state == 1 and IdP in (flow.request.host_header or ""):
++                if "/protocol/openid-connect/auth" in urlparse(flow.request.pretty_url).path:
++                    self.set_state(2)
++                    return 2
+         # 2 to 3
+-        if self.state == 2 and self.current_web in flow.request.host:
++        if self.state == 2 and self.current_web in (flow.request.host_header or flow.request.host):
+             self.set_state(3)
+             return 3
+         # 3 to 4

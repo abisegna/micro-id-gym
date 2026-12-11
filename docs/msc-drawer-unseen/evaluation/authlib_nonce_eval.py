@@ -11,9 +11,13 @@ import json, os, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import runner as R
 RELEASES = {'1.8.0': '.venv-authlib-180', '1.9.0': '.venv-authlib-190'}
-SLUG, CID, PORT = 'authlib-nonce', 'msc-unseen-authlib-nonce', 5050
-REDIRECTS = ['http://localhost:5050/cb']
-LOGIN = 'http://localhost:5050/login'
+SLUG, CID = 'authlib-nonce', 'msc-unseen-authlib-nonce'
+# Client port and MSC Logger ports (User-Agent, Client back channel); env only for parallel lanes of other tools
+# (msc-drawer-related-tools), the defaults are those of the screening runs
+PORT = int(os.environ.get('MSC_NONCE_PORT', '5050'))
+UA, BC = (int(x) for x in os.environ.get('MSC_NONCE_LOGGER', '8081,8082').split(','))
+REDIRECTS = [f'http://localhost:{PORT}/cb']
+LOGIN = f'http://localhost:{PORT}/login'
 
 def mapper():
     """The IdP's ID Token carries nonce_supported=false (boolean)."""
@@ -27,7 +31,7 @@ def mapper():
                                                      'id.token.claim': 'true', 'access.token.claim': 'false', 'userinfo.token.claim': 'false'}}, tok)
 
 def start(venv, d):
-    env = dict(os.environ, HTTP_PROXY='http://127.0.0.1:8082', http_proxy='http://127.0.0.1:8082', NO_PROXY='', no_proxy='', MSC_SHOW_USER='1',
+    env = dict(os.environ, HTTP_PROXY=f'http://127.0.0.1:{BC}', http_proxy=f'http://127.0.0.1:{BC}', NO_PROXY='', no_proxy='', MSC_SHOW_USER='1',
                OIDC_DISCOVERY=R.DISCOVERY, CLIENT_ID=CID, CLIENT_SECRET=R.setup_realm.ENV['RP_CLIENT_SECRET'], REDIRECT_URI=REDIRECTS[0])
     return subprocess.Popen([os.path.join(R.ROOT, venv, 'bin', 'python'), '-m', 'uvicorn', 'authlib_starlette_client:app', '--host', '127.0.0.1', '--port', str(PORT)],
                             cwd=os.path.join(R.ROOT, 'clients'), env=env, stdout=open(os.path.join(d, 'client.out'), 'w'), stderr=subprocess.STDOUT)
@@ -39,8 +43,9 @@ def run(name, venv, scenario):
     cfg = R.logger_config(name, PORT, '/login', ['/cb'])
     cfg['endpoints'].append({'actor': 'Client', 'host': f'localhost:{PORT}', 'path': '/app', 'methods': ['GET']})
     cfg['labels'] = [l for l in cfg['labels'] if l['label'] != 'AppAccess'] + [{'label': 'AppAccess', 'generic': 'Request', 'path': '/app'}]
+    if (UA, BC) != (8081, 8082): cfg['listeners'] = {str(UA): 'User-Agent', str(BC): 'Client'}
     json.dump(cfg, open(os.path.join(d, 'config.json'), 'w'), indent=1)
-    for p in (8081, 8082, PORT): R.kill_port(p)
+    for p in (UA, BC, PORT): R.kill_port(p)
     time.sleep(1)
     proxy = subprocess.Popen([R.JAVA, '-cp', R.JAR, 'eu.fbk.msclogger.StandaloneProxy', f'{R.RUNS}/{name}/config.json'], cwd=R.ROOT,
                              stdout=open(os.path.join(d, 'proxy.log'), 'w'), stderr=subprocess.STDOUT)
@@ -59,7 +64,7 @@ def run(name, venv, scenario):
     time.sleep(1)
     json.dump(R.setup_realm.events(CID), open(os.path.join(d, 'idp-events.json'), 'w'))
     c.terminate(); proxy.terminate()
-    for p in (8081, 8082, PORT): R.kill_port(p)
+    for p in (UA, BC, PORT): R.kill_port(p)
 
 R.check_frozen(); R.ensure_client(CID, REDIRECTS); mapper()
 reps = 1 if '--smoke' in sys.argv else R.REPS

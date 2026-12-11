@@ -1,0 +1,12 @@
+attacker browser:
+  302 /login
+  200 /realms/msc-study/protocol/openid-connect/auth
+requests.exceptions.ProxyError: HTTPConnectionPool(host='127.0.0.1', port=8092): Max retries exceeded with url: http://localhost:8080/realms/msc-study/login-actions/authenticate?session_code=XVrd1K-ITMmyulFNL50Q40StVNbzEAwzu3x2Jn6G5Ig&execution=23a34d57-4de4-48e0-9850-20c567c81ad6&client_id=msc-ba&tab_id=kynbUH-jEVs&client_data=eyJydSI6Imh0dHA6Ly9sb2NhbGhvc3Q6NTA2Ny9hcGkvYXV0aC9vYXV0aDIvY2FsbGJhY2sva2MiLCJydCI6ImNvZGUiLCJzdCI6IjJHdGs4UWRydFprX3JtSlhVU0VvbEhxMDB3d1oyOVZZIn0 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))
+
+victim browser:
+  302 /login
+  200 /realms/msc-study/protocol/openid-connect/auth
+  302 /realms/msc-study/login-actions/authenticate
+  302 /api/auth/oauth2/callback/kc
+  200 /api/auth/error
+page: 200 /api/auth/error Error ERROR Something went wrong CODE: state_mismatch We encountered an unexpected error. Please try again or return to the home page. If you're a developer, y

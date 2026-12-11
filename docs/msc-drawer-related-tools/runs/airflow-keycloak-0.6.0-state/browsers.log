@@ -1,0 +1,13 @@
+attacker browser:
+  307 /auth/login
+  200 /realms/msc-study/protocol/openid-connect/auth
+    raise ProxyError(e, request=request)
+requests.exceptions.ProxyError: HTTPConnectionPool(host='127.0.0.1', port=8092): Max retries exceeded with url: http://localhost:8080/realms/msc-study/login-actions/authenticate?session_code=D8lIWF-J0WIg1BBFIL9suB2XQi35Fe6pfC-X-kOFXRs&execution=23a34d57-4de4-48e0-9850-20c567c81ad6&client_id=msc-unseen-airflow&tab_id=n697AqiiqwY&client_data=eyJydSI6Imh0dHA6Ly9sb2NhbGhvc3Q6NTA1MC9hdXRoL2xvZ2luX2NhbGxiYWNrIiwicnQiOiJjb2RlIiwic3QiOiIifQ (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))
+
+victim browser:
+  307 /auth/login
+  200 /realms/msc-study/protocol/openid-connect/auth
+  302 /realms/msc-study/login-actions/authenticate
+  303 /auth/login_callback
+  200 /
+page: 200 / Airflow

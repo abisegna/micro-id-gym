@@ -1,0 +1,14 @@
+# Loaded after ../../../msc-drawer-idp/servers/backstage_as/app-config.yaml for the third-party tools (IDP-RESULTS.md):
+# the backend is reached as idp.localhost (the suite's container maps it to the Docker host), and the allowlist of
+# dynamic client registration also admits the tools' callbacks. Same on both releases.
+app:
+  baseUrl: http://idp.localhost:${PORT}/api/consent
+backend:
+  baseUrl: http://idp.localhost:${PORT}
+auth:
+  experimentalDynamicClientRegistration:
+    enabled: true
+    allowedRedirectUriPatterns:
+      - ${PATTERN}
+      - https://localhost:5190/Callback
+      - https://oidf.localhost:8443/test/a/*/callback

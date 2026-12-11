@@ -1,0 +1,1516 @@
+[
+ {
+  "_id": "ZuKBYKvhCaFlYJd-u7bhFzpuHRzdw5UVeoaaGt7nGhUTmEr2",
+  "msg": "Test instance ZuKBYKvhCaFlYJd created",
+  "result": "INFO",
+  "baseUrl": "https://oidf.localhost:8443/test/a/authlib-1_6_11",
+  "variant": {
+   "client_auth_type": "client_secret_basic",
+   "response_type": "code",
+   "server_metadata": "static",
+   "response_mode": "default",
+   "client_registration": "static_client"
+  },
+  "alias": "authlib-1_6_11",
+  "description": "authlib-1_6_11",
+  "planId": "fH05DZpHXeFr6",
+  "config": {
+   "alias": "authlib-1_6_11",
+   "description": "authlib-1_6_11",
+   "server": {
+    "issuer": "http://idp.localhost:5170",
+    "authorization_endpoint": "http://idp.localhost:5170/authorize",
+    "token_endpoint": "http://idp.localhost:5170/token",
+    "jwks_uri": "http://idp.localhost:5170/jwks",
+    "userinfo_endpoint": "http://idp.localhost:5170/userinfo"
+   },
+   "client": {
+    "client_id": "msc-idp-client",
+    "client_secret": "redacted:0c79cab4310324ec",
+    "scope": "openid profile"
+   },
+   "client2": {
+    "client_id": "msc-idp-restricted",
+    "client_secret": "redacted:0c79cab4310324ec",
+    "scope": "profile"
+   },
+   "client_secret_post": {
+    "client_id": "msc-idp-client",
+    "client_secret": "redacted:0c79cab4310324ec"
+   }
+  },
+  "baseMtlsUrl": "https://oidf.localhost:8444/test-mtls/a/authlib-1_6_11",
+  "testName": "oidcc-ensure-request-with-valid-pkce-succeeds",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "TEST-RUNNER",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273492
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-zQo5QDVLovt5PwRmayjcJ88B5488V3aK",
+  "msg": "Created redirect URI",
+  "result": "SUCCESS",
+  "redirect_uri": "https://oidf.localhost:8443/test/a/authlib-1_6_11/callback",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "CreateRedirectUri",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273493
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-VjtsQqbOeD1Xgf4vLX2BUDP5kqsGUkq7",
+  "issuer": "http://idp.localhost:5170",
+  "authorization_endpoint": "http://idp.localhost:5170/authorize",
+  "token_endpoint": "http://idp.localhost:5170/token",
+  "jwks_uri": "http://idp.localhost:5170/jwks",
+  "userinfo_endpoint": "http://idp.localhost:5170/userinfo",
+  "msg": "Found a static server object",
+  "result": "SUCCESS",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "GetStaticServerConfiguration",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273493
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-cPHQuKxZ2XOl0YkGnakt5uJgXcby5QDR",
+  "msg": "Found required server configuration keys",
+  "result": "SUCCESS",
+  "required": [
+   "authorization_endpoint",
+   "token_endpoint",
+   "issuer"
+  ],
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "CheckServerConfiguration",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273494
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-i7MtfhP6MQvKHEVnZnTa95V0pRyOTLIk",
+  "msg": "Extracted TLS information from authorization server configuration",
+  "result": "SUCCESS",
+  "registration_endpoint": null,
+  "authorization_endpoint": {
+   "testHost": "idp.localhost",
+   "testPort": 5170
+  },
+  "token_endpoint": {
+   "testHost": "idp.localhost",
+   "testPort": 5170
+  },
+  "userinfo_endpoint": {
+   "testHost": "idp.localhost",
+   "testPort": 5170
+  },
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "ExtractTLSTestValuesFromServerConfiguration",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273495
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-mBXiZBWa3cFMbPWKLlYSOEwPiN8eG8qY",
+  "jwks_uri": "http://idp.localhost:5170/jwks",
+  "msg": "Fetching server key",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "FetchServerKeys",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273495
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-kfi8fmI7ZdK3Kw94Y2VYE6beR1w70B2S",
+  "request_uri": "http://idp.localhost:5170/jwks",
+  "request_method": "GET",
+  "request_headers": {
+   "Accept": "text/plain, application/json, application/yaml, application/*+json, */*",
+   "Content-Length": "0"
+  },
+  "request_body": "",
+  "msg": "HTTP request",
+  "http": "request",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "FetchServerKeys",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273500
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-zO1qQU5EZTsAu4yNwVrlD6yOHoQrCTW3",
+  "response_status_code": "200 OK",
+  "response_status_text": "OK",
+  "response_headers": {
+   "server": "Werkzeug/3.1.9 Python/3.15.2",
+   "date": "Fri, 11 Dec 2026 12:31:13 GMT",
+   "content-type": "application/json",
+   "content-length": "437",
+   "connection": "close"
+  },
+  "response_body": "{\"keys\":[{\"e\":\"AQAB\",\"kid\":\"vVMz5rlobbp39tkwYbuVq_4UyhQzJXSoMYERP5Uy0C0\",\"kty\":\"RSA\",\"n\":\"sTNeNFor0TmAvmvysjL5Kb7HGqDaXXrEKeFVNSnjtA9F0VuZIGUSW2RfEZrSM1HEW6MAkAxd5YlDHleXp5QqZThTyjCiB8-CHWhQYwfygofy-sxffEr1yXb4ITlaN-_glc-dzJE1yrgJQToMQgwM6Mg77hrl6QQTntSI3QoBLgqA8iELLPHfDGzM8lvL7ARclI4hGmvtUkdEappCy4AoRWTmook55ALP5bc38WesjAHS64DwZKYe0e1FveiOYlgkjZHEslMLWsnRJun4NziLzxftiC5ndRZwZ9FeHkR24P9UG9cyajmSb3BYykAkqeg87rJw3x_ztnzebAqX9mIJ9w\"}]}\n",
+  "msg": "HTTP response",
+  "http": "response",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "FetchServerKeys",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273507
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-ViP2o7LW7IYWi8WPYALDscXlzmcTC2Ye",
+  "msg": "Found JWK set string",
+  "jwk_string": "{\"keys\":[{\"e\":\"AQAB\",\"kid\":\"vVMz5rlobbp39tkwYbuVq_4UyhQzJXSoMYERP5Uy0C0\",\"kty\":\"RSA\",\"n\":\"sTNeNFor0TmAvmvysjL5Kb7HGqDaXXrEKeFVNSnjtA9F0VuZIGUSW2RfEZrSM1HEW6MAkAxd5YlDHleXp5QqZThTyjCiB8-CHWhQYwfygofy-sxffEr1yXb4ITlaN-_glc-dzJE1yrgJQToMQgwM6Mg77hrl6QQTntSI3QoBLgqA8iELLPHfDGzM8lvL7ARclI4hGmvtUkdEappCy4AoRWTmook55ALP5bc38WesjAHS64DwZKYe0e1FveiOYlgkjZHEslMLWsnRJun4NziLzxftiC5ndRZwZ9FeHkR24P9UG9cyajmSb3BYykAkqeg87rJw3x_ztnzebAqX9mIJ9w\"}]}\n",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "FetchServerKeys",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273508
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-tH8hEvEpAfkxPVo5QtjnKGxCgjus86ZZ",
+  "msg": "Found server JWK set",
+  "result": "SUCCESS",
+  "server_jwks": {
+   "keys": [
+    {
+     "e": "AQAB",
+     "kid": "vVMz5rlobbp39tkwYbuVq_4UyhQzJXSoMYERP5Uy0C0",
+     "kty": "RSA",
+     "n": "sTNeNFor0TmAvmvysjL5Kb7HGqDaXXrEKeFVNSnjtA9F0VuZIGUSW2RfEZrSM1HEW6MAkAxd5YlDHleXp5QqZThTyjCiB8-CHWhQYwfygofy-sxffEr1yXb4ITlaN-_glc-dzJE1yrgJQToMQgwM6Mg77hrl6QQTntSI3QoBLgqA8iELLPHfDGzM8lvL7ARclI4hGmvtUkdEappCy4AoRWTmook55ALP5bc38WesjAHS64DwZKYe0e1FveiOYlgkjZHEslMLWsnRJun4NziLzxftiC5ndRZwZ9FeHkR24P9UG9cyajmSb3BYykAkqeg87rJw3x_ztnzebAqX9mIJ9w"
+    }
+   ]
+  },
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "FetchServerKeys",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273508
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-4Q2t8SY1fEhtk0N7nHUaNKhKbBDmwzB7",
+  "msg": "Server JWKs is valid",
+  "result": "SUCCESS",
+  "server_jwks": {
+   "keys": [
+    {
+     "e": "AQAB",
+     "kid": "vVMz5rlobbp39tkwYbuVq_4UyhQzJXSoMYERP5Uy0C0",
+     "kty": "RSA",
+     "n": "sTNeNFor0TmAvmvysjL5Kb7HGqDaXXrEKeFVNSnjtA9F0VuZIGUSW2RfEZrSM1HEW6MAkAxd5YlDHleXp5QqZThTyjCiB8-CHWhQYwfygofy-sxffEr1yXb4ITlaN-_glc-dzJE1yrgJQToMQgwM6Mg77hrl6QQTntSI3QoBLgqA8iELLPHfDGzM8lvL7ARclI4hGmvtUkdEappCy4AoRWTmook55ALP5bc38WesjAHS64DwZKYe0e1FveiOYlgkjZHEslMLWsnRJun4NziLzxftiC5ndRZwZ9FeHkR24P9UG9cyajmSb3BYykAkqeg87rJw3x_ztnzebAqX9mIJ9w"
+    }
+   ]
+  },
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "CheckServerKeysIsValid",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273509
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-mhkslXC4lWI7XVa4a7Kk4Cfojjc5ndBx",
+  "msg": "Validate the JWK set in server JWKS",
+  "startBlock": true,
+  "blockId": "3f1cae",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "-START-BLOCK-",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273510
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-GV8STL5jUFiHbut8vifmYHmA2nbzEmg5",
+  "msg": "Selected the JWK set in server JWKS for validation",
+  "result": "SUCCESS",
+  "blockId": "3f1cae",
+  "jwks": {
+   "keys": [
+    {
+     "e": "AQAB",
+     "kid": "vVMz5rlobbp39tkwYbuVq_4UyhQzJXSoMYERP5Uy0C0",
+     "kty": "RSA",
+     "n": "sTNeNFor0TmAvmvysjL5Kb7HGqDaXXrEKeFVNSnjtA9F0VuZIGUSW2RfEZrSM1HEW6MAkAxd5YlDHleXp5QqZThTyjCiB8-CHWhQYwfygofy-sxffEr1yXb4ITlaN-_glc-dzJE1yrgJQToMQgwM6Mg77hrl6QQTntSI3QoBLgqA8iELLPHfDGzM8lvL7ARclI4hGmvtUkdEappCy4AoRWTmook55ALP5bc38WesjAHS64DwZKYe0e1FveiOYlgkjZHEslMLWsnRJun4NziLzxftiC5ndRZwZ9FeHkR24P9UG9cyajmSb3BYykAkqeg87rJw3x_ztnzebAqX9mIJ9w"
+    }
+   ]
+  },
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "MapJwksToValidationLocation",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273510
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-HaU1CaH9idvnM2BKs2dpF50hHs7KSQjn",
+  "msg": "The JWK set in server JWKS contains only public key material",
+  "result": "SUCCESS",
+  "blockId": "3f1cae",
+  "jwks_source": "server JWKS",
+  "requirements": [
+   "RFC7517-1.1"
+  ],
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "EnsureJwksHasNoPrivateOrSymmetricKeyMaterial",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273510
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-0eWNS39daJ7y59jRCY2A7a8EEvvQzKdk",
+  "msg": "The JWK set in server JWKS is structurally valid",
+  "result": "SUCCESS",
+  "blockId": "3f1cae",
+  "jwks_source": "server JWKS",
+  "requirements": [
+   "RFC7517-1.1"
+  ],
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "ValidateJwksStructure",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273511
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-RMtfXEWodxgEsQtfMAELlfzdPDmnEGOP",
+  "msg": "All usable keys in the JWK set in server JWKS parse successfully",
+  "result": "SUCCESS",
+  "blockId": "3f1cae",
+  "jwks_source": "server JWKS",
+  "requirements": [
+   "RFC7517-1.1"
+  ],
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "ParseUsableJwksKeys",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273511
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-f0t3zpULxAioIiwDPi4WQ5OKM4HxJSVH",
+  "msg": "All keys in the JWK set in server JWKS use a supported key type, curve and algorithm",
+  "result": "SUCCESS",
+  "blockId": "3f1cae",
+  "jwks_source": "server JWKS",
+  "requirements": [
+   "RFC7517-1.1"
+  ],
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "WarnOnUnusableJwksKeys",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273511
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-aVvedgGOZnlkO4BE74IlzOvxlwR0VwjJ",
+  "msg": "All keys contain kids",
+  "result": "SUCCESS",
+  "requirements": [
+   "OIDCC-10.1"
+  ],
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "CheckForKeyIdInServerJWKs",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273512
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-zDYPuhc2yywzihMzj7rpMyOsgmVngToR",
+  "msg": "Distinct 'kid' value in all keys of server_jwks",
+  "result": "SUCCESS",
+  "see": "https://bitbucket.org/openid/connect/issues/1127",
+  "requirements": [
+   "RFC7517-4.5"
+  ],
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "CheckDistinctKeyIdValueInServerJWKs",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273512
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-mrv9Rw1oGSiRGYUVpWfsKfsKWflM3F2u",
+  "client_id": "msc-idp-client",
+  "client_secret": "redacted:0c79cab4310324ec",
+  "scope": "openid profile",
+  "msg": "Found a static client object",
+  "result": "SUCCESS",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "GetStaticClientConfiguration",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273512
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-vBACy5fAx5SfTQQuLvplTsLqBZa2O8h7",
+  "msg": "Skipped evaluation due to missing required element: client jwks",
+  "mapped": null,
+  "result": "INFO",
+  "path": "jwks",
+  "requirements": [
+   "RFC7517-1.1"
+  ],
+  "object": "client",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "ValidateClientJWKsPrivatePart",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273513
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-4oEHwu0rlpOmbQ7N0szfsREEvUnhtHi7",
+  "msg": "Skipped evaluation due to missing required element: client jwks",
+  "mapped": null,
+  "result": "INFO",
+  "path": "jwks",
+  "requirements": [],
+  "object": "client",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "ExtractJWKsFromStaticClientConfiguration",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273513
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-z5DWO5LF1I0o379G18Ey3ye1fMjbBK5K",
+  "msg": "Skipped evaluation due to missing required element: client jwks",
+  "mapped": null,
+  "result": "INFO",
+  "path": "jwks",
+  "requirements": [
+   "RFC7517-4.5"
+  ],
+  "object": "client",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "CheckDistinctKeyIdValueInClientJWKs",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273513
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-Ml9SOR4rFQrma930i6z4s5U1AeVytz27",
+  "msg": "Set scope in client configuration to \"openid\"",
+  "scope": "openid",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "SetScopeInClientConfigurationToOpenId",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273514
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-GO8KLYNRd4QDTGNflFoueVjSQVw88719",
+  "msg": "userinfo_endpoint will be used to test access token. The user info is not a mandatory to implement feature in the OpenID Connect specification, but is mandatory for certification.",
+  "result": "SUCCESS",
+  "protected_resource_url": "http://idp.localhost:5170/userinfo",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "SetProtectedResourceUrlToUserInfoEndpoint",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273514
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-2NFrKgu8dRFvkF6xDiJQzbLlGSsSyfQk",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "oidcc-ensure-request-with-valid-pkce-succeeds",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273515,
+  "msg": "Setup Done"
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-ezBC7zoQTaigm67rcTz1XfnO6cEvw5So",
+  "msg": "Make request to authorization endpoint",
+  "startBlock": true,
+  "blockId": "da458c",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "-START-BLOCK-",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273516
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-Snd70vTqtXU4Z3QLcYaUdYqnaWSXMNdf",
+  "client_id": "msc-idp-client",
+  "redirect_uri": "https://oidf.localhost:8443/test/a/authlib-1_6_11/callback",
+  "scope": "openid",
+  "msg": "Created authorization endpoint request",
+  "result": "SUCCESS",
+  "blockId": "da458c",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "CreateAuthorizationEndpointRequestFromClientInformation",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273517
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-GsHGRRzyw2Mbc47NqvNl5SA7GR6L7GL9",
+  "msg": "Created state value",
+  "blockId": "da458c",
+  "state": "0QCCoja5kC",
+  "requested_state_length": 10,
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "CreateRandomStateValue",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273518
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-L3smh3auBdiRxFbtgBylFzxDUGRfTzdz",
+  "client_id": "msc-idp-client",
+  "redirect_uri": "https://oidf.localhost:8443/test/a/authlib-1_6_11/callback",
+  "scope": "openid",
+  "state": "0QCCoja5kC",
+  "msg": "Added state parameter to request",
+  "result": "SUCCESS",
+  "blockId": "da458c",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "AddStateToAuthorizationEndpointRequest",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273518
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-TnocUhiofSPqkXjYRVeaqcpe70s05y2h",
+  "msg": "Created nonce value",
+  "blockId": "da458c",
+  "requested_nonce_length": 10,
+  "nonce": "jqJuZS1aU3",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "CreateRandomNonceValue",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273518
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-7v4C4MYx00gb8tfFs37ZNBDI4uvKAKn9",
+  "client_id": "msc-idp-client",
+  "redirect_uri": "https://oidf.localhost:8443/test/a/authlib-1_6_11/callback",
+  "scope": "openid",
+  "state": "0QCCoja5kC",
+  "nonce": "jqJuZS1aU3",
+  "msg": "Added nonce parameter to request",
+  "result": "SUCCESS",
+  "blockId": "da458c",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "AddNonceToAuthorizationEndpointRequest",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273519
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-Tvt7AxGUxDF3tJjl8bv3lMWdGuUNpsyN",
+  "client_id": "msc-idp-client",
+  "redirect_uri": "https://oidf.localhost:8443/test/a/authlib-1_6_11/callback",
+  "scope": "openid",
+  "state": "0QCCoja5kC",
+  "nonce": "jqJuZS1aU3",
+  "response_type": "code",
+  "msg": "Added response_type parameter to request",
+  "result": "SUCCESS",
+  "blockId": "da458c",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "SetAuthorizationEndpointRequestResponseTypeFromEnvironment",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273519
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-Mv6rqV1K0HCMfop1W0G5dsiaSGxv8TsT",
+  "msg": "Created code_verifier value",
+  "blockId": "da458c",
+  "requirements": [
+   "RFC7636-4.1"
+  ],
+  "code_verifier": "-K4XwgDqEMSItsCFyQNJOTsNUZC6XEoTTtSTKImVV8Ifhu5Ldv229.Uiqx8uMX4~zgl5qOInmd.rW.af.vuDKL0x9mdKqN_A.~F3DBKdc_qWO3xs1CI-o9pK7O~gcqNw",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "CreateRandomCodeVerifier",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273527
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-O6cmyPlPQnCeQsQpGM834HbczCHSxjO2",
+  "msg": "Created code_challenge value",
+  "blockId": "da458c",
+  "requirements": [
+   "RFC7636-4.2"
+  ],
+  "code_challenge": "jGjE6v3ioKUExFAae4k3-F_zikqmtu6CZnGnlBuBfR0",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "CreateS256CodeChallenge",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273535
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-xIxpwBeoSN7vI8EgYayGHBzknwuu3XnK",
+  "client_id": "msc-idp-client",
+  "redirect_uri": "https://oidf.localhost:8443/test/a/authlib-1_6_11/callback",
+  "scope": "openid",
+  "state": "0QCCoja5kC",
+  "nonce": "jqJuZS1aU3",
+  "response_type": "code",
+  "code_challenge": "jGjE6v3ioKUExFAae4k3-F_zikqmtu6CZnGnlBuBfR0",
+  "code_challenge_method": "S256",
+  "requirements": [
+   "RFC7636-4.3"
+  ],
+  "msg": "Added code_challenge and code_challenge_method parameters to request",
+  "result": "SUCCESS",
+  "blockId": "da458c",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "AddCodeChallengeToAuthorizationEndpointRequest",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273536
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-PBQwyblo8xAcrWlflytPRvB2DoVEC9fU",
+  "auth_request": {
+   "client_id": "msc-idp-client",
+   "redirect_uri": "https://oidf.localhost:8443/test/a/authlib-1_6_11/callback",
+   "scope": "openid",
+   "state": "0QCCoja5kC",
+   "nonce": "jqJuZS1aU3",
+   "response_type": "code",
+   "code_challenge": "jGjE6v3ioKUExFAae4k3-F_zikqmtu6CZnGnlBuBfR0",
+   "code_challenge_method": "S256"
+  },
+  "msg": "Sending to authorization endpoint",
+  "result": "SUCCESS",
+  "blockId": "da458c",
+  "redirect_to_authorization_endpoint": "http://idp.localhost:5170/authorize?client_id=msc-idp-client&code_challenge=jGjE6v3ioKUExFAae4k3-F_zikqmtu6CZnGnlBuBfR0&code_challenge_method=S256&nonce=jqJuZS1aU3&redirect_uri=https://oidf.localhost:8443/test/a/authlib-1_6_11/callback&response_type=code&scope=openid&state=0QCCoja5kC",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "BuildPlainRedirectToAuthorizationEndpoint",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273537
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-VI4Nu8dJC3zOrCCHdtTfEffusQfftn7Y",
+  "msg": "Redirecting to authorization endpoint",
+  "blockId": "da458c",
+  "http": "redirect",
+  "method": "GET",
+  "redirect_to": "http://idp.localhost:5170/authorize?client_id=msc-idp-client&code_challenge=jGjE6v3ioKUExFAae4k3-F_zikqmtu6CZnGnlBuBfR0&code_challenge_method=S256&nonce=jqJuZS1aU3&redirect_uri=https://oidf.localhost:8443/test/a/authlib-1_6_11/callback&response_type=code&scope=openid&state=0QCCoja5kC",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "oidcc-ensure-request-with-valid-pkce-succeeds",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992273537
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-nqYFdpI4PibwqIhtwyxCe4TFCx6UL6AR",
+  "msg": "Incoming HTTP request to /test/a/authlib-1_6_11/callback",
+  "incoming_headers": {
+   "host": "oidf.localhost",
+   "x-forwarded-uri": "/test/a/authlib-1_6_11/callback?code=redacted:d123aeb0af8ae018&state=0QCCoja5kC",
+   "forwarded": "by=172.30.0.4;for=172.30.0.1;host=oidf.localhost;proto=https",
+   "pragma": "no-cache",
+   "cache-control": "no-cache",
+   "sec-ch-ua": "\"Chromium\";v=\"160\", \"HeadlessChrome\";v=\"160\", \"Not)A;Brand\";v=\"99\"",
+   "sec-ch-ua-mobile": "?0",
+   "sec-ch-ua-platform": "\"macOS\"",
+   "upgrade-insecure-requests": "1",
+   "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/160.0.8195.19 Safari/537.36",
+   "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+   "sec-fetch-site": "none",
+   "sec-fetch-mode": "navigate",
+   "sec-fetch-user": "?1",
+   "sec-fetch-dest": "document",
+   "accept-encoding": "gzip, deflate, br, zstd"
+  },
+  "incoming_path": "/test/a/authlib-1_6_11/callback",
+  "incoming_body_form_params": null,
+  "incoming_method": "GET",
+  "incoming_tls_version": "TLSv1.3",
+  "incoming_tls_cert": null,
+  "incoming_query_string_params": {
+   "code": "redacted:d123aeb0af8ae018",
+   "state": "0QCCoja5kC"
+  },
+  "incoming_body": null,
+  "incoming_tls_chain": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "http": "incoming",
+  "incoming_body_json_parse_error": null,
+  "incoming_tls_cipher": "TLS_AES_256_GCM_SHA384",
+  "incoming_body_json": null,
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "oidcc-ensure-request-with-valid-pkce-succeeds",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992274668
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-FTP9LDvxTzItRULf6wBYPWh9T8hd03K4",
+  "msg": "Created random implicit submission URL",
+  "result": "SUCCESS",
+  "implicit_submit": {
+   "path": "implicit/UNxIfA2Bxx7tnxtMVVBz",
+   "fullUrl": "https://oidf.localhost:8443/test/a/authlib-1_6_11/implicit/UNxIfA2Bxx7tnxtMVVBz"
+  },
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "CreateRandomImplicitSubmitUrl",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992274675
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-sSPheJu9BP07LKareAig94YPu9KekRGy",
+  "msg": "Response to HTTP request to test instance ZuKBYKvhCaFlYJd",
+  "http": "outgoing",
+  "outgoing": "ModelAndView [view=\"implicitCallback\"; model={implicitSubmitUrl=https://oidf.localhost:8443/test/a/authlib-1_6_11/implicit/UNxIfA2Bxx7tnxtMVVBz, returnUrl=/log-detail.html?log=ZuKBYKvhCaFlYJd}]",
+  "outgoing_path": "callback",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "oidcc-ensure-request-with-valid-pkce-succeeds",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992274685
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-RLSV0WsJG2cbcr5CoBYFprAZ84L4U0Ar",
+  "msg": "Incoming HTTP request to /test/a/authlib-1_6_11/implicit/UNxIfA2Bxx7tnxtMVVBz",
+  "incoming_headers": {
+   "host": "oidf.localhost",
+   "x-forwarded-uri": "/test/a/authlib-1_6_11/implicit/UNxIfA2Bxx7tnxtMVVBz",
+   "forwarded": "by=172.30.0.4;for=172.30.0.1;host=oidf.localhost;proto=https",
+   "content-length": "0",
+   "pragma": "no-cache",
+   "cache-control": "no-cache",
+   "sec-ch-ua-platform": "\"macOS\"",
+   "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/160.0.8195.19 Safari/537.36",
+   "sec-ch-ua": "\"Chromium\";v=\"160\", \"HeadlessChrome\";v=\"160\", \"Not)A;Brand\";v=\"99\"",
+   "content-type": "text/plain",
+   "sec-ch-ua-mobile": "?0",
+   "accept": "*/*",
+   "origin": "https://oidf.localhost:8443",
+   "sec-fetch-site": "same-origin",
+   "sec-fetch-mode": "cors",
+   "sec-fetch-dest": "empty",
+   "referer": "https://oidf.localhost:8443/test/a/authlib-1_6_11/callback?code=redacted:d123aeb0af8ae018&state=0QCCoja5kC",
+   "accept-encoding": "gzip, deflate, br, zstd",
+   "cookie": "JSESSIONID=redacted:4cbbc5ad45e5bd90"
+  },
+  "incoming_path": "/test/a/authlib-1_6_11/implicit/UNxIfA2Bxx7tnxtMVVBz",
+  "incoming_body_form_params": null,
+  "incoming_method": "POST",
+  "incoming_tls_version": "TLSv1.3",
+  "incoming_tls_cert": null,
+  "incoming_query_string_params": {},
+  "incoming_body": null,
+  "incoming_tls_chain": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "http": "incoming",
+  "incoming_body_json_parse_error": null,
+  "incoming_tls_cipher": "TLS_AES_256_GCM_SHA384",
+  "incoming_body_json": null,
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "oidcc-ensure-request-with-valid-pkce-succeeds",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992274833
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-6XEbApiWGy2QgiXBi6ov7LCeQnk5cgFB",
+  "msg": "Response to HTTP request to test instance ZuKBYKvhCaFlYJd",
+  "http": "outgoing",
+  "outgoing_status_code": 204,
+  "outgoing_body": "",
+  "outgoing_headers": {
+   "headers": {}
+  },
+  "outgoing_path": "implicit/UNxIfA2Bxx7tnxtMVVBz",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "oidcc-ensure-request-with-valid-pkce-succeeds",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992274840
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-p2kla0BFVKiZNEr4ovznBwUMe4dWtDhl",
+  "msg": "implicit_hash is empty",
+  "result": "SUCCESS",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "ExtractImplicitHashToCallbackResponse",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992274848
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-0hjuXbqhCLv4Y061dbSS8WeSqz6Lwo05",
+  "msg": "Authorization endpoint response captured",
+  "url_query": {
+   "code": "redacted:d123aeb0af8ae018",
+   "state": "0QCCoja5kC"
+  },
+  "headers": {
+   "host": "oidf.localhost",
+   "x-forwarded-proto": "https",
+   "x-forwarded-host": "oidf.localhost",
+   "x-forwarded-port": "8443",
+   "x-forwarded-uri": "/test/a/authlib-1_6_11/callback?code=redacted:d123aeb0af8ae018&state=0QCCoja5kC",
+   "x-ssl-cipher": "TLS_AES_256_GCM_SHA384",
+   "x-ssl-protocol": "TLSv1.3",
+   "forwarded": "by=172.30.0.4;for=172.30.0.1;host=oidf.localhost;proto=https",
+   "pragma": "no-cache",
+   "cache-control": "no-cache",
+   "sec-ch-ua": "\"Chromium\";v=\"160\", \"HeadlessChrome\";v=\"160\", \"Not)A;Brand\";v=\"99\"",
+   "sec-ch-ua-mobile": "?0",
+   "sec-ch-ua-platform": "\"macOS\"",
+   "upgrade-insecure-requests": "1",
+   "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/160.0.8195.19 Safari/537.36",
+   "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+   "sec-fetch-site": "none",
+   "sec-fetch-mode": "navigate",
+   "sec-fetch-user": "?1",
+   "sec-fetch-dest": "document",
+   "accept-encoding": "gzip, deflate, br, zstd"
+  },
+  "http_method": "GET",
+  "http": "redirect-in",
+  "url_fragment": {},
+  "post_body": null,
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "oidcc-ensure-request-with-valid-pkce-succeeds",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992274865
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-e9UY91vGmiX4MJJFasjOXt0951zQWHCg",
+  "msg": "Verify authorization endpoint response",
+  "startBlock": true,
+  "blockId": "e8448f",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "-START-BLOCK-",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992274887
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-IK0z9JwKXEZOG0z4mfC1lD8u4H0lPVuO",
+  "msg": "Callback parameters successfully verified",
+  "result": "SUCCESS",
+  "blockId": "e8448f",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "CheckMatchingCallbackParameters",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992274890
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-obSpw26PsWWPZGsz1OQrChO6P88Scnd4",
+  "msg": "No 'iss' value in authorization response.",
+  "blockId": "e8448f",
+  "requirements": [
+   "OAuth2-iss-2"
+  ],
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "ValidateIssIfPresentInAuthorizationResponse",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992274900
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-iBGdPjuQmuYt7sbiHnMFAdqtoJVtJqFw",
+  "msg": "No error from authorization endpoint",
+  "result": "SUCCESS",
+  "blockId": "e8448f",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "CheckIfAuthorizationEndpointError",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992274904
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-XTLstoSBmSgx3l7nRefnwwXoth8EWiIB",
+  "msg": "State in response correctly returned",
+  "result": "SUCCESS",
+  "blockId": "e8448f",
+  "state": "0QCCoja5kC",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "CheckStateInAuthorizationResponse",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992274910
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-B763YT0jpVWlxmGqFEZ1SW9DyGiClCcO",
+  "msg": "Found authorization code",
+  "result": "SUCCESS",
+  "blockId": "e8448f",
+  "code": "redacted:d123aeb0af8ae018",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "ExtractAuthorizationCodeFromAuthorizationResponse",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992274915
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-tTz5vQ1ILflmj9JG3veUItZjqU49F5kd",
+  "grant_type": "authorization_code",
+  "code": "redacted:d123aeb0af8ae018",
+  "redirect_uri": "https://oidf.localhost:8443/test/a/authlib-1_6_11/callback",
+  "msg": "Created token endpoint request",
+  "result": "SUCCESS",
+  "blockId": "e8448f",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "CreateTokenEndpointRequestForAuthorizationCodeGrant",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992274918
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-I7wXPPFzN3CMo2MEntZrHx8G1qjCBP4h",
+  "Authorization": "Basic redacted:c0a39e25d5400e4e",
+  "msg": "Added basic authorization header",
+  "result": "SUCCESS",
+  "blockId": "e8448f",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "AddBasicAuthClientSecretToRequest",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992274920
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-76R5B5xdgd6AyHx0QBNdrynFhXCUSeM6",
+  "grant_type": "authorization_code",
+  "code": "redacted:d123aeb0af8ae018",
+  "redirect_uri": "https://oidf.localhost:8443/test/a/authlib-1_6_11/callback",
+  "code_verifier": "-K4XwgDqEMSItsCFyQNJOTsNUZC6XEoTTtSTKImVV8Ifhu5Ldv229.Uiqx8uMX4~zgl5qOInmd.rW.af.vuDKL0x9mdKqN_A.~F3DBKdc_qWO3xs1CI-o9pK7O~gcqNw",
+  "requirements": [
+   "RFC7636-4.5"
+  ],
+  "blockId": "e8448f",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "AddCodeVerifierToTokenEndpointRequest",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992274924
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-x1V9l4fCSTtamNm5C57dhQgMnTzDYhVn",
+  "request_uri": "http://idp.localhost:5170/token",
+  "request_method": "POST",
+  "request_headers": {
+   "Accept": "application/json",
+   "Authorization": "Basic redacted:c0a39e25d5400e4e",
+   "Content-Type": "application/x-www-form-urlencoded",
+   "Content-Length": "320"
+  },
+  "request_body": "grant_type=authorization_code&code=redacted:d123aeb0af8ae018&redirect_uri=https%3A%2F%2Foidf.localhost%3A8443%2Ftest%2Fa%2Fauthlib-1_6_11%2Fcallback&code_verifier=-K4XwgDqEMSItsCFyQNJOTsNUZC6XEoTTtSTKImVV8Ifhu5Ldv229.Uiqx8uMX4%7Ezgl5qOInmd.rW.af.vuDKL0x9mdKqN_A.%7EF3DBKdc_qWO3xs1CI-o9pK7O%7EgcqNw",
+  "msg": "HTTP request",
+  "http": "request",
+  "blockId": "e8448f",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "CallTokenEndpointAndReturnFullResponse",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992274931
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-dPb27HdBhzWnsxU42QWgz6W2ftk0bLyF",
+  "response_status_code": "200 OK",
+  "response_status_text": "OK",
+  "response_headers": {
+   "server": "Werkzeug/3.1.9 Python/3.15.2",
+   "date": "Fri, 11 Dec 2026 12:31:15 GMT",
+   "content-type": "application/json",
+   "cache-control": "no-store",
+   "pragma": "no-cache",
+   "content-length": "868",
+   "connection": "close"
+  },
+  "response_body": "{\"access_token\": \"tDdsr2Xy5Vr4UYqsGgI6Lp401fmpnQKinLpBuL5Wm0\", \"expires_in\": 864000, \"id_token\": \"redacted:1c65083be6015156\", \"scope\": \"openid\", \"token_type\": \"Bearer\"}",
+  "msg": "HTTP response",
+  "http": "response",
+  "blockId": "e8448f",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "CallTokenEndpointAndReturnFullResponse",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992275155
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-avuJ0sUcLmCN2rE43JSGTDXBO2lHzthg",
+  "status": 200,
+  "endpoint_name": "http://idp.localhost:5170/token",
+  "headers": {
+   "server": "Werkzeug/3.1.9 Python/3.15.2",
+   "date": "Fri, 11 Dec 2026 12:31:15 GMT",
+   "content-type": "application/json",
+   "cache-control": "no-store",
+   "pragma": "no-cache",
+   "content-length": "868",
+   "connection": "close"
+  },
+  "body": "{\"access_token\": \"tDdsr2Xy5Vr4UYqsGgI6Lp401fmpnQKinLpBuL5Wm0\", \"expires_in\": 864000, \"id_token\": \"redacted:1c65083be6015156\", \"scope\": \"openid\", \"token_type\": \"Bearer\"}",
+  "body_json": {
+   "access_token": "redacted:e09b66f763f06456",
+   "expires_in": 864000,
+   "id_token": "redacted:1c65083be6015156",
+   "scope": "openid",
+   "token_type": "Bearer"
+  },
+  "msg": "Parsed token endpoint response",
+  "result": "SUCCESS",
+  "blockId": "e8448f",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "CallTokenEndpointAndReturnFullResponse",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992275159
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-f1IpzKKitChUNbDdq7JPRLnXExLAz7Cb",
+  "msg": "Token endpoint http status code was 200",
+  "result": "SUCCESS",
+  "blockId": "e8448f",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "CheckTokenEndpointHttpStatus200",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992275161
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-LOHAEFXghZAXSTd4c4iKlRJEay2S0fU4",
+  "msg": "No error from token endpoint",
+  "result": "SUCCESS",
+  "blockId": "e8448f",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "CheckIfTokenEndpointResponseError",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992275163
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-pGnSZrTz1kuNiUO3jmyJtKnW90s20ZvE",
+  "access_token": "redacted:e09b66f763f06456",
+  "msg": "Found an access token",
+  "result": "SUCCESS",
+  "blockId": "e8448f",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "CheckForAccessTokenValue",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992275165
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-K8l6ez7uNm5w6Na1ItDVyu5yDKsGZ3vC",
+  "value": "tDdsr2Xy5Vr4UYqsGgI6Lp401fmpnQKinLpBuL5Wm0",
+  "type": "Bearer",
+  "msg": "Extracted the access token",
+  "result": "SUCCESS",
+  "blockId": "e8448f",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "ExtractAccessTokenFromTokenResponse",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992275166
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-iP8tq4Q4Fi7iOAUmpZ84gYjDHtgjHi90",
+  "expires_in": 864000,
+  "requirements": [
+   "RFC6749-5.1"
+  ],
+  "msg": "Extracted 'expires_in'",
+  "result": "SUCCESS",
+  "blockId": "e8448f",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "ExtractExpiresInFromTokenEndpointResponse",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992275169
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-OLWYxVs2Qwi5gJA3nfFsF9TsSuuBJjO8",
+  "expires_in": 864000,
+  "requirements": [
+   "RFC6749-5.1"
+  ],
+  "msg": "expires_in passed all validation checks",
+  "result": "SUCCESS",
+  "blockId": "e8448f",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "ValidateExpiresIn",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992275171
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-Va1jMxAcPxrUKSOkbmxXrt9x9DlRX4vb",
+  "msg": "Couldn't find refresh token",
+  "result": "INFO",
+  "blockId": "e8448f",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "CheckForRefreshTokenValue",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992275181
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-6CPa7Q6soecq159upaWltdTS4wtO4c0w",
+  "msg": "Skipped evaluation due to missing required object: client_jwks",
+  "result": "INFO",
+  "mapped": null,
+  "blockId": "e8448f",
+  "requirements": [
+   "OIDCC-10.2"
+  ],
+  "expected": "client_jwks",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "ValidateIdTokenFromTokenResponseEncryption",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992275183
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-EusoMl6ZKWBlhC1mbd9ZzX0tLxS4nFWB",
+  "value": "redacted:1c65083be6015156",
+  "header": {
+   "kid": "vVMz5rlobbp39tkwYbuVq_4UyhQzJXSoMYERP5Uy0C0",
+   "typ": "JWT",
+   "alg": "RS256"
+  },
+  "claims": {
+   "at_hash": "4Jtm92PwZFbkqrrxpeHrTg",
+   "aud": "msc-idp-client",
+   "sub": "1",
+   "auth_time": 1796992274.596143,
+   "iss": "http://idp.localhost:5170",
+   "name": "tester",
+   "exp": 1796995874,
+   "iat": 1796992274,
+   "nonce": "jqJuZS1aU3"
+  },
+  "requirements": [
+   "OIDCC-3.3.3.3",
+   "OIDCC-3.1.3.3"
+  ],
+  "msg": "Found and parsed the id_token from token_endpoint_response",
+  "result": "SUCCESS",
+  "blockId": "e8448f",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "ExtractIdTokenFromTokenResponse",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992275193
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-pJQnUqViwHiWP0LlA4KIijkFKxke43cq",
+  "msg": "ID token iss, aud, exp, iat, auth_time, acr & nbf claims passed validation checks",
+  "result": "SUCCESS",
+  "blockId": "e8448f",
+  "requirements": [
+   "OIDCC-3.1.3.7"
+  ],
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "ValidateIdToken",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992275196
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-J8ZDGqsmePw22XmDx84ugGUubInqtYKC",
+  "msg": "sub is a string with content",
+  "blockId": "e8448f",
+  "requirements": [
+   "OIDCC-5.1"
+  ],
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "ValidateIdTokenStandardClaims",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992275198
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-EXGvhDLSVc8rPddLQKBIriisQrkSVIbT",
+  "msg": "name is a string with content",
+  "blockId": "e8448f",
+  "requirements": [
+   "OIDCC-5.1"
+  ],
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "ValidateIdTokenStandardClaims",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992275199
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-xZzaO6koscTvYOBTiAtwUJbjmy7IMLnU",
+  "msg": "id_token claims are valid",
+  "result": "SUCCESS",
+  "blockId": "e8448f",
+  "requirements": [
+   "OIDCC-5.1"
+  ],
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "ValidateIdTokenStandardClaims",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992275200
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-Tz9Hyk3YkWW5E3tP34GQYWW2shEtGeKd",
+  "msg": "Nonce values match",
+  "result": "SUCCESS",
+  "blockId": "e8448f",
+  "requirements": [
+   "OIDCC-2"
+  ],
+  "nonce": "jqJuZS1aU3",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "ValidateIdTokenNonce",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992275201
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-TqvtVS43knWsroX38MdMcYsDW4diU7Kv",
+  "msg": "Nothing to check; the conformance suite did not request an acr claim in request object",
+  "result": "SUCCESS",
+  "blockId": "e8448f",
+  "requirements": [
+   "OIDCC-5.5.1.1"
+  ],
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "ValidateIdTokenACRClaimAgainstRequest",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992275202
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-eRIsDwjnA01bqnrfZv6grMvbqW9Wn41W",
+  "id_token": {
+   "verifiable_jws": "redacted:1c65083be6015156",
+   "public_jwk": "{\"kty\":\"RSA\",\"e\":\"AQAB\",\"kid\":\"vVMz5rlobbp39tkwYbuVq_4UyhQzJXSoMYERP5Uy0C0\",\"n\":\"sTNeNFor0TmAvmvysjL5Kb7HGqDaXXrEKeFVNSnjtA9F0VuZIGUSW2RfEZrSM1HEW6MAkAxd5YlDHleXp5QqZThTyjCiB8-CHWhQYwfygofy-sxffEr1yXb4ITlaN-_glc-dzJE1yrgJQToMQgwM6Mg77hrl6QQTntSI3QoBLgqA8iELLPHfDGzM8lvL7ARclI4hGmvtUkdEappCy4AoRWTmook55ALP5bc38WesjAHS64DwZKYe0e1FveiOYlgkjZHEslMLWsnRJun4NziLzxftiC5ndRZwZ9FeHkR24P9UG9cyajmSb3BYykAkqeg87rJw3x_ztnzebAqX9mIJ9w\"}"
+  },
+  "msg": "id_token signature validated",
+  "result": "SUCCESS",
+  "blockId": "e8448f",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "ValidateIdTokenSignature",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992275205
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-qwAiDaNDmqaFToyn7D0qokOJhrqHv8IE",
+  "msg": "Found 'sub' in id_token",
+  "result": "SUCCESS",
+  "blockId": "e8448f",
+  "sub": "1",
+  "requirements": [
+   "OIDCC-2"
+  ],
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "CheckForSubjectInIdToken",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992275206
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-ewaPBY9A0ddpFy0sHScMVyW2BHauTlVZ",
+  "msg": "id_token response does not contain 'updated_at'",
+  "blockId": "e8448f",
+  "requirements": [
+   "OIDCC-5.1"
+  ],
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "EnsureIdTokenUpdatedAtValid",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992275207
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-LPYoJq677D6Mbc5k3YvvUnA9v2SbMFiL",
+  "msg": "Skipped evaluation due to missing required element: id_token jwe_header",
+  "result": "INFO",
+  "blockId": "e8448f",
+  "path": "jwe_header",
+  "requirements": [
+   "OIDCC-10.2",
+   "OIDCC-10.2.1"
+  ],
+  "mapped": null,
+  "object": "id_token",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "ValidateEncryptedIdTokenHasKid",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992275208
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-6eUe2NpR68FwPVuGlPjTkmMPDscXvYoW",
+  "msg": "Userinfo endpoint tests",
+  "startBlock": true,
+  "blockId": "97b77e",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "-START-BLOCK-",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992275208
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-ONmpNIDABGpl4fCo6w8PslFod94KSEdA",
+  "request_uri": "http://idp.localhost:5170/userinfo",
+  "request_method": "GET",
+  "request_headers": {
+   "Accept": "application/json",
+   "Authorization": "Bearer redacted:e09b66f763f06456",
+   "Content-Length": "0"
+  },
+  "request_body": "",
+  "msg": "HTTP request",
+  "http": "request",
+  "blockId": "97b77e",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "CallProtectedResource",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992275212
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-csfRZJXaVwHaCN1DRIrNSFiOII74jbCM",
+  "response_status_code": "404 NOT_FOUND",
+  "response_status_text": "NOT FOUND",
+  "response_headers": {
+   "server": "Werkzeug/3.1.9 Python/3.15.2",
+   "date": "Fri, 11 Dec 2026 12:31:15 GMT",
+   "content-type": "text/html; charset=utf-8",
+   "content-length": "207",
+   "connection": "close"
+  },
+  "response_body": "<!doctype html>\n<html lang=en>\n<title>404 Not Found</title>\n<h1>Not Found</h1>\n<p>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</p>\n",
+  "msg": "HTTP response",
+  "http": "response",
+  "blockId": "97b77e",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "CallProtectedResource",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992275222
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-qMMn3bddLH8A8WUkydmTCjnD81mVnmeR",
+  "status": 404,
+  "endpoint_name": "resource",
+  "headers": {
+   "server": "Werkzeug/3.1.9 Python/3.15.2",
+   "date": "Fri, 11 Dec 2026 12:31:15 GMT",
+   "content-type": "text/html; charset=utf-8",
+   "content-length": "207",
+   "connection": "close"
+  },
+  "body": "<!doctype html>\n<html lang=en>\n<title>404 Not Found</title>\n<h1>Not Found</h1>\n<p>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</p>\n",
+  "msg": "Got a response from the resource endpoint",
+  "result": "SUCCESS",
+  "blockId": "97b77e",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "CallProtectedResource",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992275225
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-bucWyUKGvIpqTzQ3B7gTxsNEu9PeTpFv",
+  "msg": "resource endpoint returned an unexpected http status",
+  "result": "FAILURE",
+  "blockId": "97b77e",
+  "http_status": 404,
+  "expected_status": 200,
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "EnsureHttpStatusCodeIs200",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992275226
+ },
+ {
+  "_id": "ZuKBYKvhCaFlYJd-bEKdnkL9ogavzt95DfcLHMVRzmeWQaru",
+  "msg": "Test has run to completion",
+  "result": "FINISHED",
+  "testmodule_result": "FAILED",
+  "testId": "ZuKBYKvhCaFlYJd",
+  "src": "oidcc-ensure-request-with-valid-pkce-succeeds",
+  "testOwner": {
+   "sub": "developer",
+   "iss": "https://developer.com"
+  },
+  "time": 1796992275231
+ }
+]

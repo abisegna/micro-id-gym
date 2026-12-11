@@ -11,20 +11,20 @@ it gives the same verdicts as the Client-side jar in 560/560 checks, `docs/msc-d
 
 | # | CVE / advisory | Product | Protocol | Vulnerable party | MSC Drawer (requirement) | Affected / fixed | MoScan | PrOfESSOS | OIDF Suite (RP plan for Clients, OP plans for IdPs) | OAuch |
 |---|---|---|---|---|---|---|---|---|---|---|
-| D1 | CVE-2025-14546 | fastapi-sso | OIDC | Client | yes (C7) | 5/5 · 0/5 | – | – | no | n.a. |
-| D2 | CVE-2025-68158 | Authlib client (login CSRF) | OIDC | Client | yes (C7, C23) | 5/5 · 0/5 | – | – | no | n.a. |
-| D3 | CVE-2026-67335 | better-auth | OIDC | Client | yes (C7) | 5/5 · 0/5 | – | – | no | n.a. |
-| D4 | CVE-2026-115910 | python-social-auth | OIDC | Client | yes (C9) | 5/5 · 0/5 | – | – | no | n.a. |
+| D1 | CVE-2025-14546 | fastapi-sso | OIDC | Client | yes (C7) | 5/5 · 0/5 | yes | yes | no | n.a. |
+| D2 | CVE-2025-68158 | Authlib client (login CSRF) | OIDC | Client | yes (C7, C23) | 5/5 · 0/5 | no | no | no | n.a. |
+| D3 | CVE-2026-67335 | better-auth | OIDC | Client | yes (C7) | 5/5 · 0/5 | yes | yes | no | n.a. |
+| D4 | CVE-2026-115910 | python-social-auth | OIDC | Client | yes (C9) | 5/5 · 0/5 | no | no | no | n.a. |
 | D5 | CVE-2026-94612 | authentik | SAML | SP | yes (C8) | 5/5 · 0/5 | n.a. | n.a. | n.a. | n.a. |
-| 1 | fastapi-users login CSRF | fastapi-users | OIDC | Client | yes (C26) | 5/5 · 0/5 | yes | pending | pending | n.a. |
-| 2 | Authlib state cache | Authlib client | OIDC | Client | yes (C7) | 5/5 · 0/5 | no | no | pending | n.a. |
-| 3 | GHSA-3gx8-q682-38mx | roadiz/openid | OIDC | Client | yes (C9) | 5/5 · 0/5 | yes | pending | pending | n.a. |
-| 4 | GHSA-5w6h-pjw6-wvc6 | Airflow (Keycloak provider) | OIDC | Client | yes (C23) | 5/5 · 0/5 | no | n.a. | pending | n.a. |
-| 5 | GHSA-3x39-62h4-f8j6 (CVE-2025-12419) | Mattermost | OIDC | Client | yes (C7) | 5/5 · 0/5 | not run | not run | pending | n.a. |
-| 6 | GHSA-wg9x-qfgw-pxhj | Feathers | OAuth | Client | yes (C23) | 5/5 · 0/5 | no | pending | n.a. | n.a. |
-| 7 | GHSA-x445-f3h2-j279 | Auth.js | OIDC | Client | yes (C21) | 5/5 · 0/5 | no | pending | pending | n.a. |
-| 8 | GHSA-c5mf-xmp2-59rc | Authlib (nonce) | OIDC | Client | yes (C9) | 5/5 · 0/5 | yes | pending | pending | n.a. |
-| 9 | GHSA-xv7q-fvmc-jx96 | Vikunja | OIDC | Client | yes (C27) | 5/5 · 0/5 | no | pending | pending | n.a. |
+| 1 | fastapi-users login CSRF | fastapi-users | OIDC | Client | yes (C26) | 5/5 · 0/5 | yes | yes | no | n.a. |
+| 2 | Authlib state cache | Authlib client | OIDC | Client | yes (C7) | 5/5 · 0/5 | no | no | no | n.a. |
+| 3 | GHSA-3gx8-q682-38mx | roadiz/openid | OIDC | Client | yes (C9) | 5/5 · 0/5 | yes | yes | no | n.a. |
+| 4 | GHSA-5w6h-pjw6-wvc6 | Airflow (Keycloak provider) | OIDC | Client | yes (C23) | 5/5 · 0/5 | no | n.a. | n.a. | n.a. |
+| 5 | GHSA-3x39-62h4-f8j6 (CVE-2025-12419) | Mattermost | OIDC | Client | yes (C7) | 5/5 · 0/5 | no | no | no | n.a. |
+| 6 | GHSA-wg9x-qfgw-pxhj | Feathers | OAuth | Client | yes (C23) | 5/5 · 0/5 | no | no | n.a. | n.a. |
+| 7 | GHSA-x445-f3h2-j279 | Auth.js | OIDC | Client | yes (C21) | 5/5 · 0/5 | no | no | no | n.a. |
+| 8 | GHSA-c5mf-xmp2-59rc | Authlib (nonce) | OIDC | Client | yes (C9) | 5/5 · 0/5 | yes | no | no | n.a. |
+| 9 | GHSA-xv7q-fvmc-jx96 | Vikunja | OIDC | Client | yes (C27) | 5/5 · 0/5 | no | yes | no | n.a. |
 | 10 | GHSA-62m9-f875-rqw6 | GPUStack | SAML | SP | yes (C23) | 5/5 · 0/5 | n.a. | n.a. | n.a. | n.a. |
 | 11 | GHSA-w553-pwx6-3mg9 | lightsaml | SAML | SP | yes (C23) | 5/5 · 0/5 | n.a. | n.a. | n.a. | n.a. |
 | 12 | GHSA-q8r6-xj3f-wrrm | SimpleSAMLphp | SAML | SP | yes (C21) | 5/5 · 0/5 | n.a. | n.a. | n.a. | n.a. |
@@ -50,8 +50,8 @@ n.a.: the tool does not test that protocol or that party. MoScan and PrOfESSOS t
 Suite tests OIDC Clients (RP plan) and providers (OP plans); OAuch tests OIDC/OAuth providers; none of the four tests SAML. Airflow's provider calls Keycloak's own
 API, so PrOfESSOS, which must play the OpenID Provider, cannot be placed in front of it.
 
-Totals (detected / applicable): MSC Drawer 34/34; MoScan 3/8 (Mattermost not run); OAuch 3/13; OIDF Suite 0/16 (4 Client libraries D1-D4, RP plan, 14 tests; 12 IdPs, OP plans);
-PrOfESSOS 0/1 so far (6 cases pending).
+Totals (detected / applicable): MSC Drawer 34/34; MoScan 5/13; PrOfESSOS 5/12; OIDF Suite 0/23 (11 Clients, RP plan, 14 tests; 12 IdPs, OP plans); OAuch 3/13.
+Client rows: MoScan, PrOfESSOS and OIDF Suite verdicts are measured on both releases (`docs/msc-drawer-related-tools/CLIENT-RESULTS.md`, `CLIENT-OIDF-RESULTS.md`); a PrOfESSOS step that differs between the releases counts only after it gave the same verdicts again in a rerun on both releases.
 
 Notes:
 - Requirements C26, C27 (Client side) and I1-I13 (IdP side) were written after reading the advisories (profiles v2
@@ -64,5 +64,13 @@ Notes:
   authentication); the relaxed profile flags none except Airflow 0.6.0 (no state sent at all) and Auth.js (1 run).
 - D1-D5: re-check of the recorded captures with the unified jar (`docs/msc-drawer-known-cves/RESULTS-unified.md`);
   the OIDF Suite RP plan was run on D1-D4 before (same verdicts on both releases in all its tests).
+- MoScan D4 (python-social-auth): its verdicts differ but are inverted (`[CSRF] Succeed` only on the fixed release, where the
+  Client rejected the response; on the affected release the injection succeeded and MoScan gave no verdict): counted as no.
+- PrOfESSOS row 5 (Mattermost): its verdicts on this Client are not reproducible. Of the 40 steps that differed between
+  the releases, a second run on both releases changed 29 (11.0.3) and 22 (11.0.4). None of the 7 that stayed different
+  reports the attack on the affected release only: they are ID Token key-confusion tests, which Mattermost does not use
+  (it takes the account from UserInfo), and CSRF 2 (UNDETERMINED / PASS). Counted as no.
+- OIDF Suite rows 2, 3, 8, 9: the Client rejects the suite's JWK Set, which deliberately includes unusable keys, on both
+  releases, so no login completes (`CLIENT-OIDF-RESULTS.md`, note 1).
 - Sources: `docs/msc-drawer-unseen/evaluation/*-results-v2.md`, `docs/msc-drawer-idp/evaluation/*-results.md`,
   `docs/msc-drawer-related-tools/` (MoScan, PrOfESSOS, `IDP-RESULTS.md`).

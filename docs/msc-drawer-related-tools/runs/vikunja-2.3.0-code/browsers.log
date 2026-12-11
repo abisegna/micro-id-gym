@@ -1,0 +1,12 @@
+attacker browser:
+  200 /realms/msc-study/protocol/openid-connect/auth
+equest)
+requests.exceptions.ProxyError: HTTPConnectionPool(host='127.0.0.1', port=8092): Max retries exceeded with url: http://localhost:8080/realms/msc-study/login-actions/authenticate?session_code=tD6wT_LktnFTh6wYtvZbl5nHOR9T_gISNvxOFixmCsg&execution=23a34d57-4de4-48e0-9850-20c567c81ad6&client_id=msc-unseen-vikunja&tab_id=bhGL6lsMrcI&client_data=eyJydSI6Imh0dHA6Ly9sb2NhbGhvc3Q6NTA5MC9hdXRoL29wZW5pZC9rZXljbG9hayIsInJ0IjoiY29kZSIsInN0IjoiTjVLLUdPZXoxanJTX09TSnFaTlZWVERHIn0 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))
+
+victim browser:
+  200 /realms/msc-study/protocol/openid-connect/auth
+  302 /realms/msc-study/login-actions/authenticate
+  200 /auth/openid/keycloak
+  200 /api/v1/auth/openid/keycloak/callback
+  200 /api/v1/user
+outcome: 200 logged in as moscan-attacker 

@@ -1,0 +1,453 @@
+{
+ "StepReference": {
+  "Description": "\n\t\t\t<h3>Session Overwriting 1</h3>\n\n\t\t\t<h4>Prerequisites.</h4>\n\t\t\tThe target client supports the implicit flow or the code flow.\n\t\t\t<h4>Execution.</h4>\n\n\t\t\tThe Session Overwriting test consists of five steps and requires the participation of the Attacker OP and the Honest OP.\n\t\t\t\t<ul><li>Step 1: starts authentication with Honest OP</li>\n\t\t\t\t<li>Step 2: pause before sending the Authentication Response (code or idtoken/access token) to the SP</li>\n\t\t\t\t<li>Step 3: start authentication with Malicious OP within the same HTTP session as Step 1 (i.e., use the same Cookies)</li>\n\t\t\t\t<li>Step 4: abort Step 3 after the Malicious IdP has been contacted by the Browser from Step 3.</li>\n\t\t\t\t<li>Step 5: continue with Step 2 (break the pause) and sends the Authentication Response (code or idtoken/access token)</li></ul>\n\n\t\t\t<h4>Result Evaluation.</h4>\n\t\t\tThe attack is successful if the ID Token is accepted by the client and the attacker is logged into the victim's account.\n\n\t\t\t<h4>Mitigation</h4>\n\t\t\tA complete mitigation of the attack is not officially specifyed yet, but currently discussed. The proper usage of the <code>state</code> parameter hampers the attack, but does not prevent it. We recommend binding the <code>state</code> parameter to the session AND the corresponding IdP. Usage of <code>client_secret_jwt</code> or <code>private_key_jwt</code> can help to prevent leakage of client credentials. In addition, appropriate CSRF countermeasures should be implemented by the client.\n\t\t\n\t\t",
+  "TestParameters": {
+   "Parameter": [
+    {
+     "value": "true",
+     "Key": "discovery_support_needed",
+     "Type": null
+    },
+    {
+     "value": "false",
+     "Key": "dynamic_client_registration_support_needed",
+     "Type": null
+    }
+   ]
+  },
+  "BrowserSimulator": {
+   "ImplementationClass": "de.rub.nds.oidc.browser.SessionOverwritingRPBrowser",
+   "Parameter": [
+    {
+     "value": "HONEST",
+     "Key": "browser.input.op_url",
+     "Type": null
+    },
+    {
+     "value": "false",
+     "Key": "use_evil_needle",
+     "Type": null
+    }
+   ]
+  },
+  "OPConfig-1": {
+   "ImplementationClass": "de.rub.nds.oidc.server.op.SessionOverwritingOP",
+   "Parameter": []
+  },
+  "OPConfig-2": {
+   "ImplementationClass": "de.rub.nds.oidc.server.op.SessionOverwritingOP",
+   "Parameter": []
+  },
+  "RPConfig-1": null,
+  "RPConfig-2": null,
+  "Name": "Session Overwriting 1",
+  "DisplayGroup": "Session Overwriting"
+ },
+ "Result": "PASS",
+ "LogEntry": [
+  {
+   "Date": 1796931563517,
+   "Text": "Permission to perform test on remote server not evaluated.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1796931568188,
+   "Text": null,
+   "CodeBlock": {
+    "Description": "Opening browser with URL :",
+    "Content": "http://localhost:5050/"
+   },
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1796931570581,
+   "Text": "Browser starts authentication at first OP.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1796931571131,
+   "Text": "Authentication requested at EVIL-OP.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1796931571132,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": {
+    "RequestLine": "GET /8FYI_8OZ1uQ/auth-req?response_type=code&client_id=msc-unseen-authlib-cache&redirect_uri=http%3A%2F%2Flocalhost%3A5050%2Fcb&scope=openid+profile&state=CjVXxrMYqXga8DgUKKCXHlPbZcaqKu&nonce=cc5agQyPZsGZObkVe5sc HTTP/1.1",
+    "Header": [
+     {
+      "value": "http",
+      "Key": "X-Protocol-Scheme"
+     },
+     {
+      "value": "8702",
+      "Key": "X-Protocol-Port"
+     },
+     {
+      "value": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "Key": "Accept"
+     },
+     {
+      "value": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/112.0.5615.49 Safari/537.36",
+      "Key": "User-Agent"
+     },
+     {
+      "value": "close",
+      "Key": "Connection"
+     },
+     {
+      "value": "http",
+      "Key": "X-Forwarded-Proto"
+     },
+     {
+      "value": "http://localhost:5050/",
+      "Key": "Referer"
+     },
+     {
+      "value": "localhost:8702",
+      "Key": "X-Forwarded-Host"
+     },
+     {
+      "value": "document",
+      "Key": "Sec-Fetch-Dest"
+     },
+     {
+      "value": "same-site",
+      "Key": "Sec-Fetch-Site"
+     },
+     {
+      "value": "localhost:8702",
+      "Key": "Host"
+     },
+     {
+      "value": "gzip, deflate, br",
+      "Key": "Accept-Encoding"
+     },
+     {
+      "value": "navigate",
+      "Key": "Sec-Fetch-Mode"
+     },
+     {
+      "value": "1",
+      "Key": "Upgrade-Insecure-Requests"
+     },
+     {
+      "value": "127.0.0.1",
+      "Key": "X-Forwarded-For"
+     },
+     {
+      "value": "en-US",
+      "Key": "Accept-Language"
+     },
+     {
+      "value": "172.17.0.2",
+      "Key": "X-Forwarded-Server"
+     }
+    ],
+    "Body": null
+   },
+   "HttpResponse": null
+  },
+  {
+   "Date": 1796931572488,
+   "Text": "Browser starts authentication at second OP.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1796931572587,
+   "Text": "Authentication requested at EVIL-OP.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1796931572587,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": {
+    "RequestLine": "GET /8FYI_8OZ1uQ/auth-req?response_type=code&client_id=msc-unseen-authlib-cache&redirect_uri=http%3A%2F%2Flocalhost%3A5050%2Fcb&scope=openid+profile&state=00XAvz5UlUxo4DWk7JjmDisWANrxr2&nonce=xxBnLllkLHHLRM4HjH7I HTTP/1.1",
+    "Header": [
+     {
+      "value": "http",
+      "Key": "X-Protocol-Scheme"
+     },
+     {
+      "value": "8702",
+      "Key": "X-Protocol-Port"
+     },
+     {
+      "value": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "Key": "Accept"
+     },
+     {
+      "value": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/112.0.5615.49 Safari/537.36",
+      "Key": "User-Agent"
+     },
+     {
+      "value": "close",
+      "Key": "Connection"
+     },
+     {
+      "value": "http",
+      "Key": "X-Forwarded-Proto"
+     },
+     {
+      "value": "http://localhost:5050/",
+      "Key": "Referer"
+     },
+     {
+      "value": "localhost:8702",
+      "Key": "X-Forwarded-Host"
+     },
+     {
+      "value": "document",
+      "Key": "Sec-Fetch-Dest"
+     },
+     {
+      "value": "same-site",
+      "Key": "Sec-Fetch-Site"
+     },
+     {
+      "value": "localhost:8702",
+      "Key": "Host"
+     },
+     {
+      "value": "gzip, deflate, br",
+      "Key": "Accept-Encoding"
+     },
+     {
+      "value": "navigate",
+      "Key": "Sec-Fetch-Mode"
+     },
+     {
+      "value": "1",
+      "Key": "Upgrade-Insecure-Requests"
+     },
+     {
+      "value": "127.0.0.1",
+      "Key": "X-Forwarded-For"
+     },
+     {
+      "value": "en-US",
+      "Key": "Accept-Language"
+     },
+     {
+      "value": "172.17.0.2",
+      "Key": "X-Forwarded-Server"
+     }
+    ],
+    "Body": null
+   },
+   "HttpResponse": null
+  },
+  {
+   "Date": 1796931572588,
+   "Text": "Releasing delayed AuthResponse",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1796931572589,
+   "Text": "Start processing Authentication Request in EVIL-OP",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1796931572589,
+   "Text": "Authentication requested.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1796931572589,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": {
+    "RequestLine": "GET /8FYI_8OZ1uQ/auth-req?response_type=code&client_id=msc-unseen-authlib-cache&redirect_uri=http%3A%2F%2Flocalhost%3A5050%2Fcb&scope=openid+profile&state=CjVXxrMYqXga8DgUKKCXHlPbZcaqKu&nonce=cc5agQyPZsGZObkVe5sc HTTP/1.1",
+    "Header": [
+     {
+      "value": "http",
+      "Key": "X-Protocol-Scheme"
+     },
+     {
+      "value": "8702",
+      "Key": "X-Protocol-Port"
+     },
+     {
+      "value": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "Key": "Accept"
+     },
+     {
+      "value": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/112.0.5615.49 Safari/537.36",
+      "Key": "User-Agent"
+     },
+     {
+      "value": "close",
+      "Key": "Connection"
+     },
+     {
+      "value": "http",
+      "Key": "X-Forwarded-Proto"
+     },
+     {
+      "value": "http://localhost:5050/",
+      "Key": "Referer"
+     },
+     {
+      "value": "localhost:8702",
+      "Key": "X-Forwarded-Host"
+     },
+     {
+      "value": "document",
+      "Key": "Sec-Fetch-Dest"
+     },
+     {
+      "value": "same-site",
+      "Key": "Sec-Fetch-Site"
+     },
+     {
+      "value": "localhost:8702",
+      "Key": "Host"
+     },
+     {
+      "value": "gzip, deflate, br",
+      "Key": "Accept-Encoding"
+     },
+     {
+      "value": "navigate",
+      "Key": "Sec-Fetch-Mode"
+     },
+     {
+      "value": "1",
+      "Key": "Upgrade-Insecure-Requests"
+     },
+     {
+      "value": "127.0.0.1",
+      "Key": "X-Forwarded-For"
+     },
+     {
+      "value": "en-US",
+      "Key": "Accept-Language"
+     },
+     {
+      "value": "172.17.0.2",
+      "Key": "X-Forwarded-Server"
+     }
+    ],
+    "Body": null
+   },
+   "HttpResponse": null
+  },
+  {
+   "Date": 1796931572590,
+   "Text": "TestStep prerequisites not fulfilled: No discovery request was received but is required before the first Authentication Request.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1796931572591,
+   "Text": null,
+   "CodeBlock": {
+    "Description": "Authentication Request processing resulted in:",
+    "Content": "de.rub.nds.oidc.server.TestNotApplicableException: Discovery Support required to run this test."
+   },
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1796931572591,
+   "Text": "Returning Authorization Error Response.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1796931572591,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": {
+    "Status": 302,
+    "Header": [
+     {
+      "value": "EVIL-OP",
+      "Key": "X-Prof-Sender"
+     },
+     {
+      "value": "close",
+      "Key": "Connection"
+     },
+     {
+      "value": "Thu, 10 Dec 2026 19:39:32 GMT",
+      "Key": "Date"
+     },
+     {
+      "value": "http://localhost:5050/cb?error=server_error&error_description=Unexpected+server+error&state=CjVXxrMYqXga8DgUKKCXHlPbZcaqKu",
+      "Key": "Location"
+     }
+    ],
+    "Body": null
+   }
+  },
+  {
+   "Date": 1796931588132,
+   "Text": "Timeout while waiting for token request, assuming test passed.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1796931588326,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": {
+    "Data": "iVBORw0KGgoAAAANSUhEUgAABAAAAAMACAYAAAC6uhUNAAAAAXNSR0IArs4c6QAAIABJREFUeJzt3XuQ1XX9+PHXAuKusAoDJMRFlM0Ll0IzMeUrhDOKQZmlkg06pKVdxMwpU3PQ1C4mDeSlMrzlZcoENTUxbxBOeRc1NUtRKA0lU4GNRXbh/fuj4fw8LewuKvL9+no8Zs7Mns/ncz6f9/mcD2c4z/2cz9aUUkoAAAAA72mdtvQAAAAAgM1PAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAEBAAAAABIQAAAAACABAQAAAAASEAAAAAAgAQEAAAAAEhAAAAAAIAENnsAeOihh2Lw4MHRp0+fGDlyZKv5F154YQwePDjq6+vjxBNPbDX/lFNOicmTJ2+28Y0dOzamT5++2dbfEY8++mh06dJli46hPbfccks0NDR0ePm99947Lrnkks04oo07/fTT47Of/exmWXd7x/N6jY2NUVNTEy+88ELV9M19PL9bZsyYEccee+yWHkbFnXfeGX379t3Sw3jLbrvttthvv/229DAAAHiP63AAmD17dowcOTJqa2ujX79+ceqpp3bocXvuuWcsXrw4ZsyYscH5xx9/fCxevDgmTZrU0aG85wwYMCDOP//8zbLu0aNHb7EP4ptTS0tL1NTUxLPPPvuubre943m9rbfeOi644ILo2bPnuzSyd8/rr78e55xzTkybNq1q+quvvhqHHXZYdOvWLXr16hUnnHBCtLS0VC2zcuXKqK2tjV133fUtbfutHs9nnnlm1NTUtLotXrz4LY3jnTZ+/PhoaWmJ6667bksPBQCA97AOBYAbb7wxjjrqqDjppJPi5ZdfjnvuuScGDRq0uceWRu/eveMrX/nKlh4G76Ctttoqjj/++OjWrduWHso77rLLLou99947BgwYUDX9S1/6UixdujSeeeaZWLBgQfzmN7+J73//+1XL/Pa3v43evXvHs88+G08++eS7OezYa6+9oqmpqeq2ww47vKtjaMsxxxzTblgCAIC3o0MB4Dvf+U4cc8wxcdRRR8V2220XDQ0N8eUvf7ky/4QTTqicxj9s2LC49NJL39FBrly5Mg466KCor6+PvffeO/70pz9V5t17770xevTo6NmzZ/Tt2zcOOeSQ+Mc//lH1+Ntvvz323nvv6NGjR/Tv33+jp/wvWrQohgwZEj/96U87PLaHHnooamtrY/bs2TFs2LAYOHBgTJw4MSIiSilx0UUXxa677ho9evSIcePGxTPPPFN57BNPPBENDQ0xaNCgDX4FoLGxMU444YQYNGhQvO9974vPf/7zsXLlysr8devWxY9//OMYOnRo1NfXx9ChQ+P222+PiIipU6dGQ0NDPPzww3HaaadFQ0NDNDQ0xKpVqyqPv/vuu2PUqFHRo0ePGD58eMydO7cyb9WqVXHMMcdEr169Yqeddor77ruvw/tkvaeeeip222236NmzZxx22GHx2muvRUTExRdfHB/84Aerlr3mmmtiyJAhUUppd7177bVX5TfI+++/fzQ0NMQhhxxStcyaNWviyCOPjG7dusVuu+0WCxcurMxrb7++XWPHjo0hQ4Zs8CsAEW0fzxER06dPj/Hjx8e0adOioaEh+vbtGz/4wQ8iIuLSSy+N4cOHx7bbbhs77rhjnHTSSfHGG29UPb579+5x6aWXxj777BODBw+OwYMHx4oVK972fl/vhhtuiAMOOKBqWmNjY9xwww0xbdq0eP/73x/Dhg2LqVOnxpVXXlm13Jw5c+LTn/507LPPPjFnzpzK9PVndDz99NNV+/HCCy+MiI4dz+v3Xe/evWP77bdvte2ampqora2tutXU1FTmT5w4MU499dSYNGlS7LjjjtGvX7+YN29eh+Y//vjj8T//8z/Ro0eP2HnnnVu9B7b1PrHegQceGPfee2+8/PLLbb8AAADwVpV2rFy5stTU1JQ5c+ZsdJlzzz23PPvss2XdunXlvvvuK7W1teWee+6pWuaqq64qH/rQhza6jmOOOaZ87WtfazX9W9/6VunUqVP53e9+V9asWVNOPfXUsvPOO5eWlpZSSinz5s0rN954Y2lsbCyrVq0qn/vc58r+++9fefwDDzxQamtry+zZs0tzc3NZtmxZufbaayvzx4wZU84777zy5JNPloEDB5Yrr7yyvV1S5cEHHyydOnUqRx55ZGlqaiqllPLnP/+5lFLKxRdfXPr3718ee+yx0tzcXM4999wydOjQytjXW7hwYencuXOrdR9xxBFl3LhxZdmyZWXlypXlkEMOKccee2xl/vTp08vgwYPLww8/XNauXVueeuqpcvfdd1etY9999y2zZs1qte4nn3yy1NbWluuuu660tLSU+fPnl/r6+vLcc8+VUko55ZRTysiRI8uyZcvKCy+8UHbeeecyZMiQDu+XUaNGlYEDB5ZFixaVFStWlHHjxpWjjz66lFLK8uXLS11dXXnkkUcqyx944IHlrLPO6vD6m5ubS0SUZ555ptW8b3/726W2trb87ne/K01NTWXKlCnlgAMOqMxvb792RHvH88qVK0tElL///e9V09s7nksp5bzzzit1dXXlRz/6USmllLVr15a//vWvpZRSrrjiinL//feXNWvWlBdffLEMHTq0nH322VXb6NatW/nwhz9c2fbzzz9fVq9e/Y7s91JK2Wabbcqdd95ZNe2RRx4pEVGWLFlSmXbzzTeXmpqa8sYbb5RSSlm1alXp1q1bufXWW8v3v//9qv23/vVc/2+nlP/827zggguqtrOx4/mOO+4onTt3LmeffXZZtWpVmTVrVqmvry+rV68upZRyxhlnlFGjRrX5vCZMmFB69epVee9asWJFefHFF9udv3r16jJo0KBy1llnlTVr1pR77723bLPNNmXBggWVx7b1PvFm2223XZk7d26b4wQAgLeq3QDw4osvlogov//97zu80jFjxpQZM2ZUTXs7AWD06NGV++uDxMKFCze4nnnz5pXtttuucv8LX/hCmTx5cptj/dznPld69+5dfvazn210uY158MEHS0SUxYsXt5o3cuTIMnPmzMr9tWvXlvr6+lZj31AAeP3110tElEcffbRqW29+bg0NDeWSSy5pc3wb+8B04oknlk996lNV0yZMmFB53XbZZZeqx82cOXOTA8Dpp59euX/LLbdUjX3y5MmV13vp0qVlq622qvrw2J72AsC4ceMq9+fOnVsGDBhQSunYfu2ItxMA2juezzvvvLLjjjt2aBxnnHFGOfjgg6umdevWrVxxxRUbXP7t7vc33nijRER58MEHq6YvWLCgRERZtmxZZdpdd91VIqK89tprpZRSbrjhhlJXV1eamprK448/XiKiPPvss6WUdyYAdO3atTQ3N5dSSmlqaqpa/xlnnFG6dOlSevXqVbnttNNOVeuYMGFCmTJlykaf+8bmz58/v9TV1ZU1a9ZUpk2aNKlMnTq1cr+t94k3GzRoULnmmmvaXAYAAN6qdi89v/3220eXLl3iX//610aX+fnPfx6zZs2KV155JUopsWzZsjjooIPezokJVfr161f5uXv37tG9e/fKabJLliyJU089NR588MFobm6ONWvWVJ0SvWTJkthnn33aXP/NN98c++67b1x99dXxhS98ITp37rxJ4+vSpcsGr4mwZMmSmD59etVXCurq6jp0iu+SJUsiIuLwww+vnKa8bt266NKlSzQ2Nkb37t3jb3/7WwwZMmSTxvrm9S9YsKDqYmyNjY2xxx57RETESy+9FP3796/MGzhw4CZv482vW79+/WL58uXxxhtvxNZbbx1HH310TJo0KaZPnx7XXHNNjBkz5h29rkSfPn0qP9fW1kZTU1NEdGy/bm5tHc/r7bTTTht87O9///s455xzYtGiRbFu3bpYsWJFjBo1qtVyGzsu3u5+79q1a2yzzTaxfPnyqunrr3Wwfj+v/7mmpia22WabiPjP6f8f+9jHora2NkaMGBEDBw6MOXPmxMknn9zh7belZ8+ela/S1NbWthrPiBEj4qabbqrc79Sp9Teg2vv3tKH5S5cujd69e8dWW21VmdavX79WX//Y2PvEmy1fvvw9eeFIAAD+d2g3AHTu3DlGjhwZ8+fPb/U964j/fCA55ZRTYt68efGhD30oIiL222+/Vt8p7tq1a6xdu3aj22lr/tKlSys/NzY2RmNjY+VD1JQpU2LYsGHx+OOPR11dXdx9993x8Y9/vLL8DjvsEIsWLWrzOZ522mnxta99LT7ykY/EtGnT4rvf/W6by/+3zp07V32X+M3bPvnkk+OII47YpPVFROWDwvz586s+MP73MosWLYqxY8dudD2dOnXa4Pe7d9hhhzj00EPj4osv3uDj+vXrF6+++mrl/iuvvLIpw4+I6tdt6dKl0bNnz9h6660j4j/f766vr4+5c+fGVVddtckfAtfv7w09t7Z0ZL92RHvHc1vaOp7X29A1IZqamuKggw6KWbNmxRFHHBGdOnWKadOmxQMPPNBq2Y39Wcm3u98jIvbYY4944oknYv/9969M+8AHPhBdunSJv/zlL5V9/PTTT8eQIUOia9eu0dzcHLfccks0NjZWPpy3tLTE9ddfHyeffHJ07tw5ttpqq2hubq6s878jQ8TGj+eO6Nq1a6sLF/639v4c54bm9+vXL1555ZVobm6uRIClS5e2ek039j6x3gsvvBDLly+P3Xffvc0xAADAW9WhiwCeeeaZMWvWrLj66qtjxYoV8fzzz1c+OL766qux3XbbxW677RYREfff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ACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAADol2j0AAAF1ElEQVQAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACTw/wDMWutp2vGR6QAAAABJRU5ErkJggg==",
+    "MimeType": "image/png"
+   },
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1796931588334,
+   "Text": null,
+   "CodeBlock": {
+    "Description": "Final URL as seen in Browser: ",
+    "Content": "http://localhost:5050/cb?error=server_error&error_description=Unexpected+server+error&state=CjVXxrMYqXga8DgUKKCXHlPbZcaqKu"
+   },
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  }
+ ]
+}

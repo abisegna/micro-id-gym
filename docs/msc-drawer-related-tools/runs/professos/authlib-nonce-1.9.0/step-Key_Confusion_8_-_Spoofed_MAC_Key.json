@@ -1,0 +1,395 @@
+{
+ "StepReference": {
+  "Description": "\n\t\t\t<h3>Key Confusion</h3>\n\n\t\t\t<h4>Prerequisites.</h4>\n\t\t\tThe target client supports the implicit flow or the code flow.\n\n\t\t\t<h4>Execution.</h4>\n\t\t\tPrOfESSOS issues an ID Token containing a HS256 signature created using a key that is \n\t\t\tcontained in the token's JWK member as encoded octet string.\n\n\t\t\t<h4>Result Evaluation.</h4>\n\t\t\tThe attack is successful if the ID Token is accepted by the client.\n\n\t\t\t<h4>Mitigation</h4>\n\t\t\tClients must perform ID Token validation as defined <a href=\"https://openid.net/specs/openid-connect-core-1_0.html#IDToken\" target=\"_blank\">OpenID Connect Core 10.0, Section 2 and Section 3.1.3.7</a>. In particular, the specification states in Section 2, that <q>ID Tokens SHOULD NOT use the JWS or JWE x5u, x5c, jku, or jwk Header Parameter fields. Instead, references to keys used are communicated in advance using Discovery and Registration parameters [...]</q>. Furthermore, Section 3.1.3.7 requires that <q>The alg value SHOULD be the default of RS256 or the algorithm sent by the Client in the <code>id_token_signed_response_alg</code> parameter during Registration.</q>. With regards to MAC based ID Token signatures: <q>If the JWT alg Header Parameter uses a MAC based algorithm such as HS256, HS384, or HS512, the octets of the UTF-8 representation of the client_secret corresponding to the client_id contained in the aud (audience) Claim are used as the key to validate the signature. \n\t\t\n\t\t",
+  "TestParameters": {
+   "Parameter": [
+    {
+     "value": "false",
+     "Key": "discovery_support_needed",
+     "Type": null
+    },
+    {
+     "value": "false",
+     "Key": "dynamic_client_registration_support_needed",
+     "Type": null
+    }
+   ]
+  },
+  "BrowserSimulator": {
+   "ImplementationClass": "de.rub.nds.oidc.browser.DefaultRPTestBrowser",
+   "Parameter": [
+    {
+     "value": "true",
+     "Key": "force_success_url_fails",
+     "Type": null
+    }
+   ]
+  },
+  "OPConfig-1": {
+   "ImplementationClass": "de.rub.nds.oidc.server.op.DefaultOP",
+   "Parameter": []
+  },
+  "OPConfig-2": {
+   "ImplementationClass": "de.rub.nds.oidc.server.op.KeyConfusionOP",
+   "Parameter": [
+    {
+     "value": "true",
+     "Key": "idtoken_spoofed_secret_key_in_jwk",
+     "Type": null
+    },
+    {
+     "value": "true",
+     "Key": "idtoken_crit_jwk",
+     "Type": null
+    },
+    {
+     "value": "true",
+     "Key": "include_fresh_keyid_in_jwt_and_jwk",
+     "Type": null
+    },
+    {
+     "value": "true",
+     "Key": "op_configuration_include_jws_algorithm_hs256",
+     "Type": null
+    }
+   ]
+  },
+  "RPConfig-1": null,
+  "RPConfig-2": null,
+  "Name": "Key Confusion 8 - Spoofed MAC Key",
+  "DisplayGroup": "Key Confusion"
+ },
+ "Result": "PASS",
+ "LogEntry": [
+  {
+   "Date": 1797025521600,
+   "Text": "Permission to perform test on remote server not evaluated.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797025528649,
+   "Text": "Opening browser with URL 'http://localhost:5068/'.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797025531540,
+   "Text": "Authentication requested.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797025531548,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": {
+    "RequestLine": "GET /wHX-q4aF3yw/auth-req?response_type=code&client_id=msc-unseen-authlib-nonce&redirect_uri=http%3A%2F%2Flocalhost%3A5068%2Fcb&scope=openid+profile&state=GsfJ1aslfFgflWmB5k5G6DLNyUWj2g&nonce=QimCr8mvT6qxqE92CuPM HTTP/1.1",
+    "Header": [
+     {
+      "value": "http",
+      "Key": "X-Protocol-Scheme"
+     },
+     {
+      "value": "8722",
+      "Key": "X-Protocol-Port"
+     },
+     {
+      "value": "session=eyJfc3RhdGVfa2NfR3NmSjFhc2xmRmdmbFdtQjVrNUc2RExOeVVXajJnIjogeyJleHAiOiAxNzk3MDI5MTMxLjQzNTIzNX19.axxu-w.OKHrmlIspVR5Ck7WIO8jm49fHts",
+      "Key": "Cookie"
+     },
+     {
+      "value": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "Key": "Accept"
+     },
+     {
+      "value": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/112.0.5615.49 Safari/537.36",
+      "Key": "User-Agent"
+     },
+     {
+      "value": "close",
+      "Key": "Connection"
+     },
+     {
+      "value": "http",
+      "Key": "X-Forwarded-Proto"
+     },
+     {
+      "value": "http://localhost:5068/",
+      "Key": "Referer"
+     },
+     {
+      "value": "localhost:8722",
+      "Key": "X-Forwarded-Host"
+     },
+     {
+      "value": "document",
+      "Key": "Sec-Fetch-Dest"
+     },
+     {
+      "value": "same-site",
+      "Key": "Sec-Fetch-Site"
+     },
+     {
+      "value": "localhost:8722",
+      "Key": "Host"
+     },
+     {
+      "value": "gzip, deflate, br",
+      "Key": "Accept-Encoding"
+     },
+     {
+      "value": "navigate",
+      "Key": "Sec-Fetch-Mode"
+     },
+     {
+      "value": "1",
+      "Key": "Upgrade-Insecure-Requests"
+     },
+     {
+      "value": "127.0.0.1",
+      "Key": "X-Forwarded-For"
+     },
+     {
+      "value": "en-US",
+      "Key": "Accept-Language"
+     },
+     {
+      "value": "172.17.0.6",
+      "Key": "X-Forwarded-Server"
+     }
+    ],
+    "Body": null
+   },
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797025531555,
+   "Text": "Returning default Authorization Response.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797025531557,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": {
+    "Status": 302,
+    "Header": [
+     {
+      "value": "EVIL-OP",
+      "Key": "X-Prof-Sender"
+     },
+     {
+      "value": "close",
+      "Key": "Connection"
+     },
+     {
+      "value": "Fri, 11 Dec 2026 21:45:31 GMT",
+      "Key": "Date"
+     },
+     {
+      "value": "http://localhost:5068/cb?code=redacted:dcc03f855415c519&state=GsfJ1aslfFgflWmB5k5G6DLNyUWj2g",
+      "Key": "Location"
+     }
+    ],
+    "Body": null
+   }
+  },
+  {
+   "Date": 1797025531602,
+   "Text": "Token requested.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797025531605,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": {
+    "RequestLine": "POST /wHX-q4aF3yw/token-req HTTP/1.1",
+    "Header": [
+     {
+      "value": "http",
+      "Key": "X-Protocol-Scheme"
+     },
+     {
+      "value": "8722",
+      "Key": "X-Protocol-Port"
+     },
+     {
+      "value": "Basic bXNjLXVuc2Vlbi1hdXRobGliLW5vbmNlOkNCV0lld2xSMVNlM3FTa1Bod1N3YkI0QVNZLXdMa1dp",
+      "Key": "Authorization"
+     },
+     {
+      "value": "application/json",
+      "Key": "Accept"
+     },
+     {
+      "value": "Authlib/1.9.0 (+https://authlib.org)",
+      "Key": "User-Agent"
+     },
+     {
+      "value": "close",
+      "Key": "Connection"
+     },
+     {
+      "value": "http",
+      "Key": "X-Forwarded-Proto"
+     },
+     {
+      "value": "localhost:8722",
+      "Key": "X-Forwarded-Host"
+     },
+     {
+      "value": "192.168.65.1",
+      "Key": "X-Forwarded-For"
+     },
+     {
+      "value": "localhost:8722",
+      "Key": "Host"
+     },
+     {
+      "value": "126",
+      "Key": "Content-Length"
+     },
+     {
+      "value": "172.17.0.6",
+      "Key": "X-Forwarded-Server"
+     },
+     {
+      "value": "application/x-www-form-urlencoded;charset=UTF-8",
+      "Key": "Content-Type"
+     }
+    ],
+    "Body": "code=WlrbTwDt3-OSODp4GKKoydw44HSOkpLP6Vx-z9yrFus&grant_type=authorization_code&redirect_uri=http%3A%2F%2Flocalhost%3A5068%2Fcb"
+   },
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797025531606,
+   "Text": "Executing getTokenIssuerString",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797025531614,
+   "Text": null,
+   "CodeBlock": {
+    "Description": "Generated id_token header:",
+    "Content": "{\"crit\":[\"jwk\"],\"kid\":\"p0KylGT2QCfr\",\"typ\":\"JWT\",\"alg\":\"HS256\",\"jwk\":{\"kty\":\"oct\",\"kid\":\"p0KylGT2QCfr\",\"k\":\"yoGJgwKPrWWyAzSXiRcemmYtIc6sde489lrp5XDcnOY\"}}"
+   },
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797025531616,
+   "Text": "EVILOP is returning Token Response.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797025531624,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": {
+    "Status": 200,
+    "Header": [
+     {
+      "value": "no-store",
+      "Key": "Cache-Control"
+     },
+     {
+      "value": "EVIL-OP",
+      "Key": "X-Prof-Sender"
+     },
+     {
+      "value": "close",
+      "Key": "Connection"
+     },
+     {
+      "value": "no-cache",
+      "Key": "Pragma"
+     },
+     {
+      "value": "780",
+      "Key": "Content-Length"
+     },
+     {
+      "value": "Fri, 11 Dec 2026 21:45:31 GMT",
+      "Key": "Date"
+     },
+     {
+      "value": "application/json;charset=UTF-8",
+      "Key": "Content-Type"
+     }
+    ],
+    "Body": "\n{\n    \"access_token\": \"LQGyh17yYfIY-eoyZmVUceldUAE0G1988X-qT_z3gW0\",\n    \"id_token\": \"redacted:2a387d2376eb7825\",\n    \"token_type\": \"Bearer\"\n}"
+   }
+  },
+  {
+   "Date": 1797025531694,
+   "Text": "Webfinger identity entered into the login form.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797025532156,
+   "Text": "HTML element found in Browser.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797025533156,
+   "Text": "Finished login procedure, please check if it succeeded and correct the success URL and the user needle accordingly.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797025533235,
+   "Text": null,
+   "CodeBlock": null,
+   "Screenshot": {
+    "Data": "iVBORw0KGgoAAAANSUhEUgAABAAAAAMACAYAAAC6uhUNAAAAAXNSR0IArs4c6QAAIABJREFUeJzs3X2QVfV5wPFnYVGWF4HCqsiLKBujvCjYKPKSaPA9UKMtYkjVGk110mq0xuLr2ERNBispNgYTRQ1V0pgoQcUJVYyQOIpGE02iplVRiO+iKCwRZIFf/3C443UXWASkzfP5zOwM955zz/nt2XMue7/33LM1pZQSAAAAwJ+1Ntt7AAAAAMC2JwAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAts8ADz22GPRr1+/qK+vjyFDhjSb/t3vfjf69esXnTt3jnPOOafZ9AsuuCBOPPHEbTa+Qw45JCZPnrzNlt8aTzzxRNTW1m7XMWzK3XffHQ0NDa2e/6CDDoobbrhhG45owy655JL4whe+sE2Wvan9eb0VK1ZETU1NvPTSS1X3b+v9+eMyZcqUOP3007f3MP4sbe6x1tDQEH369Imampp45513tuHINmxzx7zeqFGj4vvf//42GNH/DcOHD4/77rtvew8DAKCi1QHg9ttvjyFDhkT79u2jZ8+eceGFF7bqcZ/61Kdi0aJFMWXKlBann3nmmbFo0aI44YQTWjuUPzu9e/eO73znO9tk2aNGjdpuL8S3pTVr1kRNTU0899xzH+t6N7U/r7fjjjvGNddcE926dfuYRvbxeeedd+KKK66ISy+9tOq+mpqaePjhhyv33XDDDdG7d+/tMcTt4pJLLtmmcWfEiBHRpk2beOWVV6ruf+6552LBggXbbL2tMWjQoPj617/e4rRteazW1NQ0+zrllFO2+no+qm984xtxzjnnRCllew8FACAiWhkA7rjjjjj55JPj3HPPjddffz0eeOCB6Nu377YeWxo9evSIf/iHf9jew2ArateuXZx55pnRsWPH7T2Ure6mm26Kgw46KNWL++3tlVdeiUceeST69u0bs2bN2t7DaaZfv37b7cyWu+66K1auXFn5mjZt2nYZR0sOP/zwaGxsjLlz527voQAAREQrA8A3vvGNOO200+Lkk0+OLl26RENDQ3zlK1+pTP/qV79aOY1/4MCBceONN27VQTY2NsbRRx8dnTt3joMOOih+//vfV6YtWLAgRo0aFd26dYtdd901jjvuuGbvkN17771x0EEHRdeuXaNXr14bPOV/4cKF0b9///je977X6rE99thj0b59+7j99ttj4MCB0adPnxg7dmxERJRSYurUqbH33ntH165dY/To0fHss89WHvvkk09GQ0ND9O3bt8WPAKxYsSK++tWvRt++fWPnnXeOL33pS9HY2FiZvm7duvj3f//3GDBgQHTu3DkGDBgQ9957b0REnHXWWdHQ0BC//vWv46KLLoqGhoZoaGiId999t/L4+++/P4YNGxZdu3aNQYMGxZw5cyrT3n333TjttNOie/fuseeee1a9s9taTz/9dOyzzz7RrVu3OP744+Ptt9+OiIjrrrsu9t1336p5f/jDH0b//v1b9U7ZgQceGHvvvXdERBx66KHR0NAQxx13XNU8q1evjpNOOik6duwY++yzTzz++OOVaZvarlvqkEMOif79+7f4EYCIje/PERGTJ0+Oo446Ki699NJoaGiIXXfdNSZNmhQRETfeeGMMGjQodtppp9hjjz3i3HPPjffee6/q8Z06dYobb7wxRowYEf369Yt+/frF8uXLt3i7rzdr1qw44ogjWj3/eqNGjYrzzjsvDj/88GhoaIjDDz+8sk9ERPzmN7+JESNGxF/8xV9EfX19HH/88ZVp9913X+y6665Vy6upqYknn3wyIt4/BX233XaL008/PUaMGBH77bdf3HXXXZV5zzvvvDjssMNizJgxceCBB8anP/3p+J//+Z/K9LfeeismTJgQO++8c/Tu3bvF7Tp27Ni48MIL44QTTog99tgjevbsGfPmzYsZM2ZEQ0NDXHvttXHnnXdWjrV58+ZVHrulx9qsWbNi4MCBcfLJJ8fMmTM3a7vPmzcvBg0aFJ07d46/+7u/i6FDh8aMGTMq03/3u9/Fpz/96ejatWvstddezZ6/N/Yc9/LLL0dDQ0PstttuLX4EoDXH6uLFi2PkyJHRsWPHqn3inHPOiUMOOSR69eoVf/3Xfx2nn3569OjRo9nzc7t27aJ9+/aVr3bt2rVq7BEbP9a2ZJ9Yr6amJg477LC44447NvFTAgD4mJRNaGxsLDU1NWXmzJkbnOfKK68szz33XFm3bl15+OGHS/v27csDDzxQNc8tt9xS9ttvvw0u47TTTitnn312s/vPP//80qZNm3LPPfeU1atXlwsvvLDstddeZc2aNaWUUubNm1fuuOOOsmLFivLuu++WL37xi+XQQw+tPP5Xv/pVad++fbn99ttLU1NTeeONN8qPf/zjyvSDDz64XHXVVeWpp54qffr0KTfffPOmNkmVRx99tLRp06acdNJJZeXKlaWUUv7whz+UUkq57rrrSq9evcpvf/vb0tTUVK688soyYMCAytjXe/zxx0vbtm2bLXvChAll9OjR5Y033iiNjY3luOOOK6effnpl+uTJk0u/fv3Kr3/967J27dry9NNPl/vvv79qGSNHjizTpk1rtuynnnqqtG/fvtx2221lzZo1Zf78+aVz587l+eefL6WUcsEFF5QhQ4aUN954o7z00ktlr732Kv3792/1dhk2bFjp06dPWbhwYVm+fHkZPXp0OfXUU0sppSxbtqzU1dWV3/zmN5X5jzzyyHLZZZe1evlNTU0lIsqzzz7bbNrFF19c2rdvX+65556ycuXKcsopp5QjjjiiMn1T27U1NrU/NzY2logoL774YtX9m9qfSynlqquuKnV1deXb3/52KaWUtWvXlmeeeaaUUsr06dPLI488UlavXl1efvnlMmDAgHL55ZdXraNjx47lL//yLyvrfuGFF8qqVau2ynYvpZQOHTqU++67r+q+t99+u0REWbBgQeW+adOmlV69elVujxw5sgwdOrSsWLGirFmzpnzmM58p3/rWtyrTR4wYUS6++OKybt26snLlynLPPfdUps2dO7fssssuVeuMiPL73/++lFLK7NmzS0SUW265pZRSyhNPPFE6dOhQXn755VJKKV/72tfKjjvuWNlfrrnmmrLvvvuWdevWlVJKGT9+fBkzZkxZvnx5efnll8ugQYOabZcxY8aU7t27V57b1s+73sUXX1z+9m//ttn22hrH2mc/+9kyceLEsmDBgtK2bduyZMmSqukvvvhiiYjy9ttvN/u5dOnSpVx//fWlqampTJ06tWo7rVq1qvTt27dcdtllZfXq1WXBggWlQ4cO5Ze//GVlGRt7jltv9uzZG3x+2NixOnLkyPKJT3yiPPPMM2XJkiVl8ODBlX3i7LPPLuPHjy+NjY2lY8eOZdq0aeW+++4r++yzT+XxEVHmzJnT4npbM/aNHWtbY58opZQpU6aUYcOGbXCMAAAfp00GgJdffrlERPnFL37R6oUefPDBZcqUKVX3bUkAGDVqVOX2+iDx+OOPt7icefPmlS5dulRuf/nLXy4nnnjiRsf6xS9+sfTo0aN8//vf3+B8G/Loo4+WiCiLFi1qNm3IkCHl6quvrtxeu3Zt6dy5c7OxtxQA3nnnnRIR5Yknnqha1we/t4aGhnLDDTdsdHwbCgDnnHNOOfbYY6vuGzNmTOXn9slPfrLqcVdfffVmB4BLLrmkcvvuu++uGvuJJ55Y+Xm/+uqrpV27dmXx4sWtXv6mAsDo0aMrt+fMmVN69+5dSmnddm2NLQkAm9qfr7rqqrLHHnu0ahz/8i//Uj7/+c9X3dexY8cyffr0Fuff0u3+3nvvlYgojz76aNX9rQ0AkyZNqty+6KKLqo7NUaNGlZNPPrnF8bQmANTV1ZW1a9dWph944IGVY/prX/taVQT605/+VCKi/Pd//3dZs2ZNqa2trYqW3/ve98rgwYOr1jdmzJhyyimnbHDbbCgAbOmxtmTJktK2bdsyf/78snbt2lJfX9/suN9QALj11lsr+34ppaxbt67U19dXAsD8+fNLXV1dWb16dWWeE044oZx11lmV2xt7jltvSwLAB19Un3/++ZV94uyzz648h/Tv37888MADZdGiRaVr166V+SOi7LTTTqV79+6Vrw8+j29q7Bs61rbWPlFKKTfddFP5xCc+sdF5AAA+Lpu89Pwuu+wStbW18dZbb21wnuuvvz6mTZsWb775ZpRS4o033oijjz76I5yP0LKePXtW/t2pU6fo1KlTvP766xHx/umjF154YTz66KPR1NQUq1evrjpNc/HixTFixIiNLn/27NkxcuTImDFjRnz5y1+Otm3bbtb4amtrW7wmwuLFi2Py5MlVp6zW1dVVxr4xixcvjoiI8ePHR01NTUS8f8p/bW1trFixIjp16hR//OMfo3///ps11g8u/5e//GXl9NyI90+N33///SMi4rXXXotevXpVpvXp02ez1/HBn1vPnj1j2bJl8d5778WOO+4Yp556apxwwgkxefLk+OEPfxgHH3zwVr2uRH19feXf7du3j5UrV0ZE67brtrax/Xm9Pffcs8XH/uIXv4grrrgiFi5cGOvWrYvly5fHsGHDms23of1iS7f7DjvsEB06dIhly5ZV3d+mTcufJvrw/V26dKn8u127dpWfS0TED37wg7jsssti+PDhERHxla98JS655JJWj61r165V6+vevXu89tprVbfX69ChQ9TV1cVrr70WXbp0iTVr1sRuu+1Wmd6zZ8949dVXm63joxxvW3qs3XnnndGxY8cYOXJktGnTJo488siYOXNmnHbaaZtc96uvvlq1v9XU1FR9lOLVV1+NHj16VJ0237Nnz2YfXdnQc9zWsKFjNSIqz8W1tbVRW1sbbdu2jTVr1lQ9furUqXHIIYdUbnft2rVq+qbG3tKxtmTJkq22TyxbtuzP8mKgAMD/T5sMAG3bto0hQ4bE/Pnzm312M+L9FyQXXHBBzJs3L/bbb7+IiPjMZz7T7DPFO+ywQ6xdu3aD69nY9A/+0rVixYpYsWJF5ZfaU045JQYOHBi/+93voq6uLu6///743Oc+V5l/9913j4ULF270e7zooovi7LPPjgMOOCAuvfTS+OY3v7nR+T+sbdu2lReTH7T77rvHxIkTY8KECZu1vIio/MI6f/78ql/gPzzPwoULq375/bA2bdq0+Pnu3XffPcaNGxfXXXddi4/r2bNnLF26tHL7zTff3JzhR0T1z+3VV1+Nbt26xY477hgR739OvnPnzjFnzpy45ZZbYuLEiZu17PXbu6XvbWNas11bY1P788ZsbH9er6VrQqxcuTKOPvromDZtWkyYMCHatGkTl156afzqV79qNu+G/qzklm73iIj9998/nnzyyTj00EMr93Xo0CFqamqqtklTU9NmBZWGhoa4+eabIyLiwQcfjNGjR8fnPve52H///aOuri6ampoq8344QES8/5ntVatWRfv27SMi4qWXXopjjjmmMv2DL2qXLl0aK1eujF122SXq6+ujtrY2XnnllcqLwQ+/cF5vY3+uc1sdazNnzqyKU+vWrYuamppYtmxZJajssMMOERHN9skPv2gtpVRFkZ49e8abb74ZTU1NlQjQ0ve+oee41viox+qGfHg5PXr02OgFKTc19pZ+pltrn4h4/1ov62MPAMD21qqLAH7961+PadOmxYwZM2L58uXxwgsvVH6ZXbp0aXTp0iX22WefiIh45JFH4pFHHmm2jAEDBsTChQvjj3/8Y4vrGDBgQDz00EOxatWqZtMeeuihmDt3bjQ1NcW3vvWt2HvvvWPQoEGV9e+7776VFwgfvkDU3//938dtt90WP/3pT2PNmjXx1ltvNbuIVm1tbdTV1cWtt94aV1999Vb7u81nnHFGXH755ZULlS1dujR+8IMfNHsHqyVdu3aNE044Ic4666x4/fXXo5QSL7zwQvzkJz+pWv4VV1wRjz/+eJRS4tlnn4358+dXLadXr15VF8Bb79RTT40f//jH8bOf/SzWrFkTK1eujDlz5lQuUjhu3LiYMWNGrF27NlavXh3/8R//sdnf/8033xzPP/98NDY2xpQpU2L8+PGVaev/XNcll1wSixYtajEubUzbtm1j1113bfF725jWbNfW2NT+vDEb25835t13341Vq1bFAQccEG3atIklS5bEj370o81a95Zu94iI4447rnKxyfVqa2tjxIgRMW3atHjrrbfixRdfjP/8z/9s8eyEDfnRj34US5YsiYiovNjdaaedIuL9ONDY2Bh/+MMfIiJa3B9Xr14dkyZNiqamprjjjjvimWeeqbrg24MPPhj33ntvZbsPGjQoPvnJT0bbtm3j2GOPjUmTJkVjY2O88sorMXXq1Bg3btxmbZdevXrF008/HatXr666f0uOteXLl8fPf/7zuO2222LVqlWxatWqWLp0adTW1sbdd99dma++vj7q6+vj/vvvr1r3kUceGY2NjXHTTTfFunXrKmdqrTds2LDo3r17XHnllbFmzZp4+OGHY/bs2fE3f/M3m/W9b8xHPVZbq6mpqbJtVq1a1Wz7fxRba58opcR9990Xxx57bIvTb7vttmhoaKj8HwEAsK21KgCMGTMmbrzxxvjXf/3XqK+vj+HDh8cLL7wQERHHHHNMHHHEETFkyJA44ogjYvr06TFy5Mhmyxg0aFCce+65MWTIkOjUqVPVL68REV/60peid+/eUV9fH506dap6h2/s2LExZcqU6NatW8ybNy9uv/32yqm+3/3ud+Paa6+NUaNGxdixY+NTn/pU1XIPPPDAmDVrVkyaNCl69OgRgwcPjueff77F73PQoEExefLkOPHEE6veJfuozjjjjPjHf/zHGD9+fHTu3DkGDx4c999/f6vfSZs2bVr07t07hg0bFjvttFMcddRRsWjRosr0f/qnf4qzzjorJkyYEJ07d46/+qu/avbL78SJE+PBBx+Mnj17Ru/evSt/BWDw4MExc+bMuOKKK6K+vj569+4d3/nOdypju+iii6JXr14xdOjQGD16dKteoH7YuHHjYuzYsdG3b9/Ki4wPOuWUU+LJJ5+M448/Purq6jZ7+VdddVX88z//c/Tq1SvGjBnT6sdtaru2xob259tvvz369esXAwcOjIiI4cOHR79+/eKmm26qPHZj+/PGdO/ePaZOnRqf//znY/To0XHGGWfEkUceuVnjjtjy7X7qqafGww8/3Ow08Ztvvjlef/312GOPPWLo0KHRv3//+Ld/+7dWL3fu3LkxePDg6NKlS4wbNy6mTp1aubL8LrvsEt/85jfjqKOOisMPP7zqlPX1+vbtG8uXL4/u3bvHxIkT49Zbb616Z/iYY46JyZMnR7du3eKhhx6Kn/zkJ5X9/dprr42OHTvGnnvuGQcccECMHj16s8+O+MIXvhA777xz9OnTJ3r37h0///nPI2LLjrXZs2fHjjvuWHVWU6dOnWLs2LFVIbOmpiauv/76OPfcc6NTp05x/vnnR8T7wWvWrFnx7W9/O7p16xYLFiyI/fbbr7K/tW/fPu666674r//6r+jevXucdNJJMWXKlDj44INb9T2fd9550a9fvzjttNNi8eLFlb868fTTT1fN91GP1dY45phjoq6urvL1Uf5CRUu2xj4xd+7c6Nix4wbHtGzZsli4cGGL4RsAYFuoKVvrvEw+ssceeywOPvjg+NOf/rS9h/KxWn8K9s9+9rMYNWrU9h5OGltju1999dXx1FNP/Z/5m+t33313nHnmmRsMOeedd168+eabMX369I95ZP/37L777jF9+vT47Gc/u72H8mdv+PDhcfnll8dhhx22vYcCABARrbgGANve3LlzP9I77P/fXXPNNdG3b18v/j9mW2O7n3POOVtxRGxL9957bwwdOjTq6+vjzjvvjJUrVzY7U4ptY8GCBdt7CAAAVQSA7WjEiBHx29/+Nnr16lW5+FkGS5cujX79+kXv3r2rTo1n27Ldc1qwYEGceOKJEfH+u/8//elPo3Pnztt5VAAAbA8+AgAAAAAJtOoigAAAAMD/bwIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCDyqRb6AAAKW0lEQVQAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAAkIAAAAABAAgIAAAAAJCAAAAAAQAICAAAAACQgAAAAAEACAgAAAAD8bzt2IAAAAAAgyN96kAujAQEAAAAAAwIAAAAABgQAAAAADAgAAAAAGBAAAAAAMCAAAAAAYEAAAAAAwIAAAAAAgAEBAAAAAAMCAAAAAAYEAAAAAAwIAAAAABgQAAAAADAgAAAAAGBAAAAAAMCAAAAAAIABAQAAAAADAgAAAAAGBAAAAAAMCAAAAAAYEAAAAAAwIAAAAABgQAAAAADAgAAAAACAAQEAAAAAAwIAAAAABgQAAAAADAgAAAAAGBAAAAAAMCAAAAAAYEAAAAAAwIAAAAAAgAEBAAAAAAMCAAAAAAYEAAAAAAwIAAAAABgQAAAAADAQkZSYQ15mnP4AAAAASUVORK5CYII=",
+    "MimeType": "image/png"
+   },
+   "HttpRequest": null,
+   "HttpResponse": null
+  },
+  {
+   "Date": 1797025533242,
+   "Text": "Target URL not reached. Assuming login is not successful.",
+   "CodeBlock": null,
+   "Screenshot": null,
+   "HttpRequest": null,
+   "HttpResponse": null
+  }
+ ]
+}

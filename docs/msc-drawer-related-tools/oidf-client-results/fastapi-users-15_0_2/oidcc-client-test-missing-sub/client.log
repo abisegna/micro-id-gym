@@ -1,0 +1,93 @@
+INFO:     Started server process [63367]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:5070 (Press CTRL+C to quit)
+INFO:     127.0.0.1:63703 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63710 - "GET /login HTTP/1.1" 302 Found
+INFO:     127.0.0.1:63710 - "GET /callback?state=redacted:44228d98b69dcc5c&code=redacted:e2121f0e1dba4e88 HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-fastapiusers-1502/lib/python3.15/site-packages/httpx_oauth/clients/openid.py", line 117, in get_id_email
+    profile = await self.get_profile(token)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-fastapiusers-1502/lib/python3.15/site-packages/httpx_oauth/clients/openid.py", line 111, in get_profile
+    raise GetProfileError(response=response)
+httpx_oauth.exceptions.GetProfileError: Error while retrieving user profile.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-fastapiusers-1502/lib/python3.15/site-packages/uvicorn/protocols/http/h11_impl.py", line 407, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-fastapiusers-1502/lib/python3.15/site-packages/uvicorn/middleware/proxy_headers.py", line 63, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-fastapiusers-1502/lib/python3.15/site-packages/fastapi/applications.py", line 1224, in __call__
+    await super().__call__(scope, receive, send)
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-fastapiusers-1502/lib/python3.15/site-packages/starlette/applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-fastapiusers-1502/lib/python3.15/site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-fastapiusers-1502/lib/python3.15/site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-fastapiusers-1502/lib/python3.15/site-packages/fastapi/telemetry/_asgi.py", line 164, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-fastapiusers-1502/lib/python3.15/site-packages/fastapi/_body_limit.py", line 80, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-fastapiusers-1502/lib/python3.15/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-fastapiusers-1502/lib/python3.15/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-fastapiusers-1502/lib/python3.15/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-fastapiusers-1502/lib/python3.15/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-fastapiusers-1502/lib/python3.15/site-packages/starlette/routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-fastapiusers-1502/lib/python3.15/site-packages/fastapi/routing.py", line 2930, in app
+    await route.handle(scope, receive, send)
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-fastapiusers-1502/lib/python3.15/site-packages/fastapi/routing.py", line 1917, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-fastapiusers-1502/lib/python3.15/site-packages/fastapi/routing.py", line 3016, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-fastapiusers-1502/lib/python3.15/site-packages/fastapi/routing.py", line 1946, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-fastapiusers-1502/lib/python3.15/site-packages/fastapi/routing.py", line 1374, in handle
+    await effective_context.app(scope, receive, send)
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-fastapiusers-1502/lib/python3.15/site-packages/fastapi/routing.py", line 176, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-fastapiusers-1502/lib/python3.15/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-fastapiusers-1502/lib/python3.15/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-fastapiusers-1502/lib/python3.15/site-packages/fastapi/routing.py", line 162, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-fastapiusers-1502/lib/python3.15/site-packages/fastapi/routing.py", line 763, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-fastapiusers-1502/lib/python3.15/site-packages/fastapi/routing.py", line 382, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-fastapiusers-1502/lib/python3.15/site-packages/fastapi_users/router/oauth.py", line 174, in callback
+    account_id, account_email = await oauth_client.get_id_email(
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        token["access_token"]
+        ^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-known-cves/.venv-fastapiusers-1502/lib/python3.15/site-packages/httpx_oauth/clients/openid.py", line 119, in get_id_email
+    raise GetIdEmailError(response=e.response) from e
+httpx_oauth.exceptions.GetIdEmailError: Error while retrieving id and email.
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [63367]
