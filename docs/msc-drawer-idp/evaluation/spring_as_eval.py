@@ -16,10 +16,11 @@ Usage: MSC_DEV=1 JAR=<v3 jar> UA_PORT=8103 CLIENT_PORT=8104 python3 evaluation/s
 import os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import idp_runner as R
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); import msc_test_env as T   # MSC_TEST_PASSWORD, MSC_TEST_SECRET
 
 PORT = 5140; AS = f'localhost:{PORT}'; BASE = f'http://{AS}'
 CLIENT = 'localhost:5141'; REDIRECT = f'http://{CLIENT}/cb'; EVIL = 'http://evil.example/cb'
-USER, PASSWORD = 'tester', 'redacted:c6d4fa191fa67139'          # test values only
+USER, PASSWORD = 'tester', T.password()
 JAVA17 = subprocess.run(['/usr/libexec/java_home', '-v', '17'], capture_output=True, text=True).stdout.strip()
 CASES = {
     'spring-as-41008': {'releases': ['1.5.7', '1.5.8'], 'requirement': 'I1', 'client': 'msc-idp-client',

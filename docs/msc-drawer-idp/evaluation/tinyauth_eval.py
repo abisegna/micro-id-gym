@@ -21,14 +21,15 @@ Usage: MSC_DEV=1 JAR=<v3 jar> UA_PORT=8095 CLIENT_PORT=8096 python3 evaluation/t
 import os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import idp_runner as R
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); import msc_test_env as T   # MSC_TEST_PASSWORD, MSC_TEST_SECRET
 
 SLUG = 'tinyauth-32245'
 PORT = 5110; AS = f'localhost:{PORT}'; BASE = f'http://{AS}'
 RELEASES = ['v5.0.2', 'v5.0.3']
 IMAGE = 'ghcr.io/steveiliop56/tinyauth:'
-USER, PASSWORD = 'msctest', 'redacted:a147920ca97deef7'
-A = {'id': 'msc-client-a', 'secret': 'redacted:dca4f5b7b90e5bd9', 'redirect': 'http://localhost:5111/cb'}
-B = {'id': 'msc-client-b', 'secret': 'redacted:5f3070e5ea3a0b60', 'redirect': 'http://localhost:5112/cb'}
+USER, PASSWORD = 'msctest', T.password()
+A = {'id': 'msc-client-a', 'secret': T.secret() + '-a', 'redirect': 'http://localhost:5111/cb'}
+B = {'id': 'msc-client-b', 'secret': T.secret() + '-b', 'redirect': 'http://localhost:5112/cb'}
 
 
 def bcrypt_hash(pw):

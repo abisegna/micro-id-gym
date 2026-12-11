@@ -8,9 +8,10 @@ const OAuth2Server = require('@node-oauth/oauth2-server');
 const { Request, Response } = OAuth2Server;
 
 const PORT = parseInt(process.env.PORT || '5130', 10);
+if (!process.env.CLIENT_SECRET && !process.env.MSC_TEST_SECRET) throw new Error('set MSC_TEST_SECRET (see docs/msc_test_env.py)');
 const client = {
   id: process.env.CLIENT_ID || 'msc-idp-client',
-  secret: process.env.CLIENT_SECRET || 'test-secret',
+  secret: process.env.CLIENT_SECRET || process.env.MSC_TEST_SECRET,
   redirectUris: (process.env.REDIRECT_URIS || 'http://localhost:5131/cb').split(','),
   grants: ['authorization_code', 'refresh_token'],
 };

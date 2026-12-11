@@ -3,7 +3,7 @@ Client secret and the issuer come from the environment set by the harness."""
 import os
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SECRET_KEY = 'redacted:4065161a13fc7f5d'
+SECRET_KEY = os.environ.get('SECRET_KEY') or os.environ['MSC_TEST_SECRET']   # test value (docs/msc_test_env.py)
 DEBUG = True
 ALLOWED_HOSTS = ['*']
 

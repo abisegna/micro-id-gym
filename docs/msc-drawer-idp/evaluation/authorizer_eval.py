@@ -22,15 +22,16 @@ Usage: MSC_DEV=1 JAR=<v3 jar> UA_PORT=8095 CLIENT_PORT=8096 python3 evaluation/a
 import os, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import idp_runner as R
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); import msc_test_env as T   # MSC_TEST_PASSWORD, MSC_TEST_SECRET
 from tinyauth_eval import Container, cookie_hook
 
 SLUG = 'authorizer-54072'
 PORT = 5115; AS = f'localhost:{PORT}'; BASE = f'http://{AS}'
 RELEASES = ['2.0.1', '2.1.0']
 IMAGE = 'lakhansamani/authorizer:'
-CLIENT_ID, CLIENT_SECRET = 'msc-authorizer-client', 'redacted:0c79cab4310324ec'
+CLIENT_ID, CLIENT_SECRET = 'msc-authorizer-client', T.secret()
 REDIRECT = 'http://localhost:5114/cb'; EVIL = 'http://evil.example/steal'
-EMAIL, PASSWORD = 'tester@example.test', 'redacted:f428fbf659599427'
+EMAIL, PASSWORD = 'tester@example.test', T.password()
 
 
 def start(rel):
@@ -39,8 +40,8 @@ def start(rel):
         subprocess.run(['docker', 'rm', '-f', name], capture_output=True)
         subprocess.run(['docker', 'run', '-d', '--name', name, '-u', 'root', '-p', f'127.0.0.1:{PORT}:8080', IMAGE + rel,
                         '--database-type=sqlite', '--database-url=/tmp/data.db', f'--client-id={CLIENT_ID}',
-                        f'--client-secret={CLIENT_SECRET}', '--admin-secret=redacted:7a8bccdfc912fa2e', '--jwt-type=HS256',
-                        '--jwt-secret=redacted:78a1def02bdc2a31', '--allowed-origins=http://localhost:5114', '--env=development'],
+                        f'--client-secret={CLIENT_SECRET}', f'--admin-secret={T.secret()}-admin', '--jwt-type=HS256',
+                        f'--jwt-secret={T.secret()}-jwt', '--allowed-origins=http://localhost:5114', '--env=development'],
                        capture_output=True, check=True)
         return Container(name, d)
     return f

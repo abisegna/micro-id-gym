@@ -8,7 +8,7 @@ const OIDC = process.env.OIDC || "http://host.docker.internal:8080/realms/msc-st
 const auth = betterAuth({
   baseURL: "http://localhost:5050",
   basePath: "/api/auth",
-  secret: process.env.SECRET || "0123456789abcdef0123456789abcdef",
+  secret: process.env.SECRET || process.env.MSC_TEST_SECRET,   // test value from the environment (docs/msc_test_env.py)
   database: memoryAdapter({}),
   account: { storeStateStrategy: "cookie" },
   emailAndPassword: { enabled: false },
@@ -19,7 +19,7 @@ const auth = betterAuth({
     tokenUrl: OIDC + "/token",
     userInfoUrl: OIDC + "/userinfo",
     clientId: process.env.CLIENT_ID || "msc-rp",
-    clientSecret: process.env.CLIENT_SECRET || "secret",
+    clientSecret: process.env.CLIENT_SECRET || process.env.MSC_TEST_SECRET,
     scopes: ["openid", "profile"],
     pkce: false,
   }] })],

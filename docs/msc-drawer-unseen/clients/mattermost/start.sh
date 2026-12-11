@@ -11,10 +11,12 @@ REL=$1; PORT=$2; BACK=${3:-host.docker.internal:8082}
 HERE=$(cd "$(dirname "$0")" && pwd)
 SECRET=$(grep '^RP_CLIENT_SECRET=' "$HERE/../../../msc-drawer-conformance-keycloak/.env" | cut -d= -f2-)
 KC=http://localhost:8080/realms/msc-study
+DBPW="${MSC_TEST_PASSWORD:?set MSC_TEST_PASSWORD}"   # test value (docs/msc_test_env.py)
+DBPW_URL=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$DBPW")
 docker network inspect msc-unseen-mm-net >/dev/null 2>&1 || docker network create msc-unseen-mm-net >/dev/null
 docker rm -f -v msc-unseen-mm-app-$PORT msc-unseen-mm-db-$PORT msc-unseen-mm-net-$PORT >/dev/null 2>&1 || true
 docker run -d --name msc-unseen-mm-db-$PORT --network msc-unseen-mm-net --tmpfs /var/lib/postgresql/data \
-  -e POSTGRES_USER=mmuser -e POSTGRES_PASSWORD=redacted:388e4ce55a1353e9 -e POSTGRES_DB=mattermost postgres:16 >/dev/null
+  -e POSTGRES_USER=mmuser -e "POSTGRES_PASSWORD=$DBPW" -e POSTGRES_DB=mattermost postgres:16 >/dev/null
 for i in $(seq 60); do docker exec msc-unseen-mm-db-$PORT pg_isready -U mmuser -d mattermost >/dev/null 2>&1 && break; sleep 1; done
 sleep 2
 # the socat target is read from /tmp/target at each (re)start of socat: backchannel.sh PORT TARGET switches it
@@ -23,7 +25,7 @@ docker run -d --name msc-unseen-mm-net-$PORT --network msc-unseen-mm-net -p 127.
   -c "echo $BACK > /tmp/target; while :; do socat TCP-LISTEN:8080,fork,reuseaddr TCP:\$(cat /tmp/target); sleep 0.2; done" >/dev/null
 docker run -d --name msc-unseen-mm-app-$PORT --network container:msc-unseen-mm-net-$PORT \
   -e MM_SQLSETTINGS_DRIVERNAME=postgres \
-  -e "MM_SQLSETTINGS_DATASOURCE=postgres://mmuser:redacted:388e4ce55a1353e9@msc-unseen-mm-db-$PORT:5432/mattermost?sslmode=disable&connect_timeout=10" \
+  -e "MM_SQLSETTINGS_DATASOURCE=postgres://mmuser:$DBPW_URL@msc-unseen-mm-db-$PORT:5432/mattermost?sslmode=disable&connect_timeout=10" \
   -e MM_SERVICESETTINGS_SITEURL=http://localhost:$PORT \
   -e MM_SERVICESETTINGS_ENABLELOCALMODE=true \
   -e MM_SERVICESETTINGS_ALLOWEDUNTRUSTEDINTERNALCONNECTIONS="localhost host.docker.internal" \

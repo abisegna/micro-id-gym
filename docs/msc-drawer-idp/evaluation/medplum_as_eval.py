@@ -27,6 +27,7 @@ Usage: MSC_DEV=1 JAR=<v3 jar> UA_PORT=8105 CLIENT_PORT=8106 python3 evaluation/m
 import base64, hashlib, json, os, secrets, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import idp_runner as R
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); import msc_test_env as T   # MSC_TEST_PASSWORD, MSC_TEST_SECRET
 
 SLUG = 'medplum-as-53728'
 RELEASES = ['5.1.5', '5.1.6']
@@ -38,9 +39,9 @@ REDIRECT = 'http://app.medplum-client.test'            # registered redirect URI
 EVIL = 'http://app.medplum-client.test.attacker.example/cb'
 NET, PG, REDIS, SRV = 'msc-idp-I14-net', 'msc-idp-I14-postgres', 'msc-idp-I14-redis', 'msc-idp-I14-server'
 VOL = 'msc-idp-I14-pgdata'
-PG_PASS = 'redacted:ab67dfca4021f890'
-ADMIN_CLIENT, ADMIN_SECRET = '3f1d2c4b-5a6e-4f70-8a9b-0c1d2e3f4a5b', 'redacted:bf96ea020e056129'
-EXT_CLIENT, EXT_SECRET = 'medplum', 'redacted:36f78235c6af6929'
+PG_PASS = T.password()
+ADMIN_CLIENT, ADMIN_SECRET = '3f1d2c4b-5a6e-4f70-8a9b-0c1d2e3f4a5b', T.secret()
+EXT_CLIENT, EXT_SECRET = 'medplum', T.secret()
 STATE = {}
 
 

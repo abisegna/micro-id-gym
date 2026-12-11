@@ -15,6 +15,7 @@ Usage: MSC_PROFILE=v2 python3 evaluation/saml_artifact_eval.py --case ssp|lib [-
 import json, os, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import runner as R
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); import msc_test_env as T   # MSC_TEST_SECRET
 CASE = sys.argv[sys.argv.index('--case') + 1]
 IDPDIR = os.path.join(R.ROOT, 'clients', 'saml-artifact-idp')
 if CASE == 'ssp':
@@ -72,7 +73,7 @@ def run(n, rel, sc):
     subprocess.run(['docker', 'rm', '-f', 'msc-unseen-art'], capture_output=True)
     time.sleep(1)
     proxy = subprocess.Popen([R.JAVA, '-cp', R.JAR, 'eu.fbk.msclogger.StandaloneProxy', f'{R.RUNS}/{n}/config.json'], cwd=R.ROOT,
-                             env=dict(os.environ, MSC_LOGGER_TLS_PASSWORD='msc-test'), stdout=open(os.path.join(d, 'proxy.log'), 'w'), stderr=subprocess.STDOUT)
+                             env=dict(os.environ, MSC_LOGGER_TLS_PASSWORD=T.secret()), stdout=open(os.path.join(d, 'proxy.log'), 'w'), stderr=subprocess.STDOUT)
     idp = subprocess.Popen([sys.executable, os.path.join(IDPDIR, 'attacker_idp.py'), ENTITY, ACS], stdout=open(os.path.join(d, 'idp-b.log'), 'w'), stderr=subprocess.STDOUT)
     subprocess.run(['docker', 'run', '-d', '--name', 'msc-unseen-art', '-p', f'{PORT}:5080', '-v', os.path.join(R.ROOT, TREES[rel]) + ':/app', '-w', '/app',
                     'msc-unseen-php-soap:8.3', 'php', '-S', '0.0.0.0:5080', '-t', 'public'], capture_output=True)

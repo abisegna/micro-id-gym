@@ -5,11 +5,12 @@ client (EXT_CLIENT_ID / EXT_CLIENT_SECRET, client_secret_basic or client_secret_
 the redirect URI. The ID Token carries sub and email (EXT_EMAIL) and is signed HS256 with the client secret (Medplum
 reads its claims only). The state is passed through unchanged, as any provider does. Test values only."""
 import base64, hashlib, hmac, json, os, secrets, time, urllib.parse
+import sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); import msc_test_env as T   # MSC_TEST_SECRET
 from flask import Flask, request, redirect, jsonify
 
 ISS = os.environ.get('ISSUER', 'http://localhost:5151')
 CID = os.environ.get('EXT_CLIENT_ID', 'medplum')
-SECRET = os.environ.get('EXT_CLIENT_SECRET', 'redacted:36f78235c6af6929')
+SECRET = os.environ.get('EXT_CLIENT_SECRET') or T.secret()
 REDIRECT = os.environ.get('EXT_REDIRECT', 'http://localhost:5152/auth/external')
 EMAIL = os.environ.get('EXT_EMAIL', 'admin@example.com')
 app = Flask(__name__)

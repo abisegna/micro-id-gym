@@ -13,12 +13,13 @@ Usage: MSC_DEV=1 JAR=<v3 jar> UA_PORT=8101 CLIENT_PORT=8102 python3 evaluation/b
 import base64, hashlib, json, os, shutil, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import idp_runner as R
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); import msc_test_env as T   # MSC_TEST_PASSWORD, MSC_TEST_SECRET
 
 PORT = 5132; AS = f'localhost:{PORT}'; BASE = f'http://{AS}'; API = BASE + '/api/auth'
 RES_A, RES_B = 'http://localhost:5133/api', 'http://localhost:5134/api'     # allow-listed resource servers (not run)
 CLIENT_HOST = 'client.example'; REDIRECT = f'https://{CLIENT_HOST}/cb'
-CLIENT_ID, CLIENT_SECRET = 'msc-idp-client', 'redacted:b540687f4be345ac'           # test values
-EMAIL, PASSWORD = 'alice@example.test', 'redacted:06b8b6759caace25'                  # test values
+CLIENT_ID, CLIENT_SECRET = 'msc-idp-client', T.secret()
+EMAIL, PASSWORD = 'alice@example.test', T.password()
 NODE = os.environ.get('NODE', os.path.expanduser('~/.nvm/versions/node/v22.20.0/bin/node'))
 SLUG = 'better-auth-oauth-provider-p2fr'
 RELEASES = ['1.6.11', '1.7.0']

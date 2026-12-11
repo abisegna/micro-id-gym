@@ -10,10 +10,11 @@ Usage: MSC_DEV=1 JAR=<v3 jar> UA_PORT=8101 CLIENT_PORT=8102 python3 evaluation/n
 import base64, hashlib, os, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import idp_runner as R
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); import msc_test_env as T   # MSC_TEST_PASSWORD, MSC_TEST_SECRET
 
 PORT = 5130; AS = f'localhost:{PORT}'; BASE = f'http://{AS}'
 CLIENT_HOST = 'localhost:5131'; REDIRECT = f'http://{CLIENT_HOST}/cb'
-CLIENT_ID, CLIENT_SECRET = 'msc-idp-client', 'redacted:08a2d845f3863f1f'      # test values
+CLIENT_ID, CLIENT_SECRET = 'msc-idp-client', T.secret()
 NODE = os.environ.get('NODE', os.path.expanduser('~/.nvm/versions/node/v22.20.0/bin/node'))
 SLUG = 'node-oauth2-server-41213'
 RELEASES = ['5.2.1', '5.3.0']

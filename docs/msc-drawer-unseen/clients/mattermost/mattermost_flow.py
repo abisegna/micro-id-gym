@@ -18,7 +18,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ENV = dict(l.strip().split('=', 1) for l in open(os.environ.get('KC_ENV', os.path.join(HERE, '..', '..', '..', 'msc-drawer-conformance-keycloak', '.env')))
            if '=' in l and not l.startswith('#'))
 KC_PW = ENV['TEST_USER_PASSWORD']          # password of the Keycloak test users mm-* (setup_keycloak.py)
-MM_PW = 'redacted:bd1a79eecb82c7ff'                    # password of the Mattermost email accounts (test value)
+sys.path.insert(0, os.path.join(HERE, '..', '..', '..')); import msc_test_env as T   # MSC_TEST_PASSWORD
+MM_PW = T.password()                       # password of the Mattermost email accounts (test value; Mattermost requires upper, lower, digit, symbol)
 ADMIN, VICTIM, ATTACKER = 'mmadmin@mm.test', 'victim@mm.test', 'att@mm.test'
 COLON_EMAIL = 'victim@mm.test:email_to_sso:z'  # email asserted by Keycloak for mm-att-a (setup_keycloak.py)
 BASE = sys.argv[1].rstrip('/')

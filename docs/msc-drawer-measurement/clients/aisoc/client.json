@@ -22,7 +22,7 @@
   "SECRET_KEY": "${HEX}${HEX}",
   "JWT_SECRET": "${HEX}${HEX}",
   "METRICS_TOKEN": "${HEX}",
-  "AISOC_CREDENTIAL_KEY": "oLpgw13aWxLFCHJkYU-wC1goRQ5PIOa5WGzaj98QOpY=",
+  "AISOC_CREDENTIAL_KEY": "${HEX}AAAAAAAAAAA=",
   "AISOC_REALTIME_JWT_SECRET": "${HEX}${HEX}",
   "REALTIME_INTERNAL_TOKEN": "${HEX}",
   "SSO_ENABLED": "true",
@@ -36,7 +36,7 @@
  "entrypoint": "sh",
  "cmd": [
   "-c",
-  "python -m app.scripts.run_migrations && printf '%s' 'redacted:586a9fe7a9dc937a' | python -m app.scripts.bootstrap_admin --email admin@example.org --password-stdin && exec python -m app.scripts.serve"
+  "python -m app.scripts.run_migrations && printf '%s' 'Msc${HEX}A1' | python -m app.scripts.bootstrap_admin --email admin@example.org --password-stdin && exec python -m app.scripts.serve"
  ],
  "services": [
   {
@@ -64,6 +64,8 @@
  "cb": "/auth/oidc/callback",
  "ready": "/health",
  "after": [
+  "env",
+  "ADMIN_PW=Msc${HEX}A1",
   "sh",
   "clients/aisoc/after.sh"
  ],

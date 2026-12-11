@@ -14,13 +14,14 @@ import json, os, subprocess, sys, time
 import requests
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..')); import msc_test_env as T   # MSC_TEST_SECRET
 CVES = os.path.join(HERE, '..', 'msc-drawer-known-cves')
 SUITE = os.environ.get('SUITE', 'https://oidf.localhost:8443/')
 CA = os.environ['SUITE_CA']
 PLAN = 'oidcc-client-basic-certification-test-plan'
 PLAN_VARIANT = {'client_registration': 'static_client', 'request_type': 'plain_http_request'}
 CLIENT_ID = 'midg-oidf-rp'
-CLIENT_SECRET = 'redacted:160f6b2a2baa9897'   # test value, used only against the local suite
+CLIENT_SECRET = T.secret()   # test value from the environment, used only against the local suite
 WAIT_TIMEOUT = 10
 PORT = 5050
 
@@ -113,7 +114,7 @@ def start_client(client, venv, issuer, disc, outdir):
                '-p', f'127.0.0.1:{PORT}:{PORT}', '-v', f'{os.path.abspath(CA)}:/suite-ca.crt:ro',
                '-v', f'{os.path.join(HERE, "clients", "better-auth", "app.mjs")}:/app/app.mjs:ro',
                '-e', 'NODE_EXTRA_CA_CERTS=/suite-ca.crt', '-e', f'OIDC_DISCOVERY={issuer}.well-known/openid-configuration',
-               '-e', f'CLIENT_ID={CLIENT_ID}', '-e', f'CLIENT_SECRET={CLIENT_SECRET}', venv]
+               '-e', f'CLIENT_ID={CLIENT_ID}', '-e', f'CLIENT_SECRET={CLIENT_SECRET}', '-e', f'SECRET={T.secret()}', venv]
         p = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT)
         if not wait_port():
             raise RuntimeError('client did not start')

@@ -21,8 +21,9 @@ const PORT = parseInt(process.env.PORT || '5132', 10);
 const BASE = `http://localhost:${PORT}`;
 const RESOURCES = (process.env.RESOURCES || `http://localhost:5133/api,http://localhost:5134/api`).split(',');
 const REDIRECT = process.env.REDIRECT_URI || 'https://client.example/cb';
-const CLIENT_ID = process.env.CLIENT_ID || 'msc-idp-client', CLIENT_SECRET = process.env.CLIENT_SECRET || 'redacted:b540687f4be345ac';
-const EMAIL = process.env.TEST_EMAIL || 'alice@example.test', PASSWORD = process.env.TEST_PASSWORD || 'redacted:06b8b6759caace25';
+const need = (n) => { if (!process.env[n]) throw new Error(`set ${n} (see docs/msc_test_env.py)`); return process.env[n]; };
+const CLIENT_ID = process.env.CLIENT_ID || 'msc-idp-client', CLIENT_SECRET = process.env.CLIENT_SECRET || need('MSC_TEST_SECRET');
+const EMAIL = process.env.TEST_EMAIL || 'alice@example.test', PASSWORD = process.env.TEST_PASSWORD || need('MSC_TEST_PASSWORD');
 
 const provider = oauthProvider({ loginPage: '/sign-in', consentPage: '/consent', validAudiences: RESOURCES, resources: RESOURCES, enforcePerClientResources: false,
   generateClientId: () => CLIENT_ID, generateClientSecret: () => CLIENT_SECRET });
@@ -34,7 +35,7 @@ const db = Object.fromEntries(tables.map((t) => [t, []]));
 const auth = betterAuth({
   baseURL: BASE,
   basePath: '/api/auth',
-  secret: process.env.AUTH_SECRET || 'redacted:c5e1f494c086c6ec',
+  secret: process.env.AUTH_SECRET || need('MSC_TEST_SECRET'),
   database: memoryAdapter(db),
   emailAndPassword: { enabled: true },
   plugins: [jwtPlugin, provider],

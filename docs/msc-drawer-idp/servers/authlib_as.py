@@ -6,6 +6,7 @@ The authorization endpoint calls create_authorization_response for a logged-in u
 anonymous user too, so that a request is validated before any login, as in the advisories. /login logs the test user
 in and returns to "next". Test values only; the server listens on 127.0.0.1."""
 import os, time, secrets
+import sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); import msc_test_env as T   # MSC_TEST_SECRET
 from flask import Flask, request, session, redirect, jsonify
 from authlib.integrations.flask_oauth2 import AuthorizationServer
 from authlib.oauth2.rfc6749 import grants, ClientMixin
@@ -42,8 +43,8 @@ class Client(ClientMixin):
 
 REDIRECTS = os.environ.get('REDIRECT_URIS', 'http://localhost:5070/cb').split()
 CLIENTS = {c.client_id: c for c in (
-    Client(os.environ.get('CLIENT_ID', 'msc-idp-client'), os.environ.get('CLIENT_SECRET', 'redacted:0c79cab4310324ec'), REDIRECTS, 'openid profile'),
-    Client(os.environ.get('RESTRICTED_ID', 'msc-idp-restricted'), os.environ.get('CLIENT_SECRET', 'redacted:0c79cab4310324ec'), REDIRECTS, 'profile'))}
+    Client(os.environ.get('CLIENT_ID', 'msc-idp-client'), os.environ.get('CLIENT_SECRET') or T.secret(), REDIRECTS, 'openid profile'),
+    Client(os.environ.get('RESTRICTED_ID', 'msc-idp-restricted'), os.environ.get('CLIENT_SECRET') or T.secret(), REDIRECTS, 'profile'))}
 CODES, TOKENS = {}, []
 
 
