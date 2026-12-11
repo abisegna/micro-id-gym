@@ -1,0 +1,208 @@
+{
+ "protocol": "SAML",
+ "sessionId": "unseen-simplesamlphp-artifact-2.5.0-conforming-2",
+ "webapp": "",
+ "eventLog": "runs-v2/simplesamlphp-artifact-2.5.0-conforming-2/events.jsonl",
+ "keepAnomalous": true,
+ "defaultSource": "User-Agent",
+ "listeners": {
+  "8081": "User-Agent",
+  "8082": "SP"
+ },
+ "endpoints": [
+  {
+   "actor": "IdP",
+   "host": "localhost:8080",
+   "path": "/realms/msc-study/protocol/saml",
+   "methods": [
+    "GET",
+    "POST"
+   ]
+  },
+  {
+   "actor": "IdP",
+   "host": "localhost:8080",
+   "path": "/realms/msc-study/login-actions/authenticate",
+   "methods": [
+    "POST"
+   ],
+   "contentTypes": [
+    "application/x-www-form-urlencoded"
+   ]
+  },
+  {
+   "actor": "SP",
+   "host": "localhost:5080",
+   "path": "/login.php",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "SP",
+   "host": "localhost:5080",
+   "path": "/module.php/saml/sp/saml2-acs.php/default-sp",
+   "methods": [
+    "GET",
+    "POST"
+   ]
+  },
+  {
+   "actor": "SP",
+   "host": "localhost:5080",
+   "path": "/app.php",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "IdP",
+   "host": "localhost:8080",
+   "path": "/realms/msc-study/protocol/saml/resolve",
+   "methods": [
+    "POST"
+   ]
+  },
+  {
+   "actor": "IdP",
+   "host": "localhost:8703",
+   "path": "/sso",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "IdP",
+   "host": "localhost:8704",
+   "path": "/ars",
+   "methods": [
+    "POST"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "label": "AuthnRequest",
+   "generic": "Request",
+   "path": "/realms/msc-study/protocol/saml",
+   "requiredParams": [
+    "SAMLRequest"
+   ],
+   "mandatoryParams": [
+    "ID",
+    "Issuer"
+   ]
+  },
+  {
+   "label": "AppAccess",
+   "generic": "Request",
+   "path": "/app.php"
+  },
+  {
+   "label": "LoginInit",
+   "generic": "Request",
+   "path": "/login.php"
+  },
+  {
+   "label": "AuthnRedirect",
+   "generic": "Response",
+   "path": "/login.php",
+   "requiredParams": [
+    "SAMLRequest"
+   ]
+  },
+  {
+   "label": "Artifact",
+   "generic": "Response",
+   "path": "/realms/msc-study/login-actions/authenticate",
+   "requiredParams": [
+    "SAMLart"
+   ]
+  },
+  {
+   "label": "Artifact",
+   "generic": "Response",
+   "path": "/realms/msc-study/protocol/saml",
+   "requiredParams": [
+    "SAMLart"
+   ]
+  },
+  {
+   "label": "Artifact",
+   "generic": "Response",
+   "path": "/sso",
+   "requiredParams": [
+    "SAMLart"
+   ]
+  },
+  {
+   "label": "ACS",
+   "generic": "Request",
+   "path": "/module.php/saml/sp/saml2-acs.php/default-sp",
+   "mandatoryParams": [
+    "SAMLart"
+   ]
+  },
+  {
+   "label": "ArtifactResolve",
+   "generic": "Request",
+   "path": "/realms/msc-study/protocol/saml/resolve",
+   "requiredParams": [
+    "Artifact"
+   ]
+  },
+  {
+   "label": "ArtifactResponse",
+   "generic": "Response",
+   "path": "/realms/msc-study/protocol/saml/resolve",
+   "requiredParams": [
+    "ArtifactResponseID"
+   ]
+  },
+  {
+   "label": "ArtifactResolve",
+   "generic": "Request",
+   "path": "/ars",
+   "requiredParams": [
+    "Artifact"
+   ]
+  },
+  {
+   "label": "ArtifactResponse",
+   "generic": "Response",
+   "path": "/ars",
+   "requiredParams": [
+    "ArtifactResponseID"
+   ]
+  }
+ ],
+ "metadata": [
+  "SAMLRequest",
+  "SAMLResponse",
+  "RelayState",
+  "SAMLMessage",
+  "ID",
+  "InResponseTo",
+  "Destination",
+  "AssertionConsumerServiceURL",
+  "ProtocolBinding",
+  "Issuer",
+  "StatusCode",
+  "Assertion",
+  "Audience",
+  "Recipient",
+  "SubjectInResponseTo",
+  "ResponseSignature",
+  "AssertionSignature",
+  "SAMLart",
+  "Artifact",
+  "EmbeddedMessage",
+  "ArtifactResponseID",
+  "ArtifactResponseInResponseTo",
+  "ArtifactResponseIssuer"
+ ],
+ "tls": {
+  "keystore": "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-unseen/clients/saml-artifact-idp/logger.p12",
+  "trust": "/Users/fbk/Downloads/MSC-Drawer-paper/tools/micro-id-gym/docs/msc-drawer-unseen/clients/saml-artifact-idp/cert.pem"
+ }
+}

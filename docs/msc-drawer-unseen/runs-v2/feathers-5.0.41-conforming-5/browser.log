@@ -1,0 +1,8 @@
+start login
+  303 /oauth/keycloak -> /realms/msc-study/protocol/openid-connect/auth
+  200 /realms/msc-study/protocol/openid-connect/auth
+submit credentials
+  302 /realms/msc-study/login-actions/authenticate -> /oauth/keycloak/callback
+callback: 303 /oauth/keycloak/callback -> /done
+  200 /done
+outcome: 200 /done Login completed (ok). Token in the fragment.

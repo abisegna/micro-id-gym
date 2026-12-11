@@ -1,0 +1,118 @@
+{
+ "protocol": "OIDC",
+ "sessionId": "idp-medplum-as-53728-5.1.5-conforming-4",
+ "webapp": "",
+ "eventLog": "runs/medplum-as-53728-5.1.5-conforming-4/events.jsonl",
+ "keepAnomalous": true,
+ "defaultSource": "User-Agent",
+ "listeners": {
+  "8107": "User-Agent",
+  "8108": "Client"
+ },
+ "metadata": [
+  "response_type",
+  "client_id",
+  "redirect_uri",
+  "scope",
+  "state",
+  "nonce",
+  "code",
+  "grant_type",
+  "access_token",
+  "id_token",
+  "refresh_token",
+  "token_type",
+  "error",
+  "error_description",
+  "Authorization",
+  "Location",
+  "code_challenge",
+  "code_challenge_method",
+  "code_verifier",
+  "prompt",
+  "request_uri",
+  "resource"
+ ],
+ "endpoints": [
+  {
+   "actor": "AS",
+   "host": "localhost:5152",
+   "path": "/oauth2/authorize",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "AS",
+   "host": "localhost:5152",
+   "path": "/auth/external",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "AS",
+   "host": "localhost:5152",
+   "path": "/oauth2/token",
+   "methods": [
+    "POST"
+   ]
+  },
+  {
+   "actor": "Client",
+   "host": "app.medplum-client.test",
+   "path": "/",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "IdP",
+   "host": "localhost:5151",
+   "path": "/authorize",
+   "methods": [
+    "GET"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "label": "AuthRequest",
+   "generic": "Request",
+   "path": "/oauth2/authorize"
+  },
+  {
+   "label": "Response",
+   "generic": "Response",
+   "path": "/authorize"
+  },
+  {
+   "label": "AuthResponse",
+   "generic": "Response",
+   "requiredParams": [
+    "Location"
+   ],
+   "anyParams": [
+    "code",
+    "error",
+    "id_token",
+    "access_token",
+    "SAMLResponse"
+   ]
+  },
+  {
+   "label": "AuthResponse",
+   "generic": "Error",
+   "requiredParams": [
+    "Location"
+   ],
+   "anyParams": [
+    "code",
+    "error",
+    "id_token",
+    "access_token",
+    "SAMLResponse"
+   ]
+  }
+ ]
+}
