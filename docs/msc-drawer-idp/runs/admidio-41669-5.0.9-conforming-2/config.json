@@ -1,0 +1,93 @@
+{
+ "protocol": "SAML",
+ "sessionId": "idp-admidio-41669-5.0.9-conforming-2",
+ "webapp": "",
+ "eventLog": "runs/admidio-41669-5.0.9-conforming-2/events.jsonl",
+ "keepAnomalous": true,
+ "defaultSource": "User-Agent",
+ "listeners": {
+  "8097": "User-Agent",
+  "8098": "SP"
+ },
+ "metadata": [
+  "SAMLRequest",
+  "SAMLResponse",
+  "RelayState",
+  "SigAlg",
+  "Signature",
+  "SAMLMessage",
+  "ID",
+  "InResponseTo",
+  "Destination",
+  "AssertionConsumerServiceURL",
+  "ProtocolBinding",
+  "Issuer",
+  "StatusCode",
+  "Assertion",
+  "Audience",
+  "Recipient",
+  "SubjectInResponseTo",
+  "ResponseSignature",
+  "AssertionSignature"
+ ],
+ "endpoints": [
+  {
+   "actor": "IdP",
+   "host": "localhost:5121",
+   "path": "/modules/sso/index.php/saml/sso",
+   "methods": [
+    "GET",
+    "POST"
+   ]
+  },
+  {
+   "actor": "IdP",
+   "host": "localhost:5121",
+   "path": "/system/login.php",
+   "methods": [
+    "GET",
+    "POST"
+   ]
+  },
+  {
+   "actor": "SP",
+   "host": "localhost:5122",
+   "path": "/acs",
+   "methods": [
+    "POST"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "label": "AuthnRequest",
+   "generic": "Request",
+   "path": "/modules/sso/index.php/saml/sso",
+   "requiredParams": [
+    "SAMLRequest"
+   ],
+   "mandatoryParams": [
+    "ID",
+    "Issuer"
+   ]
+  },
+  {
+   "label": "AuthResponse",
+   "generic": "Response",
+   "path": "/modules/sso/index.php/saml/sso",
+   "requiredParams": [
+    "SAMLResponse",
+    "Assertion"
+   ]
+  },
+  {
+   "label": "AuthResponse",
+   "generic": "Error",
+   "path": "/modules/sso/index.php/saml/sso",
+   "requiredParams": [
+    "SAMLResponse",
+    "Assertion"
+   ]
+  }
+ ]
+}

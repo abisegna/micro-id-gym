@@ -1,0 +1,81 @@
+{
+ "name": "reference-oidc-idp-authz",
+ "version": "v3",
+ "description": "Authorization endpoint of an OAuth 2.0 / OIDC authorization server (IdP side). T2 is any redirect of the AS that carries a code, an error or a token to the client (Location). Deployment parameters: the redirect URIs registered for the client (C1, I1) and the scopes registered for it (I5).",
+ "transitions": [
+  {
+   "id": "T1",
+   "label": "AuthRequest",
+   "src": "User-Agent",
+   "dst": "AS",
+   "required": [
+    "response_type",
+    "client_id",
+    "redirect_uri"
+   ],
+   "locations": {
+    "response_type": "query",
+    "client_id": "query",
+    "redirect_uri": "query"
+   }
+  },
+  {
+   "id": "T2",
+   "label": "AuthResponse",
+   "src": "AS",
+   "dst": "User-Agent",
+   "required": [
+    "Location"
+   ]
+  }
+ ],
+ "constraints": [
+  {
+   "id": "C1",
+   "type": "oneOf",
+   "field": "T1.redirect_uri",
+   "values": [
+    "http://localhost:5114/cb"
+   ],
+   "description": "the redirect_uri of the authorization request is one of those registered for the client (here: the request that the AS has to validate)"
+  },
+  {
+   "id": "I1",
+   "type": "oneOf",
+   "field": "T2.Location",
+   "compare": "url",
+   "values": [
+    "http://localhost:5114/cb"
+   ],
+   "description": "the AS sends its response or error only to a redirect URI registered for the client, by exact comparison (RFC 6749, Sections 3.1.2.2, 3.1.2.4, 4.1.2.1: if the redirect URI is invalid the AS MUST NOT redirect; RFC 9700, Section 4.1.3)"
+  },
+  {
+   "id": "I4",
+   "type": "subsetOf",
+   "field": "T1.scope",
+   "values": [
+    "openid",
+    "profile",
+    "email"
+   ],
+   "consider": [
+    "openid"
+   ],
+   "description": "openid, if requested, is among the scopes registered for the client (here: the request that the AS has to restrict)"
+  },
+  {
+   "id": "I5",
+   "type": "absentIfViolated",
+   "violated": "I4",
+   "alsoFields": [
+    "id_token"
+   ],
+   "alsoFrom": "AS",
+   "description": "no ID Token is issued to a client whose registered scopes do not include openid (OIDC Core, Section 3.1.2.1; RFC 6749, Section 3.3: the AS may restrict the scope to what the client is allowed)"
+  }
+ ],
+ "auxiliary": [
+  "Request",
+  "Response"
+ ]
+}

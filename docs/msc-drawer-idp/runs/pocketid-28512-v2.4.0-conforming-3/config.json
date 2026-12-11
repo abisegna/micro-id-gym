@@ -1,0 +1,145 @@
+{
+ "protocol": "OIDC",
+ "sessionId": "idp-pocketid-28512-v2.4.0-conforming-3",
+ "webapp": "",
+ "eventLog": "runs/pocketid-28512-v2.4.0-conforming-3/events.jsonl",
+ "keepAnomalous": true,
+ "defaultSource": "User-Agent",
+ "listeners": {
+  "8093": "User-Agent",
+  "8094": "Client"
+ },
+ "metadata": [
+  "response_type",
+  "client_id",
+  "redirect_uri",
+  "scope",
+  "state",
+  "nonce",
+  "code",
+  "grant_type",
+  "access_token",
+  "id_token",
+  "refresh_token",
+  "token_type",
+  "error",
+  "error_description",
+  "Authorization",
+  "Location",
+  "code_challenge",
+  "code_challenge_method",
+  "code_verifier",
+  "prompt",
+  "request_uri",
+  "resource",
+  "Host",
+  "iss",
+  "callbackURL"
+ ],
+ "endpoints": [
+  {
+   "actor": "AS",
+   "host": "localhost:5102",
+   "path": "/authorize",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "AS",
+   "host": "localhost:5102",
+   "path": "/api/oidc/authorize",
+   "methods": [
+    "POST"
+   ]
+  },
+  {
+   "actor": "AS",
+   "host": "localhost:5102",
+   "path": "/api/oidc/authorize/callback-url",
+   "methods": [
+    "POST"
+   ]
+  },
+  {
+   "actor": "AS",
+   "host": "localhost:5102",
+   "path": "/api/oidc/token",
+   "methods": [
+    "POST"
+   ]
+  },
+  {
+   "actor": "Client",
+   "host": "rp.test:5105",
+   "path": "/cb",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "Client",
+   "host": "rp-b.test:5106",
+   "path": "/cb",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "Client",
+   "host": "attacker",
+   "path": "/cb",
+   "methods": [
+    "GET"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "label": "AuthRequest",
+   "generic": "Request",
+   "path": "/authorize"
+  },
+  {
+   "label": "TokenRequest",
+   "generic": "Request",
+   "path": "/api/oidc/token"
+  },
+  {
+   "label": "TokenResponse",
+   "generic": "Response",
+   "path": "/api/oidc/token"
+  },
+  {
+   "label": "AuthResponse",
+   "generic": "Response",
+   "requiredParams": [
+    "Location"
+   ],
+   "anyParams": [
+    "code",
+    "error",
+    "id_token",
+    "access_token",
+    "SAMLResponse"
+   ]
+  },
+  {
+   "label": "AuthResponse",
+   "generic": "Error",
+   "requiredParams": [
+    "Location"
+   ],
+   "anyParams": [
+    "code",
+    "error",
+    "id_token",
+    "access_token",
+    "SAMLResponse"
+   ]
+  }
+ ],
+ "redirectFields": [
+  "callbackURL"
+ ]
+}

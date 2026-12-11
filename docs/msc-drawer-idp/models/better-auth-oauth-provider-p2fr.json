@@ -1,0 +1,142 @@
+{
+ "name": "reference-oidc-idp-code",
+ "version": "v3",
+ "description": "Authorization code flow seen from the authorization server (IdP side): which client redeems a code, with which PKCE verifier, and whether the AS issues tokens. Deployment parameters: registered redirect URIs (C1, I1).",
+ "transitions": [
+  {
+   "id": "T1",
+   "label": "AuthRequest",
+   "src": "User-Agent",
+   "dst": "AS",
+   "required": [
+    "response_type",
+    "client_id",
+    "redirect_uri"
+   ],
+   "locations": {
+    "response_type": "query",
+    "client_id": "query",
+    "redirect_uri": "query"
+   }
+  },
+  {
+   "id": "T2",
+   "label": "AuthResponse",
+   "src": "AS",
+   "dst": "User-Agent",
+   "required": [
+    "Location"
+   ]
+  },
+  {
+   "id": "T4",
+   "label": "TokenRequest",
+   "src": "Client",
+   "dst": "AS",
+   "required": [
+    "grant_type",
+    "code"
+   ],
+   "values": {
+    "grant_type": "authorization_code"
+   }
+  },
+  {
+   "id": "T5",
+   "label": "TokenResponse",
+   "src": "AS",
+   "dst": "Client",
+   "required": [
+    "access_token",
+    "token_type"
+   ]
+  }
+ ],
+ "auxiliary": [
+  "Request",
+  "Response",
+  "LoginInit",
+  "Callback"
+ ],
+ "constraints": [
+  {
+   "id": "C1",
+   "type": "oneOf",
+   "field": "T1.redirect_uri",
+   "values": [
+    "https://client.example/cb"
+   ],
+   "description": "the redirect_uri of the authorization request is one of those registered for the client"
+  },
+  {
+   "id": "I1",
+   "type": "oneOf",
+   "field": "T2.Location",
+   "compare": "url",
+   "values": [
+    "https://client.example/cb"
+   ],
+   "description": "the AS sends its response or error only to a redirect URI registered for the client, by exact comparison (RFC 6749, Sections 3.1.2.2, 3.1.2.4, 4.1.2.1; RFC 9700, Section 4.1.3)"
+  },
+  {
+   "id": "I2",
+   "type": "equal",
+   "field": "T4.client_id",
+   "other": "T1.client_id",
+   "description": "the code is redeemed by the client it was issued to (here: the token request that the AS has to check)"
+  },
+  {
+   "id": "I3",
+   "type": "absentIfViolated",
+   "transition": "T5",
+   "violated": "I2",
+   "description": "no successful token response for a code issued to another client (RFC 6749, Section 4.1.3)"
+  },
+  {
+   "id": "I6",
+   "type": "oneOf",
+   "field": "T4.code_verifier.syntax",
+   "values": [
+    "valid"
+   ],
+   "description": "the PKCE code_verifier has 43-128 characters of [A-Za-z0-9-._~] (RFC 7636, Section 4.1; here: the token request that the AS has to check)"
+  },
+  {
+   "id": "I7",
+   "type": "absentIfViolated",
+   "transition": "T5",
+   "violated": "I6",
+   "description": "no successful token response for a code_verifier without the syntax of RFC 7636, Section 4.1 (the AS MUST verify it, Section 4.6)"
+  },
+  {
+   "id": "I8",
+   "type": "equal",
+   "field": "T4.code_verifier.s256",
+   "other": "T1.code_challenge",
+   "optional": true,
+   "description": "the S256 transformation of the code_verifier equals the code_challenge (RFC 7636, Section 4.6)"
+  },
+  {
+   "id": "I9",
+   "type": "absentIfViolated",
+   "transition": "T5",
+   "violated": "I8",
+   "description": "no successful token response for a code_verifier that does not match the code_challenge (RFC 7636, Section 4.6)"
+  },
+  {
+   "id": "I12",
+   "type": "equal",
+   "field": "T4.resource",
+   "other": "T1.resource",
+   "optional": true,
+   "description": "the resource of the token request is the one of the authorization request (RFC 8707, Section 2.2; here: the token request that the AS has to check)"
+  },
+  {
+   "id": "I13",
+   "type": "absentIfViolated",
+   "transition": "T5",
+   "violated": "I12",
+   "description": "no successful token response for a resource other than the one bound to the code (RFC 8707, Section 2.2: the AS must not issue a token for a resource not requested at authorization)"
+  }
+ ]
+}

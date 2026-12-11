@@ -1,0 +1,107 @@
+{
+ "protocol": "OIDC",
+ "sessionId": "idp-spring-as-41008-1.5.8-conforming-4",
+ "webapp": "",
+ "eventLog": "runs/spring-as-41008-1.5.8-conforming-4/events.jsonl",
+ "keepAnomalous": true,
+ "defaultSource": "User-Agent",
+ "listeners": {
+  "8103": "User-Agent",
+  "8104": "Client"
+ },
+ "metadata": [
+  "response_type",
+  "client_id",
+  "redirect_uri",
+  "scope",
+  "state",
+  "nonce",
+  "code",
+  "grant_type",
+  "access_token",
+  "id_token",
+  "refresh_token",
+  "token_type",
+  "error",
+  "error_description",
+  "Authorization",
+  "Location",
+  "code_challenge",
+  "code_challenge_method",
+  "code_verifier",
+  "prompt",
+  "request_uri",
+  "resource"
+ ],
+ "endpoints": [
+  {
+   "actor": "AS",
+   "host": "localhost:5140",
+   "path": "/oauth2/authorize",
+   "methods": [
+    "GET",
+    "POST"
+   ]
+  },
+  {
+   "actor": "AS",
+   "host": "localhost:5140",
+   "path": "/oauth2/token",
+   "methods": [
+    "POST"
+   ]
+  },
+  {
+   "actor": "AS",
+   "host": "localhost:5140",
+   "path": "/login",
+   "methods": [
+    "GET",
+    "POST"
+   ]
+  },
+  {
+   "actor": "Client",
+   "host": "localhost:5141",
+   "path": "/cb",
+   "methods": [
+    "GET"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "label": "AuthRequest",
+   "generic": "Request",
+   "path": "/oauth2/authorize"
+  },
+  {
+   "label": "AuthResponse",
+   "generic": "Response",
+   "requiredParams": [
+    "Location"
+   ],
+   "anyParams": [
+    "code",
+    "error",
+    "id_token",
+    "access_token",
+    "SAMLResponse"
+   ]
+  },
+  {
+   "label": "AuthResponse",
+   "generic": "Error",
+   "requiredParams": [
+    "Location"
+   ],
+   "anyParams": [
+    "code",
+    "error",
+    "id_token",
+    "access_token",
+    "SAMLResponse"
+   ]
+  }
+ ]
+}

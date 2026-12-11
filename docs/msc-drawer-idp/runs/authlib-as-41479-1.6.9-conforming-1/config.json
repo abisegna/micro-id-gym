@@ -1,0 +1,106 @@
+{
+ "protocol": "OIDC",
+ "sessionId": "idp-authlib-as-41479-1.6.9-conforming-1",
+ "webapp": "",
+ "eventLog": "runs/authlib-as-41479-1.6.9-conforming-1/events.jsonl",
+ "keepAnomalous": true,
+ "defaultSource": "User-Agent",
+ "listeners": {
+  "8091": "User-Agent",
+  "8092": "Client"
+ },
+ "metadata": [
+  "response_type",
+  "client_id",
+  "redirect_uri",
+  "scope",
+  "state",
+  "nonce",
+  "code",
+  "grant_type",
+  "access_token",
+  "id_token",
+  "refresh_token",
+  "token_type",
+  "error",
+  "error_description",
+  "Authorization",
+  "Location",
+  "code_challenge",
+  "code_challenge_method",
+  "code_verifier",
+  "prompt",
+  "request_uri",
+  "resource"
+ ],
+ "endpoints": [
+  {
+   "actor": "AS",
+   "host": "localhost:5060",
+   "path": "/authorize",
+   "methods": [
+    "GET",
+    "POST"
+   ]
+  },
+  {
+   "actor": "AS",
+   "host": "localhost:5060",
+   "path": "/token",
+   "methods": [
+    "POST"
+   ]
+  },
+  {
+   "actor": "AS",
+   "host": "localhost:5060",
+   "path": "/login",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "Client",
+   "host": "localhost:5070",
+   "path": "/cb",
+   "methods": [
+    "GET"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "label": "AuthRequest",
+   "generic": "Request",
+   "path": "/authorize"
+  },
+  {
+   "label": "AuthResponse",
+   "generic": "Response",
+   "requiredParams": [
+    "Location"
+   ],
+   "anyParams": [
+    "code",
+    "error",
+    "id_token",
+    "access_token",
+    "SAMLResponse"
+   ]
+  },
+  {
+   "label": "AuthResponse",
+   "generic": "Error",
+   "requiredParams": [
+    "Location"
+   ],
+   "anyParams": [
+    "code",
+    "error",
+    "id_token",
+    "access_token",
+    "SAMLResponse"
+   ]
+  }
+ ]
+}

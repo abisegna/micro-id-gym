@@ -1,0 +1,122 @@
+{
+ "protocol": "OIDC",
+ "sessionId": "idp-backstage-as-73563-1.52.1-attack-2",
+ "webapp": "",
+ "eventLog": "runs/backstage-as-73563-1.52.1-attack-2/events.jsonl",
+ "keepAnomalous": true,
+ "defaultSource": "User-Agent",
+ "listeners": {
+  "8105": "User-Agent",
+  "8106": "Client"
+ },
+ "metadata": [
+  "response_type",
+  "client_id",
+  "redirect_uri",
+  "scope",
+  "state",
+  "nonce",
+  "code",
+  "grant_type",
+  "access_token",
+  "id_token",
+  "refresh_token",
+  "token_type",
+  "error",
+  "error_description",
+  "Authorization",
+  "Location",
+  "code_challenge",
+  "code_challenge_method",
+  "code_verifier",
+  "prompt",
+  "request_uri",
+  "resource"
+ ],
+ "endpoints": [
+  {
+   "actor": "AS",
+   "host": "localhost:5150",
+   "path": "/api/auth/v1/authorize",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "AS",
+   "host": "localhost:5150",
+   "path": "/api/auth/v1/register",
+   "methods": [
+    "POST"
+   ]
+  },
+  {
+   "actor": "AS",
+   "host": "localhost:5150",
+   "path": "/api/auth/v1/sessions/*",
+   "methods": [
+    "GET",
+    "POST"
+   ]
+  },
+  {
+   "actor": "AS",
+   "host": "localhost:5150",
+   "path": "/api/auth/guest/refresh",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "AS",
+   "host": "localhost:5150",
+   "path": "/api/consent/oauth2/authorize/*",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "Client",
+   "host": "app.example.com",
+   "path": "/callback",
+   "methods": [
+    "GET"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "label": "AuthRequest",
+   "generic": "Request",
+   "path": "/api/auth/v1/authorize"
+  },
+  {
+   "label": "AuthResponse",
+   "generic": "Response",
+   "requiredParams": [
+    "Location"
+   ],
+   "anyParams": [
+    "code",
+    "error",
+    "id_token",
+    "access_token",
+    "SAMLResponse"
+   ]
+  },
+  {
+   "label": "AuthResponse",
+   "generic": "Error",
+   "requiredParams": [
+    "Location"
+   ],
+   "anyParams": [
+    "code",
+    "error",
+    "id_token",
+    "access_token",
+    "SAMLResponse"
+   ]
+  }
+ ]
+}
