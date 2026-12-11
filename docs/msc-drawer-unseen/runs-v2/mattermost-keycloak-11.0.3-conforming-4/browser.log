@@ -1,0 +1,14 @@
+mattermost 11.0.3 up on 5200
+create mmadmin@mm.test: 201
+create victim@mm.test: 201
+create att@mm.test: 201
+team: 201
+add victim@mm.test to team: 201
+add att@mm.test to team: 201
+RESULT: setup done
+  GET localhost:5200/oauth/openid/login -> 302
+  GET localhost:8080/realms/msc-study/protocol/openid-connect/auth -> 200
+  POST keycloak login (mm-carol) -> 302
+  GET localhost:5200/signup/openid/complete -> 307
+  GET localhost:5200 -> 200
+outcome: logged in as carol@mm.test (auth_service=openid)
