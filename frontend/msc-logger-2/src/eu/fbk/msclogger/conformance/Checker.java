@@ -433,8 +433,9 @@ public final class Checker {
 
     /**
      * SAML signature of the message of a transition (SAML Core, Section 5; SAML Profiles, Section 4.1.4.3): the document
-     * holds one Assertion, a valid signature covers the Response or that Assertion, and its certificate is one that the
-     * model trusts for the Issuer ("trustedSigners": Issuer -> SHA-256 fingerprints). Returns "status: detail".
+     * holds one Assertion, a valid signature covers the Response or that Assertion, its certificate is one that the
+     * model trusts for the Issuer ("trustedSigners": Issuer -> SHA-256 fingerprints), and no identity-bearing element
+     * lies outside the signed element (XML signature wrapping). Returns "status: detail".
      * Not evaluable if the transition was not observed, if the Logger did not analyse the signatures (captures made
      * before this analysis), or if the model declares no trusted signer.
      */
@@ -450,8 +451,13 @@ public final class Checker {
         List<Object> fps = issuer == null || !(trust.get(issuer) instanceof List) ? new ArrayList<>() : (List<Object>) trust.get(issuer);
         for (String[] p : new String[][]{{"Response", "root"}, {"Assertion", "assertion"}})
             if ("valid".equals(value(e, p[0] + "SignatureStatus")) && p[1].equals(value(e, p[0] + "SignatureCovers"))
-                    && fps.contains(value(e, p[0] + "SignatureSigner")))
+                    && fps.contains(value(e, p[0] + "SignatureSigner"))) {
+                String outside = value(e, "IdentityOutsideSignature");
+                if (outside != null && !"0".equals(outside))
+                    return "fail: signature wrapping, " + outside + " identity element(s) outside the signed " + p[0]
+                            + " (SAML Core, Section 5.4.3)";
                 return "pass: valid signature of the " + p[0] + " by a certificate trusted for " + issuer;
+            }
         return "fail: no valid signature of the Response or of its Assertion by a certificate trusted for Issuer '" + issuer
                 + "' (Response: " + value(e, "ResponseSignatureStatus") + ", Assertion: " + value(e, "AssertionSignatureStatus") + ")";
     }

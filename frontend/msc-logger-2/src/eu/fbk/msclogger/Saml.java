@@ -21,7 +21,8 @@ import org.w3c.dom.NodeList;
  * constrain. The XML is parsed with DTDs and external entities disabled. For a Response, the XML signatures of the
  * Response and of its Assertion are verified with the certificate that each signature carries in its KeyInfo; the
  * Logger records whether each signature is valid, which element it covers and the SHA-256 fingerprint of the
- * certificate, and the number of Assertion elements in the document. Whether that certificate is trusted for the
+ * certificate, the number of Assertion elements in the document, and the number of identity-bearing elements that
+ * lie outside a signed element (XML signature wrapping). Whether that certificate is trusted for the
  * Issuer is decided by the Checker, from the reference model (SAML Core, Section 5; SAML Profiles, Section 4.1.4.3).
  */
 final class Saml {
@@ -34,7 +35,8 @@ final class Saml {
     /** Fields of the signature analysis of a Response (see the class comment). */
     static final java.util.List<String> SIGNATURE_FIELDS = java.util.List.of("SignatureAnalysis", "AssertionCount",
             "ResponseSignatureStatus", "ResponseSignatureCovers", "ResponseSignatureSigner",
-            "AssertionSignatureStatus", "AssertionSignatureCovers", "AssertionSignatureSigner");
+            "AssertionSignatureStatus", "AssertionSignatureCovers", "AssertionSignatureSigner",
+            "IdentityOutsideSignature");
 
     static boolean isSamlParameter(String name) {
         return name.equals("SAMLRequest") || name.equals("SAMLResponse");   // SAMLart (HTTP-Artifact) is a plain field
@@ -143,6 +145,41 @@ final class Saml {
         Element assertion = child(root, ASSERTION_NS, "Assertion");
         Element as = assertion == null ? null : child(assertion, DSIG_NS, "Signature");
         if (as != null) verify(as, assertion, "Assertion", out);
+        out.put("IdentityOutsideSignature", String.valueOf(identityOutsideSignature(d, root, assertion, out)));
+    }
+
+    /**
+     * Number of identity-bearing elements (Assertion, Subject, NameID, AttributeStatement) that lie outside every
+     * element whose valid signature covers it. A signature that covers the whole Response leaves nothing outside; a
+     * signature that covers only the Assertion is wrapped if identity content sits elsewhere in the document, since
+     * the Relying Party may read a Subject or a NameID that the signature does not protect (XML signature wrapping).
+     * Returns 0 when no valid signature covers the Response or an Assertion (C22 then fails on other grounds).
+     */
+    private static int identityOutsideSignature(Document d, Element root, Element assertion, Map<String, String> out) {
+        java.util.List<Element> covered = new java.util.ArrayList<>();
+        if ("valid".equals(out.get("ResponseSignatureStatus")) && "root".equals(out.get("ResponseSignatureCovers")))
+            covered.add(root);
+        if (assertion != null && "valid".equals(out.get("AssertionSignatureStatus"))
+                && "assertion".equals(out.get("AssertionSignatureCovers")))
+            covered.add(assertion);
+        if (covered.isEmpty()) return 0;
+        int outside = 0;
+        for (String name : new String[]{"Assertion", "Subject", "NameID", "AttributeStatement"}) {
+            NodeList nl = d.getElementsByTagNameNS(ASSERTION_NS, name);
+            for (int i = 0; i < nl.getLength(); i++) {
+                Element el = (Element) nl.item(i);
+                boolean inside = false;
+                for (Element cov : covered)
+                    if (cov == el || isDescendant(cov, el)) { inside = true; break; }
+                if (!inside) outside++;
+            }
+        }
+        return outside;
+    }
+
+    private static boolean isDescendant(Element ancestor, Node node) {
+        for (Node p = node.getParentNode(); p != null; p = p.getParentNode()) if (p == ancestor) return true;
+        return false;
     }
 
     private static void markIds(Element e) {

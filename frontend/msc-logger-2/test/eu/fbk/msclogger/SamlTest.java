@@ -136,6 +136,29 @@ public final class SamlTest {
         return w.toString();
     }
 
+    /** Signs the Assertion (ID a1) with an enveloped signature, Exclusive C14N, RSA-SHA256, certificate in KeyInfo. */
+    static String signAssertion(String xml, java.security.PrivateKey key, java.security.cert.X509Certificate cert) throws Exception {
+        javax.xml.parsers.DocumentBuilderFactory f = javax.xml.parsers.DocumentBuilderFactory.newInstance();
+        f.setNamespaceAware(true);
+        org.w3c.dom.Document d = f.newDocumentBuilder().parse(new java.io.ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
+        org.w3c.dom.Element assertion = (org.w3c.dom.Element) d.getElementsByTagNameNS(Saml.ASSERTION_NS, "Assertion").item(0);
+        assertion.setIdAttribute("ID", true);
+        javax.xml.crypto.dsig.XMLSignatureFactory x = javax.xml.crypto.dsig.XMLSignatureFactory.getInstance("DOM");
+        javax.xml.crypto.dsig.Reference ref = x.newReference("#a1", x.newDigestMethod(javax.xml.crypto.dsig.DigestMethod.SHA256, null),
+                java.util.List.of(x.newTransform(javax.xml.crypto.dsig.Transform.ENVELOPED, (javax.xml.crypto.dsig.spec.TransformParameterSpec) null),
+                        x.newTransform(javax.xml.crypto.dsig.CanonicalizationMethod.EXCLUSIVE, (javax.xml.crypto.dsig.spec.TransformParameterSpec) null)), null, null);
+        javax.xml.crypto.dsig.SignedInfo si = x.newSignedInfo(
+                x.newCanonicalizationMethod(javax.xml.crypto.dsig.CanonicalizationMethod.EXCLUSIVE, (javax.xml.crypto.dsig.spec.C14NMethodParameterSpec) null),
+                x.newSignatureMethod("http://www.w3.org/2001/04/xmldsig-more#rsa-sha256", null), java.util.List.of(ref));
+        javax.xml.crypto.dsig.keyinfo.KeyInfoFactory kif = x.getKeyInfoFactory();
+        javax.xml.crypto.dsig.keyinfo.KeyInfo ki = kif.newKeyInfo(java.util.List.of(kif.newX509Data(java.util.List.of(cert))));
+        javax.xml.crypto.dsig.dom.DOMSignContext ctx = new javax.xml.crypto.dsig.dom.DOMSignContext(key, assertion, assertion.getFirstChild());
+        x.newXMLSignature(si, ki).sign(ctx);
+        java.io.StringWriter w = new java.io.StringWriter();
+        javax.xml.transform.TransformerFactory.newInstance().newTransformer().transform(new javax.xml.transform.dom.DOMSource(d), new javax.xml.transform.stream.StreamResult(w));
+        return w.toString();
+    }
+
     static void signatureTests(String keystore) throws Exception {
         java.security.KeyStore ks = java.security.KeyStore.getInstance("PKCS12");
         ks.load(new java.io.FileInputStream(keystore), "changeit".toCharArray());
@@ -144,14 +167,26 @@ public final class SamlTest {
         String signed = sign(UNSIGNED, key, cert);
         Map<String, String> f = Saml.fields(postEncode(signed), false);
         check("valid".equals(f.get("ResponseSignatureStatus")) && "root".equals(f.get("ResponseSignatureCovers"))
-                && Saml.fingerprint(cert).equals(f.get("ResponseSignatureSigner")) && "1".equals(f.get("AssertionCount")),
-                "signature: a signed Response is valid, covers the root, signer fingerprint recorded");
+                && Saml.fingerprint(cert).equals(f.get("ResponseSignatureSigner")) && "1".equals(f.get("AssertionCount"))
+                && "0".equals(f.get("IdentityOutsideSignature")),
+                "signature: a signed Response is valid, covers the root, signer fingerprint recorded, nothing outside");
         f = Saml.fields(postEncode(signed.replace(">msc-sp<", ">other-sp<")), false);
         check("invalid".equals(f.get("ResponseSignatureStatus")), "signature: a Response changed after signing is invalid");
         String wrapped = signed.replace("<saml:Assertion ID=\"a1\">", "<saml:Assertion ID=\"evil\"><saml:Issuer>http://localhost:8080/realms/r</saml:Issuer>"
                 + "<saml:Subject><saml:NameID>admin</saml:NameID></saml:Subject></saml:Assertion><saml:Assertion ID=\"a1\">");
         f = Saml.fields(postEncode(wrapped), false);
         check("2".equals(f.get("AssertionCount")), "signature: a wrapped Response holds two assertions");
+        String sa = signAssertion(UNSIGNED, key, cert);
+        f = Saml.fields(postEncode(sa), false);
+        check("valid".equals(f.get("AssertionSignatureStatus")) && "assertion".equals(f.get("AssertionSignatureCovers"))
+                && "0".equals(f.get("IdentityOutsideSignature")),
+                "signature: a signed Assertion covers itself, no identity outside it");
+        String wrap1 = sa.replaceFirst("</saml:Issuer>",
+                "</saml:Issuer><saml:Subject><saml:NameID>admin</saml:NameID></saml:Subject>");
+        f = Saml.fields(postEncode(wrap1), false);
+        check("valid".equals(f.get("AssertionSignatureStatus")) && "1".equals(f.get("AssertionCount"))
+                && !"0".equals(f.get("IdentityOutsideSignature")),
+                "signature wrapping: identity outside the signed Assertion is counted (one Assertion, signature still valid)");
         f = Saml.fields(postEncode(UNSIGNED), false);
         check("done".equals(f.get("SignatureAnalysis")) && !f.containsKey("ResponseSignatureStatus") && !f.containsKey("AssertionSignatureStatus"),
                 "signature: an unsigned Response has no signature status");
