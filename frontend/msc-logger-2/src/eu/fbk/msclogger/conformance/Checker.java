@@ -114,7 +114,7 @@ public final class Checker {
 
     /** Splits the capture into sessions and checks each of them; codes are not prefixed, messages are. */
     public List<Violation> check(List<Map<String, Object>> events) {
-        events = pushed(events);
+        events = redirections(pushed(events));
         evaluations.clear();
         abandoned.clear();
         assignment.clear();
@@ -690,6 +690,40 @@ public final class Checker {
             }
             m.put("anomalies", left);
             m.put("anomalous", !left.isEmpty());
+            out.add(m);
+        }
+        return out;
+    }
+
+    /**
+     * Redirections: a transition that the model declares as a redirection ("redirect": true, e.g. the authorization
+     * response, which the AS sends to the Client by redirecting the user agent) is not matched by a response whose
+     * Location is an HTTP header and whose status is not 3xx: such a header does not send the user agent anywhere
+     * (RFC 9110, Sections 10.2.2 and 15.4), so the event is checked under its generic label (Response or Error) and
+     * not as the transition. A Location that the Logger took from the body (the URL that the page of the AS
+     * navigates to, "redirectFields") is a redirection whatever the status. Events without a recorded status or
+     * without a Location, and models without the flag, are left as captured.
+     */
+    @SuppressWarnings("unchecked")
+    private List<Map<String, Object>> redirections(List<Map<String, Object>> events) {
+        List<String> labels = new ArrayList<>();
+        for (Map<String, Object> tr : transitions)
+            if (Boolean.TRUE.equals(tr.get("redirect"))) labels.add(String.valueOf(tr.get("label")));
+        if (labels.isEmpty()) return events;
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Map<String, Object> e : events) {
+            String http = e.get("http") == null ? "" : String.valueOf(e.get("http"));
+            boolean status = http.length() >= 3 && Character.isDigit(http.charAt(0)) && Character.isDigit(http.charAt(1))
+                    && Character.isDigit(http.charAt(2)) && (http.length() == 3 || http.charAt(3) == ' ');
+            Object loc = e.get("metadata") instanceof Map ? ((Map<String, Object>) e.get("metadata")).get("Location") : null;
+            boolean header = loc instanceof Map && "header".equals(((Map<String, Object>) loc).get("location"));
+            if (!labels.contains(String.valueOf(e.get("label"))) || !status || http.charAt(0) == '3' || !header
+                    || e.get("genericLabel") == null) {
+                out.add(e);
+                continue;
+            }
+            Map<String, Object> m = new LinkedHashMap<>(e);
+            m.put("label", e.get("genericLabel"));
             out.add(m);
         }
         return out;
