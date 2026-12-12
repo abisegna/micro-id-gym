@@ -20,12 +20,12 @@ violated requirements.*
 
 ## Result
 
-MSC Drawer was run on 34 vulnerabilities of Clients and IdPs, each reproduced on its affected and on its fixed
-release. For all 34, a requirement of the profile is violated on the affected release and not on the fixed one.
+MSC Drawer was run on 36 vulnerabilities of Clients and IdPs, each reproduced on its affected and on its fixed
+release. For all 36, a requirement of the profile is violated on the affected release and not on the fixed one.
 
 | Tool | What it tests | Detected / applicable |
 |---|---|---|
-| MSC Drawer | Clients and IdPs; OAuth, OpenID Connect, SAML | 34 / 34 |
+| MSC Drawer | Clients and IdPs; OAuth, OpenID Connect, SAML | 36 / 36 |
 | MoScan | OAuth and OpenID Connect Clients | 5 / 13 |
 | PrOfESSOS | OpenID Connect Clients | 5 / 12 |
 | OpenID Foundation Conformance Suite 5.3.5 | OpenID Connect Clients and IdPs | 0 / 23 |
@@ -40,7 +40,8 @@ The full table, one row per vulnerability, is in
 |---|---|
 | `frontend/msc-logger-2/` | MSC Logger: the proxy that records a login, and the Checker that reports the violated requirements |
 | `frontend/msc-drawer/` | MSC Web App: draws the MSC of a recorded login |
-| `docs/msc-drawer-unseen/` | the 14 Client vulnerabilities: deployments, attack scripts, recorded runs, reports |
+| `docs/msc-drawer-unseen/` | 14 Client vulnerabilities: deployments, attack scripts, recorded runs, reports |
+| `docs/msc-drawer-related-tools/spid-cie/` | 2 Client vulnerabilities of SAML (SPID and CIE libraries for ASP.NET Core): models, recorded runs, reports |
 | `docs/msc-drawer-idp/` | the 15 IdP vulnerabilities: deployments, attack scripts, recorded runs, reports |
 | `docs/msc-drawer-known-cves/` | the 5 development cases (fastapi-sso, Authlib, better-auth, python-social-auth, authentik) |
 | `docs/msc-drawer-related-tools/` | runs of MoScan, PrOfESSOS, the OpenID Foundation Conformance Suite, and OAuch on the same releases |
@@ -79,7 +80,7 @@ java -cp msc-logger-2.jar eu.fbk.msclogger.conformance.Checker \
 
 The output lists the violated requirements, each with its message.
 
-Recompute the reports of all the recorded runs of the 29 vulnerabilities of the screening:
+Recompute the reports of all the recorded runs of 29 vulnerabilities of the screening:
 
 ```
 cd docs/msc-drawer-unseen && python3 evaluation/recheck_unified.py     # Clients

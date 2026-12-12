@@ -1,0 +1,131 @@
+{
+  "protocol": "SAML",
+  "sessionId": "spid-cap",
+  "webapp": "",
+  "eventLog": "<RUN>/events.jsonl",
+  "keepAnomalous": true,
+  "defaultSource": "User-Agent",
+  "listeners": {
+    "8081": "User-Agent"
+  },
+  "endpoints": [
+    {
+      "actor": "IdP",
+      "host": "localhost:8088",
+      "path": "/sso",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "actor": "IdP",
+      "host": "localhost:8088",
+      "path": "/continue-response",
+      "methods": [
+        "POST"
+      ],
+      "contentTypes": [
+        "application/x-www-form-urlencoded"
+      ]
+    },
+    {
+      "actor": "SP",
+      "host": "localhost:5001",
+      "path": "/home/login",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "actor": "SP",
+      "host": "localhost:5001",
+      "path": "/signin-cie",
+      "methods": [
+        "POST"
+      ],
+      "contentTypes": [
+        "application/x-www-form-urlencoded"
+      ]
+    },
+    {
+      "actor": "SP",
+      "host": "localhost:5001",
+      "path": "/home/loggedin",
+      "methods": [
+        "GET"
+      ]
+    }
+  ],
+  "labels": [
+    {
+      "label": "AuthnRequest",
+      "generic": "Request",
+      "path": "/sso",
+      "requiredParams": [
+        "SAMLRequest"
+      ],
+      "mandatoryParams": [
+        "ID",
+        "Issuer"
+      ]
+    },
+    {
+      "label": "SAMLResponse",
+      "generic": "Response",
+      "path": "/continue-response",
+      "requiredParams": [
+        "SAMLResponse"
+      ]
+    },
+    {
+      "label": "ACS",
+      "generic": "Request",
+      "path": "/signin-cie",
+      "mandatoryParams": [
+        "SAMLResponse"
+      ]
+    },
+    {
+      "label": "AppAccess",
+      "generic": "Request",
+      "path": "/home/loggedin"
+    },
+    {
+      "label": "LoginInit",
+      "generic": "Request",
+      "path": "/home/login"
+    },
+    {
+      "label": "AuthnRedirect",
+      "generic": "Response",
+      "path": "/home/login",
+      "requiredParams": [
+        "SAMLRequest"
+      ]
+    }
+  ],
+  "metadata": [
+    "SAMLRequest",
+    "SAMLResponse",
+    "RelayState",
+    "SAMLMessage",
+    "ID",
+    "InResponseTo",
+    "Destination",
+    "AssertionConsumerServiceURL",
+    "ProtocolBinding",
+    "Issuer",
+    "StatusCode",
+    "Assertion",
+    "Audience",
+    "Recipient",
+    "SubjectInResponseTo",
+    "ResponseSignature",
+    "AssertionSignature"
+  ],
+  "tls": {
+    "keystore": "<SECRETS>/proxykeystore.p12",
+    "trust": "<SECRETS>/devcert.pem"
+  }
+}

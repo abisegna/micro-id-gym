@@ -1,0 +1,177 @@
+{
+ "name": "SAML 2.0 Web Browser SSO, SP-initiated, AuthnRequest over HTTP-POST, Response over HTTP-POST",
+ "transitions": [
+  {
+   "id": "T1",
+   "label": "AuthnRequest",
+   "src": "User-Agent",
+   "dst": "IdP",
+   "required": [
+    "SAMLRequest",
+    "ID",
+    "Issuer",
+    "AssertionConsumerServiceURL",
+    "RelayState"
+   ],
+   "values": {
+    "SAMLMessage": "AuthnRequest"
+   },
+   "locations": {
+    "SAMLRequest": "body"
+   }
+  },
+  {
+   "id": "T2",
+   "label": "SAMLResponse",
+   "src": "IdP",
+   "dst": "User-Agent",
+   "required": [
+    "SAMLResponse",
+    "ID",
+    "InResponseTo",
+    "Destination",
+    "StatusCode",
+    "Assertion",
+    "Audience",
+    "Recipient",
+    "ResponseSignature",
+    "RelayState"
+   ],
+   "values": {
+    "SAMLMessage": "Response",
+    "StatusCode": "Success"
+   },
+   "locations": {
+    "SAMLResponse": "html form"
+   }
+  },
+  {
+   "id": "T3",
+   "label": "ACS",
+   "src": "User-Agent",
+   "dst": "SP",
+   "required": [
+    "SAMLResponse",
+    "ID",
+    "InResponseTo",
+    "RelayState"
+   ],
+   "locations": {
+    "SAMLResponse": "body"
+   }
+  },
+  {
+   "id": "T4",
+   "label": "AppAccess",
+   "src": "User-Agent",
+   "dst": "SP",
+   "required": []
+  }
+ ],
+ "auxiliary": [
+  "LoginInit",
+  "AuthnRedirect",
+  "Request",
+  "Response"
+ ],
+ "notes": [
+  "Signatures: the Logger verifies each XML signature with the certificate of its KeyInfo; C22 trusts only the certificates listed in trustedSigners (the signing certificate of the realm, from its SAML descriptor).",
+  "T4 (the first request to the application after the ACS) is observed only if the SP accepted the Response.",
+  "Deployment model: this SP sends the AuthnRequest with the HTTP-POST binding."
+ ],
+ "constraints": [
+  {
+   "id": "C1",
+   "type": "oneOf",
+   "field": "T1.AssertionConsumerServiceURL",
+   "values": [
+    "https://localhost:5001/signin-spid"
+   ],
+   "description": "the AssertionConsumerServiceURL is the one registered for the SP"
+  },
+  {
+   "id": "C2",
+   "type": "equal",
+   "field": "T2.InResponseTo",
+   "other": "T1.ID",
+   "description": "the IdP answers the AuthnRequest of the run"
+  },
+  {
+   "id": "C3",
+   "type": "equal",
+   "field": "T3.InResponseTo",
+   "other": "T1.ID",
+   "description": "the Response received by the SP answers the AuthnRequest it sent"
+  },
+  {
+   "id": "C4",
+   "type": "equal",
+   "field": "T3.ID",
+   "other": "T2.ID",
+   "description": "the SP receives the Response issued by the IdP"
+  },
+  {
+   "id": "C5",
+   "type": "equal",
+   "field": "T2.Audience",
+   "other": "T1.Issuer",
+   "description": "the Assertion is restricted to the SP that requested it"
+  },
+  {
+   "id": "C6",
+   "type": "equal",
+   "field": "T2.Recipient",
+   "other": "T1.AssertionConsumerServiceURL",
+   "description": "the Assertion is addressed to the requested AssertionConsumerServiceURL"
+  },
+  {
+   "id": "C7",
+   "type": "equal",
+   "field": "T3.RelayState",
+   "other": "T1.RelayState",
+   "description": "the SP receives the RelayState it sent"
+  },
+  {
+   "id": "C8",
+   "type": "absentIfViolated",
+   "transition": "T4",
+   "violated": "C3",
+   "description": "no access to the application is observed in a run whose Response does not answer the SP's AuthnRequest"
+  },
+  {
+   "id": "C20",
+   "type": "equal",
+   "field": "T3.Issuer",
+   "other": "T1.Destination",
+   "description": "the Response received by the SP is issued by the IdP whose single sign-on service received the AuthnRequest (SAML Profiles, Section 4.1.4.2-4.1.4.3)",
+   "map": {
+    "http://localhost:8088/sso": "http://localhost:8088"
+   }
+  },
+  {
+   "id": "C21",
+   "type": "absentIfViolated",
+   "transition": "T4",
+   "violated": "C20",
+   "description": "no access to the application after a Response issued by another IdP"
+  },
+  {
+   "id": "C22",
+   "type": "signedByTrusted",
+   "field": "T3",
+   "description": "the Response received by the SP holds one Assertion, and a valid signature of the Response or of that Assertion by a certificate trusted for its Issuer (SAML Core, Section 5; SAML Profiles, Section 4.1.4.3)"
+  },
+  {
+   "id": "C23",
+   "type": "absentIfViolated",
+   "transition": "T4",
+   "violated": "C22",
+   "description": "no access to the application after a Response without a trusted signature"
+  }
+ ],
+ "trustedSigners": {
+  "http://localhost:8088": [
+   "548c3bd8cd451c3fe81bc4109676be3ffe94bb57307972df72da3fe269f50a31"
+  ]
+ }
+}

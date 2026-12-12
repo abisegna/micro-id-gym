@@ -1,0 +1,10 @@
+  200 GET /home/login
+  AuthnRequest -> http://localhost:8088/sso
+  302 POST /sso
+  200 GET /login
+  200 POST /login
+  200 POST /continue-response
+  genuine SAMLResponse: assertions~1 signatures~2 -> https://localhost:5001/signin-cie
+  [xsw] SAMLResponse: assertions~2 signatures~3
+  500 POST /signin-cie
+outcome: acs_final=500 landed=/signin-cie authenticated=False who="" :: Microsoft.AspNetCore.Authentication.AuthenticationFailureException: An error was encountered while handling th

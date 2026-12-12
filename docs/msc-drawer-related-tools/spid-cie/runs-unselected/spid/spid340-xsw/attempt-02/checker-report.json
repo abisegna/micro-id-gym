@@ -1,0 +1,103 @@
+{
+ "run": "events.jsonl",
+ "conforms": false,
+ "sessions": 1,
+ "constraints": [
+  {
+   "id": "C1",
+   "status": "pass",
+   "detail": "T1.AssertionConsumerServiceURL in [https://localhost:5001/signin-spid]"
+  },
+  {
+   "id": "C2",
+   "status": "pass",
+   "detail": "T2.InResponseTo = T1.ID"
+  },
+  {
+   "id": "C3",
+   "status": "pass",
+   "detail": "T3.InResponseTo = T1.ID"
+  },
+  {
+   "id": "C4",
+   "status": "pass",
+   "detail": "T3.ID = T2.ID"
+  },
+  {
+   "id": "C5",
+   "status": "pass",
+   "detail": "T2.Audience = T1.Issuer"
+  },
+  {
+   "id": "C6",
+   "status": "pass",
+   "detail": "T2.Recipient = T1.AssertionConsumerServiceURL"
+  },
+  {
+   "id": "C7",
+   "status": "pass",
+   "detail": "T3.RelayState = T1.RelayState"
+  },
+  {
+   "id": "C20",
+   "status": "pass",
+   "detail": "T3.Issuer = T1.Destination"
+  },
+  {
+   "id": "C22",
+   "status": "fail",
+   "detail": "the Response holds 2 Assertion elements, expected one"
+  },
+  {
+   "id": "C8",
+   "status": "pass",
+   "detail": "C3 holds"
+  },
+  {
+   "id": "C21",
+   "status": "pass",
+   "detail": "C20 holds"
+  },
+  {
+   "id": "C23",
+   "status": "pass",
+   "detail": "no T4 observed"
+  }
+ ],
+ "assignment": [
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1
+ ],
+ "violations": [
+  {
+   "code": "unexpected:Error",
+   "check": "unauthorized",
+   "message": "event 12 (Error, SP -> User-Agent) is not in the reference model"
+  },
+  {
+   "code": "missing:T4",
+   "check": "completeness",
+   "message": "T4 (AppAccess) was not observed"
+  },
+  {
+   "code": "location:T1.SAMLRequest",
+   "check": "fields",
+   "message": "T1.SAMLRequest is carried in body, expected query"
+  },
+  {
+   "code": "constraint:C22",
+   "check": "constraints",
+   "message": "C22 violated: the Response holds 2 Assertion elements, expected one"
+  }
+ ]
+}

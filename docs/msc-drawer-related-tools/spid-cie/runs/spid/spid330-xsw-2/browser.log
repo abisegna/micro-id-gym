@@ -1,0 +1,11 @@
+  200 GET /home/login
+  AuthnRequest -> http://localhost:8088/sso
+  302 POST /sso
+  200 GET /login
+  200 POST /login
+  200 POST /continue-response
+  genuine SAMLResponse: assertions~1 signatures~2 -> https://localhost:5001/signin-spid
+  [xsw] SAMLResponse: assertions~2 signatures~3
+  302 POST /signin-spid
+  200 GET /home/loggedin
+outcome: acs_final=200 landed=/home/loggedin authenticated=True who="mario.rossi@example.com" :: Logged in - SPID.AspNetCore.WebApp SPID.AspNetCore.WebApp Home Privacy Logout Logged in Hey mario.rossi@exampl
