@@ -119,6 +119,13 @@ public final class Checker {
         abandoned.clear();
         assignment.clear();
         unboundLabels.clear();
+        boolean presentation = model.get("presentation") instanceof Map;
+        if (presentation && transitions.isEmpty()) {
+            // a model of the token presentation only: there is no login to split into sessions or to match
+            sessions = 0;
+            for (int i = 0; i < events.size(); i++) assignment.add(0);
+            return presentations(events);
+        }
         Sessions.Result split = Sessions.split(events, transitions);
         List<List<Map<String, Object>>> ss = split.sessions;
         sessions = ss.size();
@@ -143,6 +150,139 @@ public final class Checker {
             }
             if (ss.size() == 1) v.addAll(vs);
             else for (Violation x : vs) v.add(new Violation(x.code, x.check, "session " + (s + 1) + ": " + x.message));
+        }
+        if (presentation) v.addAll(presentations(events));
+        return v;
+    }
+
+    /**
+     * Token presentation: the requests of the capture in which a token of the flow is presented to the party that
+     * consumes it (the fields "presented_token.*" recorded by the Logger), each with its response. They are checked
+     * on their own, outside the login sessions, so that a capture with no login (only the request to the protected
+     * resource and its response) is checked as one that follows a login.
+     *
+     * The model declares "presentation": "to" (the consuming actor; absent = any), "via" (accepted carriers, e.g.
+     * "bearer", "cookie:JWT"; absent = any), "paths" (request paths of the protected resource, exact or prefix with
+     * '*'; absent = any), "required" (true: a capture without a presentation is reported, "missing:presentation"),
+     * and when a response serves the resource: "servedStatus" (regular expression on the status, default 2xx),
+     * "deniedLocation" (a response whose Location matches it is a denial, e.g. a redirection to the login page) and
+     * "deniedFields" (a response carrying one of them is a denial; default: error).
+     *
+     * Constraints, evaluated on every presentation (fail if one presentation fails):
+     *   "presented": the "field" of the token ("presented_token.aud", ...) has one of the "values" (with
+     *       "multiValued": true, one of its comma-separated values has), has none of the values of "not" (compared
+     *       without case), or, with neither, is present. A missing field fails if "missing" is "fail" and is not
+     *       evaluable otherwise; a value listed in "notEvaluable" (e.g. the signature status "unverifiable") is not
+     *       evaluable; a token that is not a readable JWT (opaque, encrypted) is not evaluable.
+     *   "notServedIfViolated": no presentation that violates one of the constraints in "violated" is answered with
+     *       a response that serves the resource. Not evaluable if the response was not recorded.
+     */
+    @SuppressWarnings("unchecked")
+    private List<Violation> presentations(List<Map<String, Object>> events) {
+        List<Violation> v = new ArrayList<>();
+        Map<String, Object> p = (Map<String, Object>) model.get("presentation");
+        List<Object> via = p.get("via") instanceof List ? (List<Object>) p.get("via") : null;
+        List<Object> paths = p.get("paths") instanceof List ? (List<Object>) p.get("paths") : null;
+        List<Integer> found = new ArrayList<>();
+        for (int i = 0; i < events.size(); i++) {
+            Map<String, Object> e = events.get(i);
+            if (value(e, "presented_token.format") == null) continue;
+            if (p.get("to") != null && !String.valueOf(p.get("to")).equals(e.get("dst"))) continue;
+            if (via != null && !via.contains(value(e, "presented_token.via"))) continue;
+            if (paths != null) {
+                String path = e.get("http") == null ? "" : path(String.valueOf(e.get("http")));
+                boolean in = false;
+                for (Object o : paths) {
+                    String x = String.valueOf(o);
+                    if (x.endsWith("*") ? path.startsWith(x.substring(0, x.length() - 1)) : x.equals(path)) in = true;
+                }
+                if (!in) continue;
+            }
+            found.add(i);
+        }
+        if (found.isEmpty() && Boolean.TRUE.equals(p.get("required")))
+            v.add(new Violation("missing:presentation", "completeness", "no token presentation"
+                    + (p.get("to") != null ? " to " + p.get("to") : "") + " was observed"));
+        Map<Integer, List<String>> failedAt = new LinkedHashMap<>();   // event index -> constraints it violates
+        List<String> unevaluable = new ArrayList<>();
+        for (Map<String, Object> c : constraints) {
+            if (!"presented".equals(c.get("type"))) continue;
+            String id = (String) c.get("id"), f = (String) c.get("field");
+            String name = f.startsWith("presented_token.") ? f.substring("presented_token.".length()) : f;
+            List<Object> values = c.get("values") instanceof List ? (List<Object>) c.get("values") : null;
+            List<Object> not = c.get("not") instanceof List ? (List<Object>) c.get("not") : null;
+            List<Object> ne = c.get("notEvaluable") instanceof List ? (List<Object>) c.get("notEvaluable") : new ArrayList<>();
+            int passed = 0, failed = 0;
+            String why = "no token presentation observed";
+            for (int i : found) {
+                Map<String, Object> e = events.get(i);
+                String where = "event " + (i + 1) + " (" + e.get("label") + ", " + e.get("http") + ", " + value(e, "presented_token.via") + ")";
+                String format = value(e, "presented_token.format"), a = value(e, f);
+                boolean about = name.equals("format") || name.equals("via");
+                String fail = null;
+                if (!"jwt".equals(format) && !about) { why = "the token presented in " + where + " is " + format + ", not a readable JWT"; continue; }
+                if (a == null) {
+                    if (!"fail".equals(c.get("missing"))) { why = "the token presented in " + where + " has no " + name; continue; }
+                    fail = "the token presented in " + where + " has no " + name;
+                } else if (ne.contains(a)) { why = name + " of the token presented in " + where + " is '" + a + "'"; continue; }
+                else if (values != null) {
+                    final String av = a;
+                    boolean ok = values.stream().anyMatch(x -> String.valueOf(x).equals(av));
+                    if (!ok && Boolean.TRUE.equals(c.get("multiValued")))
+                        for (String part : a.split(",")) if (values.stream().anyMatch(x -> String.valueOf(x).equals(part))) ok = true;
+                    if (!ok) fail = "expected " + name + " in " + values + "; the token presented in " + where + " has " + name + " = '" + a + "'";
+                } else if (not != null) {
+                    final String av = a;
+                    if (not.stream().anyMatch(x -> String.valueOf(x).equalsIgnoreCase(av)))
+                        fail = "expected " + name + " not in " + not + "; the token presented in " + where + " has " + name + " = '" + a + "'";
+                }
+                if (fail == null) { passed++; continue; }
+                failed++;
+                failedAt.computeIfAbsent(i, k -> new ArrayList<>()).add(id);
+                v.add(new Violation("constraint:" + id, "constraints", id + " violated: " + fail));
+                record(0, id, "fail", fail);
+            }
+            if (failed > 0) continue;
+            if (passed > 0) record(0, id, "pass", name + " holds in " + passed + " presentation(s)");
+            else { unevaluable.add(id); record(0, id, "not evaluable", why); }
+        }
+        String servedStatus = p.get("servedStatus") == null ? "2\\d\\d" : String.valueOf(p.get("servedStatus"));
+        List<Object> deniedFields = p.get("deniedFields") instanceof List ? (List<Object>) p.get("deniedFields") : List.of("error");
+        for (Map<String, Object> c : constraints) {
+            if (!"notServedIfViolated".equals(c.get("type"))) continue;
+            String id = (String) c.get("id");
+            List<Object> deps = c.get("violated") instanceof List ? (List<Object>) c.get("violated") : List.of(String.valueOf(c.get("violated")));
+            int served = 0, denied = 0, unknown = 0;
+            for (Map.Entry<Integer, List<String>> fa : failedAt.entrySet()) {
+                List<String> which = new ArrayList<>();
+                for (String x : fa.getValue()) if (deps.contains(x)) which.add(x);
+                if (which.isEmpty()) continue;
+                Map<String, Object> e = events.get(fa.getKey()), r = null;
+                int ri = -1;
+                Object ex = e.get("exchange");
+                for (int k = 0; k < events.size() && r == null; k++)
+                    if (ex != null && String.valueOf(ex).equals(String.valueOf(events.get(k).get("inResponseTo")))) { r = events.get(k); ri = k; }
+                String http = r == null || r.get("http") == null ? "" : String.valueOf(r.get("http"));
+                if (http.length() < 3) { unknown++; continue; }
+                String loc = value(r, "Location");
+                if (loc == null && http.contains(" -> ")) loc = http.substring(http.indexOf(" -> ") + 4);   // the Logger's summary of a redirection
+                boolean ok = http.substring(0, 3).matches(servedStatus);
+                if (ok && p.get("deniedLocation") != null && loc != null
+                        && java.util.regex.Pattern.compile(String.valueOf(p.get("deniedLocation"))).matcher(loc).find()) ok = false;
+                for (Object df : deniedFields) if (value(r, String.valueOf(df)) != null) ok = false;
+                if (!ok) { denied++; continue; }
+                served++;
+                String detail = "expected no resource served after a presentation that violates " + which + "; observed the response "
+                        + http.substring(0, 3) + " (event " + (ri + 1) + ") to event " + (fa.getKey() + 1) + " (" + e.get("label") + ", " + e.get("http") + ")";
+                v.add(new Violation("constraint:" + id, "constraints", id + " violated: " + detail));
+                record(0, id, "fail", detail);
+            }
+            if (served > 0) continue;
+            if (found.isEmpty()) record(0, id, "not evaluable", "no token presentation observed");
+            else if (denied == 0 && unknown > 0) record(0, id, "not evaluable", "the response to the violating presentation was not recorded");
+            else if (denied > 0) record(0, id, "pass", denied + " violating presentation(s), none served");
+            else if (unevaluable.containsAll(deps)) record(0, id, "not evaluable", deps + " are not evaluable");
+            else record(0, id, "pass", "no presentation violates " + deps);
         }
         return v;
     }

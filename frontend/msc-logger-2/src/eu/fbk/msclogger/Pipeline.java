@@ -72,6 +72,15 @@ public final class Pipeline {
         else if (rct.contains("json")) addJson(req, x.requestBody, "json");
         else if (rct.contains("xml")) addSoap(req, x.requestBody);
         addHeaderMetadata(req, x.requestHeaders);
+        List<String> presented = new ArrayList<>();
+        if (cfg.presentedTokens != null && (cfg.presentedTokens.actors.isEmpty() || cfg.presentedTokens.actors.contains(dstActor))) {
+            // the presentation of a token to the party that consumes it: its claims and header fields, never its value
+            Map<String, String[]> pt = cfg.presentedTokens.extract(x.requestHeaders, HttpExchange.parseForm(x.query),
+                    rct.equals("application/x-www-form-urlencoded") ? HttpExchange.parseForm(x.requestBody) : new java.util.LinkedHashMap<>(),
+                    x.timestamp > 0 ? x.timestamp : System.currentTimeMillis(), presented);
+            req.metadata.putAll(pt);
+            if (!presented.isEmpty()) req.metadata.put("presented_token", new String[]{tag(presented.get(0)), pt.get("presented_token.via")[0]});
+        }
         req.genericLabel = req.metadata.containsKey("error") ? "Error" : (ep != null && ep.notification ? "Notification" : "Request");
         finish(req, x.path, anomalies, ep != null);
         out.add(req);
@@ -105,6 +114,14 @@ public final class Pipeline {
             out.add(res);
         }
         for (Event e : out) redact(e);
+        for (String secret : presented) {            // a presented token never reaches a sink, whatever "redact" says
+            if (secret.length() < 8) continue;
+            String t = tag(secret), enc = urlEncode(secret);
+            for (String[] h : req.headers) h[1] = h[1].replace(secret, t).replace(enc, t);
+            for (String[] pm : req.payload) if (pm[2].equals(secret)) pm[2] = t;
+            for (String[] md : req.metadata.values()) if (md[0].equals(secret)) md[0] = t;
+            if (req.body != null) req.body = req.body.replace(secret, t).replace(enc, t);
+        }
         List<Event> emitted = new ArrayList<>();
         for (Event e : out)
             if (emit == Emit.BOTH || (emit == Emit.REQUEST) == e.status.equals("sent")) emitted.add(e);
@@ -201,6 +218,12 @@ public final class Pipeline {
                 for (Map.Entry<String, String> f : Saml.fields(p.getValue(), location.endsWith("query")).entrySet()) {
                     e.payload.add(new String[]{location + " " + p.getKey(), f.getKey(), f.getValue()});
                     // the signature analysis is derived by the Logger and carries no secret: always recorded
+                    if (cfg.metadata.contains(f.getKey()) || Saml.SIGNATURE_FIELDS.contains(f.getKey()))
+                        e.metadata.put(f.getKey(), new String[]{f.getValue(), location + " " + p.getKey()});
+                }
+            if (Saml.isWsFedParameter(p.getKey()))      // WS-Federation: the fields of the embedded SAML token (same analysis)
+                for (Map.Entry<String, String> f : Saml.wsFedFields(p.getValue()).entrySet()) {
+                    e.payload.add(new String[]{location + " " + p.getKey(), f.getKey(), f.getValue()});
                     if (cfg.metadata.contains(f.getKey()) || Saml.SIGNATURE_FIELDS.contains(f.getKey()))
                         e.metadata.put(f.getKey(), new String[]{f.getValue(), location + " " + p.getKey()});
                 }

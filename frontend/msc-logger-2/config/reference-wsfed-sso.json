@@ -1,0 +1,122 @@
+{
+ "name": "WS-Federation 1.2 passive requestor, SAML 2.0 token in a RequestSecurityTokenResponse",
+ "auxiliary": [
+  "LoginInit",
+  "Request",
+  "Response",
+  "Error"
+ ],
+ "transitions": [
+  {
+   "id": "T1",
+   "label": "WsfedRequest",
+   "src": "User-Agent",
+   "dst": "IdP",
+   "required": [
+    "wa",
+    "wtrealm",
+    "wreply"
+   ],
+   "values": {
+    "wa": "wsignin1.0"
+   }
+  },
+  {
+   "id": "T2",
+   "label": "WsfedResponse",
+   "src": "IdP",
+   "dst": "User-Agent",
+   "required": [
+    "wresult"
+   ],
+   "values": {
+    "SAMLMessage": "RequestSecurityTokenResponse"
+   },
+   "locations": {
+    "wresult": "html form"
+   }
+  },
+  {
+   "id": "T3",
+   "label": "WsfedACS",
+   "src": "User-Agent",
+   "dst": "SP",
+   "required": [
+    "wresult"
+   ],
+   "locations": {
+    "wresult": "body"
+   }
+  },
+  {
+   "id": "T4",
+   "label": "AppAccess",
+   "src": "User-Agent",
+   "dst": "SP",
+   "required": []
+  }
+ ],
+ "constraints": [
+  {
+   "id": "W1",
+   "type": "oneOf",
+   "field": "T1.wreply",
+   "values": [
+    "http://localhost:9620/acs"
+   ],
+   "description": "the reply address requested is the one registered for the relying party (WS-Federation 1.2, Section 13.2.3: wreply is the location where the token is returned; it must be the registered endpoint of the wtrealm)"
+  },
+  {
+   "id": "W2",
+   "type": "oneOf",
+   "field": "T3.Issuer",
+   "values": [
+    "http://localhost:9630/wsfed"
+   ],
+   "description": "the security token received by the relying party was issued by the expected identity provider (WS-Federation 1.2, Section 13; SAML Core, Section 2.3.3 Issuer)"
+  },
+  {
+   "id": "W3",
+   "type": "equal",
+   "field": "T3.Audience",
+   "other": "T1.wtrealm",
+   "description": "the token received by the relying party is restricted to it: the AudienceRestriction of the assertion names the wtrealm sent in the sign-in request (WS-Federation 1.2, Section 13.2.3 wtrealm; SAML Core, Sections 2.5.1 and 2.5.1.4)"
+  },
+  {
+   "id": "W4",
+   "type": "absentIfViolated",
+   "transition": "T4",
+   "violated": "W3",
+   "description": "no access to the application after a token restricted to another audience"
+  },
+  {
+   "id": "W5",
+   "type": "signedByTrusted",
+   "field": "T3",
+   "description": "the token received by the relying party holds one assertion, a valid signature by a certificate trusted for its Issuer covers that assertion, and no identity content lies outside the signed element (WS-Trust 1.2: integrity of the RequestedSecurityToken; SAML Core, Sections 5 and 5.4.3 - the signature must be an enveloped child of the element it protects; GHSA-5wrg-8fxp-cx9r is a relocation of that signature)"
+  },
+  {
+   "id": "W6",
+   "type": "absentIfViolated",
+   "transition": "T4",
+   "violated": "W5",
+   "description": "no access to the application after a token without a trusted signature over the assertion that is read"
+  },
+  {
+   "id": "W7",
+   "type": "equal",
+   "field": "T4.@response.username",
+   "other": "T3.SignedSubjectNameID",
+   "optional": true,
+   "description": "the account that the relying party serves after the login is the principal that the signed assertion names: the NameID of the Subject of the assertion that a valid signature covers (SAML Core, Sections 2.4.1 and 5.4; WS-Federation 1.2, Section 13 - the relying party establishes the security context from the validated token). Evaluated where the response to the access to the application names the account."
+  }
+ ],
+ "trustedSigners": {
+  "http://localhost:9630/wsfed": [
+   "457170a24cb128415bca3f6fe662aa2593f0879f3b9ca13d5d3f4a55dd646418"
+  ]
+ },
+ "notes": [
+  "Spec clauses cited from memory; verify the WS-Federation 1.2 / WS-Trust / SAML section numbers before use."
+ ]
+}

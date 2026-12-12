@@ -68,6 +68,9 @@ public final class Config {
     // Optional TLS interception for the standalone proxy (CONNECT): PKCS#12 keystore with the certificate presented
     // to the clients, and PEM certificate of the CA trusted for the upstream connections. The keystore password is
     // read from the environment variable MSC_LOGGER_TLS_PASSWORD, so that it never appears in a configuration file.
+    // Tokens presented to the party that consumes them (bearer, cookie, header or parameter): see PresentedToken.
+    // Absent = no presentation is recorded.
+    public PresentedToken presentedTokens;
     public String tlsKeystore = "";
     public String tlsTrust = "";
 
@@ -111,6 +114,7 @@ public final class Config {
         if (j.get("redact") instanceof List) c.redact = strings(j, "redact");
         if (j.get("redirectFields") instanceof List) c.redirectFields = strings(j, "redirectFields");
         if (j.get("exportAll") instanceof Boolean) c.exportAll = (Boolean) j.get("exportAll");
+        c.presentedTokens = PresentedToken.load(j.get("presentedTokens"));
         if (j.get("tls") instanceof Map) {
             Map<String, Object> t = (Map<String, Object>) j.get("tls");
             c.tlsKeystore = str(t, "keystore", "");

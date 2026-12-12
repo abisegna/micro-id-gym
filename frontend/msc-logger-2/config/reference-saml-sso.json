@@ -75,12 +75,12 @@
     "Response"
   ],
   "notes": [
-    "Signatures: the Logger verifies each XML signature with the certificate of its KeyInfo; C22 trusts only the certificates listed in trustedSigners (the signing certificate of the realm, from its SAML descriptor).",
+    "Signatures: the Logger verifies each XML signature with the certificate of its KeyInfo; S22 trusts only the certificates listed in trustedSigners (the signing certificate of the realm, from its SAML descriptor).",
     "T4 (the first request to the application after the ACS) is observed only if the SP accepted the Response."
   ],
   "constraints": [
     {
-      "id": "C1",
+      "id": "S1",
       "type": "oneOf",
       "field": "T1.AssertionConsumerServiceURL",
       "values": [
@@ -89,67 +89,69 @@
       "description": "the AssertionConsumerServiceURL is the one registered for the SP"
     },
     {
-      "id": "C2",
+      "id": "S2",
       "type": "equal",
       "field": "T2.InResponseTo",
       "other": "T1.ID",
       "description": "the IdP answers the AuthnRequest of the run"
     },
     {
-      "id": "C3",
+      "id": "S3",
       "type": "equal",
       "field": "T3.InResponseTo",
       "other": "T1.ID",
       "description": "the Response received by the SP answers the AuthnRequest it sent"
     },
     {
-      "id": "C4",
+      "id": "S4",
       "type": "equal",
       "field": "T3.ID",
       "other": "T2.ID",
       "description": "the SP receives the Response issued by the IdP"
     },
     {
-      "id": "C5",
+      "id": "S5",
       "type": "equal",
       "field": "T2.Audience",
       "other": "T1.Issuer",
       "description": "the Assertion is restricted to the SP that requested it"
     },
     {
-      "id": "C6",
+      "id": "S6",
       "type": "equal",
       "field": "T2.Recipient",
       "other": "T1.AssertionConsumerServiceURL",
       "description": "the Assertion is addressed to the requested AssertionConsumerServiceURL"
     },
     {
-      "id": "C7",
+      "id": "S7",
       "type": "equal",
       "field": "T3.RelayState",
       "other": "T1.RelayState",
       "description": "the SP receives the RelayState it sent"
     },
     {
-      "id": "C8",
+      "id": "S8",
       "type": "absentIfViolated",
       "transition": "T4",
-      "violated": "C3",
+      "violated": "S3",
       "description": "no access to the application is observed in a run whose Response does not answer the SP's AuthnRequest"
     },
-    { "id": "C20", "type": "equal", "field": "T3.Issuer", "other": "T1.Destination",
+    { "id": "S20", "type": "equal", "field": "T3.Issuer", "other": "T1.Destination",
       "map": { "http://localhost:8080/realms/msc-study/protocol/saml": "http://localhost:8080/realms/msc-study" },
       "description": "the Response received by the SP is issued by the IdP whose single sign-on service received the AuthnRequest (SAML Profiles, Section 4.1.4.2-4.1.4.3)" },
-    { "id": "C21", "type": "absentIfViolated", "transition": "T4", "violated": "C20",
+    { "id": "S21", "type": "absentIfViolated", "transition": "T4", "violated": "S20",
       "description": "no access to the application after a Response issued by another IdP" },
-    { "id": "C22", "type": "signedByTrusted", "field": "T3",
+    { "id": "S22", "type": "signedByTrusted", "field": "T3",
       "description": "the Response received by the SP holds one Assertion, a valid signature of the Response or of that Assertion by a certificate trusted for its Issuer, and no identity content outside the signed element (SAML Core, Sections 5 and 5.4.3; SAML Profiles, Section 4.1.4.3)" },
-    { "id": "C23", "type": "absentIfViolated", "transition": "T4", "violated": "C22",
+    { "id": "S23", "type": "absentIfViolated", "transition": "T4", "violated": "S22",
       "description": "no access to the application after a Response without a trusted signature" },
-    { "id": "C24", "type": "equal", "field": "T3.Audience", "other": "T1.Issuer",
+    { "id": "S24", "type": "equal", "field": "T3.Audience", "other": "T1.Issuer",
       "description": "the Assertion received by the SP is restricted to the SP: its AudienceRestriction names the SP that sent the AuthnRequest (SAML Core, Sections 2.5.1 and 2.5.1.4; SAML Profiles, Sections 4.1.4.2 and 4.1.4.3)" },
-    { "id": "C25", "type": "absentIfViolated", "transition": "T4", "violated": "C24",
-      "description": "no access to the application after a Response whose Assertion is restricted to another audience" }
+    { "id": "S25", "type": "absentIfViolated", "transition": "T4", "violated": "S24",
+      "description": "no access to the application after a Response whose Assertion is restricted to another audience" },
+    { "id": "S26", "type": "equal", "field": "T4.@response.username", "other": "T3.SignedSubjectNameID", "optional": true,
+      "description": "the account that the SP serves after the login is the principal that the signed Assertion names: the NameID of the Subject of the Assertion that a valid signature covers (SAML Core, Sections 2.3.3, 2.4.1 and 5.4; SAML Profiles, Sections 4.1.4.2, 4.1.4.3 and 4.1.4.5); evaluated where the response to the access to the application names the account" }
   ],
   "trustedSigners": { "http://localhost:8080/realms/msc-study": ["7cab04aa0b0563d9bbc684a917d41653792163534738a9dbd1da80330c7b42a8"] }
 }

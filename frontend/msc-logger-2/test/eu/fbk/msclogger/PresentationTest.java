@@ -1,0 +1,175 @@
+package eu.fbk.msclogger;
+
+import eu.fbk.msclogger.conformance.Checker;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.Signature;
+import java.security.interfaces.ECPublicKey;
+import java.security.interfaces.RSAPublicKey;
+import java.util.ArrayList;
+import java.util.Base64;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Tests of the token presentation (Logger fields "presented_token.*" and the Checker constraints "presented" and
+ * "notServedIfViolated"): java -cp ... eu.fbk.msclogger.PresentationTest config.json model.json workdir
+ * Keys are generated at run time; the JWKS is written to workdir.
+ */
+public final class PresentationTest {
+    private static int failures = 0;
+
+    private static void check(boolean ok, String what) {
+        System.out.println((ok ? "PASS " : "FAIL ") + what);
+        if (!ok) failures++;
+    }
+
+    private static byte[] b(String s) { return s.replace("\n", "\r\n").getBytes(StandardCharsets.ISO_8859_1); }
+    private static String u(byte[] x) { return Base64.getUrlEncoder().withoutPadding().encodeToString(x); }
+    private static String u(String s) { return u(s.getBytes(StandardCharsets.UTF_8)); }
+    private static byte[] unsigned(java.math.BigInteger i, int len) {
+        byte[] a = i.toByteArray(), o = new byte[len];
+        int n = Math.min(a.length, len);
+        System.arraycopy(a, a.length - n, o, len - n, n);
+        return o;
+    }
+
+    private static String jwt(String header, String claims, String jca, java.security.PrivateKey key) throws Exception {
+        String signed = u(header) + "." + u(claims);
+        if (key == null) return signed + ".";
+        Signature s = Signature.getInstance(jca);
+        s.initSign(key);
+        s.update(signed.getBytes(StandardCharsets.US_ASCII));
+        return signed + "." + u(s.sign());
+    }
+
+    private static String v(Event e, String f) { return e.metadata.get(f) == null ? null : e.metadata.get(f)[0]; }
+
+    private static List<String> codes(Checker c, List<Event> events) {
+        List<Map<String, Object>> run = new ArrayList<>();
+        for (Event e : events) run.add(e.toMap());
+        List<String> out = new ArrayList<>();
+        for (Checker.Violation x : c.check(run)) if (!out.contains(x.code)) out.add(x.code);
+        java.util.Collections.sort(out);
+        return out;
+    }
+
+    private static String status(Checker c, String id) {
+        for (Map<String, Object> ev : c.evaluations) if (id.equals(ev.get("id"))) return String.valueOf(ev.get("status"));
+        return null;
+    }
+
+    public static void main(String[] args) throws Exception {
+        Path work = Paths.get(args[2]);
+        KeyPairGenerator g = KeyPairGenerator.getInstance("RSA"); g.initialize(2048);
+        KeyPair rsa = g.generateKeyPair(), other = g.generateKeyPair();
+        KeyPairGenerator eg = KeyPairGenerator.getInstance("EC"); eg.initialize(256);
+        KeyPair ec = eg.generateKeyPair();
+        RSAPublicKey rp = (RSAPublicKey) rsa.getPublic();
+        ECPublicKey ep = (ECPublicKey) ec.getPublic();
+        Path jwks = work.resolve("test-jwks.json");
+        Files.write(jwks, ("{\"keys\":[{\"kty\":\"RSA\",\"kid\":\"k1\",\"use\":\"sig\",\"n\":\"" + u(unsigned(rp.getModulus(), 256)) + "\",\"e\":\"" + u(unsigned(rp.getPublicExponent(), 3))
+                + "\"},{\"kty\":\"EC\",\"kid\":\"e1\",\"crv\":\"P-256\",\"x\":\"" + u(unsigned(ep.getW().getAffineX(), 32)) + "\",\"y\":\"" + u(unsigned(ep.getW().getAffineY(), 32)) + "\"}]}").getBytes(StandardCharsets.UTF_8));
+
+        Config cfg = Config.load(Paths.get(args[0]));
+        cfg.webapp = ""; cfg.eventLog = "";
+        Config.Endpoint app = new Config.Endpoint();
+        app.actor = "Client"; app.host = "localhost:5050"; app.path = "/app";
+        cfg.endpoints.add(app);
+        Config.LabelRule lr = new Config.LabelRule();
+        lr.label = "AppAccess"; lr.generic = "Request"; lr.path = "/app";
+        cfg.labels.add(lr);
+
+        // ---- without "presentedTokens" nothing is recorded -------------------------------------------------------
+        long now = System.currentTimeMillis();
+        String good = jwt("{\"alg\":\"RS256\",\"typ\":\"JWT\",\"kid\":\"k1\"}", "{\"iss\":\"http://idp\",\"aud\":\"rp\",\"azp\":\"rp\",\"sub\":\"u1\",\"exp\":" + (now / 1000 + 300) + ",\"iat\":" + (now / 1000) + "}", "SHA256withRSA", rsa.getPrivate());
+        Pipeline p0 = new Pipeline(cfg);
+        List<Event> ev = p0.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + good + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check(ev.get(0).metadata.keySet().stream().noneMatch(k -> k.startsWith("presented_token")), "no presentation fields without the presentedTokens configuration");
+
+        cfg.presentedTokens = new PresentedToken();
+        cfg.presentedTokens.bearer = true;
+        cfg.presentedTokens.cookies.add("JWT");
+        cfg.presentedTokens.params.add("access_token");
+        cfg.presentedTokens.actors.add("Client");
+        cfg.presentedTokens.jwks.add(jwks.toString());
+        cfg.exportAll = true;
+        Pipeline p = new Pipeline(cfg);
+        Checker ck = Checker.load(Paths.get(args[1]));
+
+        // ---- conforming presentation as bearer -------------------------------------------------------------------
+        ev = p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + good + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        Event r = ev.get(0);
+        check("bearer".equals(v(r, "presented_token.via")) && "jwt".equals(v(r, "presented_token.format")), "bearer JWT recognised");
+        check("rp".equals(v(r, "presented_token.aud")) && "http://idp".equals(v(r, "presented_token.iss")) && "rp".equals(v(r, "presented_token.azp")), "aud, iss, azp recorded");
+        check("RS256".equals(v(r, "presented_token.alg")) && "JWT".equals(v(r, "presented_token.typ")) && "k1".equals(v(r, "presented_token.kid")), "alg, typ, kid recorded");
+        check("present".equals(v(r, "presented_token.sub")), "sub recorded as present, not by value");
+        check("valid".equals(v(r, "presented_token.time")), "token within its validity");
+        check("valid".equals(v(r, "presented_token.signature")), "RS256 signature verified under the JWKS");
+        check(p.tag(good).equals(v(r, "presented_token")), "the token is recorded as an HMAC tag");
+        check(r.headers.stream().noneMatch(h -> h[1].contains(good)) && !Json.write(r.toMap()).contains(good), "the token value reaches neither the event nor its headers");
+        check(codes(ck, ev).isEmpty(), "conforming presentation: no violation: " + codes(ck, ev));
+        check("pass".equals(status(ck, "R1")) && "pass".equals(status(ck, "R5")) && "pass".equals(status(ck, "R6")), "R1, R5, R6 pass");
+
+        // ---- foreign audience, served (affected) and rejected (fixed), in a cookie ------------------------------
+        String foreign = jwt("{\"alg\":\"RS256\",\"typ\":\"JWT\",\"kid\":\"k1\"}", "{\"iss\":\"http://idp\",\"aud\":[\"other\",\"another\"],\"sub\":\"u1\",\"exp\":" + (now / 1000 + 300) + "}", "SHA256withRSA", rsa.getPrivate());
+        ev = p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nCookie: a=b; JWT=" + foreign + "; c=d\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check("cookie:JWT".equals(v(ev.get(0), "presented_token.via")) && "other,another".equals(v(ev.get(0), "presented_token.aud")), "cookie JWT with a list audience");
+        check(codes(ck, ev).equals(List.of("constraint:R1", "constraint:R6")), "foreign aud served: R1 and R6: " + codes(ck, ev));
+        ev = p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nCookie: JWT=" + foreign + "\n\n"), b("HTTP/1.1 401 Unauthorized\n\n"), "localhost:5050"));
+        check(codes(ck, ev).equals(List.of("constraint:R1")) && "pass".equals(status(ck, "R6")), "foreign aud rejected: R1 only, R6 passes: " + codes(ck, ev));
+        ev = p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nCookie: JWT=" + foreign + "\n\n"), b("HTTP/1.1 302 Found\nLocation: /login\n\n"), "localhost:5050"));
+        check(codes(ck, ev).equals(List.of("constraint:R1")), "foreign aud answered with a redirection: not served");
+        String multi = jwt("{\"alg\":\"RS256\",\"kid\":\"k1\"}", "{\"iss\":\"http://idp\",\"aud\":[\"other\",\"rp\"],\"exp\":" + (now / 1000 + 300) + "}", "SHA256withRSA", rsa.getPrivate());
+        ev = p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + multi + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check(codes(ck, ev).isEmpty(), "an audience list that contains the party conforms: " + codes(ck, ev));
+
+        // ---- issuer, expiry, alg none, signature ------------------------------------------------------------------
+        String badIss = jwt("{\"alg\":\"RS256\",\"kid\":\"k1\"}", "{\"iss\":\"http://evil\",\"aud\":\"rp\",\"exp\":" + (now / 1000 + 300) + "}", "SHA256withRSA", rsa.getPrivate());
+        ev = p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + badIss + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check(codes(ck, ev).equals(List.of("constraint:R2", "constraint:R6")), "untrusted issuer served: R2 and R6: " + codes(ck, ev));
+        String expired = jwt("{\"alg\":\"RS256\",\"kid\":\"k1\"}", "{\"iss\":\"http://idp\",\"aud\":\"rp\",\"exp\":" + (now / 1000 - 10) + "}", "SHA256withRSA", rsa.getPrivate());
+        ev = p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + expired + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check("expired".equals(v(ev.get(0), "presented_token.time")) && codes(ck, ev).equals(List.of("constraint:R3", "constraint:R6")), "expired token served: R3 and R6: " + codes(ck, ev));
+        String none = jwt("{\"alg\":\"none\"}", "{\"iss\":\"http://idp\",\"aud\":\"rp\",\"exp\":" + (now / 1000 + 300) + "}", null, null);
+        ev = p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + none + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check("absent".equals(v(ev.get(0), "presented_token.signature")) && codes(ck, ev).equals(List.of("constraint:R4", "constraint:R5", "constraint:R6")), "alg none served: R4, R5, R6: " + codes(ck, ev));
+        String forged = jwt("{\"alg\":\"RS256\",\"kid\":\"k1\"}", "{\"iss\":\"http://idp\",\"aud\":\"rp\",\"exp\":" + (now / 1000 + 300) + "}", "SHA256withRSA", other.getPrivate());
+        ev = p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + forged + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check("invalid".equals(v(ev.get(0), "presented_token.signature")) && codes(ck, ev).equals(List.of("constraint:R5", "constraint:R6")), "forged signature served: R5 and R6: " + codes(ck, ev));
+        String unknownKid = jwt("{\"alg\":\"RS256\",\"kid\":\"zz\"}", "{\"iss\":\"http://idp\",\"aud\":\"rp\",\"exp\":" + (now / 1000 + 300) + "}", "SHA256withRSA", other.getPrivate());
+        ev = p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + unknownKid + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check("untrusted-key".equals(v(ev.get(0), "presented_token.signature")) && codes(ck, ev).equals(List.of("constraint:R5", "constraint:R6")), "a kid that the JWKS does not have: untrusted key, R5 and R6: " + codes(ck, ev));
+        String es = jwt("{\"alg\":\"ES256\",\"kid\":\"e1\"}", "{\"iss\":\"http://idp\",\"aud\":\"rp\",\"exp\":" + (now / 1000 + 300) + "}", "SHA256withECDSAinP1363Format", ec.getPrivate());
+        ev = p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + es + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check("valid".equals(v(ev.get(0), "presented_token.signature")) && codes(ck, ev).isEmpty(), "ES256 signature verified");
+        String hs = u("{\"alg\":\"HS256\"}") + "." + u("{\"iss\":\"http://idp\",\"aud\":\"rp\",\"exp\":" + (now / 1000 + 300) + "}") + ".AAAA";
+        ev = p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + hs + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check("unverifiable".equals(v(ev.get(0), "presented_token.signature")) && codes(ck, ev).isEmpty() && "not evaluable".equals(status(ck, "R5")), "HS256: signature unverifiable, R5 not evaluable");
+
+        // ---- opaque token, query parameter, no presentation ------------------------------------------------------
+        ev = p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer 0123456789abcdef0123\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check("opaque".equals(v(ev.get(0), "presented_token.format")) && v(ev.get(0), "presented_token.aud") == null, "opaque token: only the format is recorded");
+        check(codes(ck, ev).isEmpty() && "not evaluable".equals(status(ck, "R1")) && "not evaluable".equals(status(ck, "R6")), "opaque token: requirements not evaluable, not violated");
+        ev = p.process(new HttpExchange("8081", now, b("GET /app?access_token=" + foreign + " HTTP/1.1\nHost: localhost:5050\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check("query:access_token".equals(v(ev.get(0), "presented_token.via")) && codes(ck, ev).equals(List.of("constraint:R1", "constraint:R6")), "token in a query parameter");
+        check(!Json.write(ev.get(0).toMap()).contains(foreign) && ev.get(0).payload.stream().noneMatch(x -> x[2].contains(foreign)), "token in a query parameter redacted");
+        ev = p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\n\n"), b("HTTP/1.1 401 Unauthorized\n\n"), "localhost:5050"));
+        check(codes(ck, ev).equals(List.of("missing:presentation")), "no presentation in the capture is reported: " + codes(ck, ev));
+        ev = p.process(new HttpExchange("8081", now, b("GET /authorize?response_type=code&client_id=rp HTTP/1.1\nHost: localhost:8080\nAuthorization: Bearer " + foreign + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:8080"));
+        check(v(ev.get(0), "presented_token.format") == null, "a token sent to an actor outside \"actors\" is not a presentation");
+
+        // ---- two presentations in a capture: the conforming one does not hide the violating one ------------------
+        List<Event> two = new ArrayList<>(p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + good + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050")));
+        two.addAll(p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + foreign + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050")));
+        check(codes(ck, two).equals(List.of("constraint:R1", "constraint:R6")), "conforming then foreign presentation: R1 and R6");
+
+        System.out.println(failures == 0 ? "ALL TESTS PASSED" : failures + " TEST(S) FAILED");
+        if (failures > 0) System.exit(1);
+    }
+}

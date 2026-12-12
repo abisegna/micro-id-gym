@@ -381,11 +381,11 @@ public final class CheckerTest {
             sr.add(ev("AppAccess", "User-Agent", "SP"));
             expect(s, sr, "SAML conforming login with a trusted signature -> no deviation");
             set(acs, "ResponseSignatureStatus", "invalid");
-            expect(s, sr, "SAML Response with an invalid signature accepted -> C22 and C23", "constraint:C22", "constraint:C23");
+            expect(s, sr, "SAML Response with an invalid signature accepted -> S22 and S23", "constraint:S22", "constraint:S23");
             set(acs, "ResponseSignatureStatus", "valid"); set(acs, "ResponseSignatureSigner", "0000");
-            expect(s, sr, "SAML Response signed by an untrusted certificate accepted -> C22 and C23", "constraint:C22", "constraint:C23");
+            expect(s, sr, "SAML Response signed by an untrusted certificate accepted -> S22 and S23", "constraint:S22", "constraint:S23");
             set(acs, "ResponseSignatureSigner", fp); set(acs, "AssertionCount", "2");
-            expect(s, sr, "SAML Response with two assertions (wrapping) accepted -> C22 and C23", "constraint:C22", "constraint:C23");
+            expect(s, sr, "SAML Response with two assertions (wrapping) accepted -> S22 and S23", "constraint:S22", "constraint:S23");
             // single-Assertion signature wrapping (passport-wsfed-saml2 CVE-2017-16897): the Response holds one
             // Assertion, validly signed by a trusted certificate, but identity content lies outside that Assertion
             Map<String, Object> smeta = (Map<String, Object>) acs.get("metadata");
@@ -397,7 +397,7 @@ public final class CheckerTest {
             smeta.put("IdentityOutsideSignature", loc("0", "body"));
             expect(s, sr, "SAML Assertion signed by a trusted certificate, nothing outside it -> no deviation");
             set(acs, "IdentityOutsideSignature", "2");
-            expect(s, sr, "SAML signature wrapping: identity outside the signed Assertion accepted -> C22 and C23", "constraint:C22", "constraint:C23");
+            expect(s, sr, "SAML signature wrapping: identity outside the signed Assertion accepted -> S22 and S23", "constraint:S22", "constraint:S23");
             smeta.remove("AssertionSignatureStatus"); smeta.remove("AssertionSignatureCovers");
             smeta.remove("AssertionSignatureSigner"); smeta.remove("IdentityOutsideSignature");
             smeta.put("ResponseSignatureStatus", loc("valid", "body"));
@@ -405,9 +405,9 @@ public final class CheckerTest {
             smeta.put("ResponseSignatureSigner", loc(fp, "body"));
             set(acs, "AssertionCount", "2");
             set(acs, "AssertionCount", "1"); set(acs, "Issuer", "http://idp-b");
-            expect(s, sr, "SAML Response of another IdP accepted -> C20, C21, C22, C23", "constraint:C20", "constraint:C21", "constraint:C22", "constraint:C23");
+            expect(s, sr, "SAML Response of another IdP accepted -> S20, S21, S22, S23", "constraint:S20", "constraint:S21", "constraint:S22", "constraint:S23");
             set(acs, "Issuer", kc); ((Map<String, Object>) acs.get("metadata")).remove("SignatureAnalysis");
-            expect(s, sr, "SAML capture without signature analysis -> C22 not evaluable, no deviation");
+            expect(s, sr, "SAML capture without signature analysis -> S22 not evaluable, no deviation");
         }
 
         System.out.println(failures == 0 ? "ALL CHECKER TESTS PASSED" : failures + " CHECKER TEST(S) FAILED");

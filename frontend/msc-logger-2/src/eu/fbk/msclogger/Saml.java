@@ -29,6 +29,10 @@ final class Saml {
     static final String PROTOCOL_NS = "urn:oasis:names:tc:SAML:2.0:protocol";
     static final String ASSERTION_NS = "urn:oasis:names:tc:SAML:2.0:assertion";
     static final String DSIG_NS = "http://www.w3.org/2000/09/xmldsig#";
+    // WS-Federation 1.2 passive requestor profile / WS-Trust: the sign-in response (wa=wsignin1.0) carries a
+    // RequestSecurityTokenResponse whose RequestedSecurityToken is a SAML assertion (WS-Trust 1.2 and 1.3).
+    static final String WST12_NS = "http://schemas.xmlsoap.org/ws/2005/02/trust";
+    static final String WST13_NS = "http://docs.oasis-open.org/ws-sx/ws-trust/200512";
 
     private Saml() {}
 
@@ -40,6 +44,85 @@ final class Saml {
 
     static boolean isSamlParameter(String name) {
         return name.equals("SAMLRequest") || name.equals("SAMLResponse");   // SAMLart (HTTP-Artifact) is a plain field
+    }
+
+    /** The WS-Federation sign-in response parameter that carries the security token (WS-Federation 1.2, Section 13). */
+    static boolean isWsFedParameter(String name) {
+        return name.equals("wresult");
+    }
+
+    /**
+     * Fields of a WS-Federation sign-in response token (the value of the {@code wresult} parameter): a
+     * RequestSecurityTokenResponse (WS-Trust 1.2 / 1.3) whose RequestedSecurityToken is a SAML 2.0 assertion
+     * delivered through the browser (WS-Federation 1.2 passive requestor profile, Section 13). The same signature
+     * analysis as for a SAML Response is run on the embedded assertion(s): the number of assertions in the document,
+     * and, for the assertion that a valid self-referential signature covers, the status, coverage, signer
+     * fingerprint, and the NameID of its Subject (SignedSubjectNameID); plus the token's Issuer and Audience. The
+     * identity-bearing elements that lie outside the signed assertion are counted (XML signature wrapping /
+     * signature relocation, the flaw of GHSA-5wrg-8fxp-cx9r). Whether the signer is trusted is decided by the
+     * Checker. Empty if the value is not a RequestSecurityTokenResponse carrying a SAML 2.0 assertion.
+     */
+    static Map<String, String> wsFedFields(String wresult) {
+        Map<String, String> out = new LinkedHashMap<>();
+        Document d = wresult == null ? null : parseXml(wresult.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        if (d == null) return out;
+        Element root = d.getDocumentElement();
+        // Locate the RequestedSecurityToken (WS-Trust 1.2 or 1.3), directly or inside a RequestSecurityTokenResponse(Collection).
+        Element rst = first(root, WST12_NS, "RequestedSecurityToken");
+        if (rst == null) rst = first(root, WST13_NS, "RequestedSecurityToken");
+        if (rst == null) return out;
+        Element token = null;
+        for (Node c = rst.getFirstChild(); c != null; c = c.getNextSibling())
+            if (c instanceof Element && ASSERTION_NS.equals(c.getNamespaceURI()) && "Assertion".equals(c.getLocalName())) { token = (Element) c; break; }
+        if (token == null) return out;                             // only SAML 2.0 assertions are analysed here
+        out.put("SAMLMessage", "RequestSecurityTokenResponse");
+        Element issuer = child(token, ASSERTION_NS, "Issuer");
+        if (issuer != null) out.put("Issuer", issuer.getTextContent().trim());
+        Element audience = first(token, ASSERTION_NS, "Audience");
+        if (audience != null) out.put("Audience", audience.getTextContent().trim());
+        wsFedSignatures(d, out);
+        return out;
+    }
+
+    /**
+     * Signature analysis of a WS-Federation token document, mirroring {@link #signatures}: the number of SAML 2.0
+     * assertions in the document, and, for the assertion that a valid signature on its own direct-child Signature
+     * covers (its single Reference naming that assertion by ID), the AssertionSignature* fields, the count of
+     * identity-bearing elements that lie outside that assertion (signature wrapping), and the NameID of its signed
+     * Subject. There is no Response-level signature in WS-Federation, so no Response* field is produced.
+     */
+    private static void wsFedSignatures(Document d, Map<String, String> out) {
+        markIds(d.getDocumentElement());
+        out.put("SignatureAnalysis", "done");
+        NodeList all = d.getElementsByTagNameNS(ASSERTION_NS, "Assertion");
+        out.put("AssertionCount", String.valueOf(all.getLength()));
+        Element signed = null;                                     // the assertion a valid self-referential signature covers
+        for (int i = 0; i < all.getLength(); i++) {
+            Element a = (Element) all.item(i);
+            Element sig = child(a, DSIG_NS, "Signature");
+            if (sig == null) continue;
+            Map<String, String> probe = new LinkedHashMap<>();
+            verify(sig, a, "Assertion", probe);
+            if ("valid".equals(probe.get("AssertionSignatureStatus")) && "assertion".equals(probe.get("AssertionSignatureCovers"))) {
+                out.putAll(probe); signed = a; break;
+            }
+            out.putAll(probe);                                     // record the status of the first signature even if not valid/covering
+        }
+        if (signed == null) { out.put("IdentityOutsideSignature", "0"); return; }
+        // identity-bearing elements outside the covered assertion (same rule as identityOutsideSignature)
+        int outside = 0;
+        for (String name : new String[]{"Assertion", "Subject", "NameID", "AttributeStatement"}) {
+            NodeList nl = d.getElementsByTagNameNS(ASSERTION_NS, name);
+            for (int i = 0; i < nl.getLength(); i++) {
+                Element el = (Element) nl.item(i);
+                if (el != signed && !isDescendant(signed, el)) outside++;
+            }
+        }
+        out.put("IdentityOutsideSignature", String.valueOf(outside));
+        // the principal the signed content asserts (SAML Core 2.4.1, 5.4; same field as the SAML Response path)
+        Element subject = child(signed, ASSERTION_NS, "Subject");
+        Element nameId = subject == null ? null : child(subject, ASSERTION_NS, "NameID");
+        if (nameId != null) out.put("SignedSubjectNameID", nameId.getTextContent().trim());
     }
 
     /** Fields of the encoded SAML message; {"SAMLMessage": "undecodable"} if it cannot be decoded. */
@@ -146,6 +229,16 @@ final class Saml {
         Element as = assertion == null ? null : child(assertion, DSIG_NS, "Signature");
         if (as != null) verify(as, assertion, "Assertion", out);
         out.put("IdentityOutsideSignature", String.valueOf(identityOutsideSignature(d, root, assertion, out)));
+        // The principal that the signed content asserts: the NameID of the Subject of the Assertion, recorded only if
+        // a valid signature covers that Assertion (its own, or the one of the whole Response). It is the identity that
+        // the Relying Party may serve after the login (SAML Core, Sections 2.4.1 and 5.4; SAML Profiles, Sections
+        // 4.1.4.2-4.1.4.3). Not a signature-analysis field: it names a user, so it is recorded only if the
+        // configuration lists it among the metadata.
+        boolean covered = ("valid".equals(out.get("ResponseSignatureStatus")) && "root".equals(out.get("ResponseSignatureCovers")))
+                || ("valid".equals(out.get("AssertionSignatureStatus")) && "assertion".equals(out.get("AssertionSignatureCovers")));
+        Element subject = assertion == null ? null : child(assertion, ASSERTION_NS, "Subject");
+        Element nameId = subject == null ? null : child(subject, ASSERTION_NS, "NameID");
+        if (covered && nameId != null) out.put("SignedSubjectNameID", nameId.getTextContent().trim());
     }
 
     /**
@@ -241,7 +334,8 @@ final class Saml {
         // response whose parameters are the hidden fields of a form that the browser posts to the Client
         boolean saml = html.contains("SAMLResponse") || html.contains("SAMLRequest") || all.containsKey("SAMLart");   // SAMLart: HTTP-Artifact (v2)
         boolean formPost = all.containsKey("code") || all.containsKey("id_token") || all.containsKey("error");
-        return saml || formPost ? all : out;
+        boolean wsfed = all.containsKey("wresult");   // WS-Federation passive requestor: auto-POST of the sign-in response
+        return saml || formPost || wsfed ? all : out;
     }
 
     private static String unescape(String s) {
