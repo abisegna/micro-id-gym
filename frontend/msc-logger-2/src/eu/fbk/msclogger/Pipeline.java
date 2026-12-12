@@ -77,6 +77,7 @@ public final class Pipeline {
             // the presentation of a token to the party that consumes it: its claims and header fields, never its value
             Map<String, String[]> pt = cfg.presentedTokens.extract(x.requestHeaders, HttpExchange.parseForm(x.query),
                     rct.equals("application/x-www-form-urlencoded") ? HttpExchange.parseForm(x.requestBody) : new java.util.LinkedHashMap<>(),
+                    cfg.presentedTokens.jsonValues(x.requestBody),
                     x.timestamp > 0 ? x.timestamp : System.currentTimeMillis(), presented);
             req.metadata.putAll(pt);
             if (!presented.isEmpty()) req.metadata.put("presented_token", new String[]{tag(presented.get(0)), pt.get("presented_token.via")[0]});

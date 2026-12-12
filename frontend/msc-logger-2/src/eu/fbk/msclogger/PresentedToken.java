@@ -35,6 +35,8 @@ import java.util.Map;
  *   "cookies": ["JWT"]              cookies that carry a token
  *   "headers": ["X-Id-Token"]       other request headers that carry a token (the whole value)
  *   "params": ["access_token"]      query or form parameters that carry a token (RFC 6750, Sections 2.2 and 2.3)
+ *   "json": ["token", "data.at"]    fields of a JSON request body whose string value is the token (a dotted path for
+ *                                   nested fields); the body is parsed only if this list is not empty
  *   "actors": ["Client"]            only requests sent to these actors (empty = to any actor)
  *   "jwks": ["file-or-http-url"]    JWK Sets with the keys trusted for the signature (file path, or URL fetched
  *                                   directly by the Logger and fetched again, at most every 30 s, for an unknown kid)
@@ -43,15 +45,21 @@ public final class PresentedToken {
 
     public boolean bearer;
     public final List<String> cookies = new ArrayList<>(), headers = new ArrayList<>(), params = new ArrayList<>(),
-            actors = new ArrayList<>(), jwks = new ArrayList<>();
+            actors = new ArrayList<>(), jwks = new ArrayList<>(), json = new ArrayList<>();
 
     private List<Map<String, Object>> keys;      // the JWKs of all the sources, loaded at the first use
     private long loadedAt;
 
     /** Fields of the tokens presented in a request (at most one token: the first found, in the order bearer, headers,
-     *  cookies, parameters; the number of the others is recorded). The raw values are added to {@code secrets}. */
+     *  cookies, parameters, JSON fields; the number of the others is recorded). The raw values are added to {@code secrets}. */
     public Map<String, String[]> extract(List<String[]> requestHeaders, Map<String, String> query, Map<String, String> form,
                                          long now, List<String> secrets) {
+        return extract(requestHeaders, query, form, Map.of(), now, secrets);
+    }
+
+    /** As above, with the string values of the configured JSON fields of the request body ({@link #jsonValues}). */
+    public Map<String, String[]> extract(List<String[]> requestHeaders, Map<String, String> query, Map<String, String> form,
+                                         Map<String, String> jsonValues, long now, List<String> secrets) {
         List<String[]> found = new ArrayList<>();   // {via, token}
         for (String[] h : requestHeaders) {
             if (bearer && h[0].equalsIgnoreCase("Authorization") && h[1].regionMatches(true, 0, "Bearer ", 0, 7))
@@ -73,6 +81,10 @@ public final class PresentedToken {
             if (query.get(name) != null && !query.get(name).isEmpty()) found.add(new String[]{"query:" + name, query.get(name)});
             if (form.get(name) != null && !form.get(name).isEmpty()) found.add(new String[]{"body:" + name, form.get(name)});
         }
+        for (String path : json) {
+            String v = jsonValues.get(path);
+            if (v != null && !v.isEmpty()) found.add(new String[]{"json:" + path, v});
+        }
         Map<String, String[]> out = new LinkedHashMap<>();
         if (found.isEmpty()) return out;
         for (String[] f : found) secrets.add(f[1]);
@@ -80,6 +92,29 @@ public final class PresentedToken {
         put(out, "via", via, via);
         if (found.size() > 1) put(out, "others", String.valueOf(found.size() - 1), via);
         describe(out, token, via, now);
+        return out;
+    }
+
+    /**
+     * The string values of the configured JSON fields ("json") of a request body, keyed by the configured path; a
+     * body that is not JSON, or a field that is absent or not a string, yields no value. The body is parsed only if
+     * "json" is configured.
+     */
+    @SuppressWarnings("unchecked")
+    public Map<String, String> jsonValues(String body) {
+        Map<String, String> out = new LinkedHashMap<>();
+        if (json.isEmpty() || body == null || body.isEmpty()) return out;
+        Object root;
+        try { root = Json.parse(body); }
+        catch (RuntimeException notJson) { return out; }   // not JSON: no field is read, nothing is recorded
+        for (String path : json) {
+            Object cur = root;
+            for (String key : path.split("\\.", -1)) {
+                if (!(cur instanceof Map)) { cur = null; break; }
+                cur = ((Map<String, Object>) cur).get(key);
+            }
+            if (cur instanceof String) out.put(path, (String) cur);
+        }
         return out;
     }
 
@@ -242,8 +277,8 @@ public final class PresentedToken {
         Map<String, Object> m = (Map<String, Object>) o;
         PresentedToken p = new PresentedToken();
         p.bearer = Boolean.TRUE.equals(m.get("bearer"));
-        String[] names = {"cookies", "headers", "params", "actors", "jwks"};
-        List<List<String>> lists = List.of(p.cookies, p.headers, p.params, p.actors, p.jwks);
+        String[] names = {"cookies", "headers", "params", "actors", "jwks", "json"};
+        List<List<String>> lists = List.of(p.cookies, p.headers, p.params, p.actors, p.jwks, p.json);
         for (int i = 0; i < names.length; i++) {
             Object v = m.get(names[i]);
             if (v instanceof List) for (Object x : (List<Object>) v) lists.get(i).add(String.valueOf(x));

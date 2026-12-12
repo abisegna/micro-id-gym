@@ -68,7 +68,7 @@ public final class Config {
     // Optional TLS interception for the standalone proxy (CONNECT): PKCS#12 keystore with the certificate presented
     // to the clients, and PEM certificate of the CA trusted for the upstream connections. The keystore password is
     // read from the environment variable MSC_LOGGER_TLS_PASSWORD, so that it never appears in a configuration file.
-    // Tokens presented to the party that consumes them (bearer, cookie, header or parameter): see PresentedToken.
+    // Tokens presented to the party that consumes them (bearer, cookie, header, parameter or JSON field): see PresentedToken.
     // Absent = no presentation is recorded.
     public PresentedToken presentedTokens;
     public String tlsKeystore = "";

@@ -169,6 +169,43 @@ public final class PresentationTest {
         two.addAll(p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + foreign + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050")));
         check(codes(ck, two).equals(List.of("constraint:R1", "constraint:R6")), "conforming then foreign presentation: R1 and R6");
 
+        // ---- a token in a JSON request body (presentedTokens "json"), and the other sources still work ----------------
+        PresentedToken jp = new PresentedToken();
+        jp.json.add("token");
+        jp.json.add("data.access_token");
+        jp.actors.add("Client");
+        jp.jwks.add(jwks.toString());
+        cfg.presentedTokens = jp;
+        Pipeline pj = new Pipeline(cfg);
+        String jsonBody = "{\"token\":\"" + good + "\"}";
+        ev = pj.process(new HttpExchange("8081", now, b("POST /app HTTP/1.1\nHost: localhost:5050\nContent-Type: application/json\n\n" + jsonBody), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        r = ev.get(0);
+        check("json:token".equals(v(r, "presented_token.via")) && "jwt".equals(v(r, "presented_token.format")) && "rp".equals(v(r, "presented_token.aud")), "token in a JSON body field recognised");
+        check(pj.tag(good).equals(v(r, "presented_token")), "the JSON token is recorded as an HMAC tag");
+        check(r.headers.stream().noneMatch(h -> h[1].contains(good)) && !Json.write(r.toMap()).contains(good) && !r.body.contains(good), "the JSON token value reaches neither the event nor its body");
+        check(codes(ck, ev).isEmpty(), "conforming JSON presentation: no violation: " + codes(ck, ev));
+        ev = pj.process(new HttpExchange("8081", now, b("POST /app HTTP/1.1\nHost: localhost:5050\nContent-Type: application/json\n\n{\"data\":{\"access_token\":\"" + foreign + "\"}}"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check("json:data.access_token".equals(v(ev.get(0), "presented_token.via")) && codes(ck, ev).equals(List.of("constraint:R1", "constraint:R6")), "nested JSON field (dotted path): R1 and R6");
+        ev = pj.process(new HttpExchange("8081", now, b("POST /app HTTP/1.1\nHost: localhost:5050\nContent-Type: application/json\n\n{\"other\":\"x\",\"token\":3}"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check(ev.get(0).metadata.keySet().stream().noneMatch(k -> k.startsWith("presented_token")), "key absent or not a string: nothing recorded");
+        ev = pj.process(new HttpExchange("8081", now, b("POST /app HTTP/1.1\nHost: localhost:5050\nContent-Type: application/json\n\n{\"token\": \"" + good), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check(ev.size() == 2 && ev.get(0).metadata.keySet().stream().noneMatch(k -> k.startsWith("presented_token")), "body that is not JSON: no crash, nothing recorded");
+        ev = pj.process(new HttpExchange("8081", now, b("POST /app HTTP/1.1\nHost: localhost:5050\nContent-Type: text/plain\n\ntoken=" + good), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check(ev.size() == 2 && ev.get(0).metadata.keySet().stream().noneMatch(k -> k.startsWith("presented_token")), "text body with a token but no JSON: nothing recorded");
+        jp.bearer = true; jp.cookies.add("JWT"); jp.params.add("access_token");
+        ev = pj.process(new HttpExchange("8081", now, b("POST /app HTTP/1.1\nHost: localhost:5050\nContent-Type: application/x-www-form-urlencoded\n\naccess_token=" + foreign), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check("body:access_token".equals(v(ev.get(0), "presented_token.via")) && codes(ck, ev).equals(List.of("constraint:R1", "constraint:R6")), "form parameter still recorded with JSON configured");
+        ev = pj.process(new HttpExchange("8081", now, b("POST /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + good + "\nContent-Type: application/json\n\n{\"token\":\"" + foreign + "\"}"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check("bearer".equals(v(ev.get(0), "presented_token.via")) && "1".equals(v(ev.get(0), "presented_token.others")) && codes(ck, ev).isEmpty(), "bearer takes precedence over a JSON field; the other is counted");
+        ev = pj.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nCookie: JWT=" + good + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check("cookie:JWT".equals(v(ev.get(0), "presented_token.via")) && codes(ck, ev).isEmpty(), "cookie still recorded with JSON configured");
+        PresentedToken noJson = new PresentedToken();
+        noJson.bearer = true;
+        noJson.actors.add("Client");
+        cfg.presentedTokens = noJson;
+        ev = new Pipeline(cfg).process(new HttpExchange("8081", now, b("POST /app HTTP/1.1\nHost: localhost:5050\nContent-Type: application/json\n\n" + jsonBody), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check(ev.get(0).metadata.keySet().stream().noneMatch(k -> k.startsWith("presented_token")), "without a \"json\" source the JSON body is not read");
+
         System.out.println(failures == 0 ? "ALL TESTS PASSED" : failures + " TEST(S) FAILED");
         if (failures > 0) System.exit(1);
     }
