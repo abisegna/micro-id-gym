@@ -1,0 +1,8 @@
+FROM ruby:3.3-slim
+ARG GEMFILE
+RUN apt-get update >/dev/null && apt-get install -y --no-install-recommends build-essential >/dev/null 2>&1 || true
+WORKDIR /app
+COPY ${GEMFILE} /app/Gemfile
+RUN bundle install
+COPY app_omni.rb /app/app.rb
+CMD ["bundle","exec","ruby","/app/app.rb"]

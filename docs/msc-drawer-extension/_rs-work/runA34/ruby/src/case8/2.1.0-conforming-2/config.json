@@ -1,0 +1,138 @@
+{
+ "protocol": "SAML",
+ "sessionId": "rs-2.1.0-conforming-2",
+ "webapp": "",
+ "eventLog": "events.jsonl",
+ "keepAnomalous": true,
+ "defaultSource": "User-Agent",
+ "listeners": {
+  "11700": "User-Agent",
+  "11701": "SP"
+ },
+ "endpoints": [
+  {
+   "actor": "IdP",
+   "host": "localhost:8080",
+   "path": "/realms/msc-rs-runA34/protocol/saml",
+   "methods": [
+    "GET",
+    "POST"
+   ]
+  },
+  {
+   "actor": "IdP",
+   "host": "localhost:8080",
+   "path": "/realms/msc-rs-runA34/login-actions/authenticate",
+   "methods": [
+    "POST"
+   ],
+   "contentTypes": [
+    "application/x-www-form-urlencoded"
+   ]
+  },
+  {
+   "actor": "SP",
+   "host": "localhost:11702",
+   "path": "/login",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "SP",
+   "host": "localhost:11702",
+   "path": "/acs",
+   "methods": [
+    "POST"
+   ],
+   "contentTypes": [
+    "application/x-www-form-urlencoded"
+   ]
+  },
+  {
+   "actor": "SP",
+   "host": "localhost:11702",
+   "path": "/app",
+   "methods": [
+    "GET"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "label": "AuthnRequest",
+   "generic": "Request",
+   "path": "/realms/msc-rs-runA34/protocol/saml",
+   "requiredParams": [
+    "SAMLRequest"
+   ],
+   "mandatoryParams": [
+    "ID",
+    "Issuer"
+   ]
+  },
+  {
+   "label": "SAMLResponse",
+   "generic": "Response",
+   "path": "/realms/msc-rs-runA34/login-actions/authenticate",
+   "requiredParams": [
+    "SAMLResponse"
+   ]
+  },
+  {
+   "label": "SAMLResponse",
+   "generic": "Response",
+   "path": "/realms/msc-rs-runA34/protocol/saml",
+   "requiredParams": [
+    "SAMLResponse"
+   ]
+  },
+  {
+   "label": "ACS",
+   "generic": "Request",
+   "path": "/acs",
+   "mandatoryParams": [
+    "SAMLResponse"
+   ]
+  },
+  {
+   "label": "AppAccess",
+   "generic": "Request",
+   "path": "/app"
+  },
+  {
+   "label": "LoginInit",
+   "generic": "Request",
+   "path": "/login"
+  },
+  {
+   "label": "AuthnRedirect",
+   "generic": "Response",
+   "path": "/login",
+   "requiredParams": [
+    "SAMLRequest"
+   ]
+  }
+ ],
+ "metadata": [
+  "SAMLRequest",
+  "SAMLResponse",
+  "RelayState",
+  "SAMLMessage",
+  "ID",
+  "InResponseTo",
+  "Destination",
+  "AssertionConsumerServiceURL",
+  "ProtocolBinding",
+  "Issuer",
+  "StatusCode",
+  "Assertion",
+  "Audience",
+  "Recipient",
+  "SubjectInResponseTo",
+  "ResponseSignature",
+  "AssertionSignature",
+  "SignedSubjectNameID",
+  "username"
+ ]
+}
