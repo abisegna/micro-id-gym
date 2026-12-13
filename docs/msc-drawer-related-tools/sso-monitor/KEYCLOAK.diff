@@ -1,0 +1,112 @@
+--- repo/worker/config/idp_rules.py	2026-12-12 02:58:52
++++ adapt/idp_rules.py	2026-12-12 03:01:47
+@@ -1,4 +1,43 @@
+ IdpRules = {
++    "KEYCLOAK": {
++        "keywords": ["keycloak"],
++        "logos": "keycloak/",
++        "login_request_rule": {
++            "domain": "^localhost:8080$",
++            "path": "^/realms/[^/]+/protocol/openid-connect/auth$",
++            "params": [
++                {
++                    "name": "^client_id$",
++                    "value": ".*"
++                }
++            ]
++        },
++        "passive_login_request_rule": {},
++        "login_response_rule": {
++            "domain": ".*",
++            "path": ".*",
++            "params": [
++                {
++                    "name": "^(code|access_token|id_token)$",
++                    "value": ".*"
++                }
++            ]
++        },
++        "login_response_originator_rule": {
++            "domain": "^localhost:8080$",
++            "path": ".*",
++            "params": []
++        },
++        "sdks": {
++            "CUSTOM": {
++                "login_request_rule": {
++                    "domain": ".*",
++                    "path": ".*",
++                    "params": []
++                }
++            }
++        }
++    },
+     "APPLE": {
+         "keywords": ["apple"],
+         "logos": "apple/",
+--- repo/worker/modules/helper/auto_consent.py	2026-12-12 02:58:53
++++ adapt/auto_consent.py	2026-12-12 03:01:47
+@@ -17,6 +17,9 @@
+     IDP_COOKIE_URLS = {
+         "GOOGLE": [
+             "https://accounts.google.com"
++        ],
++        "KEYCLOAK": [
++            "http://localhost:8080"
+         ]
+     }
+ 
+@@ -45,6 +48,7 @@
+ 
+         # callback is executed on page load and executes the auto consent process
+         if idp_name == "GOOGLE": self.auto_consent_cb = self.auto_consent_google
++        elif idp_name == "KEYCLOAK": self.auto_consent_cb = self.auto_consent_keycloak
+         else: raise Exception(f"Login tracer does not support the idp: {idp_name}")
+ 
+         # register consent callback to be executed on page load
+@@ -83,6 +87,45 @@
+             json.dump(self.context.cookies(urls=self.IDP_COOKIE_URLS[self.idp_name]), f, indent=4)
+ 
+ 
++    def auto_consent_keycloak(self, page: Page):
++        logger.info(f"Running auto consent keycloak on: {page.url}")
++        PlaywrightHelper.sleep(page, 5)
++
++        # login (username and password are on the same page)
++        if (
++            PlaywrightHelper.hostname(page) == "localhost:8080"
++            and (
++                PlaywrightHelper.pathname(page).endswith("/protocol/openid-connect/auth")
++                or PlaywrightHelper.pathname(page).endswith("/login-actions/authenticate")
++            )
++        ):
++            self.log.append("match_login")
++            # username
++            try:
++                logger.info(f"Fill username: {self.idp_username}")
++                page.locator("#username").first.fill(self.idp_username, timeout=5_000)
++                self.log.append("fill_username")
++            except TimeoutError:
++                logger.info(f"Cannot fill username due to timeout")
++                self.log.append("timeout_username")
++            except Error:
++                logger.info(f"Cannot fill username due to closed page")
++                self.log.append("error_username")
++            # password
++            try:
++                logger.info(f"Fill password")
++                page.locator("#password").first.fill(self.idp_password, timeout=5_000)
++                logger.info(f"Press enter")
++                page.keyboard.press("Enter")
++                self.log.append("fill_password")
++            except TimeoutError:
++                logger.info(f"Cannot fill password due to timeout")
++                self.log.append("timeout_password")
++            except Error:
++                logger.info(f"Cannot fill password due to closed page")
++                self.log.append("error_password")
++
++
+     def auto_consent_google(self, page: Page):
+         logger.info(f"Running auto consent google on: {page.url}")
+         PlaywrightHelper.sleep(page, 5)
