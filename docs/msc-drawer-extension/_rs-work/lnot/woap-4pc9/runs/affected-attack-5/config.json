@@ -1,0 +1,57 @@
+{
+ "protocol": "OIDC",
+ "sessionId": "lnot-woap-authz",
+ "webapp": "",
+ "eventLog": "events.jsonl",
+ "keepAnomalous": true,
+ "defaultSource": "User-Agent",
+ "listeners": {
+  "12913": "User-Agent"
+ },
+ "endpoints": [
+  {
+   "actor": "AS",
+   "host": "localhost:12912",
+   "path": "/authorize",
+   "methods": [
+    "GET"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "label": "AuthRequest",
+   "generic": "Request",
+   "path": "/authorize",
+   "mandatoryParams": [
+    "response_type",
+    "client_id",
+    "redirect_uri"
+   ]
+  },
+  {
+   "label": "AuthResponse",
+   "generic": "Response",
+   "path": "/authorize",
+   "requiredParams": [
+    "Location"
+   ]
+  }
+ ],
+ "redact": [
+  "code",
+  "access_token",
+  "id_token"
+ ],
+ "metadata": [
+  "response_type",
+  "client_id",
+  "redirect_uri",
+  "scope",
+  "state",
+  "code",
+  "error",
+  "error_description",
+  "Location"
+ ]
+}
