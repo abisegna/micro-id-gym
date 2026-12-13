@@ -109,6 +109,22 @@
    "other": "T3.SignedSubjectNameID",
    "optional": true,
    "description": "the account that the relying party serves after the login is the principal that the signed assertion names: the NameID of the Subject of the assertion that a valid signature covers (SAML Core, Sections 2.4.1 and 5.4; WS-Federation 1.2, Section 13 - the relying party establishes the security context from the validated token). Evaluated where the response to the access to the application names the account."
+  },
+  {
+   "id": "W8",
+   "type": "equal",
+   "field": "T3.wctx",
+   "other": "T1.wctx",
+   "optional": true,
+   "failIfOtherUnobserved": true,
+   "description": "the sign-in response received by the relying party answers the sign-in request of this session: its wctx is the wctx of the request (WS-Federation 1.2, Section 13.2.1: wctx 'is an opaque context value that MUST be returned with the issued token if it is passed in the request'; Section 13.6.2: 'The OPTIONAL wctx field MUST be identical to the wctx field from the incoming SignIn message that evoked this response'). Not violated when the relying party sent no wctx and the response carries none. A response whose wctx no sign-in request and no earlier message of the capture carries answers no request of this session (login CSRF: CVE-2017-7661, CVE-2017-12631)."
+  },
+  {
+   "id": "W9",
+   "type": "absentIfViolated",
+   "transition": "T4",
+   "violated": "W8",
+   "description": "no access to the application after a sign-in response that does not return the wctx of the sign-in request of this session"
   }
  ],
  "trustedSigners": {
@@ -117,6 +133,7 @@
   ]
  },
  "notes": [
-  "Spec clauses cited from memory; verify the WS-Federation 1.2 / WS-Trust / SAML section numbers before use."
+  "Spec clauses of W1-W7 cited from memory; verify the WS-Federation 1.2 / WS-Trust / SAML section numbers before use.",
+  "W8: the two clauses are quoted from the OASIS Standard, Web Services Federation Language (WS-Federation) Version 1.2, 22 May 2009, http://docs.oasis-open.org/wsfed/federation/v1.2/os/ws-federation-1.2-spec-os.html (read 2026-12-13). The Logger records wctx when the configured metadata list names it."
  ]
 }

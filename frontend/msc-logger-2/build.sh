@@ -20,3 +20,4 @@ rm -rf build && mkdir -p build/api build/classes build/test
     config/reference-oidc-code-confidential-nonce-appaccess.json config/reference-saml-sso.json
 "$JAVA_HOME/bin/java" -cp build/classes:build/test eu.fbk.msclogger.PresentationTest config/oidc-example.json \
     config/reference-token-presentation.json build
+"$JAVA_HOME/bin/java" -cp build/classes:build/test eu.fbk.msclogger.WsFedWctxTest config/reference-wsfed-sso.json build
