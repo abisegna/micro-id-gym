@@ -171,7 +171,9 @@ public final class Checker {
      * Constraints, evaluated on every presentation (fail if one presentation fails):
      *   "presented": the "field" of the token ("presented_token.aud", ...) has one of the "values" (with
      *       "multiValued": true, one of its comma-separated values has), has none of the values of "not" (compared
-     *       without case), or, with neither, is present. A missing field fails if "missing" is "fail" and is not
+     *       without case), or, with neither, is present. "valuesFrom" (instead of "values") names a list field of the
+     *       "presentation" block, e.g. "allowedAlgorithms"; if that list is absent or empty the constraint is not
+     *       evaluable (never violated). A missing field fails if "missing" is "fail" and is not
      *       evaluable otherwise; a value listed in "notEvaluable" (e.g. the signature status "unverifiable") is not
      *       evaluable; a token that is not a readable JWT (opaque, encrypted) is not evaluable.
      *   "notServedIfViolated": no presentation that violates one of the constraints in "violated" is answered with
@@ -212,6 +214,15 @@ public final class Checker {
             List<Object> values = c.get("values") instanceof List ? (List<Object>) c.get("values") : null;
             List<Object> not = c.get("not") instanceof List ? (List<Object>) c.get("not") : null;
             List<Object> ne = c.get("notEvaluable") instanceof List ? (List<Object>) c.get("notEvaluable") : new ArrayList<>();
+            if (c.get("valuesFrom") != null) {    // the values are a deployment field of the "presentation" block (e.g. "allowedAlgorithms")
+                Object dv = p.get(String.valueOf(c.get("valuesFrom")));
+                if (!(dv instanceof List) || ((List<?>) dv).isEmpty()) {   // empty-safe: an unset list is never "every value fails"
+                    unevaluable.add(id);
+                    record(0, id, "not evaluable", "the model configures no " + c.get("valuesFrom") + " in the presentation block");
+                    continue;
+                }
+                values = (List<Object>) dv;
+            }
             int passed = 0, failed = 0;
             String why = "no token presentation observed";
             for (int i : found) {

@@ -151,6 +151,21 @@ public final class PresentationTest {
         String hs = u("{\"alg\":\"HS256\"}") + "." + u("{\"iss\":\"http://idp\",\"aud\":\"rp\",\"exp\":" + (now / 1000 + 300) + "}") + ".AAAA";
         ev = p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + hs + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
         check("unverifiable".equals(v(ev.get(0), "presented_token.signature")) && codes(ck, ev).isEmpty() && "not evaluable".equals(status(ck, "R5")), "HS256: signature unverifiable, R5 not evaluable");
+        check("HS256".equals(v(ev.get(0), "presented_token.alg")), "HS256: the alg of the header is recorded (public header, not the signature)");
+        check(codes(ck, ev).isEmpty() && "not evaluable".equals(status(ck, "R7")), "R7 empty-safe: no allowedAlgorithms configured, HS256 not violated, R7 not evaluable");
+        // R7 with a configured set: the same model with allowedAlgorithms = [RS256, ES256]
+        String shipped = new String(Files.readAllBytes(Paths.get(args[1])), StandardCharsets.UTF_8);
+        String withSet = shipped.replace("\"allowedAlgorithms\": []", "\"allowedAlgorithms\": [\"RS256\", \"ES256\"]");
+        check(!withSet.equals(shipped), "model with allowedAlgorithms configured");
+        Path setModel = work.resolve("model-r7-set.json");
+        Files.write(setModel, withSet.getBytes(StandardCharsets.UTF_8));
+        Checker ck7 = Checker.load(setModel);
+        ev = p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + hs + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check(codes(ck7, ev).equals(List.of("constraint:R6", "constraint:R7")) && "fail".equals(status(ck7, "R7")), "HS256 not in the configured set, served: R7 and R6: " + codes(ck7, ev));
+        ev = p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + hs + "\n\n"), b("HTTP/1.1 401 Unauthorized\n\n"), "localhost:5050"));
+        check(codes(ck7, ev).equals(List.of("constraint:R7")) && "pass".equals(status(ck7, "R6")), "HS256 not in the configured set, rejected: R7 only, R6 passes: " + codes(ck7, ev));
+        ev = p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + good + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check(codes(ck7, ev).isEmpty() && "pass".equals(status(ck7, "R7")), "RS256 in the configured set: R7 passes");
 
         // ---- opaque token, query parameter, no presentation ------------------------------------------------------
         ev = p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer 0123456789abcdef0123\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
