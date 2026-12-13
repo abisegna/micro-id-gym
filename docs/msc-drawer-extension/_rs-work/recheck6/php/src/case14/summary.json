@@ -1,0 +1,29 @@
+{
+ "case": "14 php-saml GHSA-5j8p -> xmlseclibs CVE-2025-66578",
+ "affected": "aff=php-saml4.3.0+xmlseclibs3.1.3",
+ "fixed": "fix=php-saml4.3.1+xmlseclibs3.1.4",
+ "jar_sha256": [
+  "6ae59d5a414ac8348c3591cae71684d1e5e83a1579dfeccac329b3b60c4c9713"
+ ],
+ "attack": "Golden void-canonicalization Response (xmlns:example=\"1\" relative-ns -> exclusive-c14n returns empty/false -> Reference DigestValue=sha256(\"\"); SignedInfo signed with trusted throwaway IdP key). Reconstruction of PortSwigger Fragile Lock + d0ge/XSW.",
+ "cells": {
+  "aff-attack": {
+   "S22/S23/S26": 5
+  },
+  "aff-conforming": {
+   "none": 5
+  },
+  "fix-attack": {
+   "S22": 5
+  },
+  "fix-conforming": {
+   "none": 5
+  }
+ },
+ "separators": [
+  "S23",
+  "S26"
+ ],
+ "verdict": "DETECTED",
+ "note": "S22 fails 5/5 on BOTH attack cells (void signature invalid under the jar Java canonicalizer) -> model limit. S23/S26 fail 5/5 affected-attack, 0/5 fixed-attack, 0/5 conforming -> criterion met."
+}

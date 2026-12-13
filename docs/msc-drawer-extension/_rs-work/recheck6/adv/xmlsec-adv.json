@@ -1,0 +1,98 @@
+{
+  "ghsa_id": "GHSA-c4cc-x928-vjw9",
+  "cve_id": "CVE-2025-66578",
+  "url": "https://api.github.com/advisories/GHSA-c4cc-x928-vjw9",
+  "html_url": "https://github.com/advisories/GHSA-c4cc-x928-vjw9",
+  "summary": "robrichards/xmlseclibs has an Libxml2 Canonicalization error which can bypass Digest/Signature validation",
+  "description": "### Summary\nAn authentication bypass vulnerability exists due to a flaw in the libxml2 canonicalization process, which is used by [xmlseclibs](https://github.com/robrichards/xmlseclibs) during document transformation. This weakness allows an attacker to generate a valid signature once and reuse it indefinitely. In practice, a signature created during a previous interaction - or through a misconfigured authentication flow - can be replayed to bypass authentication checks.\n\n### Details\nWhen libxml2’s canonicalization is invoked on an invalid XML input, it may return an empty string rather than a canonicalized node. [xmlseclibs](https://github.com/robrichards/xmlseclibs) then proceeds to compute the DigestValue over this empty string, treating it as if canonicalization succeeded.\n\nhttps://github.com/robrichards/xmlseclibs/blob/f4131320c6dcd460f1b0c67f16f8bf24ce4b5c3e/src/XMLSecurityDSig.php#L296\n\n### Impact\nDigest bypass: By crafting input that causes canonicalization to yield an empty string, the attacker can manipulate validation to pass incorrectly.\n\nSignature replay on empty canonical form: If an empty string has been signed once (e.g., in a prior interaction or via a misconfigured flow), that signature can potentially be replayed to bypass authentication.\n\n### Suggested remediation\nTreat canonicalization failures (exceptions or nil/empty outputs) as fatal and abort validation.\nAdd explicit checks: reject when canonicalize returns nil/empty or raise",
+  "type": "reviewed",
+  "severity": "medium",
+  "repository_advisory_url": "https://api.github.com/repos/robrichards/xmlseclibs/security-advisories/GHSA-c4cc-x928-vjw9",
+  "source_code_location": "https://github.com/robrichards/xmlseclibs",
+  "identifiers": [
+    {
+      "value": "GHSA-c4cc-x928-vjw9",
+      "type": "GHSA"
+    },
+    {
+      "value": "CVE-2025-66578",
+      "type": "CVE"
+    }
+  ],
+  "references": [
+    "https://github.com/robrichards/xmlseclibs/security/advisories/GHSA-c4cc-x928-vjw9",
+    "https://github.com/robrichards/xmlseclibs/commit/69fd63080bc47a8d51bc101c30b7cb756862d1d6",
+    "https://github.com/robrichards/xmlseclibs/blob/f4131320c6dcd460f1b0c67f16f8bf24ce4b5c3e/src/XMLSecurityDSig.php#L296",
+    "https://nvd.nist.gov/vuln/detail/CVE-2025-66578",
+    "https://github.com/advisories/GHSA-c4cc-x928-vjw9"
+  ],
+  "published_at": "2025-12-08T17:57:33Z",
+  "updated_at": "2025-12-09T19:17:56Z",
+  "github_reviewed_at": "2025-12-08T17:57:33Z",
+  "nvd_published_at": "2025-12-09T16:18:21Z",
+  "withdrawn_at": null,
+  "vulnerabilities": [
+    {
+      "package": {
+        "ecosystem": "composer",
+        "name": "robrichards/xmlseclibs"
+      },
+      "vulnerable_version_range": "<= 3.1.3",
+      "first_patched_version": "3.1.4",
+      "vulnerable_functions": [
+
+      ]
+    }
+  ],
+  "cvss_severities": {
+    "cvss_v3": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:L/A:L",
+      "score": 6.0
+    },
+    "cvss_v4": {
+      "vector_string": null,
+      "score": 0.0
+    }
+  },
+  "cwes": [
+    {
+      "cwe_id": "CWE-248",
+      "name": "Uncaught Exception"
+    }
+  ],
+  "credits": [
+    {
+      "user": {
+        "login": "d0ge",
+        "id": 13493595,
+        "node_id": "MDQ6VXNlcjEzNDkzNTk1",
+        "avatar_url": "https://avatars.githubusercontent.com/u/13493595?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/d0ge",
+        "html_url": "https://github.com/d0ge",
+        "followers_url": "https://api.github.com/users/d0ge/followers",
+        "following_url": "https://api.github.com/users/d0ge/following{/other_user}",
+        "gists_url": "https://api.github.com/users/d0ge/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/d0ge/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/d0ge/subscriptions",
+        "organizations_url": "https://api.github.com/users/d0ge/orgs",
+        "repos_url": "https://api.github.com/users/d0ge/repos",
+        "events_url": "https://api.github.com/users/d0ge/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/d0ge/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "type": "reporter"
+    }
+  ],
+  "comments": 9,
+  "cvss": {
+    "vector_string": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:L/A:L",
+    "score": 6.0
+  },
+  "epss": {
+    "percentage": 0.00255,
+    "percentile": 0.18199
+  }
+}

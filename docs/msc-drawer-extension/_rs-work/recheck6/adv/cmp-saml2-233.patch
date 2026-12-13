@@ -1,0 +1,361 @@
+From 1ff47c5ca6c11bc0b122097620ab6d34c71c1813 Mon Sep 17 00:00:00 2001
+From: Tyler Antonio <contact@tanton.io>
+Date: Tue, 18 Oct 2016 02:58:19 -0600
+Subject: [PATCH 1/3] Additional attributes on ContactPerson Element (#79)
+
+---
+ src/SAML2/XML/md/ContactPerson.php       |  20 +++
+ tests/SAML2/XML/md/ContactPersonTest.php | 159 +++++++++++++++++++++++
+ 2 files changed, 179 insertions(+)
+ create mode 100644 tests/SAML2/XML/md/ContactPersonTest.php
+
+diff --git a/src/SAML2/XML/md/ContactPerson.php b/src/SAML2/XML/md/ContactPerson.php
+index 107fe0094..3451da3a4 100644
+--- a/src/SAML2/XML/md/ContactPerson.php
++++ b/src/SAML2/XML/md/ContactPerson.php
+@@ -63,6 +63,13 @@ class ContactPerson
+      */
+     public $TelephoneNumber = array();
+ 
++    /**
++     * Extra attributes on the contact element.
++     *
++     * @var array
++     */
++    public $ContactPersonAttributes = array();
++
+     /**
+      * Initialize a ContactPerson element.
+      *
+@@ -87,6 +94,14 @@ public function __construct(\DOMElement $xml = null)
+         $this->SurName = self::getStringElement($xml, 'SurName');
+         $this->EmailAddress = self::getStringElements($xml, 'EmailAddress');
+         $this->TelephoneNumber = self::getStringElements($xml, 'TelephoneNumber');
++
++        foreach ($xml->attributes as $attr) {
++            if ($attr->nodeName == "contactType") {
++                continue;
++            }
++
++            $this->ContactPersonAttributes[$attr->nodeName] = $attr->nodeValue;
++        }
+     }
+ 
+     /**
+@@ -148,6 +163,7 @@ public function toXML(\DOMElement $parent)
+         assert('is_null($this->SurName) || is_string($this->SurName)');
+         assert('is_array($this->EmailAddress)');
+         assert('is_array($this->TelephoneNumber)');
++        assert('is_array($this->ContactPersonAttributes)');
+ 
+         $doc = $parent->ownerDocument;
+ 
+@@ -156,6 +172,10 @@ public function toXML(\DOMElement $parent)
+ 
+         $e->setAttribute('contactType', $this->contactType);
+ 
++        foreach ($this->ContactPersonAttributes as $attr => $val) {
++            $e->setAttribute($attr, $val);
++        }
++
+         Extensions::addList($e, $this->Extensions);
+ 
+         if (isset($this->Company)) {
+diff --git a/tests/SAML2/XML/md/ContactPersonTest.php b/tests/SAML2/XML/md/ContactPersonTest.php
+new file mode 100644
+index 000000000..1f096d8ef
+--- /dev/null
++++ b/tests/SAML2/XML/md/ContactPersonTest.php
+@@ -0,0 +1,159 @@
++<?php
++
++namespace SAML2\XML\md;
++
++use SAML2\Constants;
++use SAML2\DOMDocumentFactory;
++use SAML2\Utils;
++
++/**
++ * Class \SAML2\XML\md\ContactPersonTest
++ */
++class ContactPersonTest extends \PHPUnit_Framework_TestCase {
++    public function testContactPerson()
++    {
++        $contactType = "other";
++        $Company = "Test Company";
++        $GivenName = "John";
++        $SurName = "Doe";
++        $EmailAddress = array('jdoe@test.company', 'john.doe@test.company');
++        $TelephoneNumber = array('1-234-567-8901');
++        $ContactPersonAttributes = array('testattr' => 'testval', 'testattr2' => 'testval2');
++
++        $mdNamespace = Constants::NS_MD;
++        $document = DOMDocumentFactory::fromString(
++<<<XML
++<md:Test xmlns:md="{$mdNamespace}" Binding="urn:something" Location="https://whatever/" xmlns:test="urn:test" test:attr="value">
++</md:Test>
++XML
++        );
++        $contactPerson = new ContactPerson();
++        $contactPerson->contactType = $contactType;
++        $contactPerson->Company = $Company;
++        $contactPerson->GivenName = $GivenName;
++        $contactPerson->SurName = $SurName;
++        $contactPerson->EmailAddress = $EmailAddress;
++        $contactPerson->TelephoneNumber = $TelephoneNumber;
++        $contactPerson->ContactPersonAttributes = $ContactPersonAttributes;
++
++        $contactPerson->toXML($document->firstChild);
++
++        $contactPersonElement = $document->getElementsByTagName('ContactPerson')->item(0);
++
++        $this->assertEquals($contactType, $contactPersonElement->getAttribute('contactType'));
++        $this->assertEquals($Company, $contactPersonElement->getElementsByTagName('Company')->item(0)->nodeValue);
++        $this->assertEquals($GivenName, $contactPersonElement->getElementsByTagName('GivenName')->item(0)->nodeValue);
++        $this->assertEquals($SurName, $contactPersonElement->getElementsByTagName('SurName')->item(0)->nodeValue);
++
++        $this->assertEquals(count($EmailAddress), $contactPersonElement->getElementsByTagName('EmailAddress')->length);
++        foreach ($contactPersonElement->getElementsByTagName('EmailAddress') as $element) {
++            $this->assertTrue(in_array($element->nodeValue, $EmailAddress));
++        }
++
++        $this->assertEquals(count($TelephoneNumber), $contactPersonElement->getElementsByTagName('TelephoneNumber')->length);
++        foreach ($contactPersonElement->getElementsByTagName('TelephoneNumber') as $element) {
++            $this->assertTrue(in_array($element->nodeValue, $TelephoneNumber));
++        }
++
++        foreach ($ContactPersonAttributes as $attr => $val) {
++            $this->assertEquals($val, $contactPersonElement->getAttribute($attr));
++        }
++    }
++
++    public function testContactPersonFromXML()
++    {
++        $mdNamespace = Constants::NS_MD;
++        $document = DOMDocumentFactory::fromString(
++<<<XML
++<?xml version="1.0"?>
++<md:Test xmlns:md="{$mdNamespace}" xmlns:test="urn:test" Binding="urn:something" Location="https://whatever/" test:attr="value">
++    <md:ContactPerson contactType="other" testattr="testval" testattr2="testval2">
++        <md:Company>Test Company</md:Company>
++        <md:GivenName>John</md:GivenName>
++        <md:SurName>Doe</md:SurName>
++        <md:EmailAddress>jdoe@test.company</md:EmailAddress>
++        <md:EmailAddress>john.doe@test.company</md:EmailAddress>
++        <md:TelephoneNumber>1-234-567-8901</md:TelephoneNumber>
++    </md:ContactPerson>
++</md:Test>
++XML
++        );
++
++        $contactPerson = new ContactPerson($document->getElementsByTagName('ContactPerson')->item(0));
++
++        $this->assertEquals('Test Company', $contactPerson->Company);
++        $this->assertEquals('John', $contactPerson->GivenName);
++        $this->assertEquals('Doe', $contactPerson->SurName);
++        $this->assertTrue(in_array('jdoe@test.company', $contactPerson->EmailAddress));
++        $this->assertTrue(in_array('john.doe@test.company', $contactPerson->EmailAddress));
++        $this->assertTrue(in_array('1-234-567-8901', $contactPerson->TelephoneNumber));
++        $this->assertEquals('testval', $contactPerson->ContactPersonAttributes['testattr']);
++        $this->assertEquals('testval2', $contactPerson->ContactPersonAttributes['testattr2']);
++    }
++
++    public function testMultipleNamesXML()
++    {
++        $mdNamespace = Constants::NS_MD;
++        $document = DOMDocumentFactory::fromString(
++<<<XML
++<?xml version="1.0"?>
++<md:Test xmlns:md="{$mdNamespace}" xmlns:test="urn:test" Binding="urn:something" Location="https://whatever/" test:attr="value">
++    <md:ContactPerson contactType="other" testattr="testval" testattr2="testval2">
++        <md:Company>Test Company</md:Company>
++        <md:GivenName>John</md:GivenName>
++        <md:GivenName>Jonathon</md:GivenName>
++        <md:SurName>Doe</md:SurName>
++        <md:EmailAddress>jdoe@test.company</md:EmailAddress>
++        <md:EmailAddress>john.doe@test.company</md:EmailAddress>
++        <md:TelephoneNumber>1-234-567-8901</md:TelephoneNumber>
++    </md:ContactPerson>
++</md:Test>
++XML
++        );
++
++        $this->setExpectedException('Exception', 'More than one GivenName in md:ContactPerson');
++
++        $contactPerson = new ContactPerson($document->getElementsByTagName('ContactPerson')->item(0));
++    }
++
++    public function testEmptySurNameXML()
++    {
++        $mdNamespace = Constants::NS_MD;
++        $document = DOMDocumentFactory::fromString(
++<<<XML
++<?xml version="1.0"?>
++<md:Test xmlns:md="{$mdNamespace}" xmlns:test="urn:test" Binding="urn:something" Location="https://whatever/" test:attr="value">
++    <md:ContactPerson contactType="other">
++        <md:Company>Test Company</md:Company>
++        <md:GivenName>John</md:GivenName>
++        <md:EmailAddress>jdoe@test.company</md:EmailAddress>
++        <md:EmailAddress>john.doe@test.company</md:EmailAddress>
++        <md:TelephoneNumber>1-234-567-8901</md:TelephoneNumber>
++    </md:ContactPerson>
++</md:Test>
++XML
++        );
++
++        $contactPerson = new ContactPerson($document->getElementsByTagName('ContactPerson')->item(0));
++
++        $this->assertNull($contactPerson->SurName);
++    }
++
++    public function testMissingContactTypeXML()
++    {
++        $mdNamespace = Constants::NS_MD;
++        $document = DOMDocumentFactory::fromString(
++<<<XML
++<?xml version="1.0"?>
++<md:Test xmlns:md="{$mdNamespace}" xmlns:test="urn:test" Binding="urn:something" Location="https://whatever/" test:attr="value">
++    <md:ContactPerson>
++    </md:ContactPerson>
++</md:Test>
++XML
++        );
++
++        $this->setExpectedException('Exception', 'Missing contactType on ContactPerson.');
++
++        $contactPerson = new ContactPerson($document->getElementsByTagName('ContactPerson')->item(0));
++    }
++}
+\ No newline at end of file
+
+From f72e98a74083e54f49df2596d4520ae5d5fc80f6 Mon Sep 17 00:00:00 2001
+From: artem-diverta <artem@diverta.co.jp>
+Date: Tue, 29 Nov 2016 22:12:44 +0900
+Subject: [PATCH 2/3] Security update for signature validation
+
+The underlying function in "openssl_verify" returns -1 on error, which may happen (as happened for me while doing security checks) when the identity provider certificate is tampered with (for example when I substituted it with a DSA key)
+In that case, -1 being true, well...
+---
+ src/SAML2/Utils.php | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/SAML2/Utils.php b/src/SAML2/Utils.php
+index 10de6933d..2b8a8ca99 100644
+--- a/src/SAML2/Utils.php
++++ b/src/SAML2/Utils.php
+@@ -165,7 +165,7 @@ public static function validateSignature(array $info, XMLSecurityKey $key)
+         }
+ 
+         /* Check the signature. */
+-        if (! $objXMLSecDSig->verify($key)) {
++        if ($objXMLSecDSig->verify($key) !== 1) {
+             throw new \Exception("Unable to validate Signature");
+         }
+     }
+
+From 5e12d7ec0d2d64b45aaa31bbf235d1be4d6450b5 Mon Sep 17 00:00:00 2001
+From: Pieter van der Meulen <pieter.vanderMeulen@surfnet.nl>
+Date: Thu, 1 Dec 2016 18:01:52 +0100
+Subject: [PATCH 3/3] Add test for #81
+
+---
+ tests/SAML2/AssertionTest.php    | 16 ++++++++++++
+ tests/SAML2/CertificatesMock.php | 44 ++++++++++++++++++++++++++++++++
+ 2 files changed, 60 insertions(+)
+
+diff --git a/tests/SAML2/AssertionTest.php b/tests/SAML2/AssertionTest.php
+index dbf8e599b..be05a02a1 100644
+--- a/tests/SAML2/AssertionTest.php
++++ b/tests/SAML2/AssertionTest.php
+@@ -879,6 +879,22 @@ public function testVerifySignedAssertionWrongKey()
+         $assertion->validate($publicKey);
+     }
+ 
++    /**
++     * Try to verify an assertion signed with RSA with a DSA public key.
++     * Must yield a signature validation exception.
++     */
++    public function testVerifySignedAssertionWrongKeyDSA()
++    {
++        $doc = new \DOMDocument();
++        $doc->load(__DIR__ . '/signedassertion.xml');
++
++        $publicKey = CertificatesMock::getPublicKeyDSAasRSA();
++
++        $assertion = new Assertion($doc->firstChild);
++        $this->setExpectedException('Exception', 'Unable to validate Signature');
++        $assertion->validate($publicKey);
++    }
++
+     /**
+      * Calling validate on an unsigned assertion must return
+      * false, not an exception.
+diff --git a/tests/SAML2/CertificatesMock.php b/tests/SAML2/CertificatesMock.php
+index 9651e5c82..72d77df6a 100644
+--- a/tests/SAML2/CertificatesMock.php
++++ b/tests/SAML2/CertificatesMock.php
+@@ -69,6 +69,28 @@ class CertificatesMock
+ g6/ROR7vJgbSqrBLraXvl8HDUq5+lSF/II4LHVzNM8TpQlMY4ynRP6GEjcNUTH3I
+ FKPQk+NwBYQqJ83Uil/36kbXsHQ81o/Vp6it7tlvLBOP1EN9jNGUXZuAqvFphNkw
+ EJpABx1x4ukY8bZVl6QzQ79P48oGxOaIy27/g1FVkGqRtA4UPABcn0sJ
++-----END CERTIFICATE-----';
++
++    const PUBLIC_KEY_DSA_PEM = '-----BEGIN CERTIFICATE-----
++MIIDXTCCAxqgAwIBAgIJAO/P24rWSVJKMAsGCWCGSAFlAwQDAjBmMQswCQYDVQQG
++EwJOTDEQMA4GA1UECAwHVXRyZWNodDEQMA4GA1UEBwwHVXRyZWNodDEQMA4GA1UE
++CgwHU1VSRm5ldDEhMB8GA1UEAwwYQ2VydGlmaWNhdGUgd2l0aCBEU0Ega2V5MB4X
++DTE2MTEyOTE1MzU0MloXDTE2MTIyOTE1MzU0MlowZjELMAkGA1UEBhMCTkwxEDAO
++BgNVBAgMB1V0cmVjaHQxEDAOBgNVBAcMB1V0cmVjaHQxEDAOBgNVBAoMB1NVUkZu
++ZXQxITAfBgNVBAMMGENlcnRpZmljYXRlIHdpdGggRFNBIGtleTCCAbcwggEsBgcq
++hkjOOAQBMIIBHwKBgQDymea94rRzJ9Xtj7EoaXuYH8X9a2E0Ei8wfx+9lZK5C8Fm
++5wgTYeTGXV45Tf4VZ+eqz6sU4XQC6ehVIlxdO9PvodYgQdB3aGlDW9mhcVM/kL9v
++AIRgLMHMwyph6FDWD/uKyw6hH4A7XKer09SIfmqwhUqg27Xm5pKVH3kYOUGsBwIV
++ANooxK2eY8ojkNRjxebok0tbKD/tAoGBAMQawu3dHEDtKzYuGrSD9NxGLRB5NI0k
++h4qvliwD6ur2IDrrnxmN/VY0QqwOT6AWChiIur5glBP7zlG2GBR03FrMaJRF727r
++ExSzWETQKKgXx9vQpw6jcwIiHoQhullzjLr8qFQsOsNRnXeKmSvZxEJKRKhAUSAu
++0yEnLkJc4F44A4GEAAKBgF6rEBWslH8aV/iM07JjC+kcLPcG5Yp619KLcSfWt030
++CU2A8azmtNeQZ1FB/sg2PjciQ8qgcxFXBRHkUS/173WXb+6dDTuFBxwTYBVJM+ZD
++Zmm5GEXjGbZN2tV0s1ULp+plbOwROLC8F5oyZE2fvTAvqZ9XHeWIZkgyoVwSuvXO
++o1AwTjAdBgNVHQ4EFgQUC12Td80rgZbLXfvMefDul5w/S/YwHwYDVR0jBBgwFoAU
++C12Td80rgZbLXfvMefDul5w/S/YwDAYDVR0TBAUwAwEB/zALBglghkgBZQMEAwID
++MAAwLQIUKvKKf7u2pLv5JAsc5E5QOpZ9JWoCFQCVymKmF6aYAOJxuSlUj+vF1n6p
++UQ==
+ -----END CERTIFICATE-----';
+ 
+     /**
+@@ -102,6 +124,17 @@ public static function getPublicKey2()
+     }
+ 
+ 
++    /**
++     * @return XMLSecurityKey
++     */
++    public static function getPublicKey3()
++    {
++        $publicKey = new XMLSecurityKey(XMLSecurityKey::RSA_SHA1, array('type'=>'public'));
++        $publicKey->loadKey(self::PUBLIC_KEY_3_PEM);
++        return $publicKey;
++    }
++
++
+     /**
+      * @return XMLSecurityKey
+      */
+@@ -122,6 +155,17 @@ public static function getPublicKey2Sha1()
+         return $publicKey;
+     }
+ 
++    /**
++     * Load a X.509 certificate with a DSA public key as RSA key
++     * @return XMLSecurityKey
++     */
++    public static function getPublicKeyDSAasRSA()
++    {
++        $publicKey = new XMLSecurityKey(XMLSecurityKey::RSA_SHA1, array('type'=>'public'));
++        $publicKey->loadKey(self::PUBLIC_KEY_DSA_PEM);
++        return $publicKey;
++    }
++
+     public static function getPlainPublicKey()
+     {
+         return self::PUBLIC_KEY_PEM;
