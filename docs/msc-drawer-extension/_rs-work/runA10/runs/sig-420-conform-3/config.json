@@ -1,0 +1,129 @@
+{
+ "protocol": "OIDC",
+ "sessionId": "sig-420-conform-3",
+ "webapp": "",
+ "eventLog": "events.jsonl",
+ "keepAnomalous": true,
+ "defaultSource": "User-Agent",
+ "listeners": {
+  "12410": "User-Agent",
+  "12411": "Client"
+ },
+ "endpoints": [
+  {
+   "actor": "AS",
+   "host": "127.0.0.1:12403",
+   "path": "/realms/msc-rs-runA10/protocol/openid-connect/auth",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "AS",
+   "host": "127.0.0.1:12403",
+   "path": "/realms/msc-rs-runA10/login-actions/authenticate",
+   "methods": [
+    "POST"
+   ]
+  },
+  {
+   "actor": "AS",
+   "host": "127.0.0.1:12403",
+   "path": "/realms/msc-rs-runA10/protocol/openid-connect/token",
+   "methods": [
+    "POST"
+   ]
+  },
+  {
+   "actor": "Client",
+   "host": "127.0.0.1:12404",
+   "path": "/auth/callback",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "Client",
+   "host": "127.0.0.1:12404",
+   "path": "/",
+   "methods": [
+    "GET"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "label": "AuthRequest",
+   "generic": "Request",
+   "path": "/realms/msc-rs-runA10/protocol/openid-connect/auth",
+   "mandatoryParams": [
+    "response_type",
+    "client_id",
+    "redirect_uri"
+   ]
+  },
+  {
+   "label": "AuthResponse",
+   "generic": "Response",
+   "path": "/realms/msc-rs-runA10/login-actions/authenticate",
+   "requiredParams": [
+    "code"
+   ]
+  },
+  {
+   "label": "TokenRequest",
+   "generic": "Request",
+   "path": "/realms/msc-rs-runA10/protocol/openid-connect/token",
+   "mandatoryParams": [
+    "grant_type",
+    "code"
+   ]
+  },
+  {
+   "label": "TokenResponse",
+   "generic": "Response",
+   "path": "/realms/msc-rs-runA10/protocol/openid-connect/token",
+   "mandatoryParams": [
+    "access_token"
+   ]
+  },
+  {
+   "label": "Callback",
+   "generic": "Request",
+   "path": "/auth/callback",
+   "mandatoryParams": [
+    "code"
+   ]
+  },
+  {
+   "label": "LoginInit",
+   "generic": "Request",
+   "path": "/"
+  }
+ ],
+ "metadata": [
+  "response_type",
+  "client_id",
+  "redirect_uri",
+  "scope",
+  "state",
+  "nonce",
+  "code",
+  "iss",
+  "session_state",
+  "grant_type",
+  "code_challenge",
+  "code_challenge_method",
+  "code_verifier",
+  "access_token",
+  "id_token",
+  "token_type",
+  "expires_in",
+  "error",
+  "error_description",
+  "Authorization",
+  "Cache-Control",
+  "Pragma",
+  "WWW-Authenticate"
+ ]
+}

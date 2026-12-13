@@ -1,0 +1,113 @@
+{
+ "protocol": "OIDC",
+ "sessionId": "nu-241-attack-4",
+ "webapp": "",
+ "eventLog": "events.jsonl",
+ "keepAnomalous": true,
+ "defaultSource": "User-Agent",
+ "listeners": {
+  "12410": "User-Agent",
+  "12411": "Client"
+ },
+ "endpoints": [
+  {
+   "actor": "AS",
+   "host": "localhost:12420",
+   "path": "/login/oauth/authorize",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "AS",
+   "host": "localhost:12420",
+   "path": "/api/login",
+   "methods": [
+    "POST"
+   ]
+  },
+  {
+   "actor": "AS",
+   "host": "host.docker.internal:12420",
+   "path": "/api/login/oauth/access_token",
+   "methods": [
+    "POST"
+   ]
+  },
+  {
+   "actor": "Client",
+   "host": "127.0.0.1:12421",
+   "path": "/api/casdoor_callback",
+   "methods": [
+    "POST"
+   ]
+  },
+  {
+   "actor": "Client",
+   "host": "127.0.0.1:12421",
+   "path": "/api/casdoor_uri",
+   "methods": [
+    "GET"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "label": "AuthRequest",
+   "generic": "Request",
+   "path": "/login/oauth/authorize",
+   "mandatoryParams": [
+    "response_type",
+    "client_id",
+    "redirect_uri"
+   ]
+  },
+  {
+   "label": "TokenRequest",
+   "generic": "Request",
+   "path": "/api/login/oauth/access_token",
+   "mandatoryParams": [
+    "grant_type",
+    "code"
+   ]
+  },
+  {
+   "label": "TokenResponse",
+   "generic": "Response",
+   "path": "/api/login/oauth/access_token",
+   "mandatoryParams": [
+    "access_token"
+   ]
+  },
+  {
+   "label": "Callback",
+   "generic": "Request",
+   "path": "/api/casdoor_callback"
+  },
+  {
+   "label": "LoginInit",
+   "generic": "Request",
+   "path": "/api/casdoor_uri"
+  }
+ ],
+ "metadata": [
+  "response_type",
+  "client_id",
+  "redirect_uri",
+  "scope",
+  "state",
+  "nonce",
+  "code",
+  "iss",
+  "grant_type",
+  "access_token",
+  "id_token",
+  "token_type",
+  "expires_in",
+  "error",
+  "error_description",
+  "Authorization",
+  "Cache-Control",
+  "Pragma"
+ ]
+}
