@@ -1,0 +1,42 @@
+=== CONFORMING baseline (sv2) ===
+rsver=1.17.0 mode=conforming is_valid?=true name_id=ATTACKER errors=[]
+rsver=1.18.0 mode=conforming is_valid?=true name_id=ATTACKER errors=[]
+=== ATTACK is_valid? (sv2 two-assertion, genuine hidden via empty-prefix element) ===
+rsver=1.17.0 mode=attack is_valid?=false name_id=VICTIM errors=["Invalid SAML Response. Not match the saml-schema-protocol-2.0.xsd"]
+rsver=1.18.0 mode=attack is_valid?=false name_id= errors=["Invalid SAML Response. Not match the saml-schema-protocol-2.0.xsd"]
+=== ATTACK collect_errors (diag; forged e:ID + genuine plain) ===
+rsver=1.17.0 ATTACK collect_errors name_id=VICTIM
+  ERR: SAML Response must contain 1 assertion
+  ERR: Invalid SAML Response. Not match the saml-schema-protocol-2.0.xsd
+  ERR: The Assertion must include one Conditions element
+  ERR: The Assertion must include one AuthnStatement element
+  ERR: Issuer of the Assertion not found or multiple.
+rsver=1.18.0 ATTACK collect_errors name_id=
+  ERR: SAML Response must contain 1 assertion
+  ERR: Invalid SAML Response. Not match the saml-schema-protocol-2.0.xsd
+  ERR: The Assertion must include one Conditions element
+  ERR: The Assertion must include one AuthnStatement element
+  ERR: Issuer of the Assertion not found or multiple.
+  ERR: Invalid Signature on SAML Response
+=== PARSER DIFFERENTIAL probes (probe3): winning variant = forged e:ID, xmlns:e='' ===
+===== forged p:ID (protocol prefix) =====
+  NOKO count=1
+  REXML served=ATTACKER
+===== forged e:ID, xmlns:e='' =====
+  NOKO count=1
+  REXML served=VICTIM
+===== forged ID with local xmlns='' default =====
+  NOKO count=2 GUARD-REJECT
+  REXML served=VICTIM
+===== DOCTYPE ATTLIST ID-type, forged plain ID =====
+  NOKO count=2 GUARD-REJECT
+  REXML served=VICTIM
+===== forged xml:id =====
+  NOKO count=1
+  REXML served=ATTACKER
+===== order: genuine then forged plain =====
+  NOKO count=2 GUARD-REJECT
+  REXML served=ATTACKER
+===== forged ID numeric charref first letter =====
+  NOKO count=2 GUARD-REJECT
+  REXML served=VICTIM
