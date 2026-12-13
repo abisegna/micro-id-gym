@@ -1,0 +1,12 @@
+monitor installation page: 200 http://localhost:10400/sw-install.html
+service worker controls the page: True
+attacker: callback URL captured, not delivered
+victim opens the attacker's callback: 418 http://localhost:10400/auth/login_callback?state=&session_state=<session_state:f7f758c9>&iss=http%3A%2F%2Flocalhost%3A8080%2Frealms%2Fmsc-study&code=<code:7b2c0c96>
+--- network (documents, XHR, errors) ---
+response 200 GET http://localhost:10400/sw-install.html
+page console [log] ServiceWorker registration successful with scope:  http://localhost:10400/
+response 200 GET http://localhost:10400/sw-install.html
+page console [log] ServiceWorker registration successful with scope:  http://localhost:10400/
+response 200 GET http://localhost:10400/sw-install.html
+response 418 GET http://localhost:10400/auth/login_callback?state=&session_state=<session_state:f7f758c9>&iss=http%3A%2F%2Flocalhost%3A8080%2Frealms%2Fmsc-study&code=<code:7b2c0c96> [from service worker]
+page console [error] Failed to load resource: the server responded with a status of 418 (I'm a teapot)

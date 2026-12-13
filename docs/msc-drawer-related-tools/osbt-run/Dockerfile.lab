@@ -1,0 +1,25 @@
+# Lab for OSBT runs (tag osbt, see RESULTS.md). Everything runs inside one container network namespace:
+# OSBT's fixed ports (mitmproxy 8080, extension 5555, osbt server 54454, honest OP 9998, honest RP 9999) stay
+# inside it; no host port is published.
+# Build context: the directory that holds the two pinned source archives (see build.sh).
+
+FROM golang:1.21 AS build
+COPY osbt-v0.0.2-src.tar.gz /src/osbt.tar.gz
+RUN mkdir -p /src/osbt && tar xzf /src/osbt.tar.gz -C /src/osbt --strip-components=1 \
+ && cd /src/osbt && CGO_ENABLED=0 go build -o /out/osbt . \
+ && CGO_ENABLED=0 go build -o /out/attacker-op ./oidc/op/attacker
+
+FROM python:3.12-slim
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends chromium fonts-liberation ca-certificates curl procps \
+ && rm -rf /var/lib/apt/lists/*
+COPY --from=build /out/osbt /usr/local/bin/osbt
+COPY --from=build /out/attacker-op /usr/local/bin/attacker-op
+COPY osbtlib-0cb8fbd.tar.gz /opt/osbtlib.tar.gz
+RUN mkdir -p /opt/osbtlib && tar xzf /opt/osbtlib.tar.gz -C /opt/osbtlib --strip-components=1 && rm /opt/osbtlib.tar.gz
+RUN python -m venv /opt/py \
+ && /opt/py/bin/pip install --no-cache-dir "mitmproxy==10.4.2" "requests==2.31.0" "PyJWT==2.8.0" "pyee" "greenlet" \
+ && /opt/py/bin/pip install --no-cache-dir --no-deps "playwright==1.35.0"
+ENV PATH=/opt/py/bin:$PATH PYTHONPATH=/opt/osbtlib OSBT_CHROMIUM=/usr/bin/chromium
+WORKDIR /work
+CMD ["sleep", "infinity"]

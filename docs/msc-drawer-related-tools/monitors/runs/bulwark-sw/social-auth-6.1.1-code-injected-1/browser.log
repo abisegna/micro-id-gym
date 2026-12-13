@@ -1,0 +1,16 @@
+monitor installation page: 200 http://localhost:9152/sw-install.html
+service worker controls the page: True
+attacker: callback URL captured, not delivered
+login start: 200 http://localhost:9152/begin/oidc-kc/
+link to the IdP: 200 http://localhost:8080/realms/msc-study/protocol/openid-connect/auth?client_id=msc-rp-django&redirect_uri=http://localhost:9152/complete/oidc-kc/&state=<state:bf53ec72>&response_type=code&nonce=<nonce:87bdfaec>&scope=openid+profile+email
+IdP redirect rewritten (code-injected): http://localhost:9152/complete/oidc-kc/?state=<state:bf53ec72>&session_state=<session_state:c80ffe80>&iss=http%3A%2F%2Flocalhost%3A8080%2Frealms%2Fmsc-study&code=<code:0f55ac15> -> http://localhost:9152/complete/oidc-kc/?state=<state:bf53ec72>&session_state=<session_state:c80ffe80>&iss=http%3A%2F%2Flocalhost%3A8080%2Frealms%2Fmsc-study&code=<code:7b28eac7>
+--- network (documents, XHR, errors) ---
+response 200 GET http://localhost:9152/sw-install.html
+page console [error] Failed to load resource: the server responded with a status of 404 (Not Found)
+page console [log] ServiceWorker registration successful with scope:  http://localhost:9152/
+response 200 GET http://localhost:9152/sw-install.html
+page console [log] ServiceWorker registration successful with scope:  http://localhost:9152/
+response 200 GET http://localhost:9152/sw-install.html
+response 200 GET http://localhost:9152/begin/oidc-kc/ [from service worker]
+response 200 GET http://localhost:8080/realms/msc-study/protocol/openid-connect/auth?client_id=msc-rp-django&redirect_uri=http://localhost:9152/complete/oidc-kc/&state=<state:bf53ec72>&response_type=code&nonce=<nonce:87bdfaec>&scope=openid+profile+email
+response 200 POST http://localhost:8080/realms/msc-study/login-actions/authenticate?session_code=<session_code:47e12746>&execution=<execution:3ffc4bea>&client_id=msc-rp-django&tab_id=<tab_id:78388331>&client_data=<client_data:90754e01> [from service worker]

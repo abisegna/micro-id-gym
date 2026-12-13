@@ -1,0 +1,15 @@
+monitor installation page: 200 http://localhost:9152/sw-install.html
+service worker controls the page: True
+login start: 200 http://localhost:9152/login
+link to the IdP: 200 http://localhost:8080/realms/msc-study/protocol/openid-connect/auth?response_type=code&client_id=msc-ba&state=<state:3715aeb9>&scope=openid+profile&redirect_uri=http%3A%2F%2Flocalhost%3A9152%2Fapi%2Fauth%2Foauth2%2Fcallback%2Fkc
+--- network (documents, XHR, errors) ---
+response 200 GET http://localhost:9152/sw-install.html
+page console [error] Failed to load resource: the server responded with a status of 404 (Not Found)
+page console [log] ServiceWorker registration successful with scope:  http://localhost:9152/
+response 200 GET http://localhost:9152/sw-install.html
+page console [log] ServiceWorker registration successful with scope:  http://localhost:9152/
+response 200 GET http://localhost:9152/sw-install.html
+response 200 GET http://localhost:9152/login [from service worker]
+response 200 GET http://localhost:8080/realms/msc-study/protocol/openid-connect/auth?response_type=code&client_id=msc-ba&state=<state:3715aeb9>&scope=openid+profile&redirect_uri=http%3A%2F%2Flocalhost%3A9152%2Fapi%2Fauth%2Foauth2%2Fcallback%2Fkc
+response 302 POST http://localhost:8080/realms/msc-study/login-actions/authenticate?session_code=<session_code:4febcffa>&execution=<execution:3ffc4bea>&client_id=msc-ba&tab_id=<tab_id:cf25dfcb>&client_data=<client_data:fbe6f607>
+response 200 GET http://localhost:9152/api/auth/oauth2/callback/kc?state=<state:3715aeb9>&session_state=<session_state:24b40efb>&iss=http%3A%2F%2Flocalhost%3A8080%2Frealms%2Fmsc-study&code=<code:0baf77ff> [from service worker]

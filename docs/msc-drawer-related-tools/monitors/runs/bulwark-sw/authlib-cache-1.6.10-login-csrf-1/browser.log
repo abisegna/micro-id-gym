@@ -1,0 +1,13 @@
+monitor installation page: 200 http://localhost:10400/sw-install.html
+service worker controls the page: True
+attacker: callback URL captured, not delivered
+victim opens the attacker's callback: 418 http://localhost:10400/cb?state=<state:3dc0a299>&session_state=<session_state:a6aacb9d>&iss=http%3A%2F%2Flocalhost%3A8080%2Frealms%2Fmsc-study&code=<code:565edd95>
+--- network (documents, XHR, errors) ---
+response 200 GET http://localhost:10400/sw-install.html
+page console [error] Failed to load resource: the server responded with a status of 404 (Not Found)
+page console [log] ServiceWorker registration successful with scope:  http://localhost:10400/
+response 200 GET http://localhost:10400/sw-install.html
+page console [log] ServiceWorker registration successful with scope:  http://localhost:10400/
+response 200 GET http://localhost:10400/sw-install.html
+response 418 GET http://localhost:10400/cb?state=<state:3dc0a299>&session_state=<session_state:a6aacb9d>&iss=http%3A%2F%2Flocalhost%3A8080%2Frealms%2Fmsc-study&code=<code:565edd95> [from service worker]
+page console [error] Failed to load resource: the server responded with a status of 418 (I'm a teapot)

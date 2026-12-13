@@ -1,0 +1,15 @@
+login start: 200 http://localhost:10400/auth/openid/keycloak
+no Keycloak login form; page http://localhost:10400/auth/openid/keycloak
+--- network (documents, XHR, errors) ---
+response 200 GET http://localhost:10400/auth/openid/keycloak
+response 200 GET http://localhost:10400/api/v1/info
+response 200 GET http://localhost:10400/sw.js
+page console [log] Service worker has been registered.
+page console [log] New content is downloading.
+page console [log] Content has been cached for offline use.
+page console [log] App is being served from cache by a service worker.
+response 200 GET http://localhost:10400/auth/openid/keycloak
+response 200 GET http://localhost:10400/api/v1/info [from service worker]
+response 200 GET http://localhost:10400/sw.js [from service worker]
+page console [log] App is being served from cache by a service worker.
+page console [log] Service worker has been registered.

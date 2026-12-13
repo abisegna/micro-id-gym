@@ -1,0 +1,49 @@
+--- bulwark/monitors/oauth_rp_serviceworker/sw.js
++++ adapted/sw.js
+@@ -10,7 +10,7 @@
+         /* let =httpGet() = cs__1000 */
+         if (!(("GET") == ((cs__1000).method))) throw new MatchFail();
+         /* let uri(=https(), =h, =loginpath(), =nullParams()) = u */
+-        if (("https") == ((u).protocol.slice(0,-1)) && (h) == ((u).host) && (loginpath) == ((u).pathname) && ("") == ((u).search)) {
++        if (("http") == ((u).protocol.slice(0,-1)) && (h) == ((u).host) && (loginpath) == ((u).pathname) && ("") == ((u).search)) {
+                 event.respondWith((async () => {
+                     try {
+                         /* out(rawRequest(b), (u, cs__1000, sw__ref, sw__p, sw__aj)) */
+@@ -26,11 +26,11 @@
+                         var __fetchd_body = await (cs__1100).clone().text();
+                         var __pagewithlink_match = (new RegExp((u).protocol.slice(0,-1)+"://"+fb+oauthpath+"\\?"+"(?=.*?=(?:[^&]+))[^\\\"\\' ]+")).exec(__fetchd_body);
+                         if (!((__pagewithlink_match))) throw new MatchFail();
+-                        if (!(("https") == ((new URL((__pagewithlink_match)[0])).protocol.slice(0,-1)))) throw new MatchFail();
++                        if (!(("http") == ((new URL((__pagewithlink_match)[0])).protocol.slice(0,-1)))) throw new MatchFail();
+                         if (!((fb) == ((new URL((__pagewithlink_match)[0])).host))) throw new MatchFail();
+                         if (!((oauthpath) == ((new URL((__pagewithlink_match)[0])).pathname))) throw new MatchFail();
+                         if (!((appid) == (codereqparams((new URL((__pagewithlink_match)[0])).search)[0]))) throw new MatchFail();
+-                        if (!(("https") == ((codereqparams((new URL((__pagewithlink_match)[0])).search)[1]).protocol.slice(0,-1)))) throw new MatchFail();
++                        if (!(("http") == ((codereqparams((new URL((__pagewithlink_match)[0])).search)[1]).protocol.slice(0,-1)))) throw new MatchFail();
+                         if (!((h) == ((codereqparams((new URL((__pagewithlink_match)[0])).search)[1]).host))) throw new MatchFail();
+                         if (!((callbackpath) == ((codereqparams((new URL((__pagewithlink_match)[0])).search)[1]).pathname))) throw new MatchFail();
+                         if (!(("") == ((codereqparams((new URL((__pagewithlink_match)[0])).search)[1]).search))) throw new MatchFail();
+@@ -51,7 +51,7 @@
+                 })());
+         } else {
+             /* let uri(=https(), =h, =callbackpath(), coderesparams(code, state)) = u */
+-            if (("https") == ((u).protocol.slice(0,-1)) && (h) == ((u).host) && (callbackpath) == ((u).pathname)) {
++            if (("http") == ((u).protocol.slice(0,-1)) && (h) == ((u).host) && (callbackpath) == ((u).pathname)) {
+                     let code = coderesparams((u).search)[0];
+                     let state = coderesparams((u).search)[1];
+                     event.respondWith((async () => {
+--- bulwark/monitors/oauth_rp_serviceworker/sw_config_auth_server.js
++++ adapted/sw_config_auth_server.js (values per Client; fastapi-sso shown, lane on port 9150)
+@@
+-const h = "integrator.com"
+-const fb = "auth-server.com"
+-const loginpath = "/login"
+-const callbackpath = "/as-verify"
+-const oauthpath = "/oauth2/auth"
+-const appid = "67538654696"
++const h = "localhost:9150"
++const fb = "localhost:8080"
++const loginpath = "/login"
++const callbackpath = "/cb"
++const oauthpath = "/realms/msc-study/protocol/openid-connect/auth"
++const appid = "msc-rp"

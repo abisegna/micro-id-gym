@@ -1,0 +1,15 @@
+monitor installation page: 200 http://localhost:10400/sw-install.html
+service worker controls the page: True
+login start: 200 http://localhost:10400/oauth/keycloak
+link to the IdP: 200 http://localhost:8080/realms/msc-study/protocol/openid-connect/auth?client_id=msc-unseen-feathers&response_type=code&redirect_uri=http%3A%2F%2Flocalhost%3A10400%2Foauth%2Fkeycloak%2Fcallback&scope=openid%20profile&nonce=<nonce:45c43ea2>
+--- network (documents, XHR, errors) ---
+response 200 GET http://localhost:10400/sw-install.html
+page console [error] Failed to load resource: the server responded with a status of 404 (Not Found)
+page console [log] ServiceWorker registration successful with scope:  http://localhost:10400/
+response 200 GET http://localhost:10400/sw-install.html
+page console [log] ServiceWorker registration successful with scope:  http://localhost:10400/
+response 200 GET http://localhost:10400/sw-install.html
+response 200 GET http://localhost:10400/oauth/keycloak [from service worker]
+response 200 GET http://localhost:8080/realms/msc-study/protocol/openid-connect/auth?client_id=msc-unseen-feathers&response_type=code&redirect_uri=http%3A%2F%2Flocalhost%3A10400%2Foauth%2Fkeycloak%2Fcallback&scope=openid%20profile&nonce=<nonce:45c43ea2>
+response 302 POST http://localhost:8080/realms/msc-study/login-actions/authenticate?session_code=<session_code:4e9012e6>&execution=<execution:b5dc4683>&client_id=msc-unseen-feathers&tab_id=<tab_id:c034eb20>&client_data=<client_data:97db2abb>
+response 200 GET http://localhost:10400/oauth/keycloak/callback?session_state=<session_state:6be85c8d>&iss=http%3A%2F%2Flocalhost%3A8080%2Frealms%2Fmsc-study&code=<code:0517eb62> [from service worker]

@@ -1,0 +1,15 @@
+monitor installation page: 200 http://localhost:9152/sw-install.html
+service worker controls the page: True
+login start: 200 http://localhost:9152/begin/oidc-kc/
+link to the IdP: 200 http://localhost:8080/realms/msc-study/protocol/openid-connect/auth?client_id=msc-rp-django&redirect_uri=http://localhost:9152/complete/oidc-kc/&state=<state:fc7854b0>&response_type=code&nonce=<nonce:c579a2d9>&scope=openid+profile+email
+--- network (documents, XHR, errors) ---
+response 200 GET http://localhost:9152/sw-install.html
+page console [error] Failed to load resource: the server responded with a status of 404 (Not Found)
+page console [log] ServiceWorker registration successful with scope:  http://localhost:9152/
+response 200 GET http://localhost:9152/sw-install.html
+page console [log] ServiceWorker registration successful with scope:  http://localhost:9152/
+response 200 GET http://localhost:9152/sw-install.html
+response 200 GET http://localhost:9152/begin/oidc-kc/ [from service worker]
+response 200 GET http://localhost:8080/realms/msc-study/protocol/openid-connect/auth?client_id=msc-rp-django&redirect_uri=http://localhost:9152/complete/oidc-kc/&state=<state:fc7854b0>&response_type=code&nonce=<nonce:c579a2d9>&scope=openid+profile+email
+response 302 POST http://localhost:8080/realms/msc-study/login-actions/authenticate?session_code=<session_code:12a51fb5>&execution=<execution:3ffc4bea>&client_id=msc-rp-django&tab_id=<tab_id:78f94a16>&client_data=<client_data:272167f4>
+response 200 GET http://localhost:9152/complete/oidc-kc/?state=<state:fc7854b0>&session_state=<session_state:8832d958>&iss=http%3A%2F%2Flocalhost%3A8080%2Frealms%2Fmsc-study&code=<code:b0607cb2> [from service worker]

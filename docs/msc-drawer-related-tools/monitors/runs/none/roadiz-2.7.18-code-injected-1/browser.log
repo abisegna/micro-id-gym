@@ -1,0 +1,9 @@
+attacker: callback URL captured, not delivered
+login start: 200 http://localhost:8080/realms/msc-study/protocol/openid-connect/auth?response_type=code&state=<state:c47fffd9>&nonce=<nonce:40c36ef6>&scope=openid+email+profile&client_id=msc-unseen-roadiz&redirect_uri=http%3A%2F%2Flocalhost%3A10400%2Fcallback
+IdP redirect rewritten (code-injected): http://localhost:10400/callback?state=<state:c47fffd9>&session_state=<session_state:d9864cc6>&iss=http%3A%2F%2Flocalhost%3A8080%2Frealms%2Fmsc-study&code=<code:3b68eb07> -> http://localhost:10400/callback?state=<state:c47fffd9>&session_state=<session_state:d9864cc6>&iss=http%3A%2F%2Flocalhost%3A8080%2Frealms%2Fmsc-study&code=<code:4b57946b>
+--- network (documents, XHR, errors) ---
+response 302 GET http://localhost:10400/login
+response 200 GET http://localhost:8080/realms/msc-study/protocol/openid-connect/auth?response_type=code&state=<state:c47fffd9>&nonce=<nonce:40c36ef6>&scope=openid+email+profile&client_id=msc-unseen-roadiz&redirect_uri=http%3A%2F%2Flocalhost%3A10400%2Fcallback
+response 302 POST http://localhost:8080/realms/msc-study/login-actions/authenticate?session_code=<session_code:d1fdde68>&execution=<execution:7937f3e1>&client_id=msc-unseen-roadiz&tab_id=<tab_id:539a2fc2>&client_data=<client_data:5e698ff1>
+response 401 GET http://localhost:10400/callback?state=<state:c47fffd9>&session_state=<session_state:d9864cc6>&iss=http%3A%2F%2Flocalhost%3A8080%2Frealms%2Fmsc-study&code=<code:4b57946b>
+page console [error] Failed to load resource: the server responded with a status of 401 (Unauthorized)

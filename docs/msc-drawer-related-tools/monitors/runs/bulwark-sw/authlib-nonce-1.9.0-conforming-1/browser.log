@@ -1,0 +1,15 @@
+monitor installation page: 200 http://localhost:10400/sw-install.html
+service worker controls the page: True
+login start: 200 http://localhost:10400/login
+link to the IdP: 200 http://localhost:8080/realms/msc-study/protocol/openid-connect/auth?response_type=code&client_id=msc-unseen-authlib-nonce&redirect_uri=http%3A%2F%2Flocalhost%3A10400%2Fcb&scope=openid+profile&state=<state:6230a4a1>&nonce=<nonce:ee658594>
+--- network (documents, XHR, errors) ---
+response 200 GET http://localhost:10400/sw-install.html
+page console [error] Failed to load resource: the server responded with a status of 404 (Not Found)
+page console [log] ServiceWorker registration successful with scope:  http://localhost:10400/
+response 200 GET http://localhost:10400/sw-install.html
+page console [log] ServiceWorker registration successful with scope:  http://localhost:10400/
+response 200 GET http://localhost:10400/sw-install.html
+response 200 GET http://localhost:10400/login [from service worker]
+response 200 GET http://localhost:8080/realms/msc-study/protocol/openid-connect/auth?response_type=code&client_id=msc-unseen-authlib-nonce&redirect_uri=http%3A%2F%2Flocalhost%3A10400%2Fcb&scope=openid+profile&state=<state:6230a4a1>&nonce=<nonce:ee658594>
+response 302 POST http://localhost:8080/realms/msc-study/login-actions/authenticate?session_code=<session_code:0ee0c9ba>&execution=<execution:bed9f1c8>&client_id=msc-unseen-authlib-nonce&tab_id=<tab_id:203a09d0>&client_data=<client_data:d057ec0a>
+response 200 GET http://localhost:10400/cb?state=<state:6230a4a1>&session_state=<session_state:8cee4af4>&iss=http%3A%2F%2Flocalhost%3A8080%2Frealms%2Fmsc-study&code=<code:7c1226f8> [from service worker]

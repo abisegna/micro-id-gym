@@ -1,0 +1,14 @@
+monitor installation page: 200 http://localhost:10400/sw-install.html
+service worker controls the page: True
+victim local account registered: HTTP 200
+login start: 418 http://localhost:10400/auth/openid/keycloak
+no link to the IdP on the login page: Page.get_attribute: Timeout 5000ms exceeded.
+attacker login at the IdP: Page.wait_for_selector: Timeout 15000ms exceeded.
+--- network (documents, XHR, errors) ---
+response 200 GET http://localhost:10400/sw-install.html
+page console [log] ServiceWorker registration successful with scope:  http://localhost:10400/
+response 200 GET http://localhost:10400/sw-install.html
+page console [log] ServiceWorker registration successful with scope:  http://localhost:10400/
+response 200 GET http://localhost:10400/sw-install.html
+response 418 GET http://localhost:10400/auth/openid/keycloak [from service worker]
+page console [error] Failed to load resource: the server responded with a status of 418 (I'm a teapot)

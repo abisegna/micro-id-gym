@@ -1,0 +1,14 @@
+monitor installation page: 200 http://localhost:10400/sw-install.html
+service worker controls the page: True
+login start: 200 http://localhost:10400/login
+link to the IdP: 200 http://localhost:8080/realms/msc-study/protocol/openid-connect/auth?response_type=code&state=<state:59e2148f>&nonce=<nonce:b9a3c6c2>&scope=openid+email+profile&client_id=msc-unseen-roadiz&redirect_uri=http%3A%2F%2Flocalhost%3A10400%2Fcallback
+--- network (documents, XHR, errors) ---
+response 200 GET http://localhost:10400/sw-install.html
+page console [log] ServiceWorker registration successful with scope:  http://localhost:10400/
+response 200 GET http://localhost:10400/sw-install.html
+page console [log] ServiceWorker registration successful with scope:  http://localhost:10400/
+response 200 GET http://localhost:10400/sw-install.html
+response 200 GET http://localhost:10400/login [from service worker]
+response 200 GET http://localhost:8080/realms/msc-study/protocol/openid-connect/auth?response_type=code&state=<state:59e2148f>&nonce=<nonce:b9a3c6c2>&scope=openid+email+profile&client_id=msc-unseen-roadiz&redirect_uri=http%3A%2F%2Flocalhost%3A10400%2Fcallback
+response 302 POST http://localhost:8080/realms/msc-study/login-actions/authenticate?session_code=<session_code:89cc88a0>&execution=<execution:b5dc4683>&client_id=msc-unseen-roadiz&tab_id=<tab_id:f20fb0be>&client_data=<client_data:04b191e8>
+response 200 GET http://localhost:10400/callback?state=<state:59e2148f>&session_state=<session_state:b22c77ac>&iss=http%3A%2F%2Flocalhost%3A8080%2Frealms%2Fmsc-study&code=<code:e20b33eb> [from service worker]

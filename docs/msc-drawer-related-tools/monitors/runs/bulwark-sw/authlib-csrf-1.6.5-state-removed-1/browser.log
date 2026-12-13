@@ -1,0 +1,16 @@
+monitor installation page: 200 http://localhost:9152/sw-install.html
+service worker controls the page: True
+login start: 200 http://localhost:9152/login
+link to the IdP: 200 http://localhost:8080/realms/msc-study/protocol/openid-connect/auth?response_type=code&client_id=msc-rp&redirect_uri=http%3A%2F%2Flocalhost%3A9152%2Fcb&scope=openid+profile&state=<state:b18dbc99>&nonce=<nonce:83aaec73>
+IdP redirect rewritten (state-removed): http://localhost:9152/cb?state=<state:b18dbc99>&session_state=<session_state:2f5e7df6>&iss=http%3A%2F%2Flocalhost%3A8080%2Frealms%2Fmsc-study&code=<code:6ab56a71> -> http://localhost:9152/cb?session_state=<session_state:2f5e7df6>&iss=http%3A%2F%2Flocalhost%3A8080%2Frealms%2Fmsc-study&code=<code:6ab56a71>
+--- network (documents, XHR, errors) ---
+response 200 GET http://localhost:9152/sw-install.html
+page console [error] Failed to load resource: the server responded with a status of 404 (NOT FOUND)
+page console [log] ServiceWorker registration successful with scope:  http://localhost:9152/
+response 200 GET http://localhost:9152/sw-install.html
+page console [log] ServiceWorker registration successful with scope:  http://localhost:9152/
+response 200 GET http://localhost:9152/sw-install.html
+response 200 GET http://localhost:9152/login [from service worker]
+response 200 GET http://localhost:8080/realms/msc-study/protocol/openid-connect/auth?response_type=code&client_id=msc-rp&redirect_uri=http%3A%2F%2Flocalhost%3A9152%2Fcb&scope=openid+profile&state=<state:b18dbc99>&nonce=<nonce:83aaec73>
+response 418 POST http://localhost:8080/realms/msc-study/login-actions/authenticate?session_code=<session_code:0e768600>&execution=<execution:520e571a>&client_id=msc-rp&tab_id=<tab_id:7a9dcae9>&client_data=<client_data:312c6fb2> [from service worker]
+page console [error] Failed to load resource: the server responded with a status of 418 (I'm a teapot)

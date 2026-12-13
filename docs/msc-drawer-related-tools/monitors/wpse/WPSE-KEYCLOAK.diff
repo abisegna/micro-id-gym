@@ -1,0 +1,90 @@
+--- wpse-0.4/main.js
++++ adapted/main.js
+@@ -12,7 +12,9 @@
+     'google_implicit_nostate.xml',
+     'vk_explicit.xml',
+     'vk_explicit_nostate.xml',
+-    'google_saml.xml'
++    'google_saml.xml',
++    'keycloak_explicit.xml',
++    'keycloak_explicit_nostate.xml'
+ ];
+ 
+ let promises = protocols.map(p => fetch(chrome.runtime.getURL(`resources/protocols/${p}`)));
+--- wpse-0.4/resources/protocols/google_explicit.xml
++++ adapted/resources/protocols/keycloak_explicit.xml (new file, copy of google_explicit.xml with these changes)
+@@ -1,8 +1,8 @@
+-<Specification name="google-explicit-state-test">
++<Specification name="keycloak-explicit-state">
+ 
+     <Protocol>
+         <Request method="GET" desc="req_init">
+-            <Endpoint><Regexp> https://accounts\.google\.com/o/oauth2/(?:.*?/)?auth </Regexp></Endpoint>
++            <Endpoint><Regexp> ^http://localhost:8080/realms/msc-study/protocol/openid-connect/auth$ </Regexp></Endpoint>
+             <Parameter name="response_type"> code </Parameter>
+             <Parameter name="state" id="req_init_state"><Regexp> [^\s]{7,} </Regexp></Parameter><!-- check for non-empty state values -->
+             <Parameter name="redirect_uri" id="req_init_redirect_uri" />
+@@ -11,7 +11,7 @@
+         <Branch>
+             <Protocol>
+                 <Response desc="resp_init">
+-                    <Endpoint><Regexp> https://accounts\.google\.com/o/oauth2/(?:.*?/)?auth </Regexp></Endpoint>
++                    <Endpoint><Regexp> ^http://localhost:8080/realms/msc-study/protocol/openid-connect/auth$ </Regexp></Endpoint>
+                     <Header name="Location" id="resp_init_location" />
+                 </Response>
+ 
+@@ -23,7 +23,7 @@
+             </Protocol>
+             <Protocol>
+                 <Response desc="resp_init">
+-                    <Endpoint><Regexp> https://accounts\.google\.com/o/oauth2/(?:.*?/)?auth </Regexp></Endpoint>
++                    <Endpoint><Regexp> ^http://localhost:8080/realms/msc-study/protocol/openid-connect/auth$ </Regexp></Endpoint>
+                 </Response>
+ 
+                 <Request method="GET" desc="req_code">
+@@ -62,14 +62,14 @@
+         <Secrecy>
+             <Target> ${req_init_state} </Target>
+             <Origin> ${client_origin} </Origin>
+-            <Origin> https://accounts.google.com/ </Origin>
++            <Origin> http://localhost:8080/ </Origin>
+         </Secrecy>
+ 
+         <!-- code contained in the redirection Location header must be protected -->
+         <Secrecy>
+             <Target> ${resp_init_location_code} </Target>
+             <Origin> ${client_origin} </Origin>
+-            <Origin> https://accounts.google.com/ </Origin>
++            <Origin> http://localhost:8080/ </Origin>
+         </Secrecy>
+ 
+         <!-- handle the state parameter, it must be maintained between the first request to the IdP and the second one to the Client -->
+--- wpse-0.4/resources/protocols/google_explicit_nostate.xml
++++ adapted/resources/protocols/keycloak_explicit_nostate.xml (new file, copy of google_explicit_nostate.xml with these changes)
+@@ -1,14 +1,14 @@
+-<Specification name="google-explicit-nostate">
++<Specification name="keycloak-explicit-nostate">
+ 
+     <Protocol>
+         <Request method="GET" desc="req_init">
+-            <Endpoint><Regexp> https://accounts\.google\.com/o/oauth2/(?:.*?/)?auth </Regexp></Endpoint>
++            <Endpoint><Regexp> ^http://localhost:8080/realms/msc-study/protocol/openid-connect/auth$ </Regexp></Endpoint>
+             <Parameter name="response_type"> code </Parameter>
+             <Parameter name="redirect_uri" id="req_init_redirect_uri" />
+         </Request>
+ 
+         <Response desc="resp_init">
+-            <Endpoint><Regexp> https://accounts\.google\.com/o/oauth2/(?:.*?/)?auth </Regexp></Endpoint>
++            <Endpoint><Regexp> ^http://localhost:8080/realms/msc-study/protocol/openid-connect/auth$ </Regexp></Endpoint>
+             <Header name="Location" id="resp_init_location" />
+         </Response>
+ 
+@@ -45,7 +45,7 @@
+         <Secrecy>
+             <Target> ${resp_init_location_code} </Target>
+             <Origin> ${client_origin} </Origin>
+-            <Origin> https://accounts.google.com/ </Origin>
++            <Origin> http://localhost:8080/ </Origin>
+         </Secrecy>
+ 
+         <!-- ensure that the redirect uri is the same sent to the IdP and then accessed by the browser on the client origin -->

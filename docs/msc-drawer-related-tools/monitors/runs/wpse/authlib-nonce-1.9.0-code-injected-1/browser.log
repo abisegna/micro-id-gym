@@ -1,0 +1,9 @@
+attacker: callback URL captured, not delivered
+login start: 200 http://localhost:8080/realms/msc-study/protocol/openid-connect/auth?response_type=code&client_id=msc-unseen-authlib-nonce&redirect_uri=http%3A%2F%2Flocalhost%3A10400%2Fcb&scope=openid+profile&state=<state:e0c1897b>&nonce=<nonce:f7748a3f>
+IdP redirect rewritten (code-injected): http://localhost:10400/cb?state=<state:e0c1897b>&session_state=<session_state:57acdecc>&iss=http%3A%2F%2Flocalhost%3A8080%2Frealms%2Fmsc-study&code=<code:b0dc41bc> -> http://localhost:10400/cb?state=<state:e0c1897b>&session_state=<session_state:57acdecc>&iss=http%3A%2F%2Flocalhost%3A8080%2Frealms%2Fmsc-study&code=<code:c2d77549>
+--- network (documents, XHR, errors) ---
+response 302 GET http://localhost:10400/login
+response 200 GET http://localhost:8080/realms/msc-study/protocol/openid-connect/auth?response_type=code&client_id=msc-unseen-authlib-nonce&redirect_uri=http%3A%2F%2Flocalhost%3A10400%2Fcb&scope=openid+profile&state=<state:e0c1897b>&nonce=<nonce:f7748a3f>
+response 302 POST http://localhost:8080/realms/msc-study/login-actions/authenticate?session_code=<session_code:7544d546>&execution=<execution:a38f1e8a>&client_id=msc-unseen-authlib-nonce&tab_id=<tab_id:fca26149>&client_data=<client_data:2f049a98>
+response 400 GET http://localhost:10400/cb?state=<state:e0c1897b>&session_state=<session_state:57acdecc>&iss=http%3A%2F%2Flocalhost%3A8080%2Frealms%2Fmsc-study&code=<code:c2d77549>
+page console [error] Failed to load resource: the server responded with a status of 400 (Bad Request)

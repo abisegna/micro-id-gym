@@ -1,0 +1,32 @@
+monitor installation page: 200 http://localhost:10400/sw-install.html
+service worker controls the page: True
+login start: 200 http://localhost:10400/auth/login
+link to the IdP: 200 http://localhost:8080/realms/msc-study/protocol/openid-connect/auth?client_id=msc-unseen-airflow&response_type=code&redirect_uri=http://localhost:10400/auth/login_callback&scope=openid&state=&nonce=
+--- network (documents, XHR, errors) ---
+response 200 GET http://localhost:10400/sw-install.html
+page console [log] ServiceWorker registration successful with scope:  http://localhost:10400/
+response 200 GET http://localhost:10400/sw-install.html
+page console [log] ServiceWorker registration successful with scope:  http://localhost:10400/
+response 200 GET http://localhost:10400/sw-install.html
+response 200 GET http://localhost:10400/auth/login [from service worker]
+response 200 GET http://localhost:8080/realms/msc-study/protocol/openid-connect/auth?client_id=msc-unseen-airflow&response_type=code&redirect_uri=http://localhost:10400/auth/login_callback&scope=openid&state=&nonce=
+response 302 POST http://localhost:8080/realms/msc-study/login-actions/authenticate?session_code=<session_code:70795f1a>&execution=<execution:21cd6f10>&client_id=msc-unseen-airflow&tab_id=<tab_id:6e5fa927>&client_data=<client_data:28059089>
+response 200 GET http://localhost:10400/auth/login_callback?state=&session_state=<session_state:710d50f6>&iss=http%3A%2F%2Flocalhost%3A8080%2Frealms%2Fmsc-study&code=<code:fa91ed31> [from service worker]
+response 200 GET http://localhost:10400/ui/config
+response 200 GET http://localhost:10400/static/i18n/locales/en/admin.json
+response 200 GET http://localhost:10400/static/i18n/locales/en/dashboard.json
+response 200 GET http://localhost:10400/static/i18n/locales/en/components.json
+response 200 GET http://localhost:10400/static/i18n/locales/en/browse.json
+response 200 GET http://localhost:10400/static/i18n/locales/en/dags.json
+response 200 GET http://localhost:10400/static/i18n/locales/en/common.json
+response 200 GET http://localhost:10400/static/i18n/locales/en/assets.json
+response 200 GET http://localhost:10400/static/i18n/locales/en/hitl.json
+response 200 GET http://localhost:10400/api/v2/version
+response 500 GET http://localhost:10400/ui/auth/menus
+page console [error] Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+response 500 GET http://localhost:10400/api/v2/plugins
+page console [error] Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+response 500 GET http://localhost:10400/ui/auth/menus
+page console [error] Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+response 500 GET http://localhost:10400/api/v2/plugins
+page console [error] Failed to load resource: the server responded with a status of 500 (Internal Server Error)
