@@ -1,0 +1,71 @@
+{
+ "name": "spring-security-oauth2-jose GHSA-cvc6-q2cp-2xhw: resource server iss validation (withIssuerLocation)",
+ "transitions": [],
+ "presentation": {
+  "to": "RS",
+  "required": true,
+  "paths": [
+   "/app"
+  ],
+  "servedStatus": "2\\d\\d",
+  "deniedFields": [
+   "error",
+   "errors"
+  ]
+ },
+ "constraints": [
+  {
+   "id": "R2",
+   "type": "presented",
+   "field": "presented_token.iss",
+   "values": [
+    "http://127.0.0.1:12250"
+   ],
+   "missing": "fail",
+   "description": "The iss of the presented token is the issuer that the party trusts (OIDC Core 3.1.3.7 step 2; RFC 9068 S4)"
+  },
+  {
+   "id": "R3",
+   "type": "presented",
+   "field": "presented_token.time",
+   "values": [
+    "valid"
+   ],
+   "description": "The presented token is within its validity at the time of presentation (RFC 9068 S4; RFC 7519 S4.1.4-4.1.5; OIDC Core 3.1.3.7 step 9)"
+  },
+  {
+   "id": "R4",
+   "type": "presented",
+   "field": "presented_token.alg",
+   "not": [
+    "none",
+    ""
+   ],
+   "missing": "fail",
+   "description": "The presented token is not an unsecured JWT: alg is not none (RFC 9068 S4; RFC 8725 S3.1-3.2)"
+  },
+  {
+   "id": "R5",
+   "type": "presented",
+   "field": "presented_token.signature",
+   "values": [
+    "valid"
+   ],
+   "notEvaluable": [
+    "unverifiable"
+   ],
+   "description": "The signature of the presented token verifies under the keys of the issuer (OIDC Core 3.1.3.7 step 6; RFC 9068 S4; RFC 6750 S5.2)"
+  },
+  {
+   "id": "R6",
+   "type": "notServedIfViolated",
+   "violated": [
+    "R2",
+    "R3",
+    "R4",
+    "R5"
+   ],
+   "description": "The party does not serve the resource in answer to a presentation that violates one of ['R2', 'R3', 'R4', 'R5']: the token MUST be rejected (OIDC Core 3.1.3.7; RFC 9068 S4; RFC 6750 S3.1 invalid_token)"
+  }
+ ]
+}

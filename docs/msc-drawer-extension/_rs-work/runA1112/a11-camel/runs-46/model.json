@@ -1,0 +1,36 @@
+{
+ "name": "camel-keycloak GHSA-c3f3-cc42-xr9v (CVE-2026-23552): cross-realm token accepted (iss not validated)",
+ "transitions": [],
+ "presentation": {
+  "to": "RS",
+  "required": true,
+  "paths": [
+   "/api"
+  ],
+  "servedStatus": "2\\d\\d",
+  "deniedFields": [
+   "error",
+   "errors"
+  ]
+ },
+ "constraints": [
+  {
+   "id": "R2",
+   "type": "presented",
+   "field": "presented_token.iss",
+   "values": [
+    "http://127.0.0.1:12270/realms/realma"
+   ],
+   "missing": "fail",
+   "description": "The iss of the presented token is the issuer that the party trusts (OIDC Core 3.1.3.7 step 2; RFC 9068 S4)"
+  },
+  {
+   "id": "R6",
+   "type": "notServedIfViolated",
+   "violated": [
+    "R2"
+   ],
+   "description": "The party does not serve the resource in answer to a presentation that violates one of ['R2']: the token MUST be rejected (OIDC Core 3.1.3.7; RFC 9068 S4; RFC 6750 S3.1 invalid_token)"
+  }
+ ]
+}
