@@ -1,0 +1,61 @@
+# Evidence for GHSA-vvg7-8rmq-92g7 (produced from the release zips named by Packagist; paths relative to each zip root)
+
+## w54 = auth0-wordpress-21636c8 (d9820af03c093a085db70980dcf00691a097ad3d24ad097fe8e57bce2a7f263d)
+PHP files: 32
+grep -rnE 'getBearerToken|processBearerToken|TYPE_ACCESS_TOKEN|TYPE_TOKEN|->decode\(|HTTP_AUTHORIZATION|register_rest_route|determine_current_user|rest_authentication_errors' (all files):
+  (no match)
+SDK methods called by the plugin (grep -rhoE 'getSdk\(\)(\s*->[a-zA-Z]+\(\))*\s*->[a-zA-Z]+' src | sort | uniq -c):
+   3 getSdk()->clear
+   1 getSdk()->configuration()->getSessionStorage
+   2 getSdk()->getCredentials
+   2 getSdk()->getRequestParameter
+   1 getSdk()->handleBackchannelLogout
+   1 getSdk()->login
+   1 getSdk()->logout
+   2 getSdk()->management()->connections()->get
+   1 getSdk()->management()->tickets()->createEmailVerification
+   1 getSdk()->management()->tickets()->createPasswordChange
+   1 getSdk()->management()->users()->create
+   1 getSdk()->management()->users()->delete
+   2 getSdk()->management()->users()->get
+   1 getSdk()->management()->users()->update
+   1 getSdk()->management()->usersByEmail()->get
+   1 getSdk()->renew
+multi-line calls (->exchange):
+src/Actions/Authentication.php:488:                    ->exchange(
+
+## w55 = auth0-wordpress-be493df (a21412100e53547a164262ad3f7329a79f30ad899186df4fce9c2f803e1bfb9b)
+PHP files: 32
+grep -rnE 'getBearerToken|processBearerToken|TYPE_ACCESS_TOKEN|TYPE_TOKEN|->decode\(|HTTP_AUTHORIZATION|register_rest_route|determine_current_user|rest_authentication_errors' (all files):
+  (no match)
+SDK methods called by the plugin (grep -rhoE 'getSdk\(\)(\s*->[a-zA-Z]+\(\))*\s*->[a-zA-Z]+' src | sort | uniq -c):
+   3 getSdk()->clear
+   1 getSdk()->configuration()->getSessionStorage
+   2 getSdk()->getCredentials
+   2 getSdk()->getRequestParameter
+   1 getSdk()->handleBackchannelLogout
+   1 getSdk()->login
+   1 getSdk()->logout
+   2 getSdk()->management()->connections()->get
+   1 getSdk()->management()->tickets()->createEmailVerification
+   1 getSdk()->management()->tickets()->createPasswordChange
+   1 getSdk()->management()->users()->create
+   1 getSdk()->management()->users()->delete
+   2 getSdk()->management()->users()->get
+   1 getSdk()->management()->users()->update
+   1 getSdk()->management()->usersByEmail()->get
+   1 getSdk()->renew
+multi-line calls (->exchange):
+src/Actions/Authentication.php:488:                    ->exchange(
+
+## auth0/auth0-php 8.17.0, where a token is validated as an access token
+src/Token.php:52:    public const TYPE_ACCESS_TOKEN = 2;
+src/Token.php:65:     * @deprecated Use TYPE_ACCESS_TOKEN instead.
+src/Auth0.php:854:                return $this->decode($token, null, null, null, null, null, null, Token::TYPE_ACCESS_TOKEN);
+
+## diff of the plugin sources 5.4.0 -> 5.5.0 (files that differ)
+Only in .github: workflows
+Files CHANGELOG.md and CHANGELOG.md differ
+Files README.md and README.md differ
+Files composer.json and composer.json differ
+Files wpAuth0.php and wpAuth0.php differ

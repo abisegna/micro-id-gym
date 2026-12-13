@@ -1,0 +1,14 @@
+# config/packages/security.yaml, the "api" firewall of the README of auth0/symfony
+security:
+  providers:
+    auth0_provider:
+      id: Auth0\Symfony\Security\UserProvider
+  firewalls:
+    api:
+      pattern: ^/api
+      stateless: true
+      provider: auth0_provider
+      custom_authenticators:
+        - auth0.authorizer
+  access_control:
+    - { path: ^/api/private$, roles: ROLE_USING_TOKEN }
