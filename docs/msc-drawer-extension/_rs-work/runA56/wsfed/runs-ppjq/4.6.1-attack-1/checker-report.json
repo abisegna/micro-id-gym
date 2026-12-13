@@ -1,0 +1,79 @@
+{
+ "run": "4.6.1-attack-1",
+ "conforms": false,
+ "sessions": 1,
+ "constraints": [
+  {
+   "id": "W1",
+   "status": "pass",
+   "detail": "T1.wreply in [http://localhost:11751/acs]"
+  },
+  {
+   "id": "W2",
+   "status": "pass",
+   "detail": "T3.Issuer in [http://localhost:11752/wsfed]"
+  },
+  {
+   "id": "W3",
+   "status": "pass",
+   "detail": "T3.Audience = T1.wtrealm"
+  },
+  {
+   "id": "W5",
+   "status": "fail",
+   "detail": "the Response holds 2 Assertion elements, expected one"
+  },
+  {
+   "id": "W7",
+   "status": "fail",
+   "detail": "expected T4.@response.username = T3.SignedSubjectNameID; observed T4.@response.username = 'alice', T3.SignedSubjectNameID missing"
+  },
+  {
+   "id": "W8",
+   "status": "not evaluable",
+   "detail": "T1.wctx is missing"
+  },
+  {
+   "id": "W4",
+   "status": "pass",
+   "detail": "W3 holds"
+  },
+  {
+   "id": "W6",
+   "status": "fail",
+   "detail": "expected no T4 in a run in which W5 is violated; observed T4 (event 7), after T3 (event 5) in the same session"
+  },
+  {
+   "id": "W9",
+   "status": "not evaluable",
+   "detail": "W8 is not evaluable"
+  }
+ ],
+ "assignment": [
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1
+ ],
+ "violations": [
+  {
+   "code": "constraint:W5",
+   "check": "constraints",
+   "message": "W5 violated: the Response holds 2 Assertion elements, expected one"
+  },
+  {
+   "code": "constraint:W7",
+   "check": "constraints",
+   "message": "W7 violated: expected T4.@response.username = T3.SignedSubjectNameID; observed T4.@response.username = 'alice', T3.SignedSubjectNameID missing"
+  },
+  {
+   "code": "constraint:W6",
+   "check": "constraints",
+   "message": "W6 violated: expected no T4 in a run in which W5 is violated; observed T4 (event 7), after T3 (event 5) in the same session"
+  }
+ ]
+}

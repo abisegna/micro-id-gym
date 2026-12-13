@@ -1,0 +1,139 @@
+{
+ "name": "WS-Federation 1.2 passive requestor, SAML 2.0 token in a RequestSecurityTokenResponse",
+ "auxiliary": [
+  "LoginInit",
+  "Request",
+  "Response",
+  "Error"
+ ],
+ "transitions": [
+  {
+   "id": "T1",
+   "label": "WsfedRequest",
+   "src": "User-Agent",
+   "dst": "IdP",
+   "required": [
+    "wa",
+    "wtrealm",
+    "wreply"
+   ],
+   "values": {
+    "wa": "wsignin1.0"
+   }
+  },
+  {
+   "id": "T2",
+   "label": "WsfedResponse",
+   "src": "IdP",
+   "dst": "User-Agent",
+   "required": [
+    "wresult"
+   ],
+   "values": {
+    "SAMLMessage": "RequestSecurityTokenResponse"
+   },
+   "locations": {
+    "wresult": "html form"
+   }
+  },
+  {
+   "id": "T3",
+   "label": "WsfedACS",
+   "src": "User-Agent",
+   "dst": "SP",
+   "required": [
+    "wresult"
+   ],
+   "locations": {
+    "wresult": "body"
+   }
+  },
+  {
+   "id": "T4",
+   "label": "AppAccess",
+   "src": "User-Agent",
+   "dst": "SP",
+   "required": []
+  }
+ ],
+ "constraints": [
+  {
+   "id": "W1",
+   "type": "oneOf",
+   "field": "T1.wreply",
+   "values": [
+    "http://localhost:11751/acs"
+   ],
+   "description": "the reply address requested is the one registered for the relying party (WS-Federation 1.2, Section 13.2.3: wreply is the location where the token is returned; it must be the registered endpoint of the wtrealm)"
+  },
+  {
+   "id": "W2",
+   "type": "oneOf",
+   "field": "T3.Issuer",
+   "values": [
+    "http://localhost:11752/wsfed"
+   ],
+   "description": "the security token received by the relying party was issued by the expected identity provider (WS-Federation 1.2, Section 13; SAML Core, Section 2.3.3 Issuer)"
+  },
+  {
+   "id": "W3",
+   "type": "equal",
+   "field": "T3.Audience",
+   "other": "T1.wtrealm",
+   "description": "the token received by the relying party is restricted to it: the AudienceRestriction of the assertion names the wtrealm sent in the sign-in request (WS-Federation 1.2, Section 13.2.3 wtrealm; SAML Core, Sections 2.5.1 and 2.5.1.4)"
+  },
+  {
+   "id": "W4",
+   "type": "absentIfViolated",
+   "transition": "T4",
+   "violated": "W3",
+   "description": "no access to the application after a token restricted to another audience"
+  },
+  {
+   "id": "W5",
+   "type": "signedByTrusted",
+   "field": "T3",
+   "description": "the token received by the relying party holds one assertion, a valid signature by a certificate trusted for its Issuer covers that assertion, and no identity content lies outside the signed element (WS-Trust 1.2: integrity of the RequestedSecurityToken; SAML Core, Sections 5 and 5.4.3 - the signature must be an enveloped child of the element it protects; GHSA-5wrg-8fxp-cx9r is a relocation of that signature)"
+  },
+  {
+   "id": "W6",
+   "type": "absentIfViolated",
+   "transition": "T4",
+   "violated": "W5",
+   "description": "no access to the application after a token without a trusted signature over the assertion that is read"
+  },
+  {
+   "id": "W7",
+   "type": "equal",
+   "field": "T4.@response.username",
+   "other": "T3.SignedSubjectNameID",
+   "optional": true,
+   "description": "the account that the relying party serves after the login is the principal that the signed assertion names: the NameID of the Subject of the assertion that a valid signature covers (SAML Core, Sections 2.4.1 and 5.4; WS-Federation 1.2, Section 13 - the relying party establishes the security context from the validated token). Evaluated where the response to the access to the application names the account."
+  },
+  {
+   "id": "W8",
+   "type": "equal",
+   "field": "T3.wctx",
+   "other": "T1.wctx",
+   "optional": true,
+   "failIfOtherUnobserved": true,
+   "description": "the sign-in response received by the relying party answers the sign-in request of this session: its wctx is the wctx of the request (WS-Federation 1.2, Section 13.2.1: wctx 'is an opaque context value that MUST be returned with the issued token if it is passed in the request'; Section 13.6.2: 'The OPTIONAL wctx field MUST be identical to the wctx field from the incoming SignIn message that evoked this response'). Not violated when the relying party sent no wctx and the response carries none. A response whose wctx no sign-in request and no earlier message of the capture carries answers no request of this session (login CSRF: CVE-2017-7661, CVE-2017-12631)."
+  },
+  {
+   "id": "W9",
+   "type": "absentIfViolated",
+   "transition": "T4",
+   "violated": "W8",
+   "description": "no access to the application after a sign-in response that does not return the wctx of the sign-in request of this session"
+  }
+ ],
+ "trustedSigners": {
+  "http://localhost:11752/wsfed": [
+   "c8a57bf52d498ce74b27b50375d30375d300e85061a88cc99cd8a468be1f9d82"
+  ]
+ },
+ "notes": [
+  "Spec clauses of W1-W7 cited from memory; verify the WS-Federation 1.2 / WS-Trust / SAML section numbers before use.",
+  "W8: the two clauses are quoted from the OASIS Standard, Web Services Federation Language (WS-Federation) Version 1.2, 22 May 2009, http://docs.oasis-open.org/wsfed/federation/v1.2/os/ws-federation-1.2-spec-os.html (read 2026-12-13). The Logger records wctx when the configured metadata list names it."
+ ]
+}
