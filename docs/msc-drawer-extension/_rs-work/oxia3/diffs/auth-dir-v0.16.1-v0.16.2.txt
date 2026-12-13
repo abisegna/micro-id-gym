@@ -1,0 +1,53 @@
+diff --git a/oxiad/common/rpc/auth/interceptor.go b/oxiad/common/rpc/auth/interceptor.go
+index 91bd5b0b..dc7a7bbd 100644
+--- a/oxiad/common/rpc/auth/interceptor.go
++++ b/oxiad/common/rpc/auth/interceptor.go
+@@ -98,8 +98,21 @@ func validateTokenWithContext(ctx context.Context, provider AuthenticationProvid
+ 	if userName, err = provider.Authenticate(ctx, token); err != nil {
+ 		slog.Debug("Failed to authenticate token",
+ 			slog.String("peer", peerMeta.Addr.String()),
+-			slog.String("token", token))
++			slog.String("token", redactToken(token)))
+ 		return "", err
+ 	}
+ 	return userName, nil
+ }
++
++// redactToken returns a redacted version of a token for safe logging.
++// For tokens longer than 8 characters, at most the last 8 characters are
++// preserved and the rest is replaced with "[REDACTED]". Tokens of 8 characters
++// or fewer are fully redacted to "[REDACTED]".
++func redactToken(token string) string {
++	const suffixLen = 8
++	const prefix = "[REDACTED]"
++	if len(token) <= suffixLen {
++		return prefix
++	}
++	return prefix + token[len(token)-suffixLen:]
++}
+diff --git a/oxiad/common/rpc/auth/oidc.go b/oxiad/common/rpc/auth/oidc.go
+index 027e4b4d..73ca326a 100644
+--- a/oxiad/common/rpc/auth/oidc.go
++++ b/oxiad/common/rpc/auth/oidc.go
+@@ -255,6 +255,11 @@ func parseAllowedAudiences(audiences string) map[string]string {
+ }
+ 
+ // createStaticKeyVerifier creates a verifier using static keys from a file.
++// Note: SkipClientIDCheck is set because go-oidc only supports validating against
++// a single ClientID, but Oxia supports multiple allowed audiences. Audience validation
++// is enforced by the custom multi-audience check in Authenticate() which verifies that
++// at least one token audience matches the configured AllowedAudiences. The Validate()
++// method on OIDCOptions ensures AllowedAudiences is always non-empty.
+ func createStaticKeyVerifier(issuerURL, keyFile string) (*oidc.IDTokenVerifier, error) {
+ 	publicKeys, err := loadPublicKeysFromFile(keyFile)
+ 	if err != nil {
+@@ -271,6 +276,9 @@ func createStaticKeyVerifier(issuerURL, keyFile string) (*oidc.IDTokenVerifier,
+ }
+ 
+ // createRemoteVerifier creates a verifier using remote JWKS.
++// Note: SkipClientIDCheck is set because go-oidc only supports validating against
++// a single ClientID, but Oxia supports multiple allowed audiences. Audience validation
++// is enforced by the custom multi-audience check in Authenticate().
+ func createRemoteVerifier(ctx context.Context, issuerURL string) (*oidc.Provider, *oidc.IDTokenVerifier, error) {
+ 	provider, err := oidc.NewProvider(ctx, issuerURL)
+ 	if err != nil {

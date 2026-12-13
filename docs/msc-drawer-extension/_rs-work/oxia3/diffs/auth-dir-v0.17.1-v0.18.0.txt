@@ -1,0 +1,226 @@
+diff --git a/oxiad/common/rpc/auth/authentication.go b/oxiad/common/rpc/auth/authentication.go
+index f8021ad6..23ba5e13 100644
+--- a/oxiad/common/rpc/auth/authentication.go
++++ b/oxiad/common/rpc/auth/authentication.go
+@@ -22,8 +22,6 @@ import (
+ 
+ const (
+ 	ProviderOIDC = "oidc"
+-
+-	ProviderParamTypeToken = "token"
+ )
+ 
+ var Disabled = Options{}
+@@ -59,7 +57,6 @@ var (
+ 
+ // todo: add metrics
+ type AuthenticationProvider interface {
+-	AcceptParamType() string
+ 	Authenticate(ctx context.Context, param any) (string, error)
+ }
+ 
+diff --git a/oxiad/common/rpc/auth/interceptor.go b/oxiad/common/rpc/auth/interceptor.go
+index ff3f9b54..9425c61c 100644
+--- a/oxiad/common/rpc/auth/interceptor.go
++++ b/oxiad/common/rpc/auth/interceptor.go
+@@ -38,13 +38,11 @@ var (
+ 
+ type GrpcAuthenticationDelegator struct {
+ 	provider AuthenticationProvider
+-
+-	validate func(ctx context.Context, provider AuthenticationProvider) (string, error)
+ }
+ 
+ func (delegator *GrpcAuthenticationDelegator) GetUnaryInterceptor() grpc.UnaryServerInterceptor {
+ 	return func(ctx context.Context, req any, _ *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
+-		_, err := delegator.validate(ctx, delegator.provider)
++		_, err := validateTokenWithContext(ctx, delegator.provider)
+ 		if err != nil {
+ 			return nil, status.Error(codes.Unauthenticated, err.Error())
+ 		}
+@@ -55,7 +53,7 @@ func (delegator *GrpcAuthenticationDelegator) GetUnaryInterceptor() grpc.UnarySe
+ 
+ func (delegator *GrpcAuthenticationDelegator) GetStreamInterceptor() grpc.StreamServerInterceptor {
+ 	return func(srv any, ss grpc.ServerStream, _ *grpc.StreamServerInfo, handler grpc.StreamHandler) error {
+-		_, err := delegator.validate(ss.Context(), delegator.provider)
++		_, err := validateTokenWithContext(ss.Context(), delegator.provider)
+ 		if err != nil {
+ 			return status.Error(codes.Unauthenticated, err.Error())
+ 		}
+@@ -64,29 +62,18 @@ func (delegator *GrpcAuthenticationDelegator) GetStreamInterceptor() grpc.Stream
+ 	}
+ }
+ 
+-func NewGrpcAuthenticationDelegator(provider AuthenticationProvider) (*GrpcAuthenticationDelegator, error) {
+-	delegator := &GrpcAuthenticationDelegator{
++func NewGrpcAuthenticationDelegator(provider AuthenticationProvider) *GrpcAuthenticationDelegator {
++	return &GrpcAuthenticationDelegator{
+ 		provider: provider,
+ 	}
+-	switch provider.AcceptParamType() {
+-	case ProviderParamTypeToken:
+-		delegator.validate = validateTokenWithContext
+-	default:
+-		return nil, ErrUnMatchedAuthenticationParamType
+-	}
+-	return delegator, nil
+ }
+ 
+ func validateTokenWithContext(ctx context.Context, provider AuthenticationProvider) (string, error) {
+-	meta, ok := metadata.FromIncomingContext(ctx)
+-	if !ok {
+-		return "", ErrMetadataFetchFailed
+-	}
+ 	peerMeta, ok := peer.FromContext(ctx)
+ 	if !ok {
+ 		return "", ErrMetadataFetchFailed
+ 	}
+-	val := meta.Get(MetadataAuthorizationKey)
++	val := metadata.ValueFromIncomingContext(ctx, MetadataAuthorizationKey)
+ 	if len(val) < 1 {
+ 		slog.Debug("Receive empty token from the client",
+ 			slog.String("peer", peerMeta.Addr.String()))
+diff --git a/oxiad/common/rpc/auth/oidc.go b/oxiad/common/rpc/auth/oidc.go
+index 9490cc22..ce1c9857 100644
+--- a/oxiad/common/rpc/auth/oidc.go
++++ b/oxiad/common/rpc/auth/oidc.go
+@@ -109,10 +109,8 @@ type OIDCProvider struct {
+ 	allowedAudiences map[string]string
+ 
+ 	providers map[string]*ProviderWithVerifier
+-}
+ 
+-func (*OIDCProvider) AcceptParamType() string {
+-	return ProviderParamTypeToken
++	verifiedTokens tokenCache
+ }
+ 
+ func (p *OIDCProvider) Authenticate(ctx context.Context, param any) (string, error) {
+@@ -120,6 +118,10 @@ func (p *OIDCProvider) Authenticate(ctx context.Context, param any) (string, err
+ 	if !ok {
+ 		return "", ErrUnMatchedAuthenticationParamType
+ 	}
++	now := time.Now()
++	if userName, ok := p.verifiedTokens.get(token, now); ok {
++		return userName, nil
++	}
+ 	tokenParts := strings.Split(token, ".")
+ 	if len(tokenParts) != 3 {
+ 		return "", ErrMalformedToken
+@@ -128,13 +130,18 @@ func (p *OIDCProvider) Authenticate(ctx context.Context, param any) (string, err
+ 	if err != nil {
+ 		return "", err
+ 	}
+-	unsecureJwtPayload := &struct {
+-		Issuer string `json:"iss"`
+-	}{}
+-	if err = json.Unmarshal(payload, unsecureJwtPayload); err != nil {
++	// The claims are trusted only once the verifier checks the signature of this
++	// payload
++	rawClaims := map[string]json.RawMessage{}
++	if err = json.Unmarshal(payload, &rawClaims); err != nil {
+ 		return "", err
+ 	}
+-	issuer := unsecureJwtPayload.Issuer
++	var issuer string
++	if rawIssuer, ok := rawClaims["iss"]; ok {
++		if err = json.Unmarshal(rawIssuer, &issuer); err != nil {
++			return "", err
++		}
++	}
+ 	oidcProvider, exist := p.providers[issuer]
+ 	if !exist {
+ 		return "", ErrUnknownIssuer
+@@ -143,10 +150,6 @@ func (p *OIDCProvider) Authenticate(ctx context.Context, param any) (string, err
+ 	if err != nil {
+ 		return "", err
+ 	}
+-	rawClaims := map[string]json.RawMessage{}
+-	if err = idToken.Claims(&rawClaims); err != nil {
+-		return "", err
+-	}
+ 
+ 	// Use per-issuer userNameClaim if available, otherwise fall back to global
+ 	userNameClaim := oidcProvider.userNameClaim
+@@ -180,6 +183,7 @@ func (p *OIDCProvider) Authenticate(ctx context.Context, param any) (string, err
+ 	if !audienceAllowed {
+ 		return "", ErrForbiddenAudience
+ 	}
++	p.verifiedTokens.put(token, userName, idToken.Expiry, now)
+ 	return userName, nil
+ }
+ 
+diff --git a/oxiad/common/rpc/auth/token_cache.go b/oxiad/common/rpc/auth/token_cache.go
+new file mode 100644
+index 00000000..1b747eb3
+--- /dev/null
++++ b/oxiad/common/rpc/auth/token_cache.go
+@@ -0,0 +1,68 @@
++// Copyright 2023-2026 The Oxia Authors
++//
++// Licensed under the Apache License, Version 2.0 (the "License");
++// you may not use this file except in compliance with the License.
++// You may obtain a copy of the License at
++//
++//     http://www.apache.org/licenses/LICENSE-2.0
++//
++// Unless required by applicable law or agreed to in writing, software
++// distributed under the License is distributed on an "AS IS" BASIS,
++// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++// See the License for the specific language governing permissions and
++// limitations under the License.
++
++package auth
++
++import (
++	"sync"
++	"time"
++)
++
++const (
++	// tokenCacheMaxTTL bounds how long a verified token is accepted without
++	// being verified again, even when it expires later.
++	tokenCacheMaxTTL = time.Minute
++
++	// tokenCacheMaxEntries bounds the memory of the cache.
++	tokenCacheMaxEntries = 10_000
++)
++
++type tokenCacheEntry struct {
++	userName string
++	expiry   time.Time
++}
++
++// tokenCache remembers the tokens that passed the verification, so that the
++// RPCs carrying the same token skip the signature check. It is keyed by the
++// token itself: a digest would cost more than the rest of the lookup, and the
++// request metadata already keeps the token in memory.
++type tokenCache struct {
++	mu      sync.RWMutex
++	entries map[string]tokenCacheEntry
++}
++
++// get returns the user name of a cached token, unless its entry expired.
++func (c *tokenCache) get(token string, now time.Time) (string, bool) {
++	c.mu.RLock()
++	entry, ok := c.entries[token]
++	c.mu.RUnlock()
++	if !ok || !now.Before(entry.expiry) {
++		return "", false
++	}
++	return entry.userName, true
++}
++
++// put caches a verified token until its expiry, and for tokenCacheMaxTTL at
++// most. A full cache is emptied first.
++func (c *tokenCache) put(token, userName string, expiry, now time.Time) {
++	if maxExpiry := now.Add(tokenCacheMaxTTL); expiry.After(maxExpiry) {
++		expiry = maxExpiry
++	}
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	if c.entries == nil || len(c.entries) >= tokenCacheMaxEntries {
++		c.entries = make(map[string]tokenCacheEntry)
++	}
++	c.entries[token] = tokenCacheEntry{userName: userName, expiry: expiry}
++}

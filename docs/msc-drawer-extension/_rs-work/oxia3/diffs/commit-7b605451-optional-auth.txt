@@ -1,0 +1,256 @@
+commit 7b60545177811d71e68ff6d017a85c7071b58176
+Author: Matteo Merli <mmerli@apache.org>
+Date:   Sun Apr 12 18:29:05 2026 -0700
+
+    security: add optional auth config to internal and admin servers (#1029)
+    
+    ## Summary
+    - Add `Auth` field to `InternalServerOptions` in both dataserver and
+    coordinator option packages, following the same pattern used by
+    `PublicServerOptions`
+    - Add `Auth` field to `AdminServerOptions` in the coordinator option
+    package
+    - Wire the new auth options through to `newInternalRpcServer()` and the
+    coordinator's gRPC server constructors, replacing the hardcoded
+    `&auth.Disabled`
+    - Update `WithDefault()` and `Validate()` methods for all modified
+    option structs
+    
+    ## Test plan
+    - [x] `go build ./oxiad/... ./common/...` passes
+    - [x] `golangci-lint run ./oxiad/dataserver/... ./oxiad/coordinator/...`
+    passes (no new issues)
+    - [x] Existing `TestInternalHealthCheck` updated and passes
+    - [ ] Verify that omitting the `auth` config in YAML still defaults to
+    disabled (backward compatible)
+    - [ ] Verify that setting `auth` config on internal/admin servers
+    enables authentication
+    
+    ---------
+    
+    Signed-off-by: Matteo Merli <mmerli@apache.org>
+
+diff --git a/oxiad/coordinator/option/option.go b/oxiad/coordinator/option/option.go
+index 89347f53..e8eda382 100644
+--- a/oxiad/coordinator/option/option.go
++++ b/oxiad/coordinator/option/option.go
+@@ -23,6 +23,7 @@ import (
+ 	"github.com/oxia-db/oxia/common/constant"
+ 	"github.com/oxia-db/oxia/common/security"
+ 	commonoption "github.com/oxia-db/oxia/oxiad/common/option"
++	"github.com/oxia-db/oxia/oxiad/common/rpc/auth"
+ 	"github.com/oxia-db/oxia/oxiad/coordinator/metadata"
+ )
+ 
+@@ -78,6 +79,7 @@ func (so *ServerOptions) Validate() error {
+ 
+ type InternalServerOptions struct {
+ 	BindAddress string              `yaml:"bindAddress" json:"bindAddress" jsonschema:"description=Bind address for internal server-to-server communication,example=0.0.0.0:6649,format=hostname"`
++	Auth        auth.Options        `yaml:"auth,omitempty" json:"auth,omitempty" jsonschema:"description=Authentication configuration for internal server-to-server communication"`
+ 	TLS         security.TLSOptions `yaml:"tls,omitempty" json:"tls,omitempty" jsonschema:"description=TLS configuration for securing internal cluster communication"`
+ }
+ 
+@@ -85,15 +87,20 @@ func (iso *InternalServerOptions) WithDefault() {
+ 	if iso.BindAddress == "" {
+ 		iso.BindAddress = fmt.Sprintf("0.0.0.0:%d", constant.DefaultInternalPort)
+ 	}
++	iso.Auth.WithDefault()
+ 	iso.TLS.WithDefault()
+ }
+ 
+ func (iso *InternalServerOptions) Validate() error {
+-	return iso.TLS.Validate()
++	return multierr.Combine(
++		iso.Auth.Validate(),
++		iso.TLS.Validate(),
++	)
+ }
+ 
+ type AdminServerOptions struct {
+ 	BindAddress string              `yaml:"bindAddress" json:"bindAddress" jsonschema:"description=Bind address for the admin API server,example=0.0.0.0:6650,format=hostname"`
++	Auth        auth.Options        `yaml:"auth,omitempty" json:"auth,omitempty" jsonschema:"description=Authentication configuration for the admin API"`
+ 	TLS         security.TLSOptions `yaml:"tls,omitempty" json:"tls,omitempty" jsonschema:"description=TLS configuration for securing admin API connections"`
+ }
+ 
+@@ -101,11 +108,15 @@ func (aso *AdminServerOptions) WithDefault() {
+ 	if aso.BindAddress == "" {
+ 		aso.BindAddress = fmt.Sprintf("0.0.0.0:%d", constant.DefaultAdminPort)
+ 	}
++	aso.Auth.WithDefault()
+ 	aso.TLS.WithDefault()
+ }
+ 
+ func (aso *AdminServerOptions) Validate() error {
+-	return aso.TLS.Validate()
++	return multierr.Combine(
++		aso.Auth.Validate(),
++		aso.TLS.Validate(),
++	)
+ }
+ 
+ type ControllerOptions struct {
+diff --git a/oxiad/coordinator/server.go b/oxiad/coordinator/server.go
+index f4c40d53..c7ca69cc 100644
+--- a/oxiad/coordinator/server.go
++++ b/oxiad/coordinator/server.go
+@@ -40,8 +40,6 @@ import (
+ 	"github.com/oxia-db/oxia/oxiad/common/metric"
+ 	rpc2 "github.com/oxia-db/oxia/oxiad/common/rpc"
+ 
+-	"github.com/oxia-db/oxia/oxiad/common/rpc/auth"
+-
+ 	"github.com/oxia-db/oxia/common/proto"
+ 	"github.com/oxia-db/oxia/oxiad/coordinator/metadata"
+ 	coordinatorrpc "github.com/oxia-db/oxia/oxiad/coordinator/rpc"
+@@ -177,7 +175,7 @@ func NewGrpcServer(parent context.Context, watchableOptions *commonoption.Watch[
+ 	}
+ 	grpcServer, err := rpc2.Default.StartGrpcServer("coordinator", internalServer.BindAddress, func(registrar grpc.ServiceRegistrar) { //nolint:contextcheck
+ 		grpc_health_v1.RegisterHealthServer(registrar, healthServer)
+-	}, internalServerTLS, &auth.Disabled)
++	}, internalServerTLS, &internalServer.Auth)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -203,19 +201,14 @@ func NewGrpcServer(parent context.Context, watchableOptions *commonoption.Watch[
+ 	admin := newAdminServer(coordinatorInstance.StatusResource(), clusterConfigProvider, coordinatorInstance)
+ 	adminGrpcServer, err := rpc2.Default.StartGrpcServer("admin", adminSv.BindAddress, func(registrar grpc.ServiceRegistrar) { //nolint:contextcheck
+ 		proto.RegisterOxiaAdminServer(registrar, admin)
+-	}, adminSvTLS, &auth.Disabled)
++	}, adminSvTLS, &adminSv.Auth)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 
+-	metrics := options.Observability.Metric
+-
+-	var metricsServer *metric.PrometheusMetrics
+-	if metrics.IsEnabled() {
+-		metricsServer, err = metric.Start(metrics.BindAddress) //nolint:contextcheck
+-		if err != nil {
+-			return nil, err
+-		}
++	metricsServer, err := startMetricsServer(options.Observability.Metric) //nolint:contextcheck
++	if err != nil {
++		return nil, err
+ 	}
+ 	ctx, cancel := context.WithCancel(parent)
+ 	server := GrpcServer{
+@@ -240,6 +233,17 @@ func NewGrpcServer(parent context.Context, watchableOptions *commonoption.Watch[
+ 	return &server, nil
+ }
+ 
++func startMetricsServer(metrics commonoption.MetricOptions) (*metric.PrometheusMetrics, error) {
++	if !metrics.IsEnabled() {
++		return nil, nil //nolint:nilnil
++	}
++	metricTLS, err := metrics.TLS.TryIntoServerTLSConf()
++	if err != nil {
++		return nil, err
++	}
++	return metric.Start(metrics.BindAddress, metricTLS)
++}
++
+ func (s *GrpcServer) backgroundHandleConfChange() {
+ 	var coordinatorOptions *option.Options
+ 	var ver uint64
+diff --git a/oxiad/dataserver/internal_rpc_server.go b/oxiad/dataserver/internal_rpc_server.go
+index ca9388b4..a49eaacc 100644
+--- a/oxiad/dataserver/internal_rpc_server.go
++++ b/oxiad/dataserver/internal_rpc_server.go
+@@ -58,7 +58,11 @@ type internalRpcServer struct {
+ }
+ 
+ func newInternalRpcServer(grpcProvider rpc2.GrpcProvider, bindAddress string, shardsDirector controller.ShardsDirector,
+-	assignmentDispatcher assignment.ShardAssignmentsDispatcher, healthServer rpc2.HealthServer, tlsConf *tls.Config) (*internalRpcServer, error) {
++	assignmentDispatcher assignment.ShardAssignmentsDispatcher, healthServer rpc2.HealthServer, tlsConf *tls.Config, authOptions *auth.Options) (*internalRpcServer, error) {
++	if authOptions == nil {
++		authOptions = &auth.Disabled
++	}
++
+ 	server := &internalRpcServer{
+ 		shardsDirector:       shardsDirector,
+ 		assignmentDispatcher: assignmentDispatcher,
+@@ -73,7 +77,7 @@ func newInternalRpcServer(grpcProvider rpc2.GrpcProvider, bindAddress string, sh
+ 		proto.RegisterOxiaCoordinationServer(registrar, server)
+ 		proto.RegisterOxiaLogReplicationServer(registrar, server)
+ 		grpc_health_v1.RegisterHealthServer(registrar, server.healthServer)
+-	}, tlsConf, &auth.Disabled)
++	}, tlsConf, authOptions)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+diff --git a/oxiad/dataserver/option/option.go b/oxiad/dataserver/option/option.go
+index e05692fa..50413bb8 100644
+--- a/oxiad/dataserver/option/option.go
++++ b/oxiad/dataserver/option/option.go
+@@ -49,6 +49,7 @@ func (pso *PublicServerOptions) Validate() error {
+ 
+ type InternalServerOptions struct {
+ 	BindAddress string              `yaml:"bindAddress" json:"bindAddress" jsonschema:"description=Bind address for internal server-to-server communication,example=0.0.0.0:6649,format=hostname"`
++	Auth        auth.Options        `yaml:"auth,omitempty" json:"auth,omitempty" jsonschema:"description=Authentication configuration for internal server-to-server communication"`
+ 	TLS         security.TLSOptions `yaml:"tls,omitempty" json:"tls,omitempty" jsonschema:"description=TLS configuration for securing internal cluster communication"`
+ }
+ 
+@@ -56,11 +57,13 @@ func (iso *InternalServerOptions) WithDefault() {
+ 	if iso.BindAddress == "" {
+ 		iso.BindAddress = fmt.Sprintf("0.0.0.0:%d", constant.DefaultInternalPort)
+ 	}
++	iso.Auth.WithDefault()
+ 	iso.TLS.WithDefault()
+ }
+ 
+ func (iso *InternalServerOptions) Validate() error {
+ 	return multierr.Combine(
++		iso.Auth.Validate(),
+ 		iso.TLS.Validate(),
+ 	)
+ }
+diff --git a/oxiad/dataserver/server.go b/oxiad/dataserver/server.go
+index 8b8f9588..072a365b 100644
+--- a/oxiad/dataserver/server.go
++++ b/oxiad/dataserver/server.go
+@@ -122,7 +122,7 @@ func NewWithGrpcProvider(parent context.Context, watchableOption *commonoption.W
+ 		return nil, err
+ 	}
+ 	s.internalRpcServer, err = newInternalRpcServer(provider, internalServer.BindAddress,
+-		s.shardsDirector, s.shardAssignmentDispatcher, s.healthServer, internalServerTLS)
++		s.shardsDirector, s.shardAssignmentDispatcher, s.healthServer, internalServerTLS, &internalServer.Auth)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -140,7 +140,11 @@ func NewWithGrpcProvider(parent context.Context, watchableOption *commonoption.W
+ 
+ 	observability := options.Observability
+ 	if observability.Metric.IsEnabled() {
+-		s.metrics, err = metric.Start(observability.Metric.BindAddress) //nolint:contextcheck
++		metricTLS, err := observability.Metric.TLS.TryIntoServerTLSConf()
++		if err != nil {
++			return nil, err
++		}
++		s.metrics, err = metric.Start(observability.Metric.BindAddress, metricTLS) //nolint:contextcheck
+ 		if err != nil {
+ 			return nil, err
+ 		}
+diff --git a/oxiad/dataserver/standalone.go b/oxiad/dataserver/standalone.go
+index d71830d9..536cdc31 100644
+--- a/oxiad/dataserver/standalone.go
++++ b/oxiad/dataserver/standalone.go
+@@ -123,10 +123,14 @@ func NewStandalone(config StandaloneConfig) (*Standalone, error) {
+ 
+ 	metricOptions := config.DataServerOptions.Observability.Metric
+ 	if metricOptions.IsEnabled() {
+-		s.metrics, err = metric.Start(metricOptions.BindAddress)
+-	}
+-	if err != nil {
+-		return nil, err
++		metricTLS, err := metricOptions.TLS.TryIntoServerTLSConf()
++		if err != nil {
++			return nil, err
++		}
++		s.metrics, err = metric.Start(metricOptions.BindAddress, metricTLS)
++		if err != nil {
++			return nil, err
++		}
+ 	}
+ 
+ 	return s, nil

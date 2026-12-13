@@ -1,0 +1,54 @@
+func (p *OIDCProvider) Authenticate(ctx context.Context, param any) (string, error) {
+	token, ok := param.(string)
+	if !ok {
+		return "", ErrUnMatchedAuthenticationParamType
+	}
+	tokenParts := strings.Split(token, ".")
+	if len(tokenParts) != 3 {
+		return "", ErrMalformedToken
+	}
+	payload, err := base64.RawURLEncoding.DecodeString(tokenParts[1])
+	if err != nil {
+		return "", err
+	}
+	unsecureJwtPayload := &struct {
+		Issuer string `json:"iss"`
+	}{}
+	if err = json.Unmarshal(payload, unsecureJwtPayload); err != nil {
+		return "", err
+	}
+	issuer := unsecureJwtPayload.Issuer
+	oidcProvider, exist := p.providers[issuer]
+	if !exist {
+		return "", ErrUnknownIssuer
+	}
+	idToken, err := oidcProvider.verifier.Verify(ctx, token)
+	if err != nil {
+		return "", err
+	}
+	rawClaims := map[string]json.RawMessage{}
+	if err = idToken.Claims(&rawClaims); err != nil {
+		return "", err
+	}
+	rawMessage, ok := rawClaims[p.userNameClaim]
+	if !ok {
+		return "", ErrUserNameNotFound
+	}
+	var userName string
+	if err = json.Unmarshal(rawMessage, &userName); err != nil {
+		return "", err
+	}
+
+	// any of the client audience in the allowed is passed
+	audienceAllowed := false
+	audienceArr := idToken.Audience
+	for _, audience := range audienceArr {
+		if _, ok := p.allowedAudiences[audience]; ok {
+			audienceAllowed = true
+		}
+	}
+	if !audienceAllowed {
+		return "", ErrForbiddenAudience
+	}
+	return userName, nil
+}
