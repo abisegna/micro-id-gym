@@ -1,0 +1,262 @@
+{
+ "name": "reference-oidc-idp-code",
+ "version": "v3",
+ "description": "Authorization code flow seen from the authorization server (IdP side): which client redeems a code, with which PKCE verifier, and whether the AS issues tokens. Deployment parameters: registered redirect URIs (C1, I1). I14-I16: a code is redeemed once and within its lifetime, and a client that has credentials authenticates when it refreshes. I17-I20: a client that was issued credentials authenticates the authorization_code request (deployment parameter: those clients, I17), a refresh token is used by the client it was issued to, a client_assertion is used once, and the scope issued is within the scope the resource owner granted (deployment parameter, I20).",
+ "transitions": [
+  {
+   "id": "T1",
+   "label": "AuthRequest",
+   "src": "User-Agent",
+   "dst": "AS",
+   "required": [
+    "response_type",
+    "client_id",
+    "redirect_uri"
+   ],
+   "locations": {
+    "response_type": "query",
+    "client_id": "query",
+    "redirect_uri": "query"
+   }
+  },
+  {
+   "id": "T2",
+   "label": "AuthResponse",
+   "src": "AS",
+   "dst": "User-Agent",
+   "redirect": true,
+   "required": [
+    "Location"
+   ]
+  },
+  {
+   "id": "T4",
+   "label": "TokenRequest",
+   "src": "Client",
+   "dst": "AS",
+   "required": [
+    "grant_type",
+    "code"
+   ],
+   "values": {
+    "grant_type": "authorization_code"
+   }
+  },
+  {
+   "id": "T5",
+   "label": "TokenResponse",
+   "src": "AS",
+   "dst": "Client",
+   "required": [
+    "access_token",
+    "token_type"
+   ]
+  }
+ ],
+ "auxiliary": [
+  "Request",
+  "Response",
+  "LoginInit",
+  "Callback"
+ ],
+ "auxiliaryAfter": [
+  {
+   "label": "TokenRequest",
+   "after": "T5",
+   "values": {
+    "grant_type": "refresh_token"
+   },
+   "required": [
+    "refresh_token"
+   ],
+   "absent": [
+    "code"
+   ],
+   "response": {
+    "label": "TokenResponse",
+    "required": [
+     "access_token",
+     "token_type"
+    ]
+   }
+  }
+ ],
+ "constraints": [
+  {
+   "id": "C1",
+   "type": "oneOf",
+   "field": "T1.redirect_uri",
+   "values": [
+    "http://localhost:13050/cb"
+   ],
+   "description": "the redirect_uri of the authorization request is one of those registered for the client"
+  },
+  {
+   "id": "I1",
+   "type": "oneOf",
+   "field": "T2.Location",
+   "compare": "url",
+   "values": [
+    "http://localhost:13050/cb"
+   ],
+   "description": "the AS sends its response or error only to a redirect URI registered for the client, by exact comparison (RFC 6749, Sections 3.1.2.2, 3.1.2.4, 4.1.2.1; RFC 9700, Section 4.1.3)"
+  },
+  {
+   "id": "I2",
+   "type": "equal",
+   "field": "T4.client_id",
+   "other": "T1.client_id",
+   "description": "the code is redeemed by the client it was issued to (here: the token request that the AS has to check)"
+  },
+  {
+   "id": "I3",
+   "type": "absentIfViolated",
+   "transition": "T5",
+   "violated": "I2",
+   "description": "no successful token response for a code issued to another client (RFC 6749, Section 4.1.3)"
+  },
+  {
+   "id": "I2b",
+   "type": "equal",
+   "field": "T4.authenticated_client",
+   "other": "T1.client_id",
+   "optional": true,
+   "optionalRepeats": true,
+   "description": "the code is redeemed by the client that authenticates the token request, whatever client_id the body names (RFC 6749, Section 4.1.3: the authorization server MUST 'ensure that the authorization code was issued to the authenticated confidential client, or if the client is public, ensure that the code was issued to \"client_id\" in the request'; Section 10.5: 'If the client can be authenticated, the authorization servers MUST authenticate the client and ensure that the authorization code was issued to the same client'). authenticated_client is the user name of the HTTP Basic credentials, or the client_id sent with a client_secret, or the sub of a client_assertion (Section 2.3.1; RFC 7523, Section 3); not evaluable if the request authenticates no client (public client: I2 applies) or the capture does not record the field"
+  },
+  {
+   "id": "I3b",
+   "type": "absentIfViolated",
+   "transition": "T5",
+   "violated": "I2b",
+   "description": "no successful token response for a code issued to a client other than the authenticated one (RFC 6749, Sections 4.1.3 and 10.5)"
+  },
+  {
+   "id": "I6",
+   "type": "oneOf",
+   "field": "T4.code_verifier.syntax",
+   "values": [
+    "valid"
+   ],
+   "description": "the PKCE code_verifier has 43-128 characters of [A-Za-z0-9-._~] (RFC 7636, Section 4.1; here: the token request that the AS has to check)"
+  },
+  {
+   "id": "I7",
+   "type": "absentIfViolated",
+   "transition": "T5",
+   "violated": "I6",
+   "description": "no successful token response for a code_verifier without the syntax of RFC 7636, Section 4.1 (the AS MUST verify it, Section 4.6)"
+  },
+  {
+   "id": "I8",
+   "type": "equal",
+   "field": "T4.code_verifier.s256",
+   "other": "T1.code_challenge",
+   "description": "a code issued for an authorization request with a code_challenge is redeemed with the matching code_verifier: the S256 transformation of the code_verifier equals the code_challenge, and a token request without code_verifier violates the requirement (RFC 7636, Section 4.5: in the token request 'code_verifier REQUIRED'; Section 4.6: 'the server verifies it by calculating the code challenge from the received \"code_verifier\" and comparing it with the previously associated \"code_challenge\"'; RFC 9700, Section 2.1.1: 'If a client sends a valid PKCE code_challenge parameter in the authorization request, the authorization server MUST enforce the correct usage of code_verifier at the token endpoint'). Also violated by a code_verifier sent for a code issued without code_challenge (RFC 9700, Section 4.8.2). Not evaluable if neither message carries the PKCE parameters. The Logger must record code_verifier (as code_verifier.s256) and code_challenge"
+  },
+  {
+   "id": "I9",
+   "type": "absentIfViolated",
+   "transition": "T5",
+   "violated": "I8",
+   "description": "no successful token response for a token request whose code_verifier is missing or does not match the code_challenge bound to the code (RFC 7636, Section 4.6: 'If the values are not equal, an error response indicating \"invalid_grant\" as described in Section 5.2 of [RFC6749] MUST be returned'; RFC 9700, Section 2.1.1)"
+  },
+  {
+   "id": "I12",
+   "type": "equal",
+   "field": "T4.resource",
+   "other": "T1.resource",
+   "optional": true,
+   "description": "the resource of the token request is the one of the authorization request (RFC 8707, Section 2.2; here: the token request that the AS has to check)"
+  },
+  {
+   "id": "I13",
+   "type": "absentIfViolated",
+   "transition": "T5",
+   "violated": "I12",
+   "description": "no successful token response for a resource other than the one bound to the code (RFC 8707, Section 2.2: the AS must not issue a token for a resource not requested at authorization)"
+  },
+  {
+   "id": "I14",
+   "type": "singleUse",
+   "field": "T4.code",
+   "response": "T5",
+   "description": "an authorization code is redeemed at most once: no successful token response to a token request that presents a code already redeemed (RFC 6749, Section 4.1.2: 'If an authorization code is used more than once, the authorization server MUST deny the request'; Section 10.5: 'Authorization codes MUST be short lived and single-use')"
+  },
+  {
+   "id": "I15",
+   "type": "maxAge",
+   "field": "T4.code",
+   "issuedIn": "T2",
+   "seconds": 600,
+   "response": "T5",
+   "description": "an authorization code expires: no successful token response to a token request sent more than 'seconds' after the authorization response that issued the code (RFC 6749, Section 4.1.2: 'The authorization code MUST expire shortly after it is issued to mitigate the risk of leaks. A maximum authorization code lifetime of 10 minutes is RECOMMENDED'; 600 s is that recommended maximum, a deployment that declares a shorter lifetime lowers 'seconds'). Times are those of the capture"
+  },
+  {
+   "id": "I16",
+   "type": "clientAuthenticated",
+   "request": {
+    "label": "TokenRequest",
+    "values": {
+     "grant_type": "refresh_token"
+    }
+   },
+   "as": "T4",
+   "anyOf": [
+    "client_secret",
+    "client_assertion",
+    "Authorization"
+   ],
+   "response": "T5",
+   "description": "a client that has credentials authenticates when it refreshes: no successful token response to a refresh request without client authentication, if the same client authenticated in T4 (RFC 6749, Section 6: 'If the client type is confidential or the client was issued client credentials (or assigned other authentication requirements), the client MUST authenticate with the authorization server' and 'The authorization server MUST: require client authentication for confidential clients or for any client that was issued client credentials'; credentials as in Section 2.3.1: HTTP Basic or client_secret in the body). Not evaluable for a public client (no credential in T4) and when no refresh request is observed (issuing a refresh token is optional, Section 1.5). The Logger must record client_secret, client_assertion and Authorization of the token endpoint"
+  },
+  {
+   "id": "I17",
+   "type": "clientAuthenticated",
+   "request": {
+    "label": "TokenRequest",
+    "values": {
+     "grant_type": "authorization_code"
+    }
+   },
+   "clients": [
+    "-8vb8-8v6Qf0wjErOCr6fY61knOhmJMLT4fm8T_4rtA"
+   ],
+   "anyOf": [
+    "client_secret",
+    "client_assertion",
+    "Authorization"
+   ],
+   "response": "T5",
+   "description": "a client that was issued credentials authenticates when it redeems a code: no successful token response to an authorization_code request of such a client that carries no credential, or an empty one (RFC 6749, Section 3.2.1: 'Confidential clients or other clients issued client credentials MUST authenticate with the authorization server as described in Section 2.3 when making requests to the token endpoint'; Section 4.1.3: the authorization server MUST 'require client authentication for confidential clients or for any client that was issued client credentials (or with other authentication requirements)'). Deployment parameter 'clients': the client identifiers that were issued credentials; empty = not evaluable. The Logger must record client_id, client_secret, client_assertion and Authorization of the token endpoint"
+  },
+  {
+   "id": "I18",
+   "type": "boundToClient",
+   "field": "refresh_token",
+   "request": {
+    "label": "TokenRequest",
+    "values": {
+     "grant_type": "refresh_token"
+    }
+   },
+   "response": "T5",
+   "description": "a refresh token is used by the client it was issued to: no successful token response to a refresh request of a client other than the one whose token request was answered with that refresh token (RFC 6749, Section 6: 'the refresh token is bound to the client to which it was issued' and the authorization server MUST 'authenticate the client if client authentication is included and ensure that the refresh token was issued to the authenticated client'; Section 5.2, invalid_grant: the grant or refresh token 'was issued to another client'; Section 10.4: 'The authorization server MUST maintain the binding between a refresh token and the client to whom it was issued'). The client of a request is its authenticated_client, otherwise its client_id. Not evaluable if no refresh request presents a refresh token issued in the capture"
+  },
+  {
+   "id": "I19",
+   "type": "singleUse",
+   "field": "T4.client_assertion.jti",
+   "response": "T5",
+   "description": "a JWT used as client_assertion (private_key_jwt, client_secret_jwt) authenticates one request: no successful token response to a token request whose client_assertion has the jti of an assertion already accepted (OIDC Core 1.0, Section 9: 'jti REQUIRED. JWT ID. A unique identifier for the token, which can be used to prevent reuse of the token. These tokens MUST only be used once, unless conditions for reuse were negotiated between the parties'). Not evaluable if the client does not authenticate with an assertion. The Logger must record client_assertion (the jti is kept as a tag, client_assertion.jti)"
+  },
+  {
+   "id": "I20",
+   "type": "subsetOf",
+   "field": "T5.scope",
+   "values": [],
+   "ifEmpty": "notEvaluable",
+   "description": "the scope that the token response grants is within the scope that the resource owner granted to the client (RFC 6749, Section 1.4: 'Tokens represent specific scopes and durations of access, granted by the resource owner, and enforced by the resource server and authorization server'; Section 3.3: 'If the issued access token scope is different from the one requested by the client, the authorization server MUST include the \"scope\" response parameter to inform the client of the actual scope granted'; OIDC Core 1.0, Section 3.1.2.4: 'the Authorization Server MUST obtain an authorization decision before releasing information to the Relying Party'; Section 3.1.2.1, prompt=none: 'An error is returned if an End-User is not already authenticated or the Client does not have pre-configured consent for the requested Claims'). Deployment parameter 'values': the scopes the resource owner consented to for the client; empty = not evaluable. Not evaluable if the token response states no scope"
+  }
+ ]
+}

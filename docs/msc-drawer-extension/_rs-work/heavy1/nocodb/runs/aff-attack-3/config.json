@@ -1,0 +1,63 @@
+{
+ "protocol": "OIDC",
+ "sessionId": "heavy1-nocodb",
+ "webapp": "",
+ "eventLog": "events.jsonl",
+ "keepAnomalous": true,
+ "defaultSource": "User-Agent",
+ "listeners": {
+  "13061": "Client"
+ },
+ "endpoints": [
+  {
+   "actor": "AS",
+   "host": "localhost:13050",
+   "path": "/api/v2/oauth/token",
+   "methods": [
+    "POST"
+   ],
+   "contentTypes": [
+    "application/x-www-form-urlencoded"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "label": "TokenRequest",
+   "generic": "Request",
+   "path": "/api/v2/oauth/token",
+   "mandatoryParams": [
+    "grant_type"
+   ]
+  },
+  {
+   "label": "TokenResponse",
+   "generic": "Response",
+   "path": "/api/v2/oauth/token",
+   "mandatoryParams": [
+    "access_token"
+   ]
+  }
+ ],
+ "redact": [
+  "code",
+  "access_token",
+  "id_token",
+  "refresh_token",
+  "client_secret",
+  "code_verifier",
+  "token"
+ ],
+ "metadata": [
+  "grant_type",
+  "code",
+  "redirect_uri",
+  "client_id",
+  "code_verifier",
+  "access_token",
+  "refresh_token",
+  "token_type",
+  "error",
+  "error_description"
+ ]
+}
