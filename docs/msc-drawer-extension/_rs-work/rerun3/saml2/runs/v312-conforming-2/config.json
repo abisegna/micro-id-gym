@@ -1,0 +1,27 @@
+{
+ "protocol": "SAML",
+ "sessionId": "saml2-v312-conforming-2",
+ "webapp": "",
+ "eventLog": "events.jsonl",
+ "keepAnomalous": true,
+ "defaultSource": "User-Agent",
+ "listeners": { "11862": "User-Agent" },
+ "samlSignerCertificates": ["signer.crt"],
+ "endpoints": [
+  { "actor": "SP", "host": "localhost:11860", "path": "/login", "methods": ["GET"] },
+  { "actor": "SP", "host": "localhost:11860", "path": "/acs", "methods": ["GET"] },
+  { "actor": "SP", "host": "localhost:11860", "path": "/app", "methods": ["GET"] }
+ ],
+ "labels": [
+  { "label": "ACS", "generic": "Request", "path": "/acs", "mandatoryParams": ["SAMLResponse"] },
+  { "label": "AppAccess", "generic": "Request", "path": "/app" },
+  { "label": "LoginInit", "generic": "Request", "path": "/login" },
+  { "label": "AuthnRedirect", "generic": "Response", "path": "/login", "requiredParams": ["SAMLRequest"] }
+ ],
+ "metadata": [
+  "SAMLRequest", "SAMLResponse", "RelayState", "SAMLMessage", "ID", "InResponseTo",
+  "Destination", "AssertionConsumerServiceURL", "ProtocolBinding", "Issuer", "StatusCode",
+  "Assertion", "Audience", "Recipient", "SubjectInResponseTo", "ResponseSignature",
+  "AssertionSignature", "SignedSubjectNameID", "RedirectSignature", "SAMLBinding", "username", "error"
+ ]
+}

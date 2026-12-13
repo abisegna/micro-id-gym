@@ -1,0 +1,15 @@
+# pac4j-oidc TokenValidator probe matrix (rerun3), 2026-12-13T13:00:02Z
+# profile | STARTUP | alg:none ID Token (iss=http://idalg-idp, aud=rp, iat/exp set)
+== pac4j-oidc 5.3.0 ==
+rs256-code | STARTUP=OK
+rs256-code | NONE_TOKEN=REJECT | BadJWTException: Signed ID token expected
+code-unsigned | STARTUP=OK
+code-unsigned | NONE_TOKEN=ACCEPT
+idtoken-unsigned | STARTUP=OK
+idtoken-unsigned | NONE_TOKEN=ACCEPT
+== pac4j-oidc 5.3.1 ==
+rs256-code | STARTUP=OK
+rs256-code | NONE_TOKEN=REJECT | BadJWTException: Signed ID token expected
+code-unsigned | STARTUP=OK
+code-unsigned | NONE_TOKEN=ACCEPT
+idtoken-unsigned | STARTUP=FAIL | TechnicalException: Unsigned ID tokens are not allowed: they must be explicitly enabled on client side and the response_type used must return no ID Token from the authorization endpoint
