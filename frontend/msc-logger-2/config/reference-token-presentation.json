@@ -6,7 +6,8 @@
   "required": true,
   "servedStatus": "2\\d\\d",
   "deniedFields": ["error"],
-  "allowedAlgorithms": []
+  "allowedAlgorithms": [],
+  "requiredScopes": {}
  },
  "constraints": [
   {"id": "R1", "type": "presented", "field": "presented_token.aud", "values": ["rp"], "multiValued": true, "missing": "fail",
@@ -21,7 +22,9 @@
    "description": "The signature of the presented token verifies under the keys of the issuer (OIDC Core 1.0, Section 3.1.3.7, step 6; RFC 9068, Section 4; RFC 6750, Section 5.2). Not evaluable without the JWKS of the issuer in the Logger configuration"},
   {"id": "R7", "type": "presented", "field": "presented_token.alg", "valuesFrom": "allowedAlgorithms", "missing": "fail",
    "description": "The alg of the presented token is one that the deployment configures for the token (allowedAlgorithms in the presentation block; empty or absent = not evaluable). The signature is validated with the alg in the token header, which is RS256 by default or the algorithm registered for the Client (OIDC Core 1.0, Section 3.1.3.7, steps 6-7), and the verifier uses only the algorithms it is configured to accept and no other (RFC 8725, Section 3.1; an HS256 token where an asymmetric algorithm is expected is the algorithm confusion of RFC 8725, Section 2.1)"},
-  {"id": "R6", "type": "notServedIfViolated", "violated": ["R1", "R2", "R3", "R4", "R5", "R7"],
-   "description": "The party does not serve the protected resource in answer to a presentation that violates one of R1-R5 or R7: the token MUST be rejected (OIDC Core 1.0, Section 3.1.3.7; RFC 9068, Section 4; RFC 6750, Section 3.1, invalid_token; RFC 8725, Section 3.1)"}
+  {"id": "R8", "type": "presented", "field": "presented_token.scope", "coversFrom": "requiredScopes",
+   "description": "The scope of the presented access token covers the requested resource: it contains every scope that the deployment requires for the request path (requiredScopes in the presentation block, path -> space-delimited scopes; empty or absent = not evaluable; a path with no entry is not evaluated). RFC 6749, Section 7: 'The resource server MUST validate the access token and ensure that it has not expired and that its scope covers the requested resource.' The scope of the token is its scope claim (RFC 9068, Section 2.2.3; RFC 8693, Section 4.2: 'a JSON string containing a space-separated list of scopes associated with the token'); a token without the claim (RFC 9068, Section 2.2.3: SHOULD) or not a readable JWT is not evaluable"},
+  {"id": "R6", "type": "notServedIfViolated", "violated": ["R1", "R2", "R3", "R4", "R5", "R7", "R8"],
+   "description": "The party does not serve the protected resource in answer to a presentation that violates one of R1-R5 or R7: the token MUST be rejected (OIDC Core 1.0, Section 3.1.3.7; RFC 9068, Section 4; RFC 6750, Section 3.1, invalid_token; RFC 8725, Section 3.1). The same holds for a presentation that violates R8 (RFC 6749, Section 7; RFC 6750, Section 3.1, insufficient_scope: 'The request requires higher privileges than provided by the access token. The resource server SHOULD respond with the HTTP 403 (Forbidden) status code')"}
  ]
 }

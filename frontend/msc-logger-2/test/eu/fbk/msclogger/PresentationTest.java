@@ -221,6 +221,41 @@ public final class PresentationTest {
         ev = new Pipeline(cfg).process(new HttpExchange("8081", now, b("POST /app HTTP/1.1\nHost: localhost:5050\nContent-Type: application/json\n\n" + jsonBody), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
         check(ev.get(0).metadata.keySet().stream().noneMatch(k -> k.startsWith("presented_token")), "without a \"json\" source the JSON body is not read");
 
+        // ---- R8: the scope of the token covers the requested resource (RFC 6749, Section 7) -----------------------------
+        PresentedToken pt8 = new PresentedToken();
+        pt8.bearer = true;
+        pt8.actors.add("Client");
+        pt8.jwks.add(jwks.toString());
+        cfg.presentedTokens = pt8;
+        Pipeline p8 = new Pipeline(cfg);
+        Map<String, Object> m8 = (Map<String, Object>) Json.parse(new String(Files.readAllBytes(Paths.get(args[1])), StandardCharsets.UTF_8));
+        String base8 = "{\"iss\":\"http://idp\",\"aud\":\"rp\",\"sub\":\"u1\",\"exp\":" + (now / 1000 + 300);
+        String foo = jwt("{\"alg\":\"RS256\",\"typ\":\"JWT\",\"kid\":\"k1\"}", base8 + ",\"scope\":\"foo\"}", "SHA256withRSA", rsa.getPrivate());
+        String fooBar = jwt("{\"alg\":\"RS256\",\"typ\":\"JWT\",\"kid\":\"k1\"}", base8 + ",\"scope\":\"openid foo  bar\"}", "SHA256withRSA", rsa.getPrivate());
+        String noScope = jwt("{\"alg\":\"RS256\",\"typ\":\"JWT\",\"kid\":\"k1\"}", base8 + "}", "SHA256withRSA", rsa.getPrivate());
+        ev = p8.process(new HttpExchange("8081", now, b("GET /app/bar?x=1 HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + foo + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check("foo".equals(v(ev.get(0), "presented_token.scope")) && codes(ck, ev).isEmpty() && "not evaluable".equals(status(ck, "R8")),
+                "R8 empty-safe: no requiredScopes configured, not evaluable: " + codes(ck, ev));
+        Map<String, Object> rs = new java.util.LinkedHashMap<>();
+        rs.put("/app/foo", "foo"); rs.put("/app/bar*", "bar"); rs.put("POST /app/bar*", "bar write"); rs.put("/app/both", "foo bar");
+        ((Map<String, Object>) m8.get("presentation")).put("requiredScopes", rs);
+        Checker ck8 = new Checker(m8);
+        check(codes(ck8, ev).equals(List.of("constraint:R6", "constraint:R8")) && "fail".equals(status(ck8, "R8")), "scope foo presented where bar is required, served: R8 and R6: " + codes(ck8, ev));
+        ev = p8.process(new HttpExchange("8081", now, b("GET /app/bar HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + foo + "\n\n"), b("HTTP/1.1 403 Forbidden\n\n"), "localhost:5050"));
+        check(codes(ck8, ev).equals(List.of("constraint:R8")) && "pass".equals(status(ck8, "R6")), "the same presentation refused with 403: R8 only, R6 passes: " + codes(ck8, ev));
+        ev = p8.process(new HttpExchange("8081", now, b("GET /app/foo HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + foo + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check(codes(ck8, ev).isEmpty() && "pass".equals(status(ck8, "R8")), "scope foo where foo is required: R8 passes: " + codes(ck8, ev));
+        ev = p8.process(new HttpExchange("8081", now, b("GET /app/both HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + fooBar + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check(codes(ck8, ev).isEmpty() && "pass".equals(status(ck8, "R8")), "space-delimited scope with both required values: R8 passes: " + codes(ck8, ev));
+        ev = p8.process(new HttpExchange("8081", now, b("GET /app/both HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + foo + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check(codes(ck8, ev).contains("constraint:R8"), "one of two required scopes is missing: R8: " + codes(ck8, ev));
+        ev = p8.process(new HttpExchange("8081", now, b("POST /app/bar HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + fooBar + "\nContent-Length: 0\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check(codes(ck8, ev).contains("constraint:R8"), "the entry with the method applies to POST (bar write required, write missing): R8: " + codes(ck8, ev));
+        ev = p8.process(new HttpExchange("8081", now, b("GET /app/other HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + foo + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check(codes(ck8, ev).isEmpty() && "not evaluable".equals(status(ck8, "R8")), "a path with no entry is not evaluated: " + codes(ck8, ev));
+        ev = p8.process(new HttpExchange("8081", now, b("GET /app/bar HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + noScope + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check(codes(ck8, ev).isEmpty() && "not evaluable".equals(status(ck8, "R8")), "a token without the scope claim: R8 not evaluable, not violated: " + codes(ck8, ev));
+
         System.out.println(failures == 0 ? "ALL TESTS PASSED" : failures + " TEST(S) FAILED");
         if (failures > 0) System.exit(1);
     }

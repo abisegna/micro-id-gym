@@ -178,6 +178,11 @@ public final class Checker {
      *       evaluable (never violated). A missing field fails if "missing" is "fail" and is not
      *       evaluable otherwise; a value listed in "notEvaluable" (e.g. the signature status "unverifiable") is not
      *       evaluable; a token that is not a readable JWT (opaque, encrypted) is not evaluable.
+     *       "coversFrom" (instead of "values") names a map of the "presentation" block from a request path (exact, or
+     *       a prefix ending with '*', optionally preceded by the method) to a space-delimited list: the field, read
+     *       as a space-delimited list, must contain every element required for the path of the presentation (e.g.
+     *       "requiredScopes" with the field "presented_token.scope"). A presentation to a path with no entry is not
+     *       evaluated; an absent or empty map makes the constraint not evaluable.
      *   "notServedIfViolated": no presentation that violates one of the constraints in "violated" is answered with
      *       a response that serves the resource. Not evaluable if the response was not recorded.
      */
@@ -225,6 +230,16 @@ public final class Checker {
                 }
                 values = (List<Object>) dv;
             }
+            Map<String, Object> covers = null;    // "coversFrom": request path -> space-delimited values that the field must contain
+            if (c.get("coversFrom") != null) {
+                Object dv = p.get(String.valueOf(c.get("coversFrom")));
+                if (!(dv instanceof Map) || ((Map<?, ?>) dv).isEmpty()) {
+                    unevaluable.add(id);
+                    record(0, id, "not evaluable", "the model configures no " + c.get("coversFrom") + " in the presentation block");
+                    continue;
+                }
+                covers = (Map<String, Object>) dv;
+            }
             int passed = 0, failed = 0;
             String why = "no token presentation observed";
             for (int i : found) {
@@ -238,6 +253,14 @@ public final class Checker {
                     if (!"fail".equals(c.get("missing"))) { why = "the token presented in " + where + " has no " + name; continue; }
                     fail = "the token presented in " + where + " has no " + name;
                 } else if (ne.contains(a)) { why = name + " of the token presented in " + where + " is '" + a + "'"; continue; }
+                else if (covers != null) {
+                    String need = required(covers, e);
+                    if (need == null) { why = "no " + c.get("coversFrom") + " entry for the request of " + where; continue; }
+                    List<String> has = java.util.Arrays.asList(a.trim().split("\\s+")), lacks = new ArrayList<>();
+                    for (String x : need.trim().split("\\s+")) if (!x.isEmpty() && !has.contains(x)) lacks.add(x);
+                    if (!lacks.isEmpty()) fail = "expected " + name + " to cover '" + need + "' (" + c.get("coversFrom") + "); the token presented in "
+                            + where + " has " + name + " = '" + a + "', without " + lacks;
+                }
                 else if (values != null) {
                     final String av = a;
                     boolean ok = values.stream().anyMatch(x -> String.valueOf(x).equals(av));
@@ -739,6 +762,29 @@ public final class Checker {
     }
 
     /** The path of a URL or of an HTTP request line, without query and fragment; null stays null. */
+    /**
+     * The entry of a "coversFrom" map that applies to the request e: keys are request paths, exact or a prefix ending
+     * with '*', optionally preceded by the method ("GET /a/*"); the longest matching path wins and, at equal length, the entry with
+     * the method. Null if none applies.
+     */
+    private static String required(Map<String, Object> map, Map<String, Object> e) {
+        String http = e.get("http") == null ? "" : String.valueOf(e.get("http")).trim(), path = path(http);
+        int sp = http.indexOf(' ');
+        String method = sp > 0 && !http.startsWith("http") ? http.substring(0, sp) : "";
+        if (path != null && path.indexOf('?') >= 0) path = path.substring(0, path.indexOf('?'));
+        int best = -1;
+        String need = null;
+        for (Map.Entry<String, Object> m : map.entrySet()) {
+            String k = m.getKey().trim();
+            int ks = k.indexOf(' ');
+            if (ks > 0) { if (!k.substring(0, ks).equalsIgnoreCase(method)) continue; k = k.substring(ks + 1).trim(); }
+            boolean in = path != null && (k.endsWith("*") ? path.startsWith(k.substring(0, k.length() - 1)) : k.equals(path));
+            int rank = 2 * k.length() + (ks > 0 ? 1 : 0);     // the longest path; at equal length, the entry with the method
+            if (in && rank > best) { best = rank; need = String.valueOf(m.getValue()); }
+        }
+        return need;
+    }
+
     private static String path(String u) {
         if (u == null) return null;
         String s = u.trim();
