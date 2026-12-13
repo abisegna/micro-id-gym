@@ -2,6 +2,7 @@ package eu.fbk.msclogger;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -40,7 +41,7 @@ final class Saml {
     static final java.util.List<String> SIGNATURE_FIELDS = java.util.List.of("SignatureAnalysis", "AssertionCount",
             "ResponseSignatureStatus", "ResponseSignatureCovers", "ResponseSignatureSigner",
             "AssertionSignatureStatus", "AssertionSignatureCovers", "AssertionSignatureSigner",
-            "IdentityOutsideSignature");
+            "IdentityOutsideSignature", "SAMLBinding");
 
     static boolean isSamlParameter(String name) {
         return name.equals("SAMLRequest") || name.equals("SAMLResponse");   // SAMLart (HTTP-Artifact) is a plain field
@@ -127,6 +128,15 @@ final class Saml {
 
     /** Fields of the encoded SAML message; {"SAMLMessage": "undecodable"} if it cannot be decoded. */
     static Map<String, String> fields(String encoded, boolean redirectBinding) {
+        return fields(encoded, redirectBinding, null);
+    }
+
+    /**
+     * Fields of the encoded SAML message, as {@link #fields(String, boolean)}. For a Response received through the
+     * HTTP-Redirect binding, {@code redirect} is its detached signature (SAML Bindings, Section 3.4.4.1), which is the
+     * only signature that the Response's signature fields then describe; null for any other message.
+     */
+    static Map<String, String> fields(String encoded, boolean redirectBinding, Redirect redirect) {
         Map<String, String> out = new LinkedHashMap<>();
         byte[] raw;
         try {
@@ -142,7 +152,7 @@ final class Saml {
             out.put("SAMLMessage", "undecodable");
             return out;
         }
-        messageFields(d, d.getDocumentElement(), out);
+        messageFields(d, d.getDocumentElement(), out, redirect);
         return out;
     }
 
@@ -172,7 +182,7 @@ final class Saml {
                         && !"Extensions".equals(c.getLocalName())) { inner = (Element) c; break; }
             Element ai = child(msg, ASSERTION_NS, "Issuer");
             if (inner != null) {
-                messageFields(d, inner, out);
+                messageFields(d, inner, out, null);
                 out.put("EmbeddedMessage", inner.getLocalName());
             }
             out.put("SAMLMessage", "ArtifactResponse");
@@ -180,7 +190,7 @@ final class Saml {
             if (msg.hasAttribute("InResponseTo")) out.put("ArtifactResponseInResponseTo", msg.getAttribute("InResponseTo"));
             if (ai != null) out.put("ArtifactResponseIssuer", ai.getTextContent().trim());
         } else {
-            messageFields(d, msg, out);
+            messageFields(d, msg, out, null);
             Element art = child(msg, PROTOCOL_NS, "Artifact");
             if (art != null) out.put("Artifact", art.getTextContent().trim());
         }
@@ -188,7 +198,7 @@ final class Saml {
     }
 
     /** The fields of one SAML protocol message (the root of a decoded parameter, or a message carried in SOAP). */
-    private static void messageFields(Document d, Element root, Map<String, String> out) {
+    private static void messageFields(Document d, Element root, Map<String, String> out, Redirect redirect) {
         out.put("SAMLMessage", root.getLocalName());
         for (String a : new String[]{"ID", "InResponseTo", "Destination", "AssertionConsumerServiceURL", "ProtocolBinding"})
             if (root.hasAttribute(a)) out.put(a, root.getAttribute(a));
@@ -201,7 +211,10 @@ final class Saml {
             out.put("StatusCode", v.substring(v.lastIndexOf(':') + 1));
         }
         if (child(root, DSIG_NS, "Signature") != null) out.put("ResponseSignature", "present");
-        if ("Response".equals(root.getLocalName())) signatures(d, root, out);
+        if ("Response".equals(root.getLocalName())) {
+            if (redirect == null) signatures(d, root, out);
+            else redirectSignatures(d, root, out, redirect);
+        }
         Element assertion = child(root, ASSERTION_NS, "Assertion");
         if (assertion != null) {
             out.put("Assertion", "present");
@@ -218,6 +231,119 @@ final class Saml {
         }
     }
 
+    /**
+     * The detached signature of an HTTP-Redirect message (SAML Bindings, Section 3.4.4.1): the signature is a query
+     * parameter, not an XML-DSig element of the message. It signs, with the key of the IdP, the string
+     * {@code SAMLResponse=value&RelayState=value&SigAlg=value} (RelayState only if present), where each value is as
+     * sent, percent-encoded. {@code signed} is that string, or null if a parameter occurs more than once or SigAlg
+     * is missing; {@code sigAlg} is the SigAlg URI, percent-decoded; {@code signature} is the Signature parameter as
+     * sent, or null if absent. {@code trusted} are the certificates of the IdP that the deployment trusts to sign.
+     */
+    static final class Redirect {
+        final String signed, sigAlg, signature;
+        final java.util.List<java.security.cert.X509Certificate> trusted;
+
+        Redirect(String signed, String sigAlg, String signature, java.util.List<java.security.cert.X509Certificate> trusted) {
+            this.signed = signed; this.sigAlg = sigAlg; this.signature = signature; this.trusted = trusted;
+        }
+    }
+
+    /** RSA signature algorithms of the HTTP-Redirect binding (SAML Bindings, Section 3.4.4.1; XML-DSig, Section 6.4). */
+    static final Map<String, String> REDIRECT_ALGORITHMS = Map.of(
+            "http://www.w3.org/2000/09/xmldsig#rsa-sha1", "SHA1withRSA",
+            "http://www.w3.org/2001/04/xmldsig-more#rsa-sha256", "SHA256withRSA",
+            "http://www.w3.org/2001/04/xmldsig-more#rsa-sha384", "SHA384withRSA",
+            "http://www.w3.org/2001/04/xmldsig-more#rsa-sha512", "SHA512withRSA");
+
+    /**
+     * Fields of a SAML Response received through the HTTP-Redirect binding, from the raw query string as sent (so that
+     * the detached signature is checked over the bytes that were signed). The Response is decoded as in
+     * {@link #fields(String, boolean)}; its signature fields are those of the detached signature, and never those of
+     * an XML-DSig element of the message. Empty if the query holds no SAMLResponse.
+     */
+    static Map<String, String> redirectResponseFields(String query, java.util.List<java.security.cert.X509Certificate> trusted) {
+        Map<String, String> out = new LinkedHashMap<>();
+        String encoded = HttpExchange.parseForm(query).get("SAMLResponse");
+        if (encoded == null) return out;
+        Map<String, String> raw = new LinkedHashMap<>();
+        Map<String, Integer> count = new LinkedHashMap<>();
+        if (query != null) for (String kv : query.split("&")) {
+            if (kv.isEmpty()) continue;
+            int e = kv.indexOf('=');
+            String k = e < 0 ? kv : kv.substring(0, e);
+            count.merge(k, 1, Integer::sum);
+            raw.putIfAbsent(k, e < 0 ? "" : kv.substring(e + 1));
+        }
+        // a parameter that occurs twice has no single signed value: the detached signature then cannot be valid
+        boolean single = true;
+        for (String n : new String[]{"SAMLResponse", "RelayState", "SigAlg", "Signature"}) single &= count.getOrDefault(n, 0) <= 1;
+        String signed = null;
+        if (single && raw.containsKey("SAMLResponse") && (!raw.containsKey("Signature") || raw.containsKey("SigAlg"))) {
+            signed = "SAMLResponse=" + raw.get("SAMLResponse")
+                    + (raw.containsKey("RelayState") ? "&RelayState=" + raw.get("RelayState") : "")
+                    + "&SigAlg=" + raw.getOrDefault("SigAlg", "");
+        }
+        String sigAlg = raw.containsKey("SigAlg") ? percentDecode(raw.get("SigAlg")) : null;
+        Map<String, String> fields = fields(encoded, true, new Redirect(signed, sigAlg, raw.get("Signature"),
+                trusted == null ? new java.util.ArrayList<>() : trusted));
+        fields.put("SAMLBinding", "HTTP-Redirect");   // the Checker then evaluates S22 on the detached signature only
+        return fields;
+    }
+
+    /** Coverage and identity fields of a Response received through the HTTP-Redirect binding (see the Redirect class). */
+    private static void redirectSignatures(Document d, Element root, Map<String, String> out, Redirect redirect) {
+        out.put("SignatureAnalysis", "done");
+        out.put("AssertionCount", String.valueOf(d.getElementsByTagNameNS(ASSERTION_NS, "Assertion").getLength()));
+        detachedSignature(redirect, out);
+        coverage(d, root, child(root, ASSERTION_NS, "Assertion"), out);
+    }
+
+    /**
+     * Verifies the detached signature of an HTTP-Redirect Response with each certificate that the deployment trusts,
+     * and records ResponseSignatureStatus (valid / invalid / no key), ResponseSignatureCovers (root: the signature
+     * covers the whole message) and, if valid, ResponseSignatureSigner (fingerprint of the certificate). If the
+     * message has no Signature parameter, nothing is recorded, as for an unsigned POST Response: S22 then fails.
+     */
+    private static void detachedSignature(Redirect redirect, Map<String, String> out) {
+        if (redirect.signature == null) return;
+        String status = "invalid", signer = null;
+        String alg = redirect.sigAlg == null ? null : REDIRECT_ALGORITHMS.get(redirect.sigAlg);
+        byte[] sig = null;
+        try {
+            sig = Base64.getMimeDecoder().decode(percentDecode(redirect.signature));
+        } catch (IllegalArgumentException ex) {
+            sig = null;
+        }
+        if (redirect.trusted.isEmpty()) status = "no key";
+        else if (alg != null && sig != null && redirect.signed != null)
+            for (java.security.cert.X509Certificate cert : redirect.trusted) {
+                try {
+                    java.security.Signature v = java.security.Signature.getInstance(alg);
+                    v.initVerify(cert.getPublicKey());
+                    v.update(redirect.signed.getBytes(StandardCharsets.UTF_8));
+                    if (v.verify(sig)) { status = "valid"; signer = fingerprint(cert); break; }
+                } catch (Exception ex) {
+                    // not verified with this certificate (wrong key type or signature): try the next one
+                }
+            }
+        out.put("ResponseSignatureStatus", status);
+        out.put("ResponseSignatureCovers", "root");
+        if (signer != null) out.put("ResponseSignatureSigner", signer);
+    }
+
+    /** Decodes the %XX escapes of a query value only; a '+' stays a '+' (the Signature is Base64, not a form). */
+    static String percentDecode(String s) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c == '%' && i + 2 < s.length() && Character.digit(s.charAt(i + 1), 16) >= 0 && Character.digit(s.charAt(i + 2), 16) >= 0) {
+                b.append((char) (Character.digit(s.charAt(i + 1), 16) * 16 + Character.digit(s.charAt(i + 2), 16)));
+                i += 2;
+            } else b.append(c);
+        }
+        return b.toString();
+    }
+
     /** Signature analysis of a Response: see the class comment. */
     private static void signatures(Document d, Element root, Map<String, String> out) {
         markIds(root);
@@ -228,6 +354,11 @@ final class Saml {
         Element assertion = child(root, ASSERTION_NS, "Assertion");
         Element as = assertion == null ? null : child(assertion, DSIG_NS, "Signature");
         if (as != null) verify(as, assertion, "Assertion", out);
+        coverage(d, root, assertion, out);
+    }
+
+    /** The coverage fields of a Response, from the signature statuses already recorded in {@code out}. */
+    private static void coverage(Document d, Element root, Element assertion, Map<String, String> out) {
         out.put("IdentityOutsideSignature", String.valueOf(identityOutsideSignature(d, root, assertion, out)));
         // The principal that the signed content asserts: the NameID of the Subject of the Assertion, recorded only if
         // a valid signature covers that Assertion (its own, or the one of the whole Response). It is the identity that

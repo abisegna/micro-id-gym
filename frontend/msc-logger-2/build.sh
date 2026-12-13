@@ -14,6 +14,7 @@ rm -rf build && mkdir -p build/api build/classes build/test
 "$JAVA_HOME/bin/keytool" -genkeypair -alias idp -keyalg RSA -keysize 2048 -dname CN=test-idp -validity 2 \
     -storetype PKCS12 -keystore build/test-idp.p12 -storepass changeit -keypass changeit >/dev/null 2>&1
 "$JAVA_HOME/bin/java" -cp build/classes:build/test eu.fbk.msclogger.SamlTest build/test-idp.p12
+"$JAVA_HOME/bin/java" -cp build/classes:build/test eu.fbk.msclogger.RedirectTest build/test-idp.p12
 "$JAVA_HOME/bin/java" -cp build/classes:build/test eu.fbk.msclogger.HarImportTest config/oidc-example.json
 "$JAVA_HOME/bin/java" -cp build/classes:build/test eu.fbk.msclogger.conformance.CheckerTest config/reference-oidc-code-confidential.json \
     config/reference-oidc-code-confidential-nonce-appaccess.json config/reference-saml-sso.json

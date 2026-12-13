@@ -68,6 +68,7 @@ This needs JDK 11 or later. The legacy Burp Extender API interfaces are taken fr
 - **`webapp` and `sessionId`:** where to send the events. The session is the one entered in the web app.
 - **`eventLog`:** optional JSONL projection of the enriched events for MSC Checker: identifier, actors, labels, HTTP summary, timestamp, direction, relevance failures, and configured metadata, after redaction (see `redact`).
 - **`redact`:** the parameters whose values are replaced by a keyed tag before any output; `[]` turns redaction off.
+- **`samlSignerCertificates`:** optional list of X.509 certificate files (PEM or DER, relative to this file) of the IdPs that the deployment trusts to sign SAML Responses of the HTTP-Redirect binding. The Redirect binding carries the signature as a query parameter (SAML Bindings, Section 3.4.4.1), verified by the Logger with these certificates over the query string as sent; the Checker then accepts the signer only if its fingerprint is in the model's `trustedSigners`. Without it, a Redirect Response is recorded with no valid signature. The HTTP-POST binding does not use it.
 - **`exportAll`:** `false` by default: the web app receives only the parameters and headers listed in `metadata`, without the body; `true` also sends the other parameters, the headers except `Authorization` and cookies, and up to 4,000 characters of the body.
 
 ## Run

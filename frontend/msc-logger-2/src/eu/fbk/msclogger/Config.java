@@ -73,6 +73,11 @@ public final class Config {
     public PresentedToken presentedTokens;
     public String tlsKeystore = "";
     public String tlsTrust = "";
+    // X.509 certificates (PEM or DER files, relative to the configuration file) of the IdPs that the deployment trusts
+    // to sign SAML messages of the HTTP-Redirect binding. That binding carries the signature as a query parameter, and
+    // the key that verifies it is not in the message, so the Logger verifies it with these certificates. The Checker
+    // then decides whether the signer is trusted for the Issuer, from the fingerprints of the reference model.
+    public List<java.security.cert.X509Certificate> samlSignerCertificates = new ArrayList<>();
 
     @SuppressWarnings("unchecked")
     public static Config load(Path file) throws java.io.IOException {
@@ -115,6 +120,15 @@ public final class Config {
         if (j.get("redirectFields") instanceof List) c.redirectFields = strings(j, "redirectFields");
         if (j.get("exportAll") instanceof Boolean) c.exportAll = (Boolean) j.get("exportAll");
         c.presentedTokens = PresentedToken.load(j.get("presentedTokens"));
+        Path dir = file.toAbsolutePath().getParent();
+        for (String p : strings(j, "samlSignerCertificates")) {
+            try (java.io.InputStream in = Files.newInputStream(dir.resolve(p))) {
+                c.samlSignerCertificates.add((java.security.cert.X509Certificate)
+                        java.security.cert.CertificateFactory.getInstance("X.509").generateCertificate(in));
+            } catch (java.security.cert.CertificateException ex) {
+                throw new java.io.IOException("not an X.509 certificate: " + p, ex);
+            }
+        }
         if (j.get("tls") instanceof Map) {
             Map<String, Object> t = (Map<String, Object>) j.get("tls");
             c.tlsKeystore = str(t, "keystore", "");

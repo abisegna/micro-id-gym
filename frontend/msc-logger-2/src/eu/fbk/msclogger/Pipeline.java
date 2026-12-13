@@ -67,6 +67,7 @@ public final class Pipeline {
         for (String[] h : x.requestHeaders) req.headers.add(h);
         req.body = x.requestBody;
         addParams(req, HttpExchange.parseForm(x.query), "query");
+        addRedirect(req, x.query);
         String rct = x.requestContentType();
         if (rct.equals("application/x-www-form-urlencoded")) addParams(req, HttpExchange.parseForm(x.requestBody), "body");
         else if (rct.contains("json")) addJson(req, x.requestBody, "json");
@@ -215,7 +216,8 @@ public final class Pipeline {
             if (p.getKey().equals("code_verifier") && cfg.metadata.contains("code_verifier")) addVerifierS256(e, p.getValue(), location);
             // an ID Token in the front channel (implicit and hybrid flows: fragment or form_post) is decoded as in a token response
             if (p.getKey().equals("id_token") && cfg.metadata.contains("id_token")) addIdTokenClaims(e, p.getValue());
-            if (Saml.isSamlParameter(p.getKey()))       // SAML: the fields of the decoded message
+            // SAML: the fields of the decoded message; a Response in the query is handled by addRedirect (detached signature)
+            if (Saml.isSamlParameter(p.getKey()) && !(location.equals("query") && p.getKey().equals("SAMLResponse")))
                 for (Map.Entry<String, String> f : Saml.fields(p.getValue(), location.endsWith("query")).entrySet()) {
                     e.payload.add(new String[]{location + " " + p.getKey(), f.getKey(), f.getValue()});
                     // the signature analysis is derived by the Logger and carries no secret: always recorded
@@ -228,6 +230,25 @@ public final class Pipeline {
                     if (cfg.metadata.contains(f.getKey()) || Saml.SIGNATURE_FIELDS.contains(f.getKey()))
                         e.metadata.put(f.getKey(), new String[]{f.getValue(), location + " " + p.getKey()});
                 }
+        }
+    }
+
+    /**
+     * A SAML message in the query string (HTTP-Redirect binding, SAML Bindings Section 3.4.4.1). A Response is decoded
+     * with the fields of its detached signature, verified over the query as sent (Saml.redirectResponseFields). The
+     * Signature parameter is the signature value of the message: like a secret, it is kept only as a tag.
+     */
+    private void addRedirect(Event e, String query) {
+        Map<String, String> params = HttpExchange.parseForm(query);
+        if (params.containsKey("SAMLResponse"))
+            for (Map.Entry<String, String> f : Saml.redirectResponseFields(query, cfg.samlSignerCertificates).entrySet()) {
+                e.payload.add(new String[]{"query SAMLResponse", f.getKey(), f.getValue()});
+                if (cfg.metadata.contains(f.getKey()) || Saml.SIGNATURE_FIELDS.contains(f.getKey()))
+                    e.metadata.put(f.getKey(), new String[]{f.getValue(), "query SAMLResponse"});
+            }
+        if (params.containsKey("Signature") && (params.containsKey("SAMLRequest") || params.containsKey("SAMLResponse"))) {
+            for (String[] p : e.payload) if (p[0].equals("query") && p[1].equals("Signature")) p[2] = tag(p[2]);
+            if (e.metadata.containsKey("Signature")) e.metadata.get("Signature")[0] = tag(e.metadata.get("Signature")[0]);
         }
     }
 
