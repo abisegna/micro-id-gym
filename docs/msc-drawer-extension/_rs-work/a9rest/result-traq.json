@@ -1,0 +1,13 @@
+{
+ "advisory": "GHSA-8cfq-jgf7-8m27 / CVE-2026-63198",
+ "product": "traQ, official images ghcr.io/traptitech/traq:3.28.2 and :3.28.3, MariaDB 11.4 backend, local storage, no Elasticsearch",
+ "requirement": "I20 (the scope granted in the token response is within the scope the resource owner granted to the client)",
+ "affected": "v3.28.2", "fixed": "v3.28.3 (fix commit 5510fe8aa9bb present in v3.28.3, absent in v3.28.2 - verified via GitHub compare)",
+ "jar_sha256": "6ae59d5a414ac8348c3591cae71684d1e5e83a1579dfeccac329b3b60c4c9713", "jar_head": "637b5188",
+ "model": "reference-oidc-idp-code.json (shipped); I20 values=[read] (the granted scope); C1/I1 values=[client redirect_uri]",
+ "setup": "Per run a fresh user self-signs-up (TRAQ_ALLOWSIGNUP), logs in, registers a confidential OAuth2 client with scopes [read,write], consents to scope=read and exchanges one code for a read token - this seeds the prior-grant state that the prompt=none path inspects (traQ checks the user's existing tokens, not consent records). Setup is done directly; the measured silent-authorization request and its token exchange go through the Logger proxy.",
+ "attack": "the advisory vector: silent authorization (prompt=none) with the scope parameter omitted. The empty requested-scope set skips the prior-grant loop, so the code/token are issued for ALL client scopes.",
+ "raw_verdict": "Affected v3.28.2 attack: token issued with scope 'read write' -> I20 fail 5/5 (only I20 violated). Affected conforming (prompt=none scope=read): token scope omitted (=read) -> I20 not-evaluable, no violations 5/5. Fixed v3.28.3 attack: authorize returns error=consent_required, no code/token (escalation blocked) -> I20 fail 0/5 (Checker notes missing T2/T4/T5). Fixed conforming: clean, I20 not-evaluable 5/5.",
+ "note": "On conforming runs traQ omits the token-response scope when it equals the requested scope, so I20 is not-evaluable there (ifEmpty=notEvaluable); detection rests on the affected-attack cell issuing an over-broad scope vs the fixed-attack cell issuing no token.",
+ "status": "DETECTED"
+}

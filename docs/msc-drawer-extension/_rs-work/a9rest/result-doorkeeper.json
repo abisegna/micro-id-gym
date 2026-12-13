@@ -1,0 +1,13 @@
+{
+ "advisory": "GHSA-m6vc-f87m-cc2h / CVE-2026-44476",
+ "product": "doorkeeper-openid_connect (Rails engine, RubyGems)",
+ "requirement": "I17 (client that was issued credentials authenticates the authorization_code request)",
+ "affected": "1.9.0", "fixed": "1.10.0",
+ "doorkeeper": "5.8.2", "rails": "7.1.x",
+ "reconstruction": "advisory PoC is client_credentials; here the auth-code flow is used for I17 (**). A DCR-registered client (DCR response advertises client_secret_basic/post and returns a client_secret) redeems its code with client_id only and no client_secret.",
+ "jar_sha256": "6ae59d5a414ac8348c3591cae71684d1e5e83a1579dfeccac329b3b60c4c9713",
+ "jar_head": "637b5188",
+ "model": "reference-oidc-idp-code.json (shipped), deployment params C1/I1=redirect_uri, I17.clients=[DCR client_id]",
+ "raw_verdict": "I17 fail 5/5 on affected attack (token issued without secret, 200); I17 pass 5/5 on fixed attack (401 invalid_client, no token); I17 pass 5/5 on both conforming cells; conforming runs violate nothing.",
+ "status": "DETECTED"
+}

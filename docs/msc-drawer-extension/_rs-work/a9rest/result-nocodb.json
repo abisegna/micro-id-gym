@@ -1,0 +1,13 @@
+{
+ "advisory": "GHSA-8m7c-hf24-5g47 / CVE-2026-47386",
+ "product": "NocoDB, official images nocodb/nocodb:2026.05.0 and :2026.05.1, built-in OAuth authorization server, SQLite meta store",
+ "requirement": "I14 (an authorization code is redeemed at most once; no successful token response to a token request presenting an already-redeemed code)",
+ "affected": "2026.05.0", "fixed": "2026.05.1",
+ "jar_sha256": "6ae59d5a414ac8348c3591cae71684d1e5e83a1579dfeccac329b3b60c4c9713", "jar_head": "637b5188",
+ "model": "reference-oidc-idp-code.json (shipped)",
+ "setup": "Per run a fresh super-admin self-signs-up, registers a confidential OAuth client (oAuthClientCreate), and runs an authenticated+approved /api/v2/oauth/authorize with PKCE (S256) to obtain one code+verifier. The xc-auth JWT is used only in this direct setup and never traverses the proxy; the token exchanges go through the Logger Client proxy.",
+ "attack": "the advisory race: two /api/v2/oauth/token exchanges fired concurrently (barrier-synchronised) with the SAME code + PKCE verifier. Conforming = a single exchange.",
+ "raw_verdict": "Affected attack: both exchanges succeed (two distinct access/refresh pairs) -> two successful TokenResponses for one code -> I14 fail 5/5 (Checker also notes duplicate TokenRequest/TokenResponse). Affected conforming: single success -> I14 pass 5/5. Fixed attack: first exchange 200, second 400 invalid_grant (atomic claimByCode) -> one success -> I14 pass 5/5. Fixed conforming: I14 pass 5/5.",
+ "note": "The race reproduced 5/5 on affected (barrier-synchronised concurrency against the non-atomic read-then-markAsUsed window), so this is DETECTED rather than the NOT-DETECTED fallback. I20 (scope subset), field:T5.access_token/malformed:T5 and missing:T1/T2 appear on all four cells and are unrelated to this CVE - reported separately: NocoDB grants the opaque scope label 'mcp' in the token response, the access_token is redacted in the event log, and the user-authenticated /authorize step was intentionally kept off the proxy.",
+ "status": "DETECTED"
+}

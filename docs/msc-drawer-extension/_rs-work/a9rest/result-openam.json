@@ -1,0 +1,12 @@
+{
+ "advisory": "GHSA-4v2w-2wqp-mc85 / CVE-2026-48717",
+ "product": "OpenAM (Open Identity Platform), official Docker images openidentityplatform/openam:16.0.6 and :16.1.1",
+ "requirement": "I9 (no token when code_verifier does not match the code_challenge bound to the code); I8 request-side",
+ "affected": "16.0.6", "fixed": "16.1.1",
+ "jar_sha256": "6ae59d5a414ac8348c3591cae71684d1e5e83a1579dfeccac329b3b60c4c9713", "jar_head": "637b5188",
+ "model": "reference-oidc-idp-code.json (shipped), C1/I1 values=[redirect_uri]",
+ "setup": "Embedded-DS configurator; OAuth2 provider (clientsCanSkipConsent=true); one confidential OAuth2 client (client_secret_basic, isConsentImplied) with scope=profile (plain OAuth2, no OIDC id_token to avoid provider signing); user alice. Resource owner authenticates via OpenAM REST /json/.../authenticate (not a modeled endpoint); consent skipped by implied-consent client config. Proxy JVM given -Djdk.net.hosts.file mapping openam.example.com->127.0.0.1 so OpenAM's FQDN Host check passes through the Logger.",
+ "attack": "the advisory's missing-parameter PKCE-bypass path: authorize carries an S256 code_challenge, token request OMITS code_verifier (codeVerifierEnforced is off by default in 16.0.6).",
+ "raw_verdict": "I9 fail 5/5 on affected attack (token issued without verifier, 200); I9 pass 5/5 on fixed attack (400 invalid_request, no token). Conforming (with matching verifier) all pass and violate nothing on both releases. I8 (request-side challenge-set/verifier-absent mismatch) fails on both attack cells - reported separately.",
+ "status": "DETECTED"
+}

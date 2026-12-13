@@ -1,0 +1,62 @@
+{
+ "protocol": "OIDC",
+ "sessionId": "a9rest-nocodb",
+ "webapp": "",
+ "eventLog": "events.jsonl",
+ "keepAnomalous": true,
+ "defaultSource": "Client",
+ "listeners": {
+  "12737": "Client"
+ },
+ "endpoints": [
+  {
+   "actor": "AS",
+   "host": "localhost:12735",
+   "path": "/api/v2/oauth/token",
+   "methods": [
+    "POST"
+   ],
+   "contentTypes": [
+    "application/x-www-form-urlencoded"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "label": "TokenRequest",
+   "generic": "Request",
+   "path": "/api/v2/oauth/token",
+   "mandatoryParams": [
+    "grant_type"
+   ]
+  },
+  {
+   "label": "TokenResponse",
+   "generic": "Response",
+   "path": "/api/v2/oauth/token",
+   "mandatoryParams": [
+    "access_token"
+   ]
+  }
+ ],
+ "redact": [
+  "access_token",
+  "refresh_token",
+  "client_secret",
+  "code_verifier",
+  "token",
+  "xc-auth",
+  "Authorization"
+ ],
+ "metadata": [
+  "grant_type",
+  "code",
+  "client_id",
+  "redirect_uri",
+  "scope",
+  "token_type",
+  "expires_in",
+  "error",
+  "error_description"
+ ]
+}

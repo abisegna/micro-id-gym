@@ -1,0 +1,13 @@
+{
+ "advisory": "GHSA-wqvh-63mv-9w92 / CVE-2026-32235",
+ "product": "Backstage @backstage/plugin-auth-backend experimental OIDC provider (Dynamic Client Registration), versions 0.27.0 and 0.27.1 from npm, embedded in a minimal Node host that calls the real OidcService; better-sqlite3 store",
+ "requirement": "C1 (authorization-request redirect_uri is one registered for the client) and I1 (the AS sends its response only to a registered redirect URI, url comparison)",
+ "affected": "0.27.0", "fixed": "0.27.1",
+ "jar_sha256": "6ae59d5a414ac8348c3591cae71684d1e5e83a1579dfeccac329b3b60c4c9713", "jar_head": "637b5188",
+ "model": "reference-oidc-idp-code.json (shipped); C1/I1 values=[http://localhost:9999/cb] (the legitimate redirect)",
+ "setup": "Host embeds the unmodified OidcService (real OidcDatabase/migrations on sqlite, config auth.experimentalDynamicClientRegistration.enabled=true, allowedRedirectUriPatterns=['http://localhost:*']). Only the library's validateRedirectUri decides acceptance. Per run a client is registered via DCR (direct); then GET /v1/authorize is driven through the Logger proxy and the host auto-approves (the victim approving) and 302-redirects to redirect_uri?code.",
+ "attack": "the advisory's userinfo trick: redirect_uri = http://localhost:9999@attacker.example/cb. Its raw string matches the glob 'http://localhost:*' but the parsed URL host is attacker.example. Conforming uses http://localhost:9999/cb.",
+ "raw_verdict": "Affected 0.27.0 attack: DCR accepts the attacker redirect and /v1/authorize 302-redirects the code to http://localhost:9999@attacker.example/cb -> C1 fail 5/5 and I1 fail 5/5. Affected conforming: C1/I1 pass 5/5. Fixed 0.27.1 attack: DCR rejects the redirect (400 Invalid redirect_uri, normalized-URL match) so no authorize/code occurs -> C1/I1 not-evaluable, 0/5 fail. Fixed conforming: C1/I1 pass 5/5.",
+ "note": "missing:T4/T5 appear on all cells because the flow is exercised only through the authorization endpoint (no token step, not needed for the redirect-URI requirements). The host is thin glue; the vulnerable comparison is entirely the shipped library's.",
+ "status": "DETECTED"
+}

@@ -1,0 +1,10 @@
+{
+ "advisory": ["GHSA-4pc9-x2fx-p7vj / CVE-2025-4143 (redirect_uri, C1/I1)", "GHSA-qgp8-v765-qxx9 / CVE-2025-4144 (PKCE downgrade, I8/I9)"],
+ "product": "@cloudflare/workers-oauth-provider (official npm; hosted on node:24-bookworm with an in-memory Workers-KV stub and a demo defaultHandler that auto-approves a previously-authorized client, as the advisories' precondition describes; cloudflare:workers WorkerEntrypoint stubbed for the instanceof check)",
+ "affected": "0.0.4", "fixed": "0.0.5",
+ "jar_sha256": "6ae59d5a414ac8348c3591cae71684d1e5e83a1579dfeccac329b3b60c4c9713", "jar_head": "637b5188",
+ "model": "reference-oidc-idp-code.json (shipped), C1/I1 values=[registered redirect_uri]",
+ "cve_2025_4143": "redirect_uri not validated at the authorize endpoint. Attack: authorize with an unregistered redirect_uri. Affected 0.0.4 redirects the code to it; fixed 0.0.5 returns 400. Detecting requirement I1 (AS sends response only to a registered redirect URI): I1 fail 5/5 on affected attack, 0/5 on fixed attack (fixed rejects at authorize, no bad Location, I1 not evaluable). C1 (request-side redirect_uri) fails on both attack cells since the request carries the same unregistered URI - reported separately. Conforming clean. DETECTED.",
+ "cve_2025_4144": "** reconstruction. 0.0.5 adds 'code_verifier provided for a flow that did not use PKCE'. Attack (PKCE downgrade): authorize WITHOUT code_challenge, token WITH a code_verifier. Affected 0.0.4 ignores the verifier and issues a token; fixed 0.0.5 returns 400. Detecting requirement I9 (no token when code_verifier does not match the bound code_challenge, RFC9700 4.8.2): I9 fail 5/5 on affected attack, 0/5 on fixed attack. I8 (request-side mismatch) fails on both attack cells - reported separately. Conforming clean. DETECTED.",
+ "status": "DETECTED (both CVEs)"
+}

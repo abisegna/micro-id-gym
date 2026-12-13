@@ -1,0 +1,12 @@
+{
+ "advisory": "GHSA-xqxv-4jc2-x56x / CVE-2026-55672",
+ "product": "ZITADEL, official images ghcr.io/zitadel/zitadel:v4.15.1 and :v4.15.2, PostgreSQL 16 backend",
+ "requirement": "I3b/I3 (no successful token response for a code redeemed by a client other than the one it was issued to); I2/I2b request-side",
+ "affected": "v4.15.1", "fixed": "v4.15.2",
+ "jar_sha256": "6ae59d5a414ac8348c3591cae71684d1e5e83a1579dfeccac329b3b60c4c9713", "jar_head": "637b5188",
+ "model": "reference-oidc-idp-code.json (shipped), C1/I1 values=[redirect_uri of client A]",
+ "setup": "Two confidential OIDC clients A and B on one instance; user alice-msc. Login V2 disabled (feature flag) to use the classic hosted login; resource owner authenticates via loginname/password form (MFA prompt skipped), routed through the User-Agent proxy so the authorize T1 is captured (login sub-requests auxiliary). FirstInstance PAT used for Management-API setup only.",
+ "attack": "authorization-code injection (the advisory's vector): client A obtains a code via a real login; client B authenticates the token request (Basic B) and redeems A's code.",
+ "raw_verdict": "I3b fail 5/5 on affected attack (token issued, 200); I3b pass 5/5 on fixed attack (400 invalid_client 'client_id does not correspond to the authorization request', no token). I3b pass on all conforming. I2/I2b (request-side: B redeems A's code) fail on both attack cells - reported separately. I1 fails on all cells because zitadel's authorize first 302-redirects to its own hosted-login UI (not the registered client redirect) - reported separately as a deployment artifact.",
+ "status": "DETECTED"
+}
