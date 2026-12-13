@@ -148,15 +148,14 @@
    "type": "equal",
    "field": "T4.code_verifier.s256",
    "other": "T1.code_challenge",
-   "optional": true,
-   "description": "the S256 transformation of the code_verifier equals the code_challenge (RFC 7636, Section 4.6)"
+   "description": "a code issued for an authorization request with a code_challenge is redeemed with the matching code_verifier: the S256 transformation of the code_verifier equals the code_challenge, and a token request without code_verifier violates the requirement (RFC 7636, Section 4.5: in the token request 'code_verifier REQUIRED'; Section 4.6: 'the server verifies it by calculating the code challenge from the received \"code_verifier\" and comparing it with the previously associated \"code_challenge\"'; RFC 9700, Section 2.1.1: 'If a client sends a valid PKCE code_challenge parameter in the authorization request, the authorization server MUST enforce the correct usage of code_verifier at the token endpoint'). Also violated by a code_verifier sent for a code issued without code_challenge (RFC 9700, Section 4.8.2). Not evaluable if neither message carries the PKCE parameters. The Logger must record code_verifier (as code_verifier.s256) and code_challenge"
   },
   {
    "id": "I9",
    "type": "absentIfViolated",
    "transition": "T5",
    "violated": "I8",
-   "description": "no successful token response for a code_verifier that does not match the code_challenge (RFC 7636, Section 4.6)"
+   "description": "no successful token response for a token request whose code_verifier is missing or does not match the code_challenge bound to the code (RFC 7636, Section 4.6: 'If the values are not equal, an error response indicating \"invalid_grant\" as described in Section 5.2 of [RFC6749] MUST be returned'; RFC 9700, Section 2.1.1)"
   },
   {
    "id": "I12",

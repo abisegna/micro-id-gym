@@ -61,6 +61,16 @@ public final class GrantRuleTest {
         return l;
     }
 
+    /** The login of a client that sends a PKCE code_challenge in the authorization request. */
+    @SuppressWarnings("unchecked")
+    private static List<Map<String, Object>> pkceLogin(String challenge) {
+        List<Map<String, Object>> l = login();
+        Map<String, Object> f = new LinkedHashMap<>();
+        f.put("value", challenge); f.put("location", "query");
+        ((Map<String, Object>) l.get(0).get("metadata")).put("code_challenge", f);
+        return l;
+    }
+
     /** Appends a token request sent at T0 + afterSeconds and its response (success or error). */
     private static void token(List<Map<String, Object>> l, long afterSeconds, boolean success, String... kv) {
         Map<String, Object> rq = ev("TokenRequest", "Client", "AS", T0 + afterSeconds * 1000, null, kv);
@@ -159,6 +169,27 @@ public final class GrantRuleTest {
         check(codes(ck, run).contains("constraint:I2b") && codes(ck, run).contains("constraint:I3b"), "a later token request by another authenticated client, answered: I2b and I3b: " + codes(ck, run));
         run = login(); token(run, 1, false, own); token(run, 2, false, codePublic);
         check(!codes(ck, run).contains("constraint:I2b"), "a repeated token request without an authenticated client is not evaluated by I2b: " + codes(ck, run));
+
+        // ---- I8/I9: the code_verifier is required when a code_challenge was bound (RFC 7636, Sections 4.5 and 4.6) ------
+        String ch = "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM";
+        String[] withVerifier = {"grant_type", "authorization_code", "code", "K1", "client_id", "c1", "client_secret", "redacted:s", "code_verifier.s256", ch, "code_verifier.syntax", "valid"};
+        String[] wrongVerifier = {"grant_type", "authorization_code", "code", "K1", "client_id", "c1", "client_secret", "redacted:s", "code_verifier.s256", "x" + ch.substring(1), "code_verifier.syntax", "valid"};
+        run = pkceLogin(ch); token(run, 1, true, withVerifier);
+        check(codes(ck, run).isEmpty() && "pass".equals(status(ck, "I8")) && "pass".equals(status(ck, "I9")), "PKCE login with the matching verifier: I8 and I9 pass: " + codes(ck, run));
+        run = pkceLogin(ch); token(run, 1, true, code);
+        check(codes(ck, run).equals(List.of("constraint:I8", "constraint:I9")), "challenge bound, token request without code_verifier answered with tokens: I8 and I9: " + codes(ck, run));
+        run = pkceLogin(ch); token(run, 1, false, code);
+        check(codes(ck, run).contains("constraint:I8") && !codes(ck, run).contains("constraint:I9") && "pass".equals(status(ck, "I9")),
+                "challenge bound, token request without code_verifier refused: I8 at the request, I9 passes: " + codes(ck, run));
+        run = pkceLogin(ch); token(run, 1, true, wrongVerifier);
+        check(codes(ck, run).equals(List.of("constraint:I8", "constraint:I9")), "wrong code_verifier answered with tokens: I8 and I9: " + codes(ck, run));
+        run = login(); token(run, 1, true, code);
+        check(codes(ck, run).isEmpty() && "not evaluable".equals(status(ck, "I8")) && "not evaluable".equals(status(ck, "I9")),
+                "no code_challenge and no code_verifier: I8 and I9 not evaluable, not violated");
+        run = login(); token(run, 1, true, withVerifier);
+        check(codes(ck, run).equals(List.of("constraint:I8", "constraint:I9")), "code_verifier for a code issued without code_challenge, answered: I8 and I9 (RFC 9700, Section 4.8.2): " + codes(ck, run));
+        run = pkceLogin(ch); token(run, 1, false, code); token(run, 2, true, code);
+        check(codes(ck, run).contains("constraint:I8") && codes(ck, run).contains("constraint:I9"), "a repeated token request without code_verifier, answered: I8 and I9: " + codes(ck, run));
 
         if (failures > 0) { System.out.println(failures + " FAILED"); System.exit(1); }
         System.out.println("ALL GRANT RULE TESTS PASSED");
