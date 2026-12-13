@@ -1,0 +1,45 @@
+{
+ "case": "repo-home",
+ "cell": "attack",
+ "steps": [
+  [
+   "login",
+   303
+  ],
+  [
+   "authorize",
+   200
+  ],
+  [
+   "grant",
+   303
+  ],
+  [
+   "token",
+   200,
+   [
+    "access_token",
+    "expires_in",
+    "refresh_token",
+    "token_type"
+   ]
+  ],
+  [
+   "GET /nr6user/secretrepo (Basic user:token)",
+   200,
+   "canary_in_body=True"
+  ]
+ ],
+ "consent_scope_field": "read:user",
+ "access_token_header": {
+  "alg": "RS256",
+  "kid": "fcYnXnFqwAmHnyPSaWcOatlcmxkphfKJN_ZHc1E6mMQ",
+  "typ": "JWT"
+ },
+ "access_token_claim_names": [
+  "exp",
+  "gnt",
+  "iat",
+  "tt"
+ ]
+}

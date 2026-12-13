@@ -1,0 +1,48 @@
+{
+ "case": "basic-scope",
+ "cell": "conforming",
+ "steps": [
+  [
+   "login",
+   303
+  ],
+  [
+   "authorize",
+   200
+  ],
+  [
+   "grant",
+   303
+  ],
+  [
+   "token",
+   200,
+   [
+    "access_token",
+    "expires_in",
+    "refresh_token",
+    "token_type"
+   ]
+  ],
+  [
+   "GET /api/v1/user (Bearer)",
+   200
+  ],
+  [
+   "GET /api/v1/user (Basic token:x-oauth-basic)",
+   200
+  ]
+ ],
+ "consent_scope_field": "read:user",
+ "access_token_header": {
+  "alg": "RS256",
+  "kid": "QsrryYWQ7nhOG3-dOoOFt_UtPXsAEnLeWePSbBT2MEo",
+  "typ": "JWT"
+ },
+ "access_token_claim_names": [
+  "exp",
+  "gnt",
+  "iat",
+  "tt"
+ ]
+}
