@@ -818,6 +818,8 @@ public final class Checker {
                 if (fa == null || !fa.startsWith(id + ".")) continue;
                 if (fa.contains("@") || c.containsKey("map") || c.containsKey("compare")) continue;   // checked on the first occurrence only
                 String a = value(e, fa.substring(fa.indexOf('.') + 1)), detail = null;
+                // "optionalRepeats": a repeated occurrence without the field is not evaluated either (as "optional" on the first)
+                if (a == null && Boolean.TRUE.equals(c.get("optional")) && Boolean.TRUE.equals(c.get("optionalRepeats"))) continue;
                 if (type.equals("equal")) {
                     String fb = (String) c.get("other");
                     int rt = index(fb.substring(0, fb.indexOf('.')));

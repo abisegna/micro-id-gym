@@ -73,6 +73,7 @@ public final class Pipeline {
         else if (rct.contains("json")) addJson(req, x.requestBody, "json");
         else if (rct.contains("xml")) addSoap(req, x.requestBody);
         addHeaderMetadata(req, x.requestHeaders);
+        if (cfg.metadata.contains("authenticated_client")) addAuthenticatedClient(req, x.requestHeaders);
         List<String> presented = new ArrayList<>();
         if (cfg.presentedTokens != null && (cfg.presentedTokens.actors.isEmpty() || cfg.presentedTokens.actors.contains(dstActor))) {
             // the presentation of a token to the party that consumes it: its claims and header fields, never its value
@@ -342,6 +343,53 @@ public final class Pipeline {
             e.metadata.put("code_verifier.syntax", new String[]{verifier.matches("[A-Za-z0-9._~-]{43,128}") ? "valid" : "invalid", location});
         } catch (java.security.NoSuchAlgorithmException ex) {
             throw new IllegalStateException(ex);
+        }
+    }
+
+    /**
+     * Records, as the field "authenticated_client" of a request to the token endpoint (a request with grant_type),
+     * the client that authenticates the request, never its secret: the user name of the HTTP Basic credentials
+     * (RFC 6749, Section 2.3.1: the client identifier, form-urlencoded, before the first colon), otherwise the
+     * client_id sent in the body together with a client_secret (same section), otherwise the sub of a JWT
+     * client_assertion (RFC 7523, Section 3: for client authentication, the subject is the client_id). The field is
+     * absent if the request carries none of them (a public client). Unlike "client_id", which is what the body says,
+     * it is recorded also when the body names a client: the two can differ. Recorded only if the configuration lists
+     * "authenticated_client" in "metadata".
+     */
+    @SuppressWarnings("unchecked")
+    private void addAuthenticatedClient(Event e, List<String[]> headers) {
+        String grant = null, bodyId = null, assertion = null;
+        boolean bodySecret = false;
+        for (String[] p : e.payload) {
+            if (!p[0].equals("body")) continue;
+            if (p[1].equals("grant_type")) grant = p[2];
+            else if (p[1].equals("client_id")) bodyId = p[2];
+            else if (p[1].equals("client_secret")) bodySecret = true;
+            else if (p[1].equals("client_assertion")) assertion = p[2];
+        }
+        if (grant == null) return;
+        for (String[] h : headers) {
+            if (!h[0].equalsIgnoreCase("Authorization") || !h[1].regionMatches(true, 0, "Basic ", 0, 6)) continue;
+            try {
+                String u = new String(java.util.Base64.getDecoder().decode(h[1].substring(6).trim()), java.nio.charset.StandardCharsets.UTF_8);
+                int c = u.indexOf(':');
+                if (c > 0) {
+                    e.metadata.put("authenticated_client", new String[]{java.net.URLDecoder.decode(u.substring(0, c), "UTF-8"), "header basic"});
+                    return;
+                }
+            } catch (Exception ignored) { }
+        }
+        if (bodySecret && bodyId != null && !bodyId.isEmpty()) {
+            e.metadata.put("authenticated_client", new String[]{bodyId, "body"});
+            return;
+        }
+        if (assertion != null) {
+            try {
+                String[] parts = assertion.split("\\.");
+                Object claims = parts.length == 3 ? Json.parse(new String(java.util.Base64.getUrlDecoder().decode(parts[1]), java.nio.charset.StandardCharsets.UTF_8)) : null;
+                Object sub = claims instanceof Map ? ((Map<String, Object>) claims).get("sub") : null;
+                if (sub instanceof String && !((String) sub).isEmpty()) e.metadata.put("authenticated_client", new String[]{(String) sub, "client_assertion"});
+            } catch (RuntimeException ignored) { }
         }
     }
 

@@ -1,0 +1,102 @@
+[
+ {
+  "run": "3.2.10-attack-5/events.jsonl",
+  "conforms": false,
+  "sessions": 1,
+  "constraints": [
+   {
+    "id": "C1",
+    "status": "pass",
+    "detail": "T1.redirect_uri in [http://localhost:11379/cb]"
+   },
+   {
+    "id": "I1",
+    "status": "pass",
+    "detail": "T2.Location in [http://localhost:11379/cb]"
+   },
+   {
+    "id": "I2",
+    "status": "pass",
+    "detail": "T4.client_id = T1.client_id"
+   },
+   {
+    "id": "I2b",
+    "status": "fail",
+    "detail": "expected T4.authenticated_client = T1.client_id; observed T4.authenticated_client = 'msc-b', T1.client_id = 'msc-a'"
+   },
+   {
+    "id": "I6",
+    "status": "not evaluable",
+    "detail": "T4.code_verifier.syntax is missing"
+   },
+   {
+    "id": "I8",
+    "status": "not evaluable",
+    "detail": "T1.code_challenge is missing"
+   },
+   {
+    "id": "I12",
+    "status": "not evaluable",
+    "detail": "T1.resource is missing"
+   },
+   {
+    "id": "I14",
+    "status": "pass",
+    "detail": "each code was used once"
+   },
+   {
+    "id": "I15",
+    "status": "pass",
+    "detail": "code presented within 600 s"
+   },
+   {
+    "id": "I16",
+    "status": "not evaluable",
+    "detail": "the client sent no credential in T4 ([client_secret, client_assertion, Authorization]): not a client that authenticates"
+   },
+   {
+    "id": "I3",
+    "status": "pass",
+    "detail": "I2 holds"
+   },
+   {
+    "id": "I3b",
+    "status": "fail",
+    "detail": "expected no T5 in a run in which I2b is violated; observed T5 (event 4), after T4 (event 3) in the same session"
+   },
+   {
+    "id": "I7",
+    "status": "not evaluable",
+    "detail": "I6 is not evaluable"
+   },
+   {
+    "id": "I9",
+    "status": "not evaluable",
+    "detail": "I8 is not evaluable"
+   },
+   {
+    "id": "I13",
+    "status": "not evaluable",
+    "detail": "I12 is not evaluable"
+   }
+  ],
+  "assignment": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "violations": [
+   {
+    "code": "constraint:I2b",
+    "check": "constraints",
+    "message": "I2b violated: expected T4.authenticated_client = T1.client_id; observed T4.authenticated_client = 'msc-b', T1.client_id = 'msc-a'"
+   },
+   {
+    "code": "constraint:I3b",
+    "check": "constraints",
+    "message": "I3b violated: expected no T5 in a run in which I2b is violated; observed T5 (event 4), after T4 (event 3) in the same session"
+   }
+  ]
+ }
+]

@@ -104,6 +104,31 @@ public final class PipelineTest {
         done.exchangeId = seen.exchangeId;
         check(reqExchange.equals(p.process(done, Pipeline.Emit.RESPONSE).get(0).inResponseTo), "response emitted in a second call linked to the request emitted in the first");
 
+        // The client that authenticates a token request is recorded as authenticated_client, never its secret
+        String basicB = java.util.Base64.getEncoder().encodeToString("msc-b:s3cretOfClientB".getBytes());
+        String tokenRq = "POST /token HTTP/1.1\nHost: localhost:8080\nAuthorization: Basic " + basicB + "\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=authorization_code&code=C7&client_id=msc-a";
+        ev = p.process(new HttpExchange("8082", 20, b(tokenRq), null, "localhost:8080"), Pipeline.Emit.REQUEST);
+        check(!ev.get(0).metadata.containsKey("authenticated_client"), "authenticated_client is not recorded unless the configuration lists it");
+        cfg.metadata = new java.util.ArrayList<>(cfg.metadata); cfg.metadata.add("authenticated_client");
+        ev = p.process(new HttpExchange("8082", 21, b(tokenRq), null, "localhost:8080"), Pipeline.Emit.REQUEST);
+        check("msc-b".equals(ev.get(0).metadata.get("authenticated_client")[0]) && "msc-a".equals(ev.get(0).metadata.get("client_id")[0]),
+                "HTTP Basic client recorded as authenticated_client although the body names another client_id");
+        check(!Json.write(ev.get(0).toMap()).contains("s3cretOfClientB") && !Json.write(ev.get(0).toMap()).contains(basicB),
+                "the secret of the Basic credentials does not reach the event log");
+        ev = p.process(new HttpExchange("8082", 22, b("POST /token HTTP/1.1\nHost: localhost:8080\nAuthorization: Basic " + basicB + "\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=authorization_code&code=C8&client_id=msc-a&client_secret=s3cretOfClientA"), null, "localhost:8080"), Pipeline.Emit.REQUEST);
+        check("msc-b".equals(ev.get(0).metadata.get("authenticated_client")[0]) && "header basic".equals(ev.get(0).metadata.get("authenticated_client")[1]),
+                "HTTP Basic credentials take precedence over a client_id in the body");
+        ev = p.process(new HttpExchange("8082", 23, b("POST /token HTTP/1.1\nHost: localhost:8080\nAuthorization: Bearer x\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=authorization_code&code=C8&client_id=msc-a&client_secret=s3cretOfClientA"), null, "localhost:8080"), Pipeline.Emit.REQUEST);
+        check("msc-a".equals(ev.get(0).metadata.get("authenticated_client")[0]) && "body".equals(ev.get(0).metadata.get("authenticated_client")[1])
+                && !Json.write(ev.get(0).toMap()).contains("s3cretOfClientA"), "client_id sent with a client_secret recorded as authenticated_client, the secret is not");
+        ev = p.process(new HttpExchange("8082", 24, b("POST /token HTTP/1.1\nHost: localhost:8080\nAuthorization: Bearer x\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=authorization_code&code=C9&client_id=msc-a"), null, "localhost:8080"), Pipeline.Emit.REQUEST);
+        check(!ev.get(0).metadata.containsKey("authenticated_client"), "a request that authenticates no client (public client) has no authenticated_client");
+        String assertion = "eyJhbGciOiJub25lIn0." + java.util.Base64.getUrlEncoder().withoutPadding().encodeToString("{\"iss\":\"msc-j\",\"sub\":\"msc-j\"}".getBytes()) + ".c2lnbmF0dXJl";
+        ev = p.process(new HttpExchange("8082", 25, b("POST /token HTTP/1.1\nHost: localhost:8080\nAuthorization: Bearer x\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=authorization_code&code=C10&client_assertion_type=urn%3Aietf%3Aparams%3Aoauth%3Aclient-assertion-type%3Ajwt-bearer&client_assertion=" + assertion), null, "localhost:8080"), Pipeline.Emit.REQUEST);
+        check("msc-j".equals(ev.get(0).metadata.get("authenticated_client")[0]), "sub of a client_assertion recorded as authenticated_client");
+        ev = p.process(new HttpExchange("8081", 26, b("GET /authorize?response_type=code&client_id=msc-rp&redirect_uri=http%3A%2F%2Flocalhost%3A5050%2Fcb HTTP/1.1\nHost: localhost:8080\nAuthorization: Basic " + basicB + "\n\n"), null, "localhost:8080"), Pipeline.Emit.REQUEST);
+        check(!ev.get(0).metadata.containsKey("authenticated_client"), "a request without grant_type has no authenticated_client");
+
         // keepAnomalous = false reproduces the original discard behaviour
         cfg.keepAnomalous = false;
         check(p.process(new HttpExchange("8081", 8, b("GET /logout HTTP/1.1\nHost: localhost:8080\n\n"), b("HTTP/1.1 200 OK\n\n"), "localhost:8080")).isEmpty(), "keepAnomalous=false discards anomalous messages");

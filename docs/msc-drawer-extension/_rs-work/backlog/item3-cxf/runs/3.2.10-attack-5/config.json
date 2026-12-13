@@ -1,0 +1,83 @@
+{
+ "protocol": "OIDC",
+ "sessionId": "backlog-item3-cxf-3.2.10",
+ "webapp": "",
+ "eventLog": "events.jsonl",
+ "keepAnomalous": true,
+ "defaultSource": "User-Agent",
+ "listeners": {
+  "11372": "User-Agent",
+  "11371": "Client"
+ },
+ "endpoints": [
+  {
+   "actor": "AS",
+   "host": "localhost:11370",
+   "path": "/authorize",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "AS",
+   "host": "localhost:11370",
+   "path": "/token",
+   "methods": [
+    "POST"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "label": "AuthRequest",
+   "generic": "Request",
+   "path": "/authorize",
+   "mandatoryParams": [
+    "response_type",
+    "client_id",
+    "redirect_uri"
+   ]
+  },
+  {
+   "label": "AuthResponse",
+   "generic": "Response",
+   "path": "/authorize",
+   "requiredParams": [
+    "code"
+   ]
+  },
+  {
+   "label": "TokenRequest",
+   "generic": "Request",
+   "path": "/token",
+   "mandatoryParams": [
+    "grant_type",
+    "code"
+   ]
+  },
+  {
+   "label": "TokenResponse",
+   "generic": "Response",
+   "path": "/token",
+   "mandatoryParams": [
+    "access_token"
+   ]
+  }
+ ],
+ "metadata": [
+  "response_type",
+  "client_id",
+  "redirect_uri",
+  "scope",
+  "state",
+  "code",
+  "grant_type",
+  "access_token",
+  "token_type",
+  "expires_in",
+  "error",
+  "error_description",
+  "Location",
+  "authenticated_client"
+ ]
+}

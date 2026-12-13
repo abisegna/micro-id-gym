@@ -140,6 +140,26 @@ public final class GrantRuleTest {
         run = login(); token(run, 1, true, codeBasic); token(run, 30, true, "grant_type", "refresh_token", "refresh_token", "R1", "Authorization", "Basic ...");
         check(codes(ck, run).isEmpty(), "refresh authenticated with HTTP Basic: no violation: " + codes(ck, run));
 
+        // ---- I2b/I3b: the code is redeemed by the authenticated client (RFC 6749, Sections 4.1.3 and 10.5) --------------
+        String[] own = {"grant_type", "authorization_code", "code", "K1", "client_id", "c1", "Authorization", "Basic ...", "authenticated_client", "c1"};
+        String[] other = {"grant_type", "authorization_code", "code", "K1", "client_id", "c1", "Authorization", "Basic ...", "authenticated_client", "c2"};
+        run = login(); token(run, 1, true, own);
+        check(codes(ck, run).isEmpty() && "pass".equals(status(ck, "I2b")) && "pass".equals(status(ck, "I3b")), "client redeems its own code: I2b and I3b pass: " + codes(ck, run));
+        run = login(); token(run, 1, true, other);
+        check(codes(ck, run).equals(List.of("constraint:I2b", "constraint:I3b")) && "pass".equals(status(ck, "I2")),
+                "another client authenticates and names the victim in the body, tokens issued: I2 passes, I2b and I3b fail: " + codes(ck, run));
+        run = login(); token(run, 1, false, other);
+        check(codes(ck, run).contains("constraint:I2b") && !codes(ck, run).contains("constraint:I3b") && "pass".equals(status(ck, "I3b")),
+                "the same request refused: I2b at the request, I3b passes: " + codes(ck, run));
+        run = login(); token(run, 1, true, codePublic);
+        check(codes(ck, run).isEmpty() && "not evaluable".equals(status(ck, "I2b")), "no authenticated client (public client): I2b not evaluable: " + codes(ck, run));
+        run = login(); token(run, 1, true, code);
+        check(codes(ck, run).isEmpty() && "not evaluable".equals(status(ck, "I2b")), "capture that does not record the field: I2b not evaluable, not violated");
+        run = login(); token(run, 1, false, own); token(run, 2, true, other);
+        check(codes(ck, run).contains("constraint:I2b") && codes(ck, run).contains("constraint:I3b"), "a later token request by another authenticated client, answered: I2b and I3b: " + codes(ck, run));
+        run = login(); token(run, 1, false, own); token(run, 2, false, codePublic);
+        check(!codes(ck, run).contains("constraint:I2b"), "a repeated token request without an authenticated client is not evaluated by I2b: " + codes(ck, run));
+
         if (failures > 0) { System.out.println(failures + " FAILED"); System.exit(1); }
         System.out.println("ALL GRANT RULE TESTS PASSED");
     }
