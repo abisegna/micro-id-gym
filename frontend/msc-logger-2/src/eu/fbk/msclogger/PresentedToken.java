@@ -118,6 +118,29 @@ public final class PresentedToken {
         return out;
     }
 
+    /**
+     * The kind of a presented token from the fields that distinguish them, so that a resource server can be checked to
+     * accept only an access token (RFC 9068, Section 4: the "typ" header of a JWT access token is "at+jwt" or
+     * "application/at+jwt"; RFC 6749, Section 1.5: a refresh token is "used to obtain a new access token", not
+     * presented to a protected resource; RFC 8693, Section 3: token_use; OIDC Core logout tokens). "access" if the
+     * header typ is at+jwt, or token_use / the typ claim name an access token; "refresh", "id" or "logout" for those;
+     * "other" otherwise (an opaque token has no kind field, it is recorded elsewhere).
+     */
+    private static String kind(Object headerTyp, Object tokenUse, Object claimTyp) {
+        String typ = headerTyp == null ? "" : text(headerTyp).toLowerCase();
+        if (typ.equals("at+jwt") || typ.equals("application/at+jwt")) return "access";
+        String use = tokenUse == null ? "" : text(tokenUse).toLowerCase();
+        if (use.equals("access_token") || use.equals("access") || use.equals("at+jwt")) return "access";
+        if (use.equals("refresh_token") || use.equals("refresh")) return "refresh";
+        if (use.equals("id_token") || use.equals("id")) return "id";
+        String ct = claimTyp == null ? "" : text(claimTyp).toLowerCase();
+        if (ct.equals("bearer") || ct.equals("serializedaccesstoken") || ct.equals("access")) return "access";
+        if (ct.equals("refresh")) return "refresh";
+        if (ct.equals("id")) return "id";
+        if (ct.contains("logout")) return "logout";
+        return "other";
+    }
+
     private static void put(Map<String, String[]> out, String name, String value, String via) {
         out.put("presented_token." + name, new String[]{value, "presented token (" + via + ")"});
     }
@@ -145,6 +168,7 @@ public final class PresentedToken {
         for (String name : new String[]{"iss", "aud", "azp", "client_id", "exp", "iat", "nbf", "scope", "token_use"})
             if (claims.get(name) != null) put(out, name, text(claims.get(name)), via);
         if (claims.get("typ") != null) put(out, "claim_typ", text(claims.get("typ")), via);   // e.g. Keycloak: Bearer, ID, Refresh
+        put(out, "kind", kind(header.get("typ"), claims.get("token_use"), claims.get("typ")), via);   // access / refresh / id / logout / other
         for (String name : new String[]{"sub", "nonce", "jti"})                               // presence only
             if (claims.get(name) != null) put(out, name, "present", via);
         String time = "valid";

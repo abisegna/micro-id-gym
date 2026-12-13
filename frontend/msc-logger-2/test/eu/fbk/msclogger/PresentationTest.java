@@ -256,6 +256,26 @@ public final class PresentationTest {
         ev = p8.process(new HttpExchange("8081", now, b("GET /app/bar HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + noScope + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
         check(codes(ck8, ev).isEmpty() && "not evaluable".equals(status(ck8, "R8")), "a token without the scope claim: R8 not evaluable, not violated: " + codes(ck8, ev));
 
+        // ---- R9: token kind (RFC 9068 typ, RFC 6749 refresh tokens not to a resource server) ------------------------
+        Map<String, Object> m9 = (Map<String, Object>) Json.parse(new String(Files.readAllBytes(Paths.get(args[1])), StandardCharsets.UTF_8));
+        String exp9 = "\"exp\":" + (now / 1000 + 300);
+        String at9 = jwt("{\"alg\":\"RS256\",\"typ\":\"at+jwt\",\"kid\":\"k1\"}", "{\"iss\":\"http://idp\",\"aud\":\"rp\"," + exp9 + "}", "SHA256withRSA", rsa.getPrivate());
+        String refresh9 = jwt("{\"alg\":\"RS256\",\"typ\":\"JWT\",\"kid\":\"k1\"}", "{\"iss\":\"http://idp\",\"aud\":\"rp\",\"typ\":\"Refresh\",\"token_use\":\"refresh_token\"," + exp9 + "}", "SHA256withRSA", rsa.getPrivate());
+        String logout9 = jwt("{\"alg\":\"RS256\",\"typ\":\"JWT\",\"kid\":\"k1\"}", "{\"iss\":\"http://idp\",\"aud\":\"rp\",\"typ\":\"Logout\"," + exp9 + "}", "SHA256withRSA", rsa.getPrivate());
+        ev = p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + at9 + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check("access".equals(v(ev.get(0), "presented_token.kind")), "an at+jwt token has kind access");
+        check(codes(ck, ev).isEmpty() && "not evaluable".equals(status(ck, "R9")), "R9 empty-safe: no acceptedKinds configured, not evaluable: " + codes(ck, ev));
+        ((Map<String, Object>) m9.get("presentation")).put("acceptedKinds", List.of("access"));
+        Checker ck9 = new Checker(m9);
+        check(codes(ck9, ev).isEmpty() && "pass".equals(status(ck9, "R9")), "an access token where access is accepted: R9 passes: " + codes(ck9, ev));
+        ev = p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + refresh9 + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check("refresh".equals(v(ev.get(0), "presented_token.kind")), "a token with token_use refresh_token has kind refresh");
+        check(codes(ck9, ev).equals(List.of("constraint:R6", "constraint:R9")) && "fail".equals(status(ck9, "R9")), "a refresh token served by the resource server: R9 and R6: " + codes(ck9, ev));
+        ev = p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + refresh9 + "\n\n"), b("HTTP/1.1 401 Unauthorized\n\n"), "localhost:5050"));
+        check(codes(ck9, ev).equals(List.of("constraint:R9")) && "pass".equals(status(ck9, "R6")), "the same refresh token refused: R9 only, R6 passes: " + codes(ck9, ev));
+        ev = p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + logout9 + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check("logout".equals(v(ev.get(0), "presented_token.kind")) && codes(ck9, ev).equals(List.of("constraint:R6", "constraint:R9")), "a logout token served: R9 and R6: " + codes(ck9, ev));
+
         System.out.println(failures == 0 ? "ALL TESTS PASSED" : failures + " TEST(S) FAILED");
         if (failures > 0) System.exit(1);
     }
