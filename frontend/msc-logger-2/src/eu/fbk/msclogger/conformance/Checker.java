@@ -531,6 +531,9 @@ public final class Checker {
                 else if (a == null) { status = "not evaluable"; detail = fa + " is missing"; }
                 else if (vals.stream().anyMatch(x -> String.valueOf(x).equals(av))) { status = "pass"; detail = fa + " in " + vals; }
                 else { status = "fail"; detail = "expected " + fa + " in " + vals + "; observed '" + a + "'"; }
+            } else if (type.equals("singleUse") || type.equals("maxAge") || type.equals("clientAuthenticated")) {
+                String[] r = grantRule(c, events, matched);
+                status = r[0]; detail = r[1];
             } else continue;
             record(session, id, status, detail);
             if (status.equals("fail")) {
@@ -559,6 +562,112 @@ public final class Checker {
         onlyFirstMatched = n > 1 && matched[0] != null;
         for (int k = 1; k < n; k++) if (matched[k] != null) onlyFirstMatched = false;
         return v;
+    }
+
+    /**
+     * Requirements on how the authorization server answers the use of a grant, evaluated on every request of the
+     * session with the label of the transition (also the repeated ones and the follow-ups), each with its response.
+     * A request is answered successfully if its response has the label of the transition "response".
+     *   "singleUse" ("field": "T4.code"): fails if two requests carrying the same value of the field are both answered
+     *       successfully (RFC 6749, Section 4.1.2: a code used more than once MUST be denied).
+     *   "maxAge" ("field": "T4.code", "issuedIn": "T2", "seconds"): fails if a request sent more than "seconds" after
+     *       the message that issued the value is answered successfully. Not evaluable without the two timestamps.
+     *   "clientAuthenticated" ("request": label and values of the requests concerned, "as": "T4", "anyOf": the fields
+     *       that carry a client credential): if the request of transition "as" carries one of the fields (the client
+     *       has credentials), fails if a request concerned that carries none of them is answered successfully. Not
+     *       evaluable if the client did not authenticate in "as" (a public client) or no such request is observed.
+     * Returns {status, detail}.
+     */
+    @SuppressWarnings("unchecked")
+    private String[] grantRule(Map<String, Object> c, List<Map<String, Object>> events, Map<String, Object>[] matched) {
+        String type = (String) c.get("type");
+        int rt = index(String.valueOf(c.get("response")));
+        if (rt < 0) return new String[]{"not evaluable", "the model has no transition " + c.get("response")};
+        String okLabel = String.valueOf(transitions.get(rt).get("label"));
+        if (type.equals("clientAuthenticated")) {
+            int at = index(String.valueOf(c.get("as")));
+            if (at < 0 || matched[at] == null) return new String[]{"not evaluable", "a transition was not observed"};
+            List<Object> creds = (List<Object>) c.getOrDefault("anyOf", new ArrayList<>());
+            String had = null;
+            for (Object f : creds) if (had == null && value(matched[at], String.valueOf(f)) != null) had = String.valueOf(f);
+            if (had == null) return new String[]{"not evaluable", "the client sent no credential in " + c.get("as") + " (" + creds + "): not a client that authenticates"};
+            Map<String, Object> spec = (Map<String, Object>) c.getOrDefault("request", new LinkedHashMap<>());
+            int seen = 0, refused = 0;
+            for (int i = 0; i < events.size(); i++) {
+                Map<String, Object> e = events.get(i);
+                if (e == matched[at] || !String.valueOf(spec.get("label")).equals(String.valueOf(e.get("label"))) || !holds(spec, e)) continue;
+                seen++;
+                boolean with = false;
+                for (Object f : creds) if (value(e, String.valueOf(f)) != null) with = true;
+                if (with) continue;
+                int r = answer(events, e, okLabel);
+                if (r >= 0) return new String[]{"fail", "expected no " + okLabel + " for a request without client authentication from a client that authenticated in "
+                        + c.get("as") + " (" + had + "); observed event " + (i + 1) + " (" + e.get("label") + ", none of " + creds + ") answered by event " + (r + 1) + " (" + okLabel + ")"};
+                refused++;
+            }
+            if (seen == 0) return new String[]{"not evaluable", "no such request observed"};
+            return new String[]{"pass", refused > 0 ? refused + " request(s) without client authentication, none answered with " + okLabel
+                    : seen + " request(s), all with client authentication"};
+        }
+        String fa = (String) c.get("field");
+        int t = index(fa.substring(0, fa.indexOf('.')));
+        String name = fa.substring(fa.indexOf('.') + 1);
+        if (t < 0 || matched[t] == null) return new String[]{"not evaluable", "a transition was not observed"};
+        String label = String.valueOf(transitions.get(t).get("label"));
+        if (type.equals("singleUse")) {
+            Map<String, Integer> first = new LinkedHashMap<>();   // value -> event index of its first successful use
+            int uses = 0;
+            for (int i = 0; i < events.size(); i++) {
+                Map<String, Object> e = events.get(i);
+                String val = value(e, name);
+                if (!label.equals(String.valueOf(e.get("label"))) || val == null || val.isEmpty()) continue;
+                uses++;
+                int r = answer(events, e, okLabel);
+                if (r < 0) continue;
+                if (first.containsKey(val)) return new String[]{"fail", "expected no " + okLabel + " for a " + name + " already used; observed event " + (i + 1)
+                        + " (" + label + ") answered by event " + (r + 1) + " (" + okLabel + ") after the use in event " + (first.get(val) + 1)};
+                first.put(val, i);
+            }
+            if (uses == 0) return new String[]{"not evaluable", fa + " is missing"};
+            return new String[]{"pass", uses > first.size() ? "a repeated " + name + " was not answered with " + okLabel : "each " + name + " was used once"};
+        }
+        // maxAge
+        int it = index(String.valueOf(c.get("issuedIn")));
+        if (it < 0 || matched[it] == null) return new String[]{"not evaluable", "a transition was not observed"};
+        long limit = c.get("seconds") instanceof Number ? ((Number) c.get("seconds")).longValue() : 600;
+        String issued = value(matched[it], name);
+        long t0 = time(matched[it]);
+        if (t0 <= 0) return new String[]{"not evaluable", "no time recorded for " + c.get("issuedIn")};
+        int checked = 0, late = 0;
+        for (int i = 0; i < events.size(); i++) {
+            Map<String, Object> e = events.get(i);
+            String val = value(e, name);
+            if (!label.equals(String.valueOf(e.get("label"))) || val == null || (issued != null && !issued.equals(val))) continue;
+            long t1 = time(e);
+            if (t1 <= 0) continue;
+            checked++;
+            long age = (t1 - t0) / 1000;
+            if (age <= limit) continue;
+            late++;
+            int r = answer(events, e, okLabel);
+            if (r >= 0) return new String[]{"fail", "expected no " + okLabel + " for a " + name + " presented more than " + limit + " s after it was issued; observed event "
+                    + (i + 1) + " (" + label + ") " + age + " s after " + c.get("issuedIn") + ", answered by event " + (r + 1) + " (" + okLabel + ")"};
+        }
+        if (checked == 0) return new String[]{"not evaluable", "no time recorded for " + fa};
+        return new String[]{"pass", late > 0 ? late + " request(s) later than " + limit + " s, none answered with " + okLabel : name + " presented within " + limit + " s"};
+    }
+
+    /** Index of the response to the request {@code e} if it has the given label, otherwise -1. */
+    private static int answer(List<Map<String, Object>> events, Map<String, Object> e, String label) {
+        Object ex = e.get("exchange");
+        if (ex == null) return -1;
+        for (int k = 0; k < events.size(); k++)
+            if (String.valueOf(ex).equals(String.valueOf(events.get(k).get("inResponseTo"))) && label.equals(String.valueOf(events.get(k).get("label")))) return k;
+        return -1;
+    }
+
+    private static long time(Map<String, Object> e) {
+        return e.get("timestamp") instanceof Number ? ((Number) e.get("timestamp")).longValue() : 0;
     }
 
     /**

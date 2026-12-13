@@ -201,6 +201,10 @@ public final class Pipeline {
             body = body.replace(html, s.getValue()).replace(html.replace("=", "&#61;"), s.getValue())
                     .replace(s.getKey().replace("+", "&#43;"), s.getValue()).replace(s.getKey().replace("+", "&#43;").replace("=", "&#61;"), s.getValue());
             for (String[] h : e.headers) h[1] = h[1].replace(s.getKey(), s.getValue()).replace(enc, s.getValue());
+            // a secret inside the value of another recorded field, e.g. the authorization code in the URL of Location
+            for (Map.Entry<String, String[]> m : e.metadata.entrySet())
+                if (!cfg.redact.contains(m.getKey()) && m.getValue()[0] != null)
+                    m.getValue()[0] = m.getValue()[0].replace(s.getKey(), s.getValue()).replace(enc, s.getValue());
         }
         e.body = body;
     }

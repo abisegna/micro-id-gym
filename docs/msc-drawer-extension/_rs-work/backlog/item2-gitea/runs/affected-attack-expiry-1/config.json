@@ -1,0 +1,133 @@
+{
+ "protocol": "OIDC",
+ "sessionId": "backlog-gitea",
+ "webapp": "",
+ "eventLog": "events.jsonl",
+ "keepAnomalous": true,
+ "defaultSource": "User-Agent",
+ "listeners": {
+  "11320": "User-Agent",
+  "11321": "Client"
+ },
+ "endpoints": [
+  {
+   "actor": "AS",
+   "host": "localhost:11310",
+   "path": "/user/login",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "AS",
+   "host": "localhost:11310",
+   "path": "/user/login",
+   "methods": [
+    "POST"
+   ],
+   "contentTypes": [
+    "application/x-www-form-urlencoded"
+   ]
+  },
+  {
+   "actor": "AS",
+   "host": "localhost:11310",
+   "path": "/login/oauth/authorize",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "AS",
+   "host": "localhost:11310",
+   "path": "/login/oauth/grant",
+   "methods": [
+    "POST"
+   ],
+   "contentTypes": [
+    "application/x-www-form-urlencoded"
+   ]
+  },
+  {
+   "actor": "AS",
+   "host": "localhost:11310",
+   "path": "/login/oauth/access_token",
+   "methods": [
+    "POST"
+   ],
+   "contentTypes": [
+    "application/x-www-form-urlencoded"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "label": "LoginInit",
+   "generic": "Request",
+   "path": "/user/login"
+  },
+  {
+   "label": "AuthRequest",
+   "generic": "Request",
+   "path": "/login/oauth/authorize",
+   "mandatoryParams": [
+    "response_type",
+    "client_id",
+    "redirect_uri"
+   ]
+  },
+  {
+   "label": "AuthResponse",
+   "generic": "Response",
+   "path": "/login/oauth/grant",
+   "requiredParams": [
+    "code"
+   ]
+  },
+  {
+   "label": "AuthResponse",
+   "generic": "Response",
+   "path": "/login/oauth/authorize",
+   "requiredParams": [
+    "code"
+   ]
+  },
+  {
+   "label": "TokenRequest",
+   "generic": "Request",
+   "path": "/login/oauth/access_token",
+   "mandatoryParams": [
+    "grant_type"
+   ]
+  },
+  {
+   "label": "TokenResponse",
+   "generic": "Response",
+   "path": "/login/oauth/access_token",
+   "mandatoryParams": [
+    "access_token"
+   ]
+  }
+ ],
+ "metadata": [
+  "response_type",
+  "client_id",
+  "redirect_uri",
+  "scope",
+  "state",
+  "code",
+  "code_challenge",
+  "code_challenge_method",
+  "code_verifier",
+  "grant_type",
+  "client_secret",
+  "client_assertion",
+  "Authorization",
+  "access_token",
+  "refresh_token",
+  "token_type",
+  "error",
+  "error_description",
+  "Location"
+ ]
+}

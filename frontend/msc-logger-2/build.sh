@@ -25,3 +25,4 @@ rm -rf build && mkdir -p build/api build/classes build/test
     config/reference-oidc-code-confidential-extended.json config/reference-oidc-code-confidential-nonce-appaccess.json
 "$JAVA_HOME/bin/java" -cp build/classes:build/test eu.fbk.msclogger.Http2Test config/oidc-example.json \
     config/reference-token-presentation.json build
+"$JAVA_HOME/bin/java" -cp build/classes:build/test eu.fbk.msclogger.conformance.GrantRuleTest config/reference-oidc-idp-code.json

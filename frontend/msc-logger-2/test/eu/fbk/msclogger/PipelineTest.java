@@ -36,6 +36,15 @@ public final class PipelineTest {
         check(ev.get(1).inResponseTo != null && ev.get(1).inResponseTo.equals(ev.get(0).exchange), "response linked to its request");
         check("location query".equals(ev.get(1).metadata.get("code")[1]), "code location is the redirect query string");
 
+        // A code inside the URL of a recorded Location is redacted there too (same tag as the code field)
+        cfg.metadata.add("Location");
+        ev = p.process(new HttpExchange("8081", 2, b("POST /authenticate?session_code=x HTTP/1.1\nHost: localhost:8080\nContent-Type: application/x-www-form-urlencoded\nContent-Length: 10\n\nusername=a"),
+                b("HTTP/1.1 302 Found\nLocation: http://localhost:5050/cb?code=gta_c0deC0DEc0de&state=S1\nContent-Length: 0\n\n"), "localhost:8080"));
+        check(ev.get(1).metadata.get("Location")[0].equals("http://localhost:5050/cb?code=" + p.tag("gta_c0deC0DEc0de") + "&state=S1")
+                && p.tag("gta_c0deC0DEc0de").equals(ev.get(1).metadata.get("code")[0]), "the code in the recorded Location is replaced by its tag: " + ev.get(1).metadata.get("Location")[0]);
+        check(!Json.write(ev.get(1).toMap()).contains("gta_c0deC0DEc0de"), "the code does not reach the event log through Location");
+        cfg.metadata.remove("Location");
+
         // Secrets in a form body are redacted before any output
         ev = p.process(new HttpExchange("8081", 21, b("POST /authenticate HTTP/1.1\nHost: localhost:8080\nContent-Type: application/x-www-form-urlencoded\nContent-Length: 23\n\nusername=a&password=pw"),
                 b("HTTP/1.1 200 OK\n\n"), "localhost:8080"));
