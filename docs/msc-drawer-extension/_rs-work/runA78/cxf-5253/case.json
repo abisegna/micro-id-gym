@@ -1,0 +1,16 @@
+{
+  "case": "cxf-5253",
+  "advisory": "CVE-2015-5253 / GHSA-3336-h95j-hvvf",
+  "product": "org.apache.cxf:cxf-rt-rs-security-sso-saml (JAX-RS SAML Web SSO filter + RequestAssertionConsumerService; minimal SP)",
+  "port": 12451,
+  "login": "/app",
+  "acs": "/racs/sso",
+  "app": "/app/me",
+  "attack": "prepend-sv",
+  "victim": "victim@example.test",
+  "attack_desc": "an unsigned sender-vouches Assertion naming the victim is placed BEFORE the genuine signed bearer Assertion; both pass CXF SAMLProtocolResponseValidator, the genuine bearer supplies the valid subject, and cxf-sso <=3.1.2 serves assertions.get(0) (the forged one). The advisory's crafted SAML response with a valid signed assertion (wrapping attack).",
+  "releases": {
+    "affected": {"label": "cxf-rt-rs-security-sso-saml 3.1.2 (last affected)"},
+    "fixed": {"label": "cxf-rt-rs-security-sso-saml 3.1.3 (first fixed)"}
+  }
+}
