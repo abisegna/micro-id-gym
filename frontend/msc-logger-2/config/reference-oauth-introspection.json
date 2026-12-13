@@ -1,0 +1,44 @@
+{
+ "name": "reference-oauth-introspection",
+ "version": "v3",
+ "description": "Token introspection endpoint of an OAuth 2.0 authorization server (RFC 7662): the introspection request of a protected resource (or client) and its response. The Logger labels the endpoint (IntrospectionRequest, IntrospectionResponse) and records the Authorization header of the request (masked: the scheme only), token (redacted) and, of the response, active. Deployment parameter: the request field that carries the authorization of the caller (N1.field, by default the Authorization header: HTTP Basic client authentication or a bearer token); a deployment that authenticates the caller in the request body (client_secret, client_assertion) names that field instead, and one that uses mutual TLS cannot be checked from the HTTP messages.",
+ "transitions": [
+  {
+   "id": "T1",
+   "label": "IntrospectionRequest",
+   "src": "Client",
+   "dst": "AS",
+   "required": [
+    "token"
+   ]
+  },
+  {
+   "id": "T2",
+   "label": "IntrospectionResponse",
+   "src": "AS",
+   "dst": "Client",
+   "required": [
+    "active"
+   ]
+  }
+ ],
+ "auxiliary": [
+  "Request",
+  "Response"
+ ],
+ "constraints": [
+  {
+   "id": "N1",
+   "type": "present",
+   "field": "T1.Authorization",
+   "description": "the introspection request carries the authorization of the caller (RFC 7662, Section 2.1: 'To prevent token scanning attacks, the endpoint MUST also require some form of authorization to access this endpoint, such as client authentication as described in OAuth 2.0 [RFC6749] or a separate OAuth 2.0 access token such as the bearer token described in OAuth 2.0 Bearer Token Usage [RFC6750]'). A requirement on the request: it is violated by an unauthorized request whatever the server answers; N2 is the requirement on the server"
+  },
+  {
+   "id": "N2",
+   "type": "absentIfViolated",
+   "transition": "T2",
+   "violated": "N1",
+   "description": "no introspection response to a request without authorization: the endpoint answers with an error, not with the state of the token (RFC 7662, Section 2.1: 'the endpoint MUST also require some form of authorization to access this endpoint'; Section 2.3: 'If the protected resource uses OAuth 2.0 client credentials to authenticate to the introspection endpoint and its credentials are invalid, the authorization server responds with an HTTP 401 (Unauthorized) as described in Section 5.2 of OAuth 2.0 [RFC6749]')"
+  }
+ ]
+}

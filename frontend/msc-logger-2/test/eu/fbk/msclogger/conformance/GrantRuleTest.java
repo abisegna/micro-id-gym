@@ -314,6 +314,25 @@ public final class GrantRuleTest {
             check("not evaluable".equals(status(dv, run, "D2")), "no device token request: D2 not evaluable");
         }
 
+        // ---- N1, N2: the introspection endpoint requires authorization (RFC 7662, Section 2.1) ---------------------------
+        if (args.length > 2) {
+            Checker in = new Checker((Map<String, Object>) Json.parse(new String(Files.readAllBytes(Paths.get(args[2])), StandardCharsets.UTF_8)));
+            run = new ArrayList<>();
+            Map<String, Object> q = ev("IntrospectionRequest", "Client", "AS", T0, null, "token", "redacted:t1", "Authorization", "Basic ...");
+            run.add(q); run.add(ev("IntrospectionResponse", "AS", "Client", T0 + 20, q, "active", "true"));
+            check(codes(in, run).isEmpty() && "pass".equals(status(in, "N1")) && "pass".equals(status(in, "N2")), "introspection request with authorization, answered: N1 and N2 pass: " + codes(in, run));
+            run = new ArrayList<>();
+            q = ev("IntrospectionRequest", "Client", "AS", T0, null, "token", "redacted:t1");
+            run.add(q); run.add(ev("IntrospectionResponse", "AS", "Client", T0 + 20, q, "active", "true"));
+            check(codes(in, run).equals(List.of("constraint:N1", "constraint:N2")), "introspection request without authorization, answered: N1 and N2: " + codes(in, run));
+            run = new ArrayList<>();
+            q = ev("IntrospectionRequest", "Client", "AS", T0, null, "token", "redacted:t1");
+            run.add(q); run.add(ev("Error", "AS", "Client", T0 + 20, q));
+            check(codes(in, run).contains("constraint:N1") && !codes(in, run).contains("constraint:N2") && "pass".equals(status(in, "N2")), "introspection request without authorization, refused: N1 at the request, N2 passes: " + codes(in, run));
+            run = login();
+            check("not evaluable".equals(status(in, run, "N1")) && "not evaluable".equals(status(in, run, "N2")), "no introspection request: N1 and N2 not evaluable");
+        }
+
         if (failures > 0) { System.out.println(failures + " FAILED"); System.exit(1); }
         System.out.println("ALL GRANT RULE TESTS PASSED");
     }
