@@ -1,0 +1,124 @@
+{
+ "name": "Presentation of a token of the flow to the party that consumes it (ID Token or JWT access token)",
+ "transitions": [],
+ "presentation": {
+  "to": "IdP",
+  "required": true,
+  "servedStatus": "302",
+  "deniedFields": [
+   "error"
+  ],
+  "allowedAlgorithms": [],
+  "requiredScopes": {},
+  "acceptedKinds": [],
+  "authorizedParties": []
+ },
+ "constraints": [
+  {
+   "id": "R1",
+   "type": "presented",
+   "field": "presented_token.aud",
+   "values": [
+    "zitadel-rp"
+   ],
+   "multiValued": true,
+   "missing": "fail",
+   "description": "The aud of the presented token identifies the party that consumes it (OIDC Core 1.0, Section 3.1.3.7, step 3, for an ID Token; RFC 9068, Section 4, RFC 8707, Section 2, and RFC 7519, Section 4.1.3, for an access token)"
+  },
+  {
+   "id": "R2",
+   "type": "presented",
+   "field": "presented_token.iss",
+   "values": [
+    "http://extidp.test"
+   ],
+   "missing": "fail",
+   "description": "The iss of the presented token is the issuer that the party trusts (OIDC Core 1.0, Section 3.1.3.7, step 2; RFC 9068, Section 4)"
+  },
+  {
+   "id": "R3",
+   "type": "presented",
+   "field": "presented_token.time",
+   "values": [
+    "valid"
+   ],
+   "description": "The presented token is within its validity at the time of the presentation: exp present and not passed, nbf not in the future (OIDC Core 1.0, Section 3.1.3.7, step 9; RFC 9068, Section 4; RFC 7519, Sections 4.1.4 and 4.1.5)"
+  },
+  {
+   "id": "R4",
+   "type": "presented",
+   "field": "presented_token.alg",
+   "not": [
+    "none",
+    ""
+   ],
+   "missing": "fail",
+   "description": "The presented token is not an unsecured JWT: alg is not none (RFC 9068, Section 4; OIDC Core 1.0, Section 3.1.3.7, steps 6-7; RFC 8725, Sections 3.1 and 3.2)"
+  },
+  {
+   "id": "R5",
+   "type": "presented",
+   "field": "presented_token.signature",
+   "values": [
+    "valid"
+   ],
+   "notEvaluable": [
+    "unverifiable"
+   ],
+   "description": "The signature of the presented token verifies under the keys of the issuer (OIDC Core 1.0, Section 3.1.3.7, step 6; RFC 9068, Section 4; RFC 6750, Section 5.2). Not evaluable without the JWKS of the issuer in the Logger configuration"
+  },
+  {
+   "id": "R7",
+   "type": "presented",
+   "field": "presented_token.alg",
+   "valuesFrom": "allowedAlgorithms",
+   "missing": "fail",
+   "description": "The alg of the presented token is one that the deployment configures for the token (allowedAlgorithms in the presentation block; empty or absent = not evaluable). The signature is validated with the alg in the token header, which is RS256 by default or the algorithm registered for the Client (OIDC Core 1.0, Section 3.1.3.7, steps 6-7), and the verifier uses only the algorithms it is configured to accept and no other (RFC 8725, Section 3.1; an HS256 token where an asymmetric algorithm is expected is the algorithm confusion of RFC 8725, Section 2.1)"
+  },
+  {
+   "id": "R8",
+   "type": "presented",
+   "field": "presented_token.scope",
+   "coversFrom": "requiredScopes",
+   "description": "The scope of the presented access token covers the requested resource: it contains every scope that the deployment requires for the request path (requiredScopes in the presentation block, path -> space-delimited scopes; empty or absent = not evaluable; a path with no entry is not evaluated). RFC 6749, Section 7: 'The resource server MUST validate the access token and ensure that it has not expired and that its scope covers the requested resource.' The scope of the token is its scope claim (RFC 9068, Section 2.2.3; RFC 8693, Section 4.2: 'a JSON string containing a space-separated list of scopes associated with the token'); a token without the claim (RFC 9068, Section 2.2.3: SHOULD) or not a readable JWT is not evaluable"
+  },
+  {
+   "id": "R9",
+   "type": "presented",
+   "field": "presented_token.kind",
+   "valuesFrom": "acceptedKinds",
+   "description": "The presented token is of a kind the endpoint accepts: presented_token.kind (access / refresh / id / logout, derived by the Logger) is one of acceptedKinds in the presentation block (empty or absent = not evaluable). A resource server accepts only an access token (RFC 9068, Section 4: 'The resource server MUST verify that the \"typ\" header value is \"at+jwt\" or \"application/at+jwt\" and reject tokens carrying any other value'; RFC 6749, Section 1.5: a refresh token is 'used to obtain a new access token', not presented to a protected resource; RFC 8725, Section 3.12: 'the validation rules for those JWTs MUST be written such that they are mutually exclusive, rejecting JWTs of the wrong kind'). A presentation to an endpoint with no acceptedKinds, or an opaque token with no kind field, is not evaluated"
+  },
+  {
+   "id": "R10",
+   "type": "presented",
+   "field": "presented_token.azp",
+   "valuesFrom": "authorizedParties",
+   "description": "The presented token was issued to a client that the consumer accepts: its azp is one of authorizedParties in the presentation block (the Client ID of the consumer, or the clients it trusts; empty or absent = not evaluable). OIDC Core 1.0, Section 2: 'azp OPTIONAL. Authorized party - the party to which the ID Token was issued. If present, it MUST contain the OAuth 2.0 Client ID of this party'; Section 3.1.3.7, step 3: 'If the implementation is using extensions (which are beyond the scope of this specification) that result in the azp (authorized party) Claim being present, it SHOULD validate the azp value as specified by those extensions' (a SHOULD: the requirement is evaluated only where the deployment declares the parties). A token without azp is not evaluable"
+  },
+  {
+   "id": "R10b",
+   "type": "presented",
+   "field": "presented_token.client_id",
+   "valuesFrom": "authorizedParties",
+   "description": "As R10, for a JWT access token that names its client in client_id: the client_id of the presented token is one of authorizedParties (RFC 9068, Section 2.2: 'client_id REQUIRED - as defined in Section 4.3 of [RFC8693]'; RFC 8693, Section 4.3: the claim 'carries the client identifier of the OAuth 2.0 [RFC6749] client that requested the token'). Empty or absent authorizedParties, or a token without client_id = not evaluable"
+  },
+  {
+   "id": "R6",
+   "type": "notServedIfViolated",
+   "violated": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R7",
+    "R8",
+    "R9",
+    "R10",
+    "R10b"
+   ],
+   "description": "The party does not serve the protected resource in answer to a presentation that violates one of R1-R5 or R7: the token MUST be rejected (OIDC Core 1.0, Section 3.1.3.7; RFC 9068, Section 4; RFC 6750, Section 3.1, invalid_token; RFC 8725, Section 3.1). The same holds for a presentation that violates R8 or presents a token of the wrong kind (R9), or a token issued to a client the consumer does not accept (R10, R10b) (RFC 6749, Section 7; RFC 6750, Section 3.1, insufficient_scope: 'The request requires higher privileges than provided by the access token. The resource server SHOULD respond with the HTTP 403 (Forbidden) status code')"
+  }
+ ]
+}
