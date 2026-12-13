@@ -1,0 +1,243 @@
+{
+  "ghsa_id": "GHSA-52jx-g6m5-h735",
+  "cve_id": "CVE-2025-27509",
+  "url": "https://api.github.com/advisories/GHSA-52jx-g6m5-h735",
+  "html_url": "https://github.com/advisories/GHSA-52jx-g6m5-h735",
+  "summary": "Fleet has SAML authentication vulnerability due to improper SAML response validation",
+  "description": "### Summary\n\nA vulnerability in Fleet’s SAML authentication handling could allow an attacker to forge authentication assertions and gain unauthorized access to Fleet. In certain configurations, this could result in the creation of new user accounts, including administrative accounts. This issue affects Fleet deployments using single sign-on (SSO).\n\n### Impact\n\nIn vulnerable versions of Fleet, an attacker could craft a specially-formed SAML response to:\n\n- Forge authentication assertions, potentially impersonating legitimate users.\n- If Just-In-Time (JIT) provisioning is enabled, the attacker could provision a new administrative user account.\n- If MDM enrollment is enabled, certain endpoints could be used to create new accounts tied to forged assertions.\n\nThis could allow unauthorized access to Fleet, including administrative access, visibility into device data, and modification of configuration. \n\n### Patches\n\nThis issue is addressed in commit [fc96cc4](https://github.com/fleetdm/fleet/commit/fc96cc4e91047250afb12f65ad70e90b30a7fb1c) and is available in Fleet version 4.64.2.\n\nThe following backport versions also address this issue: \n\n- 4.63.2\n- 4.62.4\n- 4.58.1\n- 4.53.2\n\n### Workarounds\n\nIf an immediate upgrade is not possible, Fleet users should temporarily disable [single-sign-on (SSO)](https://fleetdm.com/docs/deploy/single-sign-on-sso) and use password authentication.\n\n### Credit\n\nThank you @hakivvi, as well as Jeffrey Hofmann and Colby Morgan from the Robinhood Red Team for finding and reporting this vulnerability using our [responsible disclosure process](https://github.com/fleetdm/fleet/blob/main/SECURITY.md).\n\n### For more information\n\nIf you have any questions or comments about this advisory:\n\n- Email us at security@fleetdm.com\n- Join #fleet in [osquery Slack](https://join.slack.com/t/osquery/shared_invite/zt-h29zm0gk-s2DBtGUTW4CFel0f0IjTEw)",
+  "type": "reviewed",
+  "severity": "critical",
+  "repository_advisory_url": "https://api.github.com/repos/fleetdm/fleet/security-advisories/GHSA-52jx-g6m5-h735",
+  "source_code_location": "https://github.com/fleetdm/fleet",
+  "identifiers": [
+    {
+      "value": "GHSA-52jx-g6m5-h735",
+      "type": "GHSA"
+    },
+    {
+      "value": "CVE-2025-27509",
+      "type": "CVE"
+    }
+  ],
+  "references": [
+    "https://github.com/fleetdm/fleet/security/advisories/GHSA-52jx-g6m5-h735",
+    "https://github.com/fleetdm/fleet/commit/718c95e47ad010ad6b8ceb3f3460e921fbfc53bb",
+    "https://github.com/fleetdm/fleet/releases/tag/fleet-v4.64.2",
+    "https://nvd.nist.gov/vuln/detail/CVE-2025-27509",
+    "https://pkg.go.dev/vuln/GO-2025-3505",
+    "https://github.com/advisories/GHSA-52jx-g6m5-h735"
+  ],
+  "published_at": "2025-03-06T19:12:27Z",
+  "updated_at": "2026-01-21T16:51:45Z",
+  "github_reviewed_at": "2025-03-06T19:12:27Z",
+  "nvd_published_at": "2025-03-06T19:15:27Z",
+  "withdrawn_at": null,
+  "vulnerabilities": [
+    {
+      "package": {
+        "ecosystem": "go",
+        "name": "github.com/fleetdm/fleet/v4"
+      },
+      "vulnerable_version_range": ">= 4.64.0, < 4.64.2",
+      "first_patched_version": "4.64.2",
+      "vulnerable_functions": [
+
+      ]
+    },
+    {
+      "package": {
+        "ecosystem": "go",
+        "name": "github.com/fleetdm/fleet/v4"
+      },
+      "vulnerable_version_range": ">= 4.63.0, < 4.63.2",
+      "first_patched_version": "4.63.2",
+      "vulnerable_functions": [
+
+      ]
+    },
+    {
+      "package": {
+        "ecosystem": "go",
+        "name": "github.com/fleetdm/fleet/v4"
+      },
+      "vulnerable_version_range": ">= 4.62.0, < 4.62.4",
+      "first_patched_version": "4.62.4",
+      "vulnerable_functions": [
+
+      ]
+    },
+    {
+      "package": {
+        "ecosystem": "go",
+        "name": "github.com/fleetdm/fleet/v4"
+      },
+      "vulnerable_version_range": ">= 4.54.0, < 4.58.1",
+      "first_patched_version": "4.58.1",
+      "vulnerable_functions": [
+
+      ]
+    },
+    {
+      "package": {
+        "ecosystem": "go",
+        "name": "github.com/fleetdm/fleet/v4"
+      },
+      "vulnerable_version_range": "< 4.53.2",
+      "first_patched_version": "4.53.2",
+      "vulnerable_functions": [
+
+      ]
+    }
+  ],
+  "cvss_severities": {
+    "cvss_v3": {
+      "vector_string": null,
+      "score": 0.0
+    },
+    "cvss_v4": {
+      "vector_string": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+      "score": 9.3
+    }
+  },
+  "cwes": [
+    {
+      "cwe_id": "CWE-74",
+      "name": "Improper Neutralization of Special Elements in Output Used by a Downstream Component"
+    },
+    {
+      "cwe_id": "CWE-285",
+      "name": "Improper Authorization"
+    }
+  ],
+  "credits": [
+    {
+      "user": {
+        "login": "hakivvi",
+        "id": 67718634,
+        "node_id": "MDQ6VXNlcjY3NzE4NjM0",
+        "avatar_url": "https://avatars.githubusercontent.com/u/67718634?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/hakivvi",
+        "html_url": "https://github.com/hakivvi",
+        "followers_url": "https://api.github.com/users/hakivvi/followers",
+        "following_url": "https://api.github.com/users/hakivvi/following{/other_user}",
+        "gists_url": "https://api.github.com/users/hakivvi/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/hakivvi/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/hakivvi/subscriptions",
+        "organizations_url": "https://api.github.com/users/hakivvi/orgs",
+        "repos_url": "https://api.github.com/users/hakivvi/repos",
+        "events_url": "https://api.github.com/users/hakivvi/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/hakivvi/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "type": "finder"
+    },
+    {
+      "user": {
+        "login": "lucasmrod",
+        "id": 2073526,
+        "node_id": "MDQ6VXNlcjIwNzM1MjY=",
+        "avatar_url": "https://avatars.githubusercontent.com/u/2073526?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/lucasmrod",
+        "html_url": "https://github.com/lucasmrod",
+        "followers_url": "https://api.github.com/users/lucasmrod/followers",
+        "following_url": "https://api.github.com/users/lucasmrod/following{/other_user}",
+        "gists_url": "https://api.github.com/users/lucasmrod/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/lucasmrod/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/lucasmrod/subscriptions",
+        "organizations_url": "https://api.github.com/users/lucasmrod/orgs",
+        "repos_url": "https://api.github.com/users/lucasmrod/repos",
+        "events_url": "https://api.github.com/users/lucasmrod/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/lucasmrod/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "type": "remediation_developer"
+    },
+    {
+      "user": {
+        "login": "getvictor",
+        "id": 2685025,
+        "node_id": "MDQ6VXNlcjI2ODUwMjU=",
+        "avatar_url": "https://avatars.githubusercontent.com/u/2685025?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/getvictor",
+        "html_url": "https://github.com/getvictor",
+        "followers_url": "https://api.github.com/users/getvictor/followers",
+        "following_url": "https://api.github.com/users/getvictor/following{/other_user}",
+        "gists_url": "https://api.github.com/users/getvictor/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/getvictor/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/getvictor/subscriptions",
+        "organizations_url": "https://api.github.com/users/getvictor/orgs",
+        "repos_url": "https://api.github.com/users/getvictor/repos",
+        "events_url": "https://api.github.com/users/getvictor/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/getvictor/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "type": "remediation_reviewer"
+    },
+    {
+      "user": {
+        "login": "rh-colbymorgan",
+        "id": 88055135,
+        "node_id": "MDQ6VXNlcjg4MDU1MTM1",
+        "avatar_url": "https://avatars.githubusercontent.com/u/88055135?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/rh-colbymorgan",
+        "html_url": "https://github.com/rh-colbymorgan",
+        "followers_url": "https://api.github.com/users/rh-colbymorgan/followers",
+        "following_url": "https://api.github.com/users/rh-colbymorgan/following{/other_user}",
+        "gists_url": "https://api.github.com/users/rh-colbymorgan/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/rh-colbymorgan/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/rh-colbymorgan/subscriptions",
+        "organizations_url": "https://api.github.com/users/rh-colbymorgan/orgs",
+        "repos_url": "https://api.github.com/users/rh-colbymorgan/repos",
+        "events_url": "https://api.github.com/users/rh-colbymorgan/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/rh-colbymorgan/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "type": "finder"
+    },
+    {
+      "user": {
+        "login": "jeffssh",
+        "id": 25801559,
+        "node_id": "MDQ6VXNlcjI1ODAxNTU5",
+        "avatar_url": "https://avatars.githubusercontent.com/u/25801559?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/jeffssh",
+        "html_url": "https://github.com/jeffssh",
+        "followers_url": "https://api.github.com/users/jeffssh/followers",
+        "following_url": "https://api.github.com/users/jeffssh/following{/other_user}",
+        "gists_url": "https://api.github.com/users/jeffssh/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/jeffssh/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/jeffssh/subscriptions",
+        "organizations_url": "https://api.github.com/users/jeffssh/orgs",
+        "repos_url": "https://api.github.com/users/jeffssh/repos",
+        "events_url": "https://api.github.com/users/jeffssh/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/jeffssh/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "type": "finder"
+    }
+  ],
+  "comments": 1,
+  "cvss": {
+    "vector_string": null,
+    "score": null
+  },
+  "epss": {
+    "percentage": 0.00559,
+    "percentile": 0.48193
+  }
+}
