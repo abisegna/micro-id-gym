@@ -1,0 +1,59 @@
+# Minimal FlyteAdmin serve config for the CVE-2022-31145 reproduction.
+# Placeholders @PG_HOST@ @IDP@ @AUD@ are substituted by run_case.sh.
+# External OAuth2 authorization server = the local idp.py; FlyteAdmin acts purely as a
+# resource server validating the Bearer access token via ExternalAuthServer JWKS.
+server:
+  httpPort: 8088
+  grpcPort: 8089
+  grpcServerReflection: true
+  security:
+    secure: false
+    useAuth: true
+    allowCors: true
+    allowedOrigins:
+      - "*"
+    allowedHeaders:
+      - "Content-Type"
+      - "Authorization"
+auth:
+  authorizedUris:
+    - http://localhost:8088
+  appAuth:
+    authServerType: External
+    externalAuthServer:
+      baseUrl: @IDP@
+      metadataUrl: .well-known/oauth-authorization-server
+      allowedAudience:
+        - @AUD@
+  userAuth:
+    openId:
+      baseUrl: @IDP@
+      clientId: flyteadmin
+      scopes:
+        - openid
+        - profile
+flyteadmin:
+  runScheduler: false
+  roleNameKey: "iam.amazonaws.com/role"
+  metricsScope: "flyte:"
+  profilerPort: 10254
+  metadataStoragePrefix:
+    - "metadata"
+    - "admin"
+database:
+  postgres:
+    host: @PG_HOST@
+    port: 5432
+    username: postgres
+    password: postgres
+    dbname: flyteadmin
+    options: "sslmode=disable"
+storage:
+  type: mem
+  cache:
+    max_size_mbs: 10
+    target_gc_percent: 100
+  container: "flyte"
+Logger:
+  show-source: true
+  level: 4
