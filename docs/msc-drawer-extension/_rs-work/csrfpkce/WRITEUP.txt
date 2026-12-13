@@ -1,0 +1,56 @@
+Tag csrfpkce: OAuth Client advisories GHSA-rrm8-32g4-w8m3 (CVE-2017-1000069, oauth2_proxy) and
+GHSA-f263-c949-w85g (CVE-2020-7692, google-oauth-client). Shipped models only, HEAD copies (models/).
+Logger: HEAD jar frontend/msc-logger-2/msc-logger-2.jar of commit d756fda1 (git blob), SHA-256 7a46cc93e83337ac...
+(the working-tree jar is modified by another agent and was not used; the brief's b8bfd6fa prefix is not the HEAD jar).
+Ports used: 11150 (Logger User-Agent), 11151 (Logger Client), 11152 (oauth2_proxy), 11153 (own Keycloak 26.4.0),
+11154 (native loopback client). Each run = 1 Logger capture, 5 runs per cell; checker-report.json holds raw output.
+
+CASE 1: oauth2_proxy, callback accepted without a state check. Affected 2.1 (<2.2.0), fixed 2.2 (2.2.0), both from the
+official GitHub releases (linux amd64). Model: reference-oidc-code-confidential.json.
+Attack (state 'x'): attacker gets a code from the IdP in his own browser, the victim's browser is sent to the callback
+with that code and a state the Client never issued.
+Attack (state '/'): same, with the state 2.1 issues to every browser ('/', no random part).
+Codes (identical in all 5 runs of a cell):
+- 2.1 conform:  constraint:C1 field:T1.nonce field:T4.Authorization unexpected:AppAccess
+- 2.2 conform:  same as 2.1 conform
+- 2.1 attack x: the above + constraint:C3 constraint:C7 (C7 violated; victim logged in, driver status 200)
+- 2.2 attack x: the above + constraint:C3 constraint:C7 unexpected:Error (C7 violated too: 2.2 redeems the code, then 500;
+                victim not logged in)
+- 2.1 attack /: same as 2.1 conform (no violation of any state constraint; victim logged in)
+- 2.2 attack /: as 2.2 attack x
+Verdict: NOT DETECTED under the criterion. C7 is violated in the fixed release's attack runs too, and the attack on 2.1
+with the constant state is invisible to C3, C7 and C26. Gaps: RFC 6749 s10.12 (state not bound to the user agent: the
+Logger binds sessions by state and code, so the victim's callback joins the attacker's session). The base model has no
+access transition (the access shows only as unexpected:AppAccess).
+Conforming noise (all cells): C1 pins the redirect URI to localhost:5050/cb (outside the port range); T1.nonce (oauth2_proxy
+sends no nonce; the model requires it); T4.Authorization (client credentials in the body).
+
+CASE 2: google-oauth-client, authorization code flow of a native public Client without PKCE. Affected 1.30.6 (<1.31.0),
+fixed 1.31.0 (adds AuthorizationCodeFlow.PKCE / enablePKCE, S256: checked in the Maven jars). Model:
+reference-oidc-code-confidential-extended.json (the only shipped Client model with PKCE requirements).
+Attack: victim starts the flow; the callback goes to a malicious loopback listener (RFC 7636 s1 threat), which redeems the
+code without code_verifier. Client: java/NativeApp.java, compiled against each library version.
+Codes:
+- 1.30.6 conform: constraint:C1 constraint:C10 constraint:C11 field:T1.code_challenge field:T1.code_challenge_method
+                  field:T1.nonce field:T4.Authorization field:T4.code_verifier; C14 not evaluable
+- 1.30.6 attack:  same set (attacker token request accepted, access_token present)
+- 1.31.0 conform: constraint:C1 constraint:C10 constraint:C11 field:T1.nonce field:T4.Authorization; C14 pass
+- 1.31.0 attack:  constraint:C1 constraint:C10 constraint:C14 field:T1.nonce field:T4.Authorization field:T4.code_verifier
+                  missing:T5 unexpected:Error (attacker refused, HTTP 400)
+Verdict: NOT DETECTED under the criterion. On the affected release the attack adds no violation to the benign run (the
+benign run already lacks code_challenge, which is the defect itself, so conforming-clean cannot hold). C14 is not
+evaluable there (RFC 7636 s4.6: both fields missing); it fires only on the fixed release. The base confidential model has
+no PKCE requirement at all (only C1, nonce, Authorization in its attack runs).
+Conforming noise: C1, C10, C11 (study issuer and port), T1.nonce (not sent by the library), T4.Authorization (public client).
+
+OBSTACLES: (1) a Keycloak admin call on the shared Keycloak was refused by the permission classifier; the case used its own
+Keycloak 26.4.0 container (127.0.0.1:11153, realm msc-rs-csrfpkce, same image tag), recreated once in case 1 to add the
+native client (same Client secrets); case 1 runs predate that change; a re-check of 2.1 after it passed. (2) One command
+was refused by the permission classifier; not retried. (3) Own smoke-test run directories were removed with rm -rf inside
+this folder (not tracked files).
+
+LEFTOVERS: none running. Container msc-rs-csrfpkce-kc removed with its realm; no images or volumes created by this case
+(keycloak 26.4.0, python 3.12-slim, alpine were pre-existing and kept). Scratch: jar copy and logs only.
+
+REPRODUCE: export CSRFPKCE_SCRATCH=<scratch dir with jar/msc-logger-2-head.jar and secrets.env>; see run_op_csrf.py,
+run_native_pkce.py, start_op.sh, check.sh, summarize.py.

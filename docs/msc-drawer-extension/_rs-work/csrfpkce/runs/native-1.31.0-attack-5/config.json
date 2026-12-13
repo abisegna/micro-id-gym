@@ -1,0 +1,115 @@
+{
+ "protocol": "OIDC",
+ "sessionId": "native-1.31.0-attack-5",
+ "webapp": "",
+ "eventLog": "events.jsonl",
+ "keepAnomalous": true,
+ "defaultSource": "User-Agent",
+ "listeners": {
+  "11150": "User-Agent",
+  "11151": "Client"
+ },
+ "endpoints": [
+  {
+   "actor": "AS",
+   "host": "localhost:11153",
+   "path": "/realms/msc-rs-csrfpkce/protocol/openid-connect/auth",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "AS",
+   "host": "localhost:11153",
+   "path": "/realms/msc-rs-csrfpkce/login-actions/authenticate",
+   "methods": [
+    "POST"
+   ]
+  },
+  {
+   "actor": "AS",
+   "host": "localhost:11153",
+   "path": "/realms/msc-rs-csrfpkce/protocol/openid-connect/token",
+   "methods": [
+    "POST"
+   ]
+  },
+  {
+   "actor": "Client",
+   "host": "localhost:11154",
+   "path": "/cb",
+   "methods": [
+    "GET"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "label": "AuthRequest",
+   "generic": "Request",
+   "path": "/realms/msc-rs-csrfpkce/protocol/openid-connect/auth",
+   "mandatoryParams": [
+    "response_type",
+    "client_id",
+    "redirect_uri"
+   ]
+  },
+  {
+   "label": "AuthResponse",
+   "generic": "Response",
+   "path": "/realms/msc-rs-csrfpkce/login-actions/authenticate",
+   "requiredParams": [
+    "code"
+   ]
+  },
+  {
+   "label": "TokenRequest",
+   "generic": "Request",
+   "path": "/realms/msc-rs-csrfpkce/protocol/openid-connect/token",
+   "mandatoryParams": [
+    "grant_type",
+    "code"
+   ]
+  },
+  {
+   "label": "TokenResponse",
+   "generic": "Response",
+   "path": "/realms/msc-rs-csrfpkce/protocol/openid-connect/token",
+   "mandatoryParams": [
+    "access_token"
+   ]
+  },
+  {
+   "label": "Callback",
+   "generic": "Request",
+   "path": "/cb",
+   "mandatoryParams": [
+    "code"
+   ]
+  }
+ ],
+ "metadata": [
+  "response_type",
+  "client_id",
+  "redirect_uri",
+  "scope",
+  "state",
+  "nonce",
+  "code",
+  "iss",
+  "session_state",
+  "code_challenge",
+  "code_challenge_method",
+  "code_verifier",
+  "grant_type",
+  "access_token",
+  "id_token",
+  "token_type",
+  "expires_in",
+  "error",
+  "error_description",
+  "Authorization",
+  "Cache-Control",
+  "Pragma"
+ ]
+}

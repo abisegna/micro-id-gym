@@ -1,0 +1,8 @@
+attacker 302 /oauth2/start -> /realms/msc-rs-csrfpkce/protocol/openid-connect/auth
+attacker 200 /realms/msc-rs-csrfpkce/protocol/openid-connect/auth
+attacker 302 /realms/msc-rs-csrfpkce/login-actions/authenticate -> /oauth2/callback
+victim 500 /oauth2/callback
+callback status 500
+victim 302 / -> /realms/msc-rs-csrfpkce/protocol/openid-connect/auth
+victim 302 / -> /realms/msc-rs-csrfpkce/protocol/openid-connect/auth
+outcome 302
