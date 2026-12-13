@@ -129,6 +129,19 @@ public final class PipelineTest {
         ev = p.process(new HttpExchange("8081", 26, b("GET /authorize?response_type=code&client_id=msc-rp&redirect_uri=http%3A%2F%2Flocalhost%3A5050%2Fcb HTTP/1.1\nHost: localhost:8080\nAuthorization: Basic " + basicB + "\n\n"), null, "localhost:8080"), Pipeline.Emit.REQUEST);
         check(!ev.get(0).metadata.containsKey("authenticated_client"), "a request without grant_type has no authenticated_client");
 
+        // the jti of a client_assertion is recorded as a tag (OIDC Core, Section 9: used once); equal jti, equal tag
+        cfg.metadata.add("client_assertion");
+        String ja = "eyJhbGciOiJSUzI1NiJ9." + java.util.Base64.getUrlEncoder().withoutPadding().encodeToString("{\"sub\":\"msc-j\",\"jti\":\"J-1\"}".getBytes(java.nio.charset.StandardCharsets.UTF_8)) + ".c2ln";
+        String jb = "eyJhbGciOiJSUzI1NiJ9." + java.util.Base64.getUrlEncoder().withoutPadding().encodeToString("{\"sub\":\"msc-j\",\"jti\":\"J-2\"}".getBytes(java.nio.charset.StandardCharsets.UTF_8)) + ".c2ln";
+        ev = p.process(new HttpExchange("8082", 27, b("POST /token HTTP/1.1\nHost: localhost:8080\nAuthorization: Basic c2VjcmV0\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=authorization_code&code=C1&client_assertion=" + ja), null, "localhost:8080"), Pipeline.Emit.REQUEST);
+        String tagA = ev.get(0).metadata.containsKey("client_assertion.jti") ? ev.get(0).metadata.get("client_assertion.jti")[0] : null;
+        check(tagA != null && tagA.equals(p.tag("J-1")) && !Json.write(ev.get(0).toMap()).contains("J-1"), "jti of the client_assertion recorded as a tag, not as written");
+        ev = p.process(new HttpExchange("8082", 28, b("POST /token HTTP/1.1\nHost: localhost:8080\nAuthorization: Basic c2VjcmV0\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=refresh_token&refresh_token=R&client_assertion=" + jb), null, "localhost:8080"), Pipeline.Emit.REQUEST);
+        check(!tagA.equals(ev.get(0).metadata.get("client_assertion.jti")[0]), "another jti gives another tag");
+        ev = p.process(new HttpExchange("8082", 29, b("POST /token HTTP/1.1\nHost: localhost:8080\nAuthorization: Basic c2VjcmV0\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=authorization_code&code=C1&client_assertion=opaque"), null, "localhost:8080"), Pipeline.Emit.REQUEST);
+        check(!ev.get(0).metadata.containsKey("client_assertion.jti"), "a client_assertion that is not a JWT has no jti field");
+        cfg.metadata.remove("client_assertion");
+
         // keepAnomalous = false reproduces the original discard behaviour
         cfg.keepAnomalous = false;
         check(p.process(new HttpExchange("8081", 8, b("GET /logout HTTP/1.1\nHost: localhost:8080\n\n"), b("HTTP/1.1 200 OK\n\n"), "localhost:8080")).isEmpty(), "keepAnomalous=false discards anomalous messages");

@@ -1,0 +1,104 @@
+{
+ "name": "reference-oauth-device-grant",
+ "version": "v3",
+ "description": "OAuth 2.0 device authorization grant seen from the authorization server (RFC 8628): the device authorization request and response, the polls of the token endpoint, and the token response. The verification pages that the user visits are auxiliary. The Logger labels the device authorization endpoint (DeviceAuthorizationRequest, DeviceAuthorizationResponse) and records client_id, authenticated_client, device_code, grant_type and error.",
+ "transitions": [
+  {
+   "id": "T1",
+   "label": "DeviceAuthorizationRequest",
+   "src": "Client",
+   "dst": "AS",
+   "required": [
+    "client_id"
+   ]
+  },
+  {
+   "id": "T2",
+   "label": "DeviceAuthorizationResponse",
+   "src": "AS",
+   "dst": "Client",
+   "required": [
+    "device_code",
+    "user_code"
+   ]
+  },
+  {
+   "id": "T4",
+   "label": "TokenRequest",
+   "src": "Client",
+   "dst": "AS",
+   "required": [
+    "grant_type",
+    "device_code"
+   ],
+   "values": {
+    "grant_type": "urn:ietf:params:oauth:grant-type:device_code"
+   }
+  },
+  {
+   "id": "T5",
+   "label": "TokenResponse",
+   "src": "AS",
+   "dst": "Client",
+   "required": [
+    "access_token",
+    "token_type"
+   ]
+  }
+ ],
+ "auxiliary": [
+  "Request",
+  "Response"
+ ],
+ "auxiliaryAfter": [
+  {
+   "label": "TokenRequest",
+   "after": "T2",
+   "values": {
+    "grant_type": "urn:ietf:params:oauth:grant-type:device_code"
+   },
+   "required": [
+    "device_code"
+   ],
+   "onlyIfAnswered": true,
+   "response": {
+    "label": "Error",
+    "values": {
+     "error": "authorization_pending"
+    }
+   }
+  },
+  {
+   "label": "TokenRequest",
+   "after": "T2",
+   "values": {
+    "grant_type": "urn:ietf:params:oauth:grant-type:device_code"
+   },
+   "required": [
+    "device_code"
+   ],
+   "onlyIfAnswered": true,
+   "response": {
+    "label": "Error",
+    "values": {
+     "error": "slow_down"
+    }
+   }
+  }
+ ],
+ "constraints": [
+  {
+   "id": "D1",
+   "type": "boundToClient",
+   "field": "device_code",
+   "request": {
+    "label": "TokenRequest",
+    "values": {
+     "grant_type": "urn:ietf:params:oauth:grant-type:device_code"
+    }
+   },
+   "response": "T5",
+   "description": "a device code is redeemed by the client it was issued to: no successful token response to a device token request of a client other than the one whose device authorization request was answered with that device_code (RFC 8628, Section 3.4: 'device_code REQUIRED. The device verification code, \"device_code\" from the device authorization response'; Section 1, step (F): 'The authorization server validates the device code provided by the client'; Section 3.5 uses the errors of RFC 6749, Section 5.2, where invalid_grant is the answer to a grant that 'was issued to another client'). The client of a request is its authenticated_client, otherwise its client_id. Polls answered authorization_pending or slow_down (Section 3.5) are follow-ups, not deviations"
+  }
+ ]
+}

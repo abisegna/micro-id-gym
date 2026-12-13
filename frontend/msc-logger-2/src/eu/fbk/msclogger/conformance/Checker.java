@@ -536,6 +536,8 @@ public final class Checker {
                 List<Object> vals = (List<Object>) c.get("values");
                 if (!observed(matched, fa)) { status = "not evaluable"; detail = "a transition was not observed"; }
                 else if (a == null) { status = "not evaluable"; detail = fa + " is missing"; }
+                // "ifEmpty": "notEvaluable": a deployment list that the model leaves empty is unknown, not "nothing allowed"
+                else if (vals.isEmpty() && "notEvaluable".equals(c.get("ifEmpty"))) { status = "not evaluable"; detail = "the model declares no values for " + id; }
                 else {
                     List<String> extra = new ArrayList<>();
                     // "consider": only these values are checked (e.g. openid, whose ID Token the AS must not issue)
@@ -554,7 +556,7 @@ public final class Checker {
                 else if (a == null) { status = "not evaluable"; detail = fa + " is missing"; }
                 else if (vals.stream().anyMatch(x -> String.valueOf(x).equals(av))) { status = "pass"; detail = fa + " in " + vals; }
                 else { status = "fail"; detail = "expected " + fa + " in " + vals + "; observed '" + a + "'"; }
-            } else if (type.equals("singleUse") || type.equals("maxAge") || type.equals("clientAuthenticated")) {
+            } else if (type.equals("singleUse") || type.equals("maxAge") || type.equals("clientAuthenticated") || type.equals("boundToClient")) {
                 String[] r = grantRule(c, events, matched);
                 status = r[0]; detail = r[1];
             } else continue;
@@ -599,6 +601,16 @@ public final class Checker {
      *       that carry a client credential): if the request of transition "as" carries one of the fields (the client
      *       has credentials), fails if a request concerned that carries none of them is answered successfully. Not
      *       evaluable if the client did not authenticate in "as" (a public client) or no such request is observed.
+     *       With "clients" (a deployment list: the client identifiers that were issued credentials) instead of "as":
+     *       fails if a request concerned of one of those clients (its client_id) that carries none of the fields, or
+     *       carries them empty, is answered successfully; the request of the transition itself is one of them. Not
+     *       evaluable if the list is empty or no request of a listed client is observed.
+     *   "boundToClient" ("field": the name of a grant, e.g. "refresh_token" or "device_code", "request": label and
+     *       values of the requests that present it): the grant is presented by the client it was issued to. The grant
+     *       was issued by the first earlier response of the session that carries the same value, to the client of the
+     *       request that this response answers; the client of a request is its authenticated_client, otherwise its
+     *       client_id. Fails if a request of another client is answered successfully. Not evaluable if no request
+     *       presents a grant issued in the capture, or the two clients are not recorded.
      * Returns {status, detail}.
      */
     @SuppressWarnings("unchecked")
@@ -607,6 +619,58 @@ public final class Checker {
         int rt = index(String.valueOf(c.get("response")));
         if (rt < 0) return new String[]{"not evaluable", "the model has no transition " + c.get("response")};
         String okLabel = String.valueOf(transitions.get(rt).get("label"));
+        if (type.equals("boundToClient")) {
+            String name = String.valueOf(c.get("field"));
+            Map<String, Object> spec = (Map<String, Object>) c.getOrDefault("request", new LinkedHashMap<>());
+            int seen = 0, foreign = 0;
+            for (int i = 0; i < events.size(); i++) {
+                Map<String, Object> e = events.get(i);
+                String val = value(e, name);
+                if (!String.valueOf(spec.get("label")).equals(String.valueOf(e.get("label"))) || !holds(spec, e) || val == null || val.isEmpty()) continue;
+                Map<String, Object> issuedTo = null;
+                int issuedBy = -1;
+                for (int k = 0; k < i && issuedTo == null; k++) {
+                    Map<String, Object> r = events.get(k);
+                    if (r.get("inResponseTo") == null || !val.equals(value(r, name))) continue;
+                    for (Map<String, Object> q : events)
+                        if (q.get("exchange") != null && String.valueOf(q.get("exchange")).equals(String.valueOf(r.get("inResponseTo")))) { issuedTo = q; issuedBy = k; break; }
+                }
+                String owner = issuedTo == null ? null : client(issuedTo), user = client(e);
+                if (owner == null || user == null) continue;
+                seen++;
+                if (owner.equals(user)) continue;
+                foreign++;
+                int r = answer(events, e, okLabel);
+                if (r >= 0) return new String[]{"fail", "expected no " + okLabel + " for a " + name + " presented by a client other than the one it was issued to; observed event "
+                        + (i + 1) + " (" + e.get("label") + ", client '" + user + "') answered by event " + (r + 1) + " (" + okLabel + "); the " + name
+                        + " was issued in event " + (issuedBy + 1) + " to client '" + owner + "'"};
+            }
+            if (seen == 0) return new String[]{"not evaluable", "no request presents a " + name + " issued in the capture to a recorded client"};
+            return new String[]{"pass", foreign > 0 ? foreign + " request(s) by another client, none answered with " + okLabel
+                    : seen + " request(s), each by the client the " + name + " was issued to"};
+        }
+        if (type.equals("clientAuthenticated") && c.get("clients") instanceof List) {
+            List<Object> clients = (List<Object>) c.get("clients"), creds = (List<Object>) c.getOrDefault("anyOf", new ArrayList<>());
+            if (clients.isEmpty()) return new String[]{"not evaluable", "the model declares no client that was issued credentials"};
+            Map<String, Object> spec = (Map<String, Object>) c.getOrDefault("request", new LinkedHashMap<>());
+            int seen = 0, refused = 0;
+            for (int i = 0; i < events.size(); i++) {
+                Map<String, Object> e = events.get(i);
+                String id = value(e, "client_id");
+                if (!String.valueOf(spec.get("label")).equals(String.valueOf(e.get("label"))) || !holds(spec, e) || id == null || !clients.contains(id)) continue;
+                seen++;
+                boolean with = false;
+                for (Object f : creds) { String cv = value(e, String.valueOf(f)); if (cv != null && !cv.isEmpty()) with = true; }
+                if (with) continue;
+                int r = answer(events, e, okLabel);
+                if (r >= 0) return new String[]{"fail", "expected no " + okLabel + " for a request without client authentication from client '" + id
+                        + "', which was issued credentials; observed event " + (i + 1) + " (" + e.get("label") + ", none of " + creds + ") answered by event " + (r + 1) + " (" + okLabel + ")"};
+                refused++;
+            }
+            if (seen == 0) return new String[]{"not evaluable", "no such request of a client in " + clients + " observed"};
+            return new String[]{"pass", refused > 0 ? refused + " request(s) without client authentication, none answered with " + okLabel
+                    : seen + " request(s), all with client authentication"};
+        }
         if (type.equals("clientAuthenticated")) {
             int at = index(String.valueOf(c.get("as")));
             if (at < 0 || matched[at] == null) return new String[]{"not evaluable", "a transition was not observed"};
@@ -678,6 +742,12 @@ public final class Checker {
         }
         if (checked == 0) return new String[]{"not evaluable", "no time recorded for " + fa};
         return new String[]{"pass", late > 0 ? late + " request(s) later than " + limit + " s, none answered with " + okLabel : name + " presented within " + limit + " s"};
+    }
+
+    /** The client of a request to the token endpoint: the one that authenticates it, otherwise the client_id it names. */
+    private static String client(Map<String, Object> e) {
+        String a = value(e, "authenticated_client");
+        return a != null && !a.isEmpty() ? a : value(e, "client_id");
     }
 
     /** Index of the response to the request {@code e} if it has the given label, otherwise -1. */
@@ -911,7 +981,8 @@ public final class Checker {
      * identify it, the fields it must carry and must not carry, their locations, and the label, required fields and
      * values of the response. The request is accepted only if that transition has been observed, it has the sender
      * and the receiver of the model transition with the same label, and all the declared checks hold; otherwise it
-     * is checked as any other event (a repeated or malformed transition).
+     * is checked as any other event (a repeated or malformed transition). With "onlyIfAnswered": true the request is a
+     * follow-up only if its response is the declared one.
      */
     @SuppressWarnings("unchecked")
     private Map<String, Object> followUp(Map<String, Object> e, Map<String, Object>[] matched) {
@@ -922,7 +993,16 @@ public final class Checker {
             boolean actors = false;
             for (Map<String, Object> tr : transitions)
                 if (tr.get("label").equals(e.get("label")) && tr.get("src").equals(e.get("src")) && tr.get("dst").equals(e.get("dst"))) actors = true;
-            if (actors && holds(f, e)) return f;
+            if (!actors || !holds(f, e)) continue;
+            if (Boolean.TRUE.equals(f.get("onlyIfAnswered")) && f.get("response") instanceof Map) {
+                // a follow-up defined by its answer (e.g. a poll of the device grant answered authorization_pending,
+                // RFC 8628, Section 3.5): the same request answered otherwise is checked as a transition
+                Map<String, Object> rs = (Map<String, Object>) f.get("response"), got = null;
+                for (Map<String, Object> r : sessionEvents)
+                    if (e.get("exchange") != null && String.valueOf(e.get("exchange")).equals(String.valueOf(r.get("inResponseTo")))) { got = r; break; }
+                if (got == null || !String.valueOf(rs.get("label")).equals(String.valueOf(got.get("label"))) || !holds(rs, got)) continue;
+            }
+            return f;
         }
         return null;
     }

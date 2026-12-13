@@ -190,5 +190,31 @@ public final class SamlTest {
         f = Saml.fields(postEncode(UNSIGNED), false);
         check("done".equals(f.get("SignatureAnalysis")) && !f.containsKey("ResponseSignatureStatus") && !f.containsKey("AssertionSignatureStatus"),
                 "signature: an unsigned Response has no signature status");
+
+        // ---- subject confirmation and validity of the Assertion (SAML Profiles 4.1.4.2-4.1.4.3; SAML Core 2.5.1.2) ----
+        long at = java.time.Instant.parse("2026-06-01T10:00:00Z").toEpochMilli();
+        f = Saml.validity(Saml.fields(postEncode(timed("urn:oasis:names:tc:SAML:2.0:cm:bearer", "2026-06-01T10:05:00Z", "2026-06-01T10:05:00.000Z")), false), at);
+        check("bearer".equals(f.get("SubjectConfirmationMethod")) && "valid".equals(f.get("AssertionTime")), "bearer Assertion within its NotOnOrAfter: bearer, valid");
+        f = Saml.validity(Saml.fields(postEncode(timed("urn:oasis:names:tc:SAML:2.0:cm:bearer", "2026-06-01T09:59:59Z", "2026-06-01T10:05:00Z")), false), at);
+        check("expired".equals(f.get("AssertionTime")), "NotOnOrAfter of the bearer SubjectConfirmationData passed: expired");
+        f = Saml.validity(Saml.fields(postEncode(timed("urn:oasis:names:tc:SAML:2.0:cm:bearer", "2026-06-01T10:05:00Z", "2026-06-01T10:00:00Z")), false), at);
+        check("expired".equals(f.get("AssertionTime")), "NotOnOrAfter of Conditions equal to the time of capture: expired (not on or after)");
+        f = Saml.validity(Saml.fields(postEncode(timed("urn:oasis:names:tc:SAML:2.0:cm:holder-of-key", "2026-06-01T10:05:00Z", "2026-06-01T10:05:00Z")), false), at);
+        check("holder-of-key".equals(f.get("SubjectConfirmationMethod")) && "valid".equals(f.get("AssertionTime")), "holder-of-key Assertion: method recorded, not bearer");
+        f = Saml.validity(Saml.fields(postEncode(UNSIGNED), false), at);
+        check("none".equals(f.get("SubjectConfirmationMethod")) && !f.containsKey("AssertionTime"), "no SubjectConfirmation and no NotOnOrAfter: none, no AssertionTime");
+        f = Saml.validity(Saml.fields(postEncode(timed("urn:oasis:names:tc:SAML:2.0:cm:bearer", "2026-06-01T09:00:00Z", "2026-06-01T09:00:00Z")), false), 0);
+        check(!f.containsKey("AssertionTime"), "time of capture unknown: no AssertionTime");
+        f = Saml.validity(Saml.fields(postEncode(timed("urn:oasis:names:tc:SAML:2.0:cm:bearer", "yesterday", "soon")), false), at);
+        check(!f.containsKey("AssertionTime"), "unreadable NotOnOrAfter: no AssertionTime");
+        f = Saml.validity(Saml.fields(redirectEncode(AUTHN), true), at);
+        check(!f.containsKey("AssertionTime") && !f.containsKey("SubjectConfirmationMethod"), "an AuthnRequest has neither field");
+    }
+
+    /** A Response whose Assertion has one SubjectConfirmation with the Method and NotOnOrAfter given, and Conditions with theirs. */
+    static String timed(String method, String subjectLimit, String conditionsLimit) {
+        return UNSIGNED.replace("<saml:NameID>alice</saml:NameID>", "<saml:NameID>alice</saml:NameID><saml:SubjectConfirmation Method=\"" + method
+                + "\"><saml:SubjectConfirmationData NotOnOrAfter=\"" + subjectLimit + "\" Recipient=\"http://localhost:5060/acs\"/></saml:SubjectConfirmation>")
+                .replace("<saml:Conditions>", "<saml:Conditions NotOnOrAfter=\"" + conditionsLimit + "\">");
     }
 }

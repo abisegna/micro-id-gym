@@ -408,6 +408,28 @@ public final class CheckerTest {
             expect(s, sr, "SAML Response of another IdP accepted -> S20, S21, S22, S23", "constraint:S20", "constraint:S21", "constraint:S22", "constraint:S23");
             set(acs, "Issuer", kc); ((Map<String, Object>) acs.get("metadata")).remove("SignatureAnalysis");
             expect(s, sr, "SAML capture without signature analysis -> S22 not evaluable, no deviation");
+
+            // ---- S27-S32: validity, bearer confirmation, detached signature of the HTTP-Redirect binding ---------------
+            smeta.put("SignatureAnalysis", loc("done", "body"));
+            smeta.put("AssertionTime", loc("valid", "body")); smeta.put("SubjectConfirmationMethod", loc("bearer", "body"));
+            expect(s, sr, "SAML valid bearer Assertion -> no deviation");
+            set(acs, "AssertionTime", "expired");
+            expect(s, sr, "SAML expired Assertion accepted -> S27 and S28", "constraint:S27", "constraint:S28");
+            Map<String, Object> app = sr.remove(3);
+            expect(s, sr, "SAML expired Assertion refused (no access) -> S27 only", "constraint:S27", "missing:T4");
+            sr.add(app); set(acs, "AssertionTime", "valid"); set(acs, "SubjectConfirmationMethod", "holder-of-key");
+            expect(s, sr, "SAML holder-of-key Assertion accepted -> S29 and S30", "constraint:S29", "constraint:S30");
+            set(acs, "SubjectConfirmationMethod", "none");
+            expect(s, sr, "SAML Assertion without SubjectConfirmation accepted -> S29 and S30", "constraint:S29", "constraint:S30");
+            smeta.remove("AssertionTime"); smeta.remove("SubjectConfirmationMethod");
+            expect(s, sr, "SAML capture without the two fields (encrypted Assertion, earlier capture) -> not evaluable, no deviation");
+            for (Object f : smeta.values()) if ("body".equals(((Map<String, Object>) f).get("location"))) ((Map<String, Object>) f).put("location", "query");
+            smeta.put("SAMLBinding", loc("HTTP-Redirect", "query")); smeta.put("RedirectSignature", loc("present", "query"));
+            expect(s, sr, "SAML Response by HTTP-Redirect with its detached signature -> only the delivery in the query is reported", "location:T3.SAMLResponse");
+            set(acs, "RedirectSignature", "absent"); set(acs, "ResponseSignatureStatus", "invalid");
+            expect(s, sr, "SAML Response by HTTP-Redirect without Signature accepted -> S22, S23, S31, S32", "constraint:S22", "constraint:S23", "constraint:S31", "constraint:S32", "location:T3.SAMLResponse");
+            sr.remove(3);
+            expect(s, sr, "SAML Response by HTTP-Redirect without Signature refused -> S22 and S31, no S23 or S32", "constraint:S22", "constraint:S31", "location:T3.SAMLResponse", "missing:T4");
         }
 
         System.out.println(failures == 0 ? "ALL CHECKER TESTS PASSED" : failures + " CHECKER TEST(S) FAILED");

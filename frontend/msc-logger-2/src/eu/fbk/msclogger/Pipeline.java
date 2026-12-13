@@ -219,11 +219,12 @@ public final class Pipeline {
             e.payload.add(new String[]{location, p.getKey(), p.getValue()});
             if (cfg.metadata.contains(p.getKey())) e.metadata.put(p.getKey(), new String[]{p.getValue(), location});
             if (p.getKey().equals("code_verifier") && cfg.metadata.contains("code_verifier")) addVerifierS256(e, p.getValue(), location);
+            if (p.getKey().equals("client_assertion") && cfg.metadata.contains("client_assertion")) addJti(e, "client_assertion", p.getValue(), location);
             // an ID Token in the front channel (implicit and hybrid flows: fragment or form_post) is decoded as in a token response
             if (p.getKey().equals("id_token") && cfg.metadata.contains("id_token")) addIdTokenClaims(e, p.getValue());
             // SAML: the fields of the decoded message; a Response in the query is handled by addRedirect (detached signature)
             if (Saml.isSamlParameter(p.getKey()) && !(location.equals("query") && p.getKey().equals("SAMLResponse")))
-                for (Map.Entry<String, String> f : Saml.fields(p.getValue(), location.endsWith("query")).entrySet()) {
+                for (Map.Entry<String, String> f : Saml.validity(Saml.fields(p.getValue(), location.endsWith("query")), now(e)).entrySet()) {
                     e.payload.add(new String[]{location + " " + p.getKey(), f.getKey(), f.getValue()});
                     // the signature analysis is derived by the Logger and carries no secret: always recorded
                     if (cfg.metadata.contains(f.getKey()) || Saml.SIGNATURE_FIELDS.contains(f.getKey()))
@@ -246,7 +247,7 @@ public final class Pipeline {
     private void addRedirect(Event e, String query) {
         Map<String, String> params = HttpExchange.parseForm(query);
         if (params.containsKey("SAMLResponse"))
-            for (Map.Entry<String, String> f : Saml.redirectResponseFields(query, cfg.samlSignerCertificates).entrySet()) {
+            for (Map.Entry<String, String> f : Saml.validity(Saml.redirectResponseFields(query, cfg.samlSignerCertificates), now(e)).entrySet()) {
                 e.payload.add(new String[]{"query SAMLResponse", f.getKey(), f.getValue()});
                 if (cfg.metadata.contains(f.getKey()) || Saml.SIGNATURE_FIELDS.contains(f.getKey()))
                     e.metadata.put(f.getKey(), new String[]{f.getValue(), "query SAMLResponse"});
@@ -258,9 +259,32 @@ public final class Pipeline {
     }
 
     @SuppressWarnings("unchecked")
+    /** The time at which the message of the event was captured (0 if unknown), for the validity of what it carries. */
+    private static long now(Event e) {
+        return e.timestamp;
+    }
+
+    /**
+     * Records, as the field "<name>.jti", the tag of the jti of a JWT sent as a client_assertion (OIDC Core, Section
+     * 9, private_key_jwt: "These tokens MUST only be used once"), read before the assertion is redacted. Equal jti
+     * values give equal tags in a capture. Absent if the value is not a JWT or has no jti.
+     */
+    @SuppressWarnings("unchecked")
+    private void addJti(Event e, String name, String jwt, String location) {
+        try {
+            String[] parts = jwt.split("\\.");
+            if (parts.length != 3) return;
+            Object claims = Json.parse(new String(java.util.Base64.getUrlDecoder().decode(parts[1]), java.nio.charset.StandardCharsets.UTF_8));
+            Object jti = claims instanceof Map ? ((Map<String, Object>) claims).get("jti") : null;
+            if (jti != null && !String.valueOf(jti).isEmpty()) e.metadata.put(name + ".jti", new String[]{tag(String.valueOf(jti)), location + " " + name});
+        } catch (RuntimeException ignored) {
+            // not a decodable JWT: nothing is recorded
+        }
+    }
+
     /** A SAML message carried in a SOAP body (HTTP-Artifact back channel): see Saml.soapFields. */
     private void addSoap(Event e, String body) {
-        for (Map.Entry<String, String> f : Saml.soapFields(body).entrySet()) {
+        for (Map.Entry<String, String> f : Saml.validity(Saml.soapFields(body), now(e)).entrySet()) {
             e.payload.add(new String[]{"soap body", f.getKey(), f.getValue()});
             if (cfg.metadata.contains(f.getKey()) || Saml.SIGNATURE_FIELDS.contains(f.getKey()))
                 e.metadata.put(f.getKey(), new String[]{f.getValue(), "soap body"});

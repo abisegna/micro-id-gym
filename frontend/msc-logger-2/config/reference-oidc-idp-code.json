@@ -1,7 +1,7 @@
 {
  "name": "reference-oidc-idp-code",
  "version": "v3",
- "description": "Authorization code flow seen from the authorization server (IdP side): which client redeems a code, with which PKCE verifier, and whether the AS issues tokens. Deployment parameters: registered redirect URIs (C1, I1). I14-I16: a code is redeemed once and within its lifetime, and a client that has credentials authenticates when it refreshes.",
+ "description": "Authorization code flow seen from the authorization server (IdP side): which client redeems a code, with which PKCE verifier, and whether the AS issues tokens. Deployment parameters: registered redirect URIs (C1, I1). I14-I16: a code is redeemed once and within its lifetime, and a client that has credentials authenticates when it refreshes. I17-I20: a client that was issued credentials authenticates the authorization_code request (deployment parameter: those clients, I17), a refresh token is used by the client it was issued to, a client_assertion is used once, and the scope issued is within the scope the resource owner granted (deployment parameter, I20).",
  "transitions": [
   {
    "id": "T1",
@@ -205,6 +205,52 @@
    ],
    "response": "T5",
    "description": "a client that has credentials authenticates when it refreshes: no successful token response to a refresh request without client authentication, if the same client authenticated in T4 (RFC 6749, Section 6: 'If the client type is confidential or the client was issued client credentials (or assigned other authentication requirements), the client MUST authenticate with the authorization server' and 'The authorization server MUST: require client authentication for confidential clients or for any client that was issued client credentials'; credentials as in Section 2.3.1: HTTP Basic or client_secret in the body). Not evaluable for a public client (no credential in T4) and when no refresh request is observed (issuing a refresh token is optional, Section 1.5). The Logger must record client_secret, client_assertion and Authorization of the token endpoint"
+  },
+  {
+   "id": "I17",
+   "type": "clientAuthenticated",
+   "request": {
+    "label": "TokenRequest",
+    "values": {
+     "grant_type": "authorization_code"
+    }
+   },
+   "clients": [],
+   "anyOf": [
+    "client_secret",
+    "client_assertion",
+    "Authorization"
+   ],
+   "response": "T5",
+   "description": "a client that was issued credentials authenticates when it redeems a code: no successful token response to an authorization_code request of such a client that carries no credential, or an empty one (RFC 6749, Section 3.2.1: 'Confidential clients or other clients issued client credentials MUST authenticate with the authorization server as described in Section 2.3 when making requests to the token endpoint'; Section 4.1.3: the authorization server MUST 'require client authentication for confidential clients or for any client that was issued client credentials (or with other authentication requirements)'). Deployment parameter 'clients': the client identifiers that were issued credentials; empty = not evaluable. The Logger must record client_id, client_secret, client_assertion and Authorization of the token endpoint"
+  },
+  {
+   "id": "I18",
+   "type": "boundToClient",
+   "field": "refresh_token",
+   "request": {
+    "label": "TokenRequest",
+    "values": {
+     "grant_type": "refresh_token"
+    }
+   },
+   "response": "T5",
+   "description": "a refresh token is used by the client it was issued to: no successful token response to a refresh request of a client other than the one whose token request was answered with that refresh token (RFC 6749, Section 6: 'the refresh token is bound to the client to which it was issued' and the authorization server MUST 'authenticate the client if client authentication is included and ensure that the refresh token was issued to the authenticated client'; Section 5.2, invalid_grant: the grant or refresh token 'was issued to another client'; Section 10.4: 'The authorization server MUST maintain the binding between a refresh token and the client to whom it was issued'). The client of a request is its authenticated_client, otherwise its client_id. Not evaluable if no refresh request presents a refresh token issued in the capture"
+  },
+  {
+   "id": "I19",
+   "type": "singleUse",
+   "field": "T4.client_assertion.jti",
+   "response": "T5",
+   "description": "a JWT used as client_assertion (private_key_jwt, client_secret_jwt) authenticates one request: no successful token response to a token request whose client_assertion has the jti of an assertion already accepted (OIDC Core 1.0, Section 9: 'jti REQUIRED. JWT ID. A unique identifier for the token, which can be used to prevent reuse of the token. These tokens MUST only be used once, unless conditions for reuse were negotiated between the parties'). Not evaluable if the client does not authenticate with an assertion. The Logger must record client_assertion (the jti is kept as a tag, client_assertion.jti)"
+  },
+  {
+   "id": "I20",
+   "type": "subsetOf",
+   "field": "T5.scope",
+   "values": [],
+   "ifEmpty": "notEvaluable",
+   "description": "the scope that the token response grants is within the scope that the resource owner granted to the client (RFC 6749, Section 1.4: 'Tokens represent specific scopes and durations of access, granted by the resource owner, and enforced by the resource server and authorization server'; Section 3.3: 'If the issued access token scope is different from the one requested by the client, the authorization server MUST include the \"scope\" response parameter to inform the client of the actual scope granted'; OIDC Core 1.0, Section 3.1.2.4: 'the Authorization Server MUST obtain an authorization decision before releasing information to the Relying Party'; Section 3.1.2.1, prompt=none: 'An error is returned if an End-User is not already authenticated or the Client does not have pre-configured consent for the requested Claims'). Deployment parameter 'values': the scopes the resource owner consented to for the client; empty = not evaluable. Not evaluable if the token response states no scope"
   }
  ]
 }

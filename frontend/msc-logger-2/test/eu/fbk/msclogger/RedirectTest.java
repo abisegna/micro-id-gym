@@ -82,6 +82,21 @@ public final class RedirectTest {
         return "absent";
     }
 
+    /** The status of a requirement of the shipped SAML model in a run (see {@link #s22}). */
+    @SuppressWarnings("unchecked")
+    static String status(List<Map<String, Object>> run, String trustedFingerprint, String id) throws Exception {
+        Map<String, Object> model = new LinkedHashMap<>((Map<String, Object>) Json.parse(new String(
+                java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("config/reference-saml-sso.json")), StandardCharsets.UTF_8)));
+        Map<String, Object> trust = new LinkedHashMap<>();
+        trust.put(KC, List.of(trustedFingerprint));
+        model.put("trustedSigners", trust);
+        Checker c = new Checker(model);
+        c.check(run);
+        for (Map<String, Object> e : c.evaluations)
+            if (id.equals(e.get("id"))) return String.valueOf(e.get("status"));
+        return "absent";
+    }
+
     /** The recorded value of a metadata field of the ACS request, or null. */
     @SuppressWarnings("unchecked")
     static String meta(List<Map<String, Object>> run, String field) {
@@ -143,6 +158,21 @@ public final class RedirectTest {
         check(meta(post, "SAMLBinding") == null && "valid".equals(meta(post, "ResponseSignatureStatus"))
                 && "root".equals(meta(post, "ResponseSignatureCovers")) && fp.equals(meta(post, "ResponseSignatureSigner")),
                 "POST: the Response signature fields are the enveloped ones, no binding field");
+
+        // 8. presence of the detached signature (S31): Signature and SigAlg, once each
+        check("present".equals(meta(run, "RedirectSignature")) && "pass".equals(status(run, fp, "S31")), "Redirect: Signature and SigAlg in the query, S31 passes");
+        check("absent".equals(meta(noSig, "RedirectSignature")) && "fail".equals(status(noSig, fp, "S31")), "Redirect: no Signature parameter, S31 fails");
+        List<Map<String, Object>> noAlg = capture(good.replace("&SigAlg=" + URLEncoder.encode(RSA_SHA256, "UTF-8"), ""), null, trusted);
+        check("malformed".equals(meta(noAlg, "RedirectSignature")) && "fail".equals(status(noAlg, fp, "S31")), "Redirect: Signature without SigAlg, S31 fails");
+        List<Map<String, Object>> twice = capture(good + "&Signature=AAAA", null, trusted);
+        check("malformed".equals(meta(twice, "RedirectSignature")), "Redirect: two Signature parameters are not a detached signature");
+        check(meta(post, "RedirectSignature") == null && "not evaluable".equals(status(post, fp, "S31")), "POST: no RedirectSignature, S31 not evaluable");
+
+        // 9. the Logger records the validity and the confirmation method of the Assertion without configuration
+        String limited = SamlTest.timed("urn:oasis:names:tc:SAML:2.0:cm:bearer", "1970-01-01T00:00:00Z", "2099-01-01T00:00:00Z");
+        List<Map<String, Object>> old = capture(null, "SAMLResponse=" + URLEncoder.encode(SamlTest.postEncode(limited), "UTF-8") + "&RelayState=rs-1", trusted);
+        check("expired".equals(meta(old, "AssertionTime")) && "bearer".equals(meta(old, "SubjectConfirmationMethod"))
+                && "fail".equals(status(old, fp, "S27")) && "pass".equals(status(old, fp, "S29")), "POST: an expired bearer Assertion is recorded as expired, S27 fails, S29 passes");
 
         System.out.println(failures == 0 ? "ALL REDIRECT TESTS PASSED" : failures + " REDIRECT TEST(S) FAILED");
         if (failures > 0) System.exit(1);

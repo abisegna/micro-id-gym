@@ -41,7 +41,9 @@ final class Saml {
     static final java.util.List<String> SIGNATURE_FIELDS = java.util.List.of("SignatureAnalysis", "AssertionCount",
             "ResponseSignatureStatus", "ResponseSignatureCovers", "ResponseSignatureSigner",
             "AssertionSignatureStatus", "AssertionSignatureCovers", "AssertionSignatureSigner",
-            "IdentityOutsideSignature", "SAMLBinding");
+            "IdentityOutsideSignature", "SAMLBinding",
+            // derived from the Assertion and from the query of an HTTP-Redirect message; no secret: always recorded
+            "AssertionTime", "SubjectConfirmationMethod", "RedirectSignature");
 
     static boolean isSamlParameter(String name) {
         return name.equals("SAMLRequest") || name.equals("SAMLResponse");   // SAMLart (HTTP-Artifact) is a plain field
@@ -226,9 +228,81 @@ final class Saml {
                 if (scd.hasAttribute("Recipient")) out.put("Recipient", scd.getAttribute("Recipient"));
                 if (scd.hasAttribute("InResponseTo")) out.put("SubjectInResponseTo", scd.getAttribute("InResponseTo"));
             }
+            confirmation(assertion, out);
         } else if (child(root, ASSERTION_NS, "EncryptedAssertion") != null) {
             out.put("Assertion", "encrypted");
         }
+    }
+
+    static final String BEARER = "urn:oasis:names:tc:SAML:2.0:cm:bearer";
+
+    /**
+     * Subject confirmation and validity limits of a readable Assertion (SAML Profiles, Sections 4.1.4.2 and 4.1.4.3;
+     * SAML Core, Sections 2.4.1.1 and 2.5.1.2). SubjectConfirmationMethod is "bearer" if a SubjectConfirmation of the
+     * Subject has the bearer Method, otherwise the last segment of the methods found, joined by commas, or "none".
+     * SubjectNotOnOrAfter is the latest NotOnOrAfter of the bearer SubjectConfirmationData (the one of the other
+     * confirmations if there is no bearer one), ConditionsNotOnOrAfter the one of Conditions; both as written.
+     * {@link #validity} turns them into AssertionTime at the time of the message.
+     */
+    private static void confirmation(Element assertion, Map<String, String> out) {
+        Element subject = child(assertion, ASSERTION_NS, "Subject");
+        java.util.List<String> methods = new java.util.ArrayList<>();
+        String bearerLimit = null, otherLimit = null;
+        boolean bearer = false;
+        if (subject != null)
+            for (Node n = subject.getFirstChild(); n != null; n = n.getNextSibling()) {
+                if (!(n instanceof Element) || !ASSERTION_NS.equals(n.getNamespaceURI()) || !"SubjectConfirmation".equals(n.getLocalName())) continue;
+                Element sc = (Element) n;
+                String m = sc.getAttribute("Method");
+                Element data = child(sc, ASSERTION_NS, "SubjectConfirmationData");
+                String limit = data != null && data.hasAttribute("NotOnOrAfter") ? data.getAttribute("NotOnOrAfter") : null;
+                if (BEARER.equals(m)) { bearer = true; bearerLimit = later(bearerLimit, limit); }
+                else { if (!m.isEmpty()) methods.add(m.substring(m.lastIndexOf(':') + 1)); otherLimit = later(otherLimit, limit); }
+            }
+        out.put("SubjectConfirmationMethod", bearer ? "bearer" : methods.isEmpty() ? "none" : String.join(",", methods));
+        String limit = bearer ? bearerLimit : otherLimit;
+        if (limit != null) out.put("SubjectNotOnOrAfter", limit);
+        Element conditions = child(assertion, ASSERTION_NS, "Conditions");
+        if (conditions != null && conditions.hasAttribute("NotOnOrAfter")) out.put("ConditionsNotOnOrAfter", conditions.getAttribute("NotOnOrAfter"));
+    }
+
+    /** The later of two xs:dateTime values (a null or unreadable one loses); null if both are null. */
+    private static String later(String a, String b) {
+        if (a == null) return b;
+        if (b == null) return a;
+        long ta = instant(a), tb = instant(b);
+        return tb > ta ? b : a;
+    }
+
+    /** Milliseconds of an xs:dateTime (SAML Core, Section 1.3.3: UTC), or -1 if it cannot be read. */
+    static long instant(String dateTime) {
+        try {
+            String t = dateTime.trim();
+            if (!t.endsWith("Z") && !t.matches(".*[+-]\\d\\d:\\d\\d$")) t = t + "Z";
+            return java.time.OffsetDateTime.parse(t).toInstant().toEpochMilli();
+        } catch (RuntimeException ex) {
+            return -1;
+        }
+    }
+
+    /**
+     * Adds AssertionTime to the fields of a message, from SubjectNotOnOrAfter and ConditionsNotOnOrAfter and the time
+     * {@code now} at which the message was captured (milliseconds): "expired" if one of the two limits has passed
+     * (SAML Profiles, Section 4.1.4.3: the NotOnOrAfter of the bearer SubjectConfirmationData; SAML Core, Section
+     * 2.5.1.2: the one of Conditions), "valid" otherwise. Not added if the message states no limit that can be read
+     * (no Assertion, an encrypted one, no NotOnOrAfter) or the time of capture is unknown.
+     */
+    static Map<String, String> validity(Map<String, String> fields, long now) {
+        if (now <= 0) return fields;
+        boolean any = false, expired = false;
+        for (String k : new String[]{"SubjectNotOnOrAfter", "ConditionsNotOnOrAfter"}) {
+            long t = fields.get(k) == null ? -1 : instant(fields.get(k));
+            if (t < 0) continue;
+            any = true;
+            if (t <= now) expired = true;
+        }
+        if (any) fields.put("AssertionTime", expired ? "expired" : "valid");
+        return fields;
     }
 
     /**
@@ -287,6 +361,8 @@ final class Saml {
         Map<String, String> fields = fields(encoded, true, new Redirect(signed, sigAlg, raw.get("Signature"),
                 trusted == null ? new java.util.ArrayList<>() : trusted));
         fields.put("SAMLBinding", "HTTP-Redirect");   // the Checker then evaluates S22 on the detached signature only
+        // whether the query carries the detached signature as the binding defines it: Signature and SigAlg, once each
+        fields.put("RedirectSignature", !raw.containsKey("Signature") ? "absent" : single && raw.containsKey("SigAlg") ? "present" : "malformed");
         return fields;
     }
 
