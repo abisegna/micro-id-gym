@@ -115,7 +115,8 @@
     "PKCE with S256 is required (RFC 9700, Section 2.1.1; RFC 7636); C14 compares BASE64URL(SHA256(code_verifier)), computed by the logger before redaction, with the code_challenge.",
     "iss in the authorization response is required (RFC 9207), as a defense against mix-up attacks; C10 compares it with the issuer of the IdP.",
     "The claims of the ID Token are decoded by the logger without verifying the signature: C11-C13 check iss, aud, and exp (OIDC Core, Section 3.1.3.7, steps 2, 3, and 9); C12 assumes a single audience.",
-    "The issuer and the redirect URI are those of the Keycloak 26 deployment of the evaluation."
+    "The issuer and the redirect URI are those of the Keycloak 26 deployment of the evaluation.",
+    "C32, C33: the clauses are quoted from RFC 7636 (https://www.rfc-editor.org/rfc/rfc7636.txt, Sections 4.3 and 4.6) and RFC 8252 (https://www.rfc-editor.org/rfc/rfc8252.txt, Sections 6 and 8.1), read 2026-12-13. C32 turns the absence of the code_challenge, until now reported only as a missing required field of T1, into a violated requirement; C33 is the absentIfViolated companion of C14."
   ],
   "constraints": [
     {
@@ -224,6 +225,8 @@
     { "id": "C22", "type": "precededBy", "field": "T3", "actor": "AS",
       "description": "the callback answers a flow of this browser: an earlier message of the session was exchanged with the AS (RFC 6749, Section 10.12)" },
     { "id": "C23", "type": "absentIfViolated", "transition": "T4", "violated": "C22", "alsoFields": ["access_token", "id_token"], "alsoFrom": "Client",
-      "description": "no token request, access or token returned to the browser after a callback that answers no flow of this browser" }
+      "description": "no token request, access or token returned to the browser after a callback that answers no flow of this browser" },
+    { "id": "C32", "type": "present", "field": "T1.code_challenge", "description": "the authorization request carries a PKCE code_challenge (RFC 7636, Section 4.3: 'code_challenge REQUIRED. Code challenge.'). For a native application PKCE is mandatory: RFC 8252, Section 6: 'Public native app clients MUST implement the Proof Key for Code Exchange (PKCE [RFC7636]) extension to OAuth, and authorization servers MUST support PKCE for such clients, for the reasons detailed in Section 8.1'; Section 8.1: 'Section 6 requires that both clients and servers use PKCE for public native app clients'. Violated when the authorization request is observed without a code_challenge, i.e. exactly when the required-field check of T1 reports code_challenge missing; no 'optional' rule, because this profile requires PKCE of every Client (required fields of T1 and T4). Without the challenge C14 has nothing to compare and is not evaluable, so this requirement states the violation (CVE-2020-7692: a native Client that sends no PKCE)." },
+    { "id": "C33", "type": "absentIfViolated", "transition": "T5", "violated": "C14", "description": "no successful token response to a token request whose code_verifier does not match the code_challenge of the authorization request, or that carries no code_verifier while a code_challenge was sent (RFC 7636, Section 4.6: 'If the values are not equal, an error response indicating \"invalid_grant\" as described in Section 5.2 of [RFC6749] MUST be returned'). Not evaluable when C14 is not evaluable (no code_challenge in the authorization request: see C32)." }
   ]
 }

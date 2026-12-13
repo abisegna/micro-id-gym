@@ -1,0 +1,114 @@
+Tag statepkce: the two misses of tag csrfpkce revisited.
+A. oauth2_proxy GHSA-rrm8-32g4-w8m3 / CVE-2017-1000069 (affected 2.1, fixed 2.2.0): login CSRF.
+B. google-oauth-client GHSA-f263-c949-w85g / CVE-2020-7692 (affected 1.30.6, fixed 1.31.0): native Client without PKCE.
+Ports 11250 (Logger User-Agent), 11251 (Logger Client), 11252 (oauth2_proxy), 11253 (own Keycloak 26.4.0, realm
+msc-rs-statepkce), 11254 (native loopback Client). 5 conforming + 5 attack runs per release, one capture per run;
+verdicts below are read from runs/<run>/checker-report.json (summarize.py prints them).
+
+1. CLAUSES (read 2026-12-13 from the RFC Editor text files)
+RFC 6749, https://www.rfc-editor.org/rfc/rfc6749.txt
+  Section 10.12: "The client MUST implement CSRF protection for its redirection URI. This is typically accomplished by
+  requiring any request sent to the redirection URI endpoint to include a value that binds the request to the
+  user-agent's authenticated state (e.g., a hash of the session cookie used to authenticate the user-agent). The client
+  SHOULD utilize the "state" request parameter to deliver this value to the authorization server when making an
+  authorization request." and "The binding value enables the client to verify the validity of the request by matching
+  the binding value to the user-agent's authenticated state. The binding value used for CSRF protection MUST contain a
+  non-guessable value (as described in Section 10.10)".
+  Section 4.1.1: state "RECOMMENDED. An opaque value used by the client to maintain state between the request and
+  callback."
+RFC 7636, https://www.rfc-editor.org/rfc/rfc7636.txt
+  Section 4.3: "code_challenge REQUIRED. Code challenge."
+  Section 4.6: "If the values are equal, the token endpoint MUST continue processing as normal (as defined by OAuth 2.0
+  [RFC6749]). If the values are not equal, an error response indicating "invalid_grant" as described in Section 5.2 of
+  [RFC6749] MUST be returned."
+RFC 8252, https://www.rfc-editor.org/rfc/rfc8252.txt
+  Section 8.1: "Section 6 requires that both clients and servers use PKCE for public native app clients. Authorization
+  servers SHOULD reject authorization requests from native apps that don't use PKCE by returning an error message, as
+  defined in Section 4.4.1 of PKCE [RFC7636]."
+  Section 6: "Public native app clients MUST implement the Proof Key for Code Exchange (PKCE [RFC7636]) extension to
+  OAuth, and authorization servers MUST support PKCE for such clients, for the reasons detailed in Section 8.1."
+  NOTE: the MUST for native apps is in Section 6; Section 8.1 only refers to it. The task named 8.1.
+
+2. MODEL CHANGES (no source change in the Logger or the Checker)
+A. No new requirement was needed. The requirement the task asked for already ships since profile v2 (commit 457cad2c)
+   in the two models that have the access transition T6, reference-oidc-code-confidential-nonce-appaccess.json and
+   -idtoken-appaccess.json:
+     C3  {"type":"equal","failIfOtherUnobserved":true,"field":"T3.state","other":"T1.state"}
+     C26 {"type":"absentIfViolated","transition":"T6","violated":"C3","alsoFields":["access_token","id_token"],
+          "alsoFrom":"Client"}
+   C3 is not evaluable (and so is C26) where the Client sent no state and the callback carries none, which is the
+   'optional' rule of W8. Only the description of C26 changed: it now quotes Section 10.12 and states this rule.
+   The miss of csrfpkce came from two choices, not from the model: it used the base model, which has no T6, and it
+   routed attacker and victim through the same User-Agent listener, so the victim's callback joined the attacker's
+   session. Here the capture is the victim's browser only (as in the W8 case) and the victim's browser follows the
+   redirections it receives and requests nothing else.
+   The Logger records state of the authorization request (query) and of the callback (query): see T1/T3 in
+   runs/op-*-conform-*/events.jsonl.
+B. reference-oidc-code-confidential-extended.json, two requirements added (C1-C23 unchanged):
+     C32 {"type":"present","field":"T1.code_challenge"}                    RFC 7636 4.3; RFC 8252 6 and 8.1
+     C33 {"type":"absentIfViolated","transition":"T5","violated":"C14"}    RFC 7636 4.6
+   C32 has no 'optional' rule: this profile already requires PKCE of every Client (required fields of T1 and T4), so
+   allowing absence would weaken it. C32 fails exactly where the field check already reported T1.code_challenge
+   missing; it makes the absence a violated requirement where C14 is only 'not evaluable'.
+
+3. BUILD AND TESTS
+build.sh run on a copy of the tree (the shared jar is used by other agents). HEAD: 207 PASS, 0 FAIL. With the change:
+222 PASS, 0 FAIL (new test/eu/fbk/msclogger/conformance/StatePkceTest.java, 15 checks, run from build.sh). The compiled
+classes are byte-identical to those of HEAD (same SHA-256 over all .class files), so the tracked msc-logger-2.jar was
+left as it is (SHA-256 7aaff7bef4a018d1...); the runs used the rebuilt copy (27dee76f50f97d1a..., same classes).
+
+4. REGRESSION GATE (regress_statepkce.py, regress-statepkce.json)
+1519 stored captures x 12 shipped models, HEAD jar + HEAD models against rebuilt jar + tree models.
+11 models: 0 differences. reference-oidc-code-confidential-extended.json: 1519 differ, 0 unexplained; every
+difference is the added rows C32/C33, and 'conforms' changes nowhere.
+  C32: fail 420, pass 133, not evaluable 966. All 420 already had field:T1.code_challenge in the old report.
+  C33: fail 25, pass 138, not evaluable 1356. All 25 already had constraint:C14 in the old report: idp-bind2 (10),
+       idp-bind1 (5), authentik-23647 (10), captures in which the IdP returned tokens for a verifier that does not
+       match. The lists by capture are in regress-statepkce.json (c32_violated, c33_violated).
+
+5. RESULTS
+A. oauth2_proxy, model models/op-nonce-appaccess.json (shipped nonce-appaccess model, C1 = this deployment's redirect URI).
+   Attack: the attacker signs in at the IdP outside the capture and stops before the callback; the victim's browser is
+   sent to his callback URL as issued (his code, the state the Client gave him: '/' on 2.1, nonce:/ on 2.2).
+     2.1 conform (5/5): C3 pass, C7 pass, C26 pass. Codes: field:T1.nonce field:T4.Authorization
+     2.1 attack  (5/5): C3 fail, C7 fail, C26 FAIL (application served, HTTP 200). Also C22, C23, missing:T1, missing:T2
+     2.2 conform (5/5): C3 pass, C7 pass, C26 pass. Codes: field:T1.nonce field:T4.Authorization
+     2.2 attack  (5/5): C3 fail, C7 fail, C26 pass (callback answered 403, no access). Also C22, C23, missing:T1/T2/T6,
+                        unexpected:Error
+   C26 is violated in 5/5 attack runs on 2.1, in 0/5 on 2.2 and in 0/10 conforming runs. C3, C7, C22, C23 fire in both
+   attack cells (2.2 redeems the code before it checks the state), so they do not separate the releases.
+   NOT CLEAN: every conforming run, on both releases, reports field:T1.nonce (oauth2_proxy sends no nonce) and
+   field:T4.Authorization (client credentials in the body). They are the same in all 20 runs and unrelated to the
+   advisory, but the brief's criterion says conforming runs violate nothing; read strictly it is not met.
+B. google-oauth-client, model models/native-extended.json (shipped extended model, C1/C10/C11 = this deployment).
+   Attack: the callback goes to a malicious loopback listener, which redeems the code without code_verifier.
+     1.30.6 conform (5/5): C32 FAIL, C14 not evaluable, C33 not evaluable
+     1.30.6 attack  (5/5): C32 FAIL, C14 not evaluable, C33 not evaluable (attacker's token request accepted)
+     1.31.0 conform (5/5): C32 pass, C14 pass, C33 pass. Codes: field:T4.Authorization
+     1.31.0 attack  (5/5): C32 pass, C14 fail, C33 pass (attacker refused, HTTP 400)
+   C32 is violated in 10/10 runs of 1.30.6 and in 0/10 runs of 1.31.0. The affected release is now 'violated' instead
+   of 'not evaluable'. NOT DETECTED under the criterion as written: the conforming runs of the affected release
+   violate C32 too. The messages of a benign and of an attack run on 1.30.6 are the same (no challenge, no verifier,
+   tokens returned); only the process that sends the token request differs, and the capture does not show it. No
+   requirement on the messages can separate them. C14 fires in the attack runs of the fixed release (the attacker's
+   request without verifier), C33 holds there.
+   Residual in all 20 runs: field:T4.Authorization (public Client, the model is for a confidential one). The harness
+   application sets a nonce itself (not a function of the library), so field:T1.nonce does not appear.
+
+6. GAPS
+- The extended model (the single profile) has no access transition, so C26 cannot be stated there; a transition cannot
+  be marked optional, and adding T6 would report missing:T6 on every stored capture without an access.
+- 2.1 issues the constant state '/'. If the victim's browser has itself started a sign-in in the capture, the forged
+  callback carries a state equal to T1.state and C3 passes. The clause "MUST contain a non-guessable value" has no
+  requirement; no Checker type compares values across sign-ins.
+- No shipped model describes a public native Client (T4.Authorization is required everywhere).
+
+7. OBSTACLES, LEFTOVERS
+No obstacle: both releases of both cases ran. Container msc-rs-statepkce-kc removed with its realm; the two
+oauth2_proxy containers removed; no image pulled or built (keycloak 26.4.0, python 3.12-slim, maven 3.9 were there).
+Nothing listens on 11250-11299. Scratch keeps the jar copy, the RFC texts, logs and the throw-away secrets.
+Nothing pushed.
+
+REPRODUCE: export STATEPKCE_SCRATCH=<dir with jar/msc-logger-2.jar, secrets.env, cookie-secret.txt, rel/bin2.1,
+rel/bin2.2, java/deps-<lib>, java/build-<lib>>; gen_realm.py, make_models.py, start_op.sh, run_op_csrf.py,
+run_native_pkce.py, summarize.py.
