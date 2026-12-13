@@ -1,0 +1,246 @@
+{
+ "name": "SAML 2.0 Web Browser SSO, SP-initiated, AuthnRequest over HTTP-Redirect, Response over HTTP-POST",
+ "transitions": [
+  {
+   "id": "T1",
+   "label": "AuthnRequest",
+   "src": "User-Agent",
+   "dst": "IdP",
+   "required": [
+    "SAMLRequest",
+    "ID",
+    "Issuer",
+    "AssertionConsumerServiceURL",
+    "RelayState"
+   ],
+   "values": {
+    "SAMLMessage": "AuthnRequest"
+   },
+   "locations": {
+    "SAMLRequest": "query"
+   }
+  },
+  {
+   "id": "T2",
+   "label": "SAMLResponse",
+   "src": "IdP",
+   "dst": "User-Agent",
+   "required": [
+    "SAMLResponse",
+    "ID",
+    "InResponseTo",
+    "Destination",
+    "StatusCode",
+    "Assertion",
+    "Audience",
+    "Recipient",
+    "ResponseSignature",
+    "RelayState"
+   ],
+   "values": {
+    "SAMLMessage": "Response",
+    "StatusCode": "Success"
+   },
+   "locations": {
+    "SAMLResponse": "html form"
+   }
+  },
+  {
+   "id": "T3",
+   "label": "ACS",
+   "src": "User-Agent",
+   "dst": "SP",
+   "required": [
+    "SAMLResponse",
+    "ID",
+    "InResponseTo",
+    "RelayState"
+   ],
+   "locations": {
+    "SAMLResponse": "body"
+   }
+  },
+  {
+   "id": "T4",
+   "label": "AppAccess",
+   "src": "User-Agent",
+   "dst": "SP",
+   "required": []
+  }
+ ],
+ "auxiliary": [
+  "LoginInit",
+  "AuthnRedirect",
+  "Request",
+  "Response"
+ ],
+ "notes": [
+  "Signatures: the Logger verifies each XML signature with the certificate of its KeyInfo; S22 trusts only the certificates listed in trustedSigners (the signing certificate of the realm, from its SAML descriptor).",
+  "T4 (the first request to the application after the ACS) is observed only if the SP accepted the Response."
+ ],
+ "constraints": [
+  {
+   "id": "S1",
+   "type": "oneOf",
+   "field": "T1.AssertionConsumerServiceURL",
+   "values": [
+    "http://localhost:12600/acs"
+   ],
+   "description": "the AssertionConsumerServiceURL is the one registered for the SP"
+  },
+  {
+   "id": "S2",
+   "type": "equal",
+   "field": "T2.InResponseTo",
+   "other": "T1.ID",
+   "description": "the IdP answers the AuthnRequest of the run"
+  },
+  {
+   "id": "S3",
+   "type": "equal",
+   "field": "T3.InResponseTo",
+   "other": "T1.ID",
+   "description": "the Response received by the SP answers the AuthnRequest it sent"
+  },
+  {
+   "id": "S4",
+   "type": "equal",
+   "field": "T3.ID",
+   "other": "T2.ID",
+   "description": "the SP receives the Response issued by the IdP"
+  },
+  {
+   "id": "S5",
+   "type": "equal",
+   "field": "T2.Audience",
+   "other": "T1.Issuer",
+   "description": "the Assertion is restricted to the SP that requested it"
+  },
+  {
+   "id": "S6",
+   "type": "equal",
+   "field": "T2.Recipient",
+   "other": "T1.AssertionConsumerServiceURL",
+   "description": "the Assertion is addressed to the requested AssertionConsumerServiceURL"
+  },
+  {
+   "id": "S7",
+   "type": "equal",
+   "field": "T3.RelayState",
+   "other": "T1.RelayState",
+   "description": "the SP receives the RelayState it sent"
+  },
+  {
+   "id": "S8",
+   "type": "absentIfViolated",
+   "transition": "T4",
+   "violated": "S3",
+   "description": "no access to the application is observed in a run whose Response does not answer the SP's AuthnRequest"
+  },
+  {
+   "id": "S20",
+   "type": "equal",
+   "field": "T3.Issuer",
+   "other": "T1.Destination",
+   "map": {
+    "http://localhost:8080/realms/msc-rs-runDrec/protocol/saml": "http://localhost:8080/realms/msc-rs-runDrec"
+   },
+   "description": "the Response received by the SP is issued by the IdP whose single sign-on service received the AuthnRequest (SAML Profiles, Section 4.1.4.2-4.1.4.3)"
+  },
+  {
+   "id": "S21",
+   "type": "absentIfViolated",
+   "transition": "T4",
+   "violated": "S20",
+   "description": "no access to the application after a Response issued by another IdP"
+  },
+  {
+   "id": "S22",
+   "type": "signedByTrusted",
+   "field": "T3",
+   "description": "the Response received by the SP holds one Assertion, a valid signature of the Response or of that Assertion by a certificate trusted for its Issuer, and no identity content outside the signed element (SAML Core, Sections 5 and 5.4.3; SAML Profiles, Section 4.1.4.3)"
+  },
+  {
+   "id": "S23",
+   "type": "absentIfViolated",
+   "transition": "T4",
+   "violated": "S22",
+   "description": "no access to the application after a Response without a trusted signature"
+  },
+  {
+   "id": "S24",
+   "type": "equal",
+   "field": "T3.Audience",
+   "other": "T1.Issuer",
+   "description": "the Assertion received by the SP is restricted to the SP: its AudienceRestriction names the SP that sent the AuthnRequest (SAML Core, Sections 2.5.1 and 2.5.1.4; SAML Profiles, Sections 4.1.4.2 and 4.1.4.3)"
+  },
+  {
+   "id": "S25",
+   "type": "absentIfViolated",
+   "transition": "T4",
+   "violated": "S24",
+   "description": "no access to the application after a Response whose Assertion is restricted to another audience"
+  },
+  {
+   "id": "S26",
+   "type": "equal",
+   "field": "T4.@response.username",
+   "other": "T3.SignedSubjectNameID",
+   "optional": true,
+   "description": "the account that the SP serves after the login is the principal that the signed Assertion names: the NameID of the Subject of the Assertion that a valid signature covers (SAML Core, Sections 2.3.3, 2.4.1 and 5.4; SAML Profiles, Sections 4.1.4.2, 4.1.4.3 and 4.1.4.5); evaluated where the response to the access to the application names the account"
+  },
+  {
+   "id": "S27",
+   "type": "oneOf",
+   "field": "T3.AssertionTime",
+   "values": [
+    "valid"
+   ],
+   "description": "the Assertion received by the SP is within its validity when the SP receives it: neither the NotOnOrAfter of its bearer SubjectConfirmationData nor the NotOnOrAfter of its Conditions has passed (SAML Profiles, Section 4.1.4.3: the SP has to 'Verify that the NotOnOrAfter attribute in any bearer <SubjectConfirmationData> has not passed, subject to allowable clock skew between the providers'; SAML Core, Section 2.5.1.2: 'The NotOnOrAfter attribute specifies the time instant at which the validity interval has ended'). AssertionTime is computed by the Logger at the time of capture, with no allowance for clock skew; not evaluable if the Assertion is encrypted or states no NotOnOrAfter, or the capture does not record the field"
+  },
+  {
+   "id": "S28",
+   "type": "absentIfViolated",
+   "transition": "T4",
+   "violated": "S27",
+   "description": "no access to the application after a Response whose Assertion has expired (SAML Profiles, Section 4.1.4.3: 'Any assertion which is not valid, or whose subject confirmation requirements cannot be met SHOULD be discarded and SHOULD NOT be used to establish a security context for the principal')"
+  },
+  {
+   "id": "S29",
+   "type": "oneOf",
+   "field": "T3.SubjectConfirmationMethod",
+   "values": [
+    "bearer"
+   ],
+   "description": "the Assertion received by the SP is a bearer assertion: its Subject has a SubjectConfirmation with the Method urn:oasis:names:tc:SAML:2.0:cm:bearer (SAML Profiles, Section 4.1.4.2: 'At least one assertion containing an <AuthnStatement> MUST contain a <Subject> element with at least one <SubjectConfirmation> element containing a Method of urn:oasis:names:tc:SAML:2.0:cm:bearer'). Not evaluable if the Assertion is encrypted or the capture does not record the field"
+  },
+  {
+   "id": "S30",
+   "type": "absentIfViolated",
+   "transition": "T4",
+   "violated": "S29",
+   "description": "no access to the application after a Response whose Assertion has no bearer subject confirmation, e.g. a holder-of-key assertion, whose confirmation the SP cannot meet in this profile (SAML Profiles, Section 4.1.4.3: 'Any assertion which is not valid, or whose subject confirmation requirements cannot be met SHOULD be discarded and SHOULD NOT be used to establish a security context for the principal')"
+  },
+  {
+   "id": "S31",
+   "type": "oneOf",
+   "field": "T3.RedirectSignature",
+   "values": [
+    "present"
+   ],
+   "description": "a Response that reaches the SP through the HTTP-Redirect binding carries its detached signature in the query: one Signature and one SigAlg parameter (SAML Bindings, Section 3.4.4.1: 'the URL-encoded form of the message MUST be signed as follows: 1. The signature algorithm identifier MUST be included as an additional query string parameter, named SigAlg'; the signature covers SAMLResponse, RelayState and SigAlg, and 'Any other content in the original query string is not included and not signed'). Presence only: whether the signature verifies under a trusted certificate is S22. Evaluated only for a Response in the query (RedirectSignature is recorded for that binding only). The Web Browser SSO Profile does not use this binding for the Response (SAML Profiles, Section 4.1.2: 'The HTTP Redirect binding MUST NOT be used'), so the delivery itself is also reported, as a location deviation of T3"
+  },
+  {
+   "id": "S32",
+   "type": "absentIfViolated",
+   "transition": "T4",
+   "violated": "S31",
+   "description": "no access to the application after an HTTP-Redirect Response without its detached signature (SAML Bindings, Section 3.4.4.1; SAML Profiles, Section 4.1.4.3)"
+  }
+ ],
+ "trustedSigners": {
+  "http://localhost:8080/realms/msc-rs-runDrec": [
+   "cef9c55f9f3e824def1cc4985bab63955970a05f640e9274fdfed0de5a8ef9f6"
+  ]
+ }
+}
