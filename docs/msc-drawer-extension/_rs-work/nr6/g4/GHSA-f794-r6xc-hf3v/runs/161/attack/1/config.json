@@ -1,0 +1,137 @@
+{
+ "protocol": "OIDC",
+ "sessionId": "161-attack-1",
+ "webapp": "",
+ "eventLog": "events.jsonl",
+ "keepAnomalous": true,
+ "defaultSource": "User-Agent",
+ "listeners": {
+  "13410": "User-Agent",
+  "13411": "Client"
+ },
+ "endpoints": [
+  {
+   "actor": "AS",
+   "host": "localhost:13430",
+   "path": "/authorize",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "AS",
+   "host": "localhost:13430",
+   "path": "/token",
+   "methods": [
+    "POST"
+   ]
+  },
+  {
+   "actor": "Client",
+   "host": "localhost:13420",
+   "path": "/login",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "Client",
+   "host": "localhost:13420",
+   "path": "/callback",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "Client",
+   "host": "localhost:13420",
+   "path": "/app",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "Client",
+   "host": "localhost:13420",
+   "path": "/denied",
+   "methods": [
+    "GET"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "label": "LoginInit",
+   "generic": "Request",
+   "path": "/login"
+  },
+  {
+   "label": "AuthRequest",
+   "generic": "Request",
+   "path": "/authorize",
+   "mandatoryParams": [
+    "response_type",
+    "client_id",
+    "redirect_uri"
+   ]
+  },
+  {
+   "label": "AuthResponse",
+   "generic": "Response",
+   "path": "/authorize",
+   "requiredParams": [
+    "code"
+   ]
+  },
+  {
+   "label": "Callback",
+   "generic": "Request",
+   "path": "/callback",
+   "mandatoryParams": [
+    "code"
+   ]
+  },
+  {
+   "label": "TokenRequest",
+   "generic": "Request",
+   "path": "/token",
+   "mandatoryParams": [
+    "grant_type"
+   ]
+  },
+  {
+   "label": "TokenResponse",
+   "generic": "Response",
+   "path": "/token"
+  },
+  {
+   "label": "TokenResponse",
+   "generic": "Error",
+   "path": "/token"
+  },
+  {
+   "label": "AppAccess",
+   "generic": "Request",
+   "path": "/app"
+  }
+ ],
+ "metadata": [
+  "response_type",
+  "client_id",
+  "redirect_uri",
+  "scope",
+  "state",
+  "nonce",
+  "code",
+  "grant_type",
+  "access_token",
+  "token_type",
+  "expires_in",
+  "error",
+  "error_description",
+  "Authorization",
+  "Cache-Control",
+  "Pragma",
+  "WWW-Authenticate"
+ ]
+}
