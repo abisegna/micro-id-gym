@@ -448,6 +448,9 @@ final class Saml {
         // signature: a valid signature over the whole root covers every Assertion, so the first names it.
         NodeList all = d.getElementsByTagNameNS(ASSERTION_NS, "Assertion");
         Element signed = null;
+        java.util.List<Element> validElsewhere = new java.util.ArrayList<>();   // valid signatures that cover another element
+        if (rs != null && "valid".equals(out.get("ResponseSignatureStatus")) && !"root".equals(out.get("ResponseSignatureCovers")))
+            validElsewhere.add(rs);
         for (int i = 0; i < all.getLength(); i++) {
             Element a = (Element) all.item(i);
             Element sig = child(a, DSIG_NS, "Signature");
@@ -457,10 +460,45 @@ final class Saml {
             if ("valid".equals(probe.get("AssertionSignatureStatus")) && "assertion".equals(probe.get("AssertionSignatureCovers"))) {
                 out.putAll(probe); signed = a; break;
             }
+            if ("valid".equals(probe.get("AssertionSignatureStatus"))) validElsewhere.add(sig);
             if (!out.containsKey("AssertionSignatureStatus")) out.putAll(probe);
         }
         Element assertion = signed != null ? signed : child(root, ASSERTION_NS, "Assertion");
         coverage(d, root, assertion, out);
+        // A valid signature that covers neither the root nor the Assertion that holds it (a signature moved by
+        // wrapping: its Reference names an element elsewhere in the document). The signed principal is then the
+        // Subject of the Assertion that this Reference covers: the referenced element itself, or the only Assertion
+        // inside it. The other signature fields are unchanged (the Covers field stays "other").
+        if (!out.containsKey("SignedSubjectNameID")) for (Element sig : validElsewhere) {
+            Element target = referenced(d, sig);
+            Element a = null;
+            if (target != null && ASSERTION_NS.equals(target.getNamespaceURI()) && "Assertion".equals(target.getLocalName())) a = target;
+            else if (target != null) {
+                NodeList in = target.getElementsByTagNameNS(ASSERTION_NS, "Assertion");
+                if (in.getLength() == 1) a = (Element) in.item(0);
+            }
+            Element subject = a == null ? null : child(a, ASSERTION_NS, "Subject");
+            Element nameId = subject == null ? null : child(subject, ASSERTION_NS, "NameID");
+            if (nameId != null) { out.put("SignedSubjectNameID", nameId.getTextContent().trim()); break; }
+        }
+    }
+
+    /** The element that the single same-document Reference of a signature names by ID, or null. */
+    private static Element referenced(Document d, Element sig) {
+        NodeList refs = sig.getElementsByTagNameNS(DSIG_NS, "Reference");
+        if (refs.getLength() != 1) return null;
+        String uri = ((Element) refs.item(0)).getAttribute("URI");
+        if (!uri.startsWith("#") || uri.length() < 2) return null;
+        Element found = null;
+        NodeList every = d.getElementsByTagName("*");
+        for (int i = 0; i < every.getLength(); i++) {
+            Element e = (Element) every.item(i);
+            if (uri.substring(1).equals(e.getAttribute("ID"))) {
+                if (found != null) return null;                     // the ID is not unique: no element is named
+                found = e;
+            }
+        }
+        return found;
     }
 
     /** The coverage fields of a Response, from the signature statuses already recorded in {@code out}. */

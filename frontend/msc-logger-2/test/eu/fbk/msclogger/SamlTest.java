@@ -221,6 +221,21 @@ public final class SamlTest {
         f = Saml.fields(postEncode(UNSIGNED), false);
         check("done".equals(f.get("SignatureAnalysis")) && !f.containsKey("ResponseSignatureStatus") && !f.containsKey("AssertionSignatureStatus"),
                 "signature: an unsigned Response has no signature status");
+        // signature wrapping with a moved Response signature (samlify): outer Response, forged Assertion, the genuine
+        // signature as a child of the outer Response, the genuine Response nested whole without its Signature element
+        int s0 = signed.indexOf("<ds:Signature"), s1 = signed.indexOf("</ds:Signature>") + "</ds:Signature>".length();
+        if (s0 < 0) { s0 = signed.indexOf("<Signature"); s1 = signed.indexOf("</Signature>") + "</Signature>".length(); }
+        String sigXml = signed.substring(s0, s1), inner = signed.substring(signed.indexOf("<samlp:Response"), s0) + signed.substring(s1);
+        String moved = "<samlp:Response xmlns:samlp=\"" + Saml.PROTOCOL_NS + "\" xmlns:saml=\"" + Saml.ASSERTION_NS + "\" ID=\"outer\" Version=\"2.0\">"
+                + "<saml:Issuer>http://localhost:8080/realms/r</saml:Issuer>"
+                + "<samlp:Status><samlp:StatusCode Value=\"urn:oasis:names:tc:SAML:2.0:status:Success\"/></samlp:Status>"
+                + "<saml:Assertion ID=\"evil\"><saml:Issuer>http://localhost:8080/realms/r</saml:Issuer>"
+                + "<saml:Subject><saml:NameID>admin</saml:NameID></saml:Subject></saml:Assertion>" + sigXml + inner + "</samlp:Response>";
+        f = Saml.fields(postEncode(moved), false);
+        check("valid".equals(f.get("ResponseSignatureStatus")) && "other".equals(f.get("ResponseSignatureCovers"))
+                && "2".equals(f.get("AssertionCount")) && "alice".equals(f.get("SignedSubjectNameID")),
+                "moved Response signature: SignedSubjectNameID is the principal inside the element the signature covers (got "
+                        + f.get("ResponseSignatureStatus") + "/" + f.get("ResponseSignatureCovers") + "/" + f.get("SignedSubjectNameID") + ")");
         // signature wrapping: a forged Assertion placed first, the genuinely signed Assertion second. The signed
         // Subject is read from the Assertion the signature covers (alice), not from the first (admin): CXF/samlify.
         String forged = "<saml:Assertion ID=\"evil\"><saml:Issuer>http://localhost:8080/realms/r</saml:Issuer>"

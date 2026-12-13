@@ -20,35 +20,59 @@ validly covers it, records that Assertion's AssertionSignature* fields, and pass
 self-signs, the first Assertion is kept (a valid Response signature over the whole root covers every Assertion,
 so the first names the principal) - identical to the previous behaviour for cleartext, Response-signed flows.
 
+A second shape is handled too (samlify): the valid signature was moved and its Reference names an element
+elsewhere in the document (ResponseSignatureCovers = other). `signatures()` then resolves the element the Reference
+names by its unique ID and reads SignedSubjectNameID from that Assertion, or from the only Assertion inside it. The
+Covers fields are unchanged.
+
 ## Gate
 
-- Tests: `bc/test.sh` PASS 375 -> 377. New SamlTest check: a Response with a forged Assertion (NameID admin)
-  first and the genuinely signed Assertion (NameID alice) second now yields AssertionSignatureStatus valid,
-  AssertionCount 2, IdentityOutsideSignature != 0, and SignedSubjectNameID = alice (not admin).
-- Regression: `regress-C9.json`, pinned HEAD jar 6ae59d5a vs the rebuilt jar, the tree's 14 models both sides,
-  --ids S26,W7. (The stored corpus holds Logger-enriched events, so re-checking them exercises the Checker,
-  which is unchanged; the Logger change alters event generation and is exercised by the unit test and by the
-  live runs below.) RESULT: 36190 comparisons (14 models), 0 differ, 0 unexplained. The already-valid captures
-  are unchanged, as required.
-- Jar rebuilt (Logger changed): SHA-256 579509749f0e7e9ae4a42f73de96912b1d356409ca3e4b088c450218026ccb8d.
+- Tests: `bc/test.sh` PASS 375 -> 378. SamlTest: (a) forged Assertion (admin) first, signed Assertion (alice)
+  second -> AssertionSignatureStatus valid, AssertionCount 2, IdentityOutsideSignature != 0, SignedSubjectNameID
+  alice; (b) moved Response signature over a nested genuine Response -> valid/other, SignedSubjectNameID alice.
+- Regression `regress-C9.json` (pinned HEAD jar 6ae59d5a vs rebuilt jar, the tree's 14 models, --ids S26,W7):
+  37240 comparisons, 0 differ, 0 unexplained. The stored corpus holds Logger-derived fields, not the messages, so
+  this shows the Checker and the models are unchanged; the Logger change shows only where a message is read again.
+- Jar: first part 57950974... (commit ceead5e5); with the moved-signature part
+  SHA-256 0d51b74f6bc0b650cb1830fdf159cc515641c06690b504d0b6806067bf073e88.
 
-## Runs
+## samlify GHSA-r683-v43c-6xqv (CVE-2025-47949), 2.9.1 affected / 2.10.0 fixed: DETECTED by S26
 
-Reference jar: HEAD 6ae59d5a (recorded in runs/*/jar.sha256 when produced).
+The stored rerun3 captures cannot be recomputed (they do not hold the SAMLResponse), and the stored crafted messages
+had expired. New run with the rerun3 harness unchanged (same sp.js, craft.js, fitted model, throw-away keys;
+`samlify/driver.sh`, SP without a published port, Logger in its network namespace), Logger and Checker = jar 0d51b74f.
+Raw: `samlify/runs/<release>-<scenario>-<n>/checker-report.json`; table `samlify/verdicts.txt`.
 
-- samlify GHSA-r683-v43c-6xqv (CVE-2025-47949, "SAML Signature Wrapping", affected < 2.10.0, fixed 2.10.0):
-  NOT-VERIFIABLE in this batch. The advisory gives no wire-format detail ("allowing an attacker to forge a SAML
-  Response to authenticate as any user"; precondition "a signed XML document by the identity provider"); a live
-  5+5 run needs a samlify-based SP on 2.9.x and 2.10.0, a SAML IdP that issues a signed Response, and the
-  product-specific XSW payload (the public PoC is not in the advisory). No such harness exists in the repo and
-  the build was not completed within the disk/time budget of this batch.
-- CXF GHSA-3336: NOT-VERIFIABLE - the id does not resolve in the GitHub Advisory database (searches for
-  "GHSA-3336", "Apache CXF SAML signature" returned no advisory with that prefix; the closest Apache CXF entry
-  is GHSA-33j8-j763-4fv5, a WS JSON first-signature-entry trust issue, not SAML XSW). The exact advisory and
-  version pair could not be identified; the correct GHSA id is needed before a run can be scoped.
+| cell | S26 | S22 | S23 | served | SignedSubjectNameID |
+|---|---|---|---|---|---|
+| 2.9.1 attack | 5/5 | 5/5 | 5/5 | attacker-admin | rs-tester |
+| 2.9.1 conforming | 0/5 | 0/5 | 0/5 | rs-tester | rs-tester |
+| 2.10.0 attack | 0/5 | 5/5 | 5/5 | rs-tester | rs-tester |
+| 2.10.0 conforming | 0/5 | 0/5 | 0/5 | none (SP refuses, as in rerun3) | rs-tester |
 
-The Logger change this item adds - reading SignedSubjectNameID (and the assertion-signature analysis) from the
-Assertion a valid signature covers rather than the first - is verified by the SamlTest check above, which
-reproduces the "forged Assertion first, signed Assertion second" shape and shows the signed principal (alice),
-not the forged one (admin), is reported. That is the behaviour on which S26/W7 separate a vulnerable SP (serves
-the forged principal: served username != SignedSubjectNameID) from a fixed one.
+S26 is violated 5/5 on the affected attack and 0/5 on the fixed attack and on the conforming runs. S22/S23 fail on
+both attack cells (two Assertions on the wire, access granted) and do not separate. Limits, reported apart:
+missing:T1/T2 in every cell (no live IdP leg); 2.10.0 refuses the conforming Response-level signature
+(unexpected:Error, missing:T4), so that cell has no served account.
+
+## CXF GHSA-3336-h95j-hvvf (CVE-2015-5253): S26 separates on the RECOMPUTED captures (not a new run)
+
+Id verified on github.com/advisories: org.apache.cxf:cxf-rt-rs-security-sso-saml, affected <= 2.7.17, 3.0.0-3.0.6,
+3.1.0-3.1.2; patched 2.7.18, 3.0.7, 3.1.3. runA78 ran 3.1.2 / 3.1.3 against a realm of the shared Keycloak, which this
+tag must not touch, so no new run was made. `cxf/recompute.py` rebuilds the message of each of the 20 runA78 runs from
+the genuine Response its driver saved (attack = the same prepend-sv transform), derives the fields with the C9 Logger
+and replaces in the stored ACS event only the fields that differ (`cxf/recomputed/<run>/field-diff.json`), then runs
+the Checker (jar 0d51b74f, model of runA78). Conforming runs: no field differs (the rebuilt message reproduces the
+stored fields). Attack runs: AssertionSignatureStatus/Covers/Signer and SignedSubjectNameID appear (the signed second
+Assertion), IdentityOutsideSignature 0 -> 3.
+
+| cell | S26 | S22 | S23 | served | SignedSubjectNameID |
+|---|---|---|---|---|---|
+| 3.1.2 attack | 5/5 | 5/5 | 5/5 | victim@example.test | samltester@example.test |
+| 3.1.2 conforming | 0/5 | 0/5 | 0/5 | samltester@example.test | samltester@example.test |
+| 3.1.3 attack | 0/5 | 5/5 | 5/5 | samltester@example.test | samltester@example.test |
+| 3.1.3 conforming | 0/5 | 0/5 | 0/5 | samltester@example.test | samltester@example.test |
+
+This is a recomputation over stored events with five fields replaced, not a capture: it must be confirmed by a run of
+the runA78 harness with this jar before it is counted as DETECTED. S20/S21 fail in all four cells (model limit of
+that harness, present in the runA78 reports too).
