@@ -556,7 +556,7 @@ public final class Checker {
                 else if (a == null) { status = "not evaluable"; detail = fa + " is missing"; }
                 else if (vals.stream().anyMatch(x -> String.valueOf(x).equals(av))) { status = "pass"; detail = fa + " in " + vals; }
                 else { status = "fail"; detail = "expected " + fa + " in " + vals + "; observed '" + a + "'"; }
-            } else if (type.equals("singleUse") || type.equals("maxAge") || type.equals("clientAuthenticated") || type.equals("boundToClient")) {
+            } else if (type.equals("singleUse") || type.equals("maxAge") || type.equals("clientAuthenticated") || type.equals("boundToClient") || type.equals("issued")) {
                 String[] r = grantRule(c, events, matched);
                 status = r[0]; detail = r[1];
             } else continue;
@@ -611,6 +611,11 @@ public final class Checker {
      *       request that this response answers; the client of a request is its authenticated_client, otherwise its
      *       client_id. Fails if a request of another client is answered successfully. Not evaluable if no request
      *       presents a grant issued in the capture, or the two clients are not recorded.
+     *   "issued" ("field": the name of a grant, e.g. "device_code", "request": label and values of the requests that
+     *       present it, "issuedBy": optional label of the responses that issue it): the grant presented is one that the
+     *       capture saw issued. Fails if a request that presents a value carried by no earlier response of the capture
+     *       (with the label "issuedBy", if given) is answered successfully. Not evaluable if no request presents the grant.
+     *       The capture is assumed to hold the flow from its start: a grant issued before the capture began looks invented.
      * Returns {status, detail}.
      */
     @SuppressWarnings("unchecked")
@@ -648,6 +653,31 @@ public final class Checker {
             if (seen == 0) return new String[]{"not evaluable", "no request presents a " + name + " issued in the capture to a recorded client"};
             return new String[]{"pass", foreign > 0 ? foreign + " request(s) by another client, none answered with " + okLabel
                     : seen + " request(s), each by the client the " + name + " was issued to"};
+        }
+        if (type.equals("issued")) {
+            String name = String.valueOf(c.get("field"));
+            Map<String, Object> spec = (Map<String, Object>) c.getOrDefault("request", new LinkedHashMap<>());
+            Object by = c.get("issuedBy");
+            int seen = 0, unknown = 0;
+            for (int i = 0; i < events.size(); i++) {
+                Map<String, Object> e = events.get(i);
+                String val = value(e, name);
+                if (!String.valueOf(spec.get("label")).equals(String.valueOf(e.get("label"))) || !holds(spec, e) || val == null || val.isEmpty()) continue;
+                seen++;
+                boolean issued = false;
+                for (int k = 0; k < i && !issued; k++) {
+                    Map<String, Object> r = events.get(k);
+                    if (r.get("inResponseTo") != null && (by == null || String.valueOf(by).equals(String.valueOf(r.get("label")))) && val.equals(value(r, name))) issued = true;
+                }
+                if (issued) continue;
+                unknown++;
+                int r = answer(events, e, okLabel);
+                if (r >= 0) return new String[]{"fail", "expected no " + okLabel + " for a " + name + " that no earlier " + (by == null ? "response" : by) + " of the capture carries; observed event "
+                        + (i + 1) + " (" + e.get("label") + ") answered by event " + (r + 1) + " (" + okLabel + ")"};
+            }
+            if (seen == 0) return new String[]{"not evaluable", "no request presents a " + name};
+            return new String[]{"pass", unknown > 0 ? unknown + " request(s) with a " + name + " not issued in the capture, none answered with " + okLabel
+                    : seen + " request(s), each with a " + name + " issued in the capture"};
         }
         if (type.equals("clientAuthenticated") && c.get("clients") instanceof List) {
             List<Object> clients = (List<Object>) c.get("clients"), creds = (List<Object>) c.getOrDefault("anyOf", new ArrayList<>());

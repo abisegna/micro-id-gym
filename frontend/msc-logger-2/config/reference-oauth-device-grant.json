@@ -99,6 +99,20 @@
    },
    "response": "T5",
    "description": "a device code is redeemed by the client it was issued to: no successful token response to a device token request of a client other than the one whose device authorization request was answered with that device_code (RFC 8628, Section 3.4: 'device_code REQUIRED. The device verification code, \"device_code\" from the device authorization response'; Section 1, step (F): 'The authorization server validates the device code provided by the client'; Section 3.5 uses the errors of RFC 6749, Section 5.2, where invalid_grant is the answer to a grant that 'was issued to another client'). The client of a request is its authenticated_client, otherwise its client_id. Polls answered authorization_pending or slow_down (Section 3.5) are follow-ups, not deviations"
+  },
+  {
+   "id": "D2",
+   "type": "issued",
+   "field": "device_code",
+   "request": {
+    "label": "TokenRequest",
+    "values": {
+     "grant_type": "urn:ietf:params:oauth:grant-type:device_code"
+    }
+   },
+   "issuedBy": "DeviceAuthorizationResponse",
+   "response": "T5",
+   "description": "the device code redeemed is one that the authorization server issued: no successful token response to a device token request whose device_code no earlier device authorization response of the capture carries (RFC 8628, Section 3.4: 'device_code REQUIRED. The device verification code, \"device_code\" from the device authorization response, defined in Section 3.2'; Section 1, step (F): 'The authorization server validates the device code provided by the client and responds with the access token if the client is granted access'; Section 3.5: 'If the user has approved the grant, the token endpoint responds with a success response defined in Section 5.1 of [RFC6749]; otherwise, it responds with an error, as defined in Section 5.2 of [RFC6749]', where invalid_grant is the answer to a grant that 'is invalid, expired, revoked'). The capture must hold the device authorization: a code issued before the capture began is not distinguishable from an invented one. Not evaluable if no device token request is observed"
   }
  ]
 }

@@ -1,0 +1,74 @@
+{
+ "protocol": "OAuth",
+ "sessionId": "bc-oauthlib",
+ "webapp": "",
+ "eventLog": "events.jsonl",
+ "keepAnomalous": true,
+ "defaultSource": "Client",
+ "listeners": {
+  "12322": "Client"
+ },
+ "endpoints": [
+  {
+   "actor": "AS",
+   "host": "localhost:12311",
+   "path": "/*"
+  }
+ ],
+ "labels": [
+  {
+   "label": "DeviceAuthorizationRequest",
+   "generic": "Request",
+   "path": "/device_authorization",
+   "requiredParams": [
+    "client_id"
+   ]
+  },
+  {
+   "label": "DeviceAuthorizationResponse",
+   "generic": "Response",
+   "path": "/device_authorization",
+   "requiredParams": [
+    "device_code"
+   ]
+  },
+  {
+   "label": "TokenRequest",
+   "generic": "Request",
+   "path": "/token",
+   "mandatoryParams": [
+    "grant_type"
+   ]
+  },
+  {
+   "label": "TokenResponse",
+   "generic": "Response",
+   "path": "/token",
+   "requiredParams": [
+    "access_token"
+   ]
+  }
+ ],
+ "metadata": [
+  "client_id",
+  "authenticated_client",
+  "grant_type",
+  "device_code",
+  "user_code",
+  "access_token",
+  "token_type",
+  "error",
+  "error_description"
+ ],
+ "redact": [
+  "code",
+  "access_token",
+  "id_token",
+  "refresh_token",
+  "client_secret",
+  "client_assertion",
+  "password",
+  "device_code",
+  "user_code"
+ ]
+}

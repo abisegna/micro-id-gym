@@ -298,6 +298,20 @@ public final class GrantRuleTest {
             check(codes(dv, run).contains("constraint:D1"), "a later request of d2 with the device code of d1, answered: D1: " + codes(dv, run));
             run = device(); token(run, 20, true, "grant_type", dg, "device_code", "DC9", "client_id", "d2");
             check(!codes(dv, run).contains("constraint:D1") && "not evaluable".equals(status(dv, "D1")), "device code that the capture did not see issued: D1 not evaluable");
+
+            // ---- D2: the device code was issued by the authorization server (RFC 8628, Section 3.4) -----------------------
+            run = device(); pending(run); token(run, 20, true, poll);
+            check(codes(dv, run).isEmpty() && "pass".equals(status(dv, "D2")), "device code issued in the capture: D2 passes: " + codes(dv, run));
+            run = device(); token(run, 20, true, "grant_type", dg, "device_code", "INVENTED", "client_id", "d1");
+            check(codes(dv, run).equals(List.of("constraint:D2")), "an invented device code answered with tokens: D2 only: " + codes(dv, run));
+            run = device(); token(run, 20, false, "grant_type", dg, "device_code", "INVENTED", "client_id", "d1");
+            check(!codes(dv, run).contains("constraint:D2") && "pass".equals(status(dv, "D2")), "an invented device code refused: D2 passes: " + codes(dv, run));
+            run = new ArrayList<>(); token(run, 20, true, "grant_type", dg, "device_code", "INVENTED", "client_id", "d1");
+            check(codes(dv, run).contains("constraint:D2"), "an invented device code answered with tokens, no device authorization in the capture: D2: " + codes(dv, run));
+            run = device(); pending(run); token(run, 20, true, steal);
+            check(codes(dv, run).equals(List.of("constraint:D1")) && "pass".equals(status(dv, "D2")), "device code of d1 redeemed by d2: issued in the capture, D2 passes, D1 only: " + codes(dv, run));
+            run = device();
+            check("not evaluable".equals(status(dv, run, "D2")), "no device token request: D2 not evaluable");
         }
 
         if (failures > 0) { System.out.println(failures + " FAILED"); System.exit(1); }
