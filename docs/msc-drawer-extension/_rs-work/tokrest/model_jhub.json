@@ -1,0 +1,84 @@
+{
+ "name": "jupyterhub-ltiauthenticator CVE-2023-25574: LTI 1.3 id_token signature (R5)",
+ "transitions": [],
+ "presentation": {
+  "to": "RS",
+  "required": true,
+  "paths": [
+   "/hub/lti13/oauth_callback"
+  ],
+  "servedStatus": "3\\d\\d",
+  "deniedFields": [
+   "error",
+   "errors",
+   "message"
+  ]
+ },
+ "constraints": [
+  {
+   "id": "R1",
+   "type": "presented",
+   "field": "presented_token.aud",
+   "values": [
+    "jhub-client"
+   ],
+   "multiValued": true,
+   "missing": "fail",
+   "description": "The aud of the presented token identifies the party that consumes it (RFC 9068 S4; RFC 8707 S2; RFC 7519 S4.1.3; OIDC Core 3.1.3.7 step 3)"
+  },
+  {
+   "id": "R2",
+   "type": "presented",
+   "field": "presented_token.iss",
+   "values": [
+    "http://host.docker.internal:13150"
+   ],
+   "missing": "fail",
+   "description": "The iss of the presented token is the issuer that the party trusts (OIDC Core 3.1.3.7 step 2; RFC 9068 S4)"
+  },
+  {
+   "id": "R3",
+   "type": "presented",
+   "field": "presented_token.time",
+   "values": [
+    "valid"
+   ],
+   "description": "The presented token is within its validity at the time of presentation (RFC 9068 S4; RFC 7519 S4.1.4-4.1.5; OIDC Core 3.1.3.7 step 9)"
+  },
+  {
+   "id": "R4",
+   "type": "presented",
+   "field": "presented_token.alg",
+   "not": [
+    "none",
+    ""
+   ],
+   "missing": "fail",
+   "description": "The presented token is not an unsecured JWT: alg is not none (RFC 9068 S4; RFC 8725 S3.1-3.2)"
+  },
+  {
+   "id": "R5",
+   "type": "presented",
+   "field": "presented_token.signature",
+   "values": [
+    "valid"
+   ],
+   "notEvaluable": [
+    "unverifiable"
+   ],
+   "description": "The signature of the presented token verifies under the keys of the issuer (OIDC Core 3.1.3.7 step 6; RFC 9068 S4; RFC 6750 S5.2)"
+  },
+  {
+   "id": "R6",
+   "type": "notServedIfViolated",
+   "violated": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5"
+   ],
+   "description": "The party does not serve the resource in answer to a presentation that violates one of ['R1', 'R2', 'R3', 'R4', 'R5']: the token MUST be rejected (OIDC Core 3.1.3.7; RFC 9068 S4; RFC 6750 S3.1 invalid_token)"
+  }
+ ]
+}

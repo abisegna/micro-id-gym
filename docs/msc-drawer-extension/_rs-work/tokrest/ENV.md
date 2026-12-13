@@ -17,3 +17,10 @@ No shipped model / Logger / Checker / jar modified. No containers, images or rea
   configurable-http-proxy, so the LTI launch POST cannot be driven over HTTP.
 - No runnable cloudfoundry/uaa image exists at the 2018-era 4.19.x versions (Docker Hub lists only
   attestation blobs); the only path is a Gradle war build, which exceeds the disk headroom.
+
+## Retry pass 2026-12-13 (disk ~20 GiB free, above the 12 GiB stop)
+- Case 54 jupyterhub DETECTED: 20 runs in runs-54/. Containers removed. node:24-bookworm (pre-existing) kept.
+- Cases 55/56 zitadel: deployment+config succeeded, flow driven to the JWT callback, but presentation to
+  the validation path not reproducible headlessly (see CASE-55/56). zitadel image v4.15.1 pulled then removed.
+- Cases 53 obot, 49 UAA: NOT-RUN (not reconstructable / no runnable image). 51 litellm: NOT-VERIFIABLE.
+- jhub-setup/ holds the two hub configs and the handler-routing shim (unmodified vulnerable code).

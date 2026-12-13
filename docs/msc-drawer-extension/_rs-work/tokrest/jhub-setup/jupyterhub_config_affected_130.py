@@ -1,0 +1,14 @@
+c = get_config()
+c.JupyterHub.authenticator_class = "lti_shim.ShimLTI13Authenticator"
+c.ShimLTI13Authenticator.endpoint = "http://host.docker.internal:13150/jwks"
+c.ShimLTI13Authenticator.client_id = "jhub-client"
+c.ShimLTI13Authenticator.authorize_url = "http://host.docker.internal:13150/authorize"
+c.ShimLTI13Authenticator.token_url = "http://host.docker.internal:13150/token"
+c.ShimLTI13Authenticator.username_key = "email"
+c.Authenticator.allow_all = True
+c.JupyterHub.ip = "0.0.0.0"
+c.JupyterHub.port = 8000
+c.JupyterHub.hub_ip = "127.0.0.1"
+c.JupyterHub.db_url = "sqlite:////tmp/jhub2.sqlite"
+c.JupyterHub.log_level = "DEBUG"
+c.JupyterHub.spawner_class = "jupyterhub.spawner.SimpleLocalProcessSpawner"

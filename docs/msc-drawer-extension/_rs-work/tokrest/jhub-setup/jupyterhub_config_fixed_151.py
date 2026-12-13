@@ -1,0 +1,15 @@
+c = get_config()
+c.JupyterHub.authenticator_class = "ltiauthenticator.lti13.auth.LTI13Authenticator"
+c.LTI13Authenticator.issuer = "http://host.docker.internal:13150"
+c.LTI13Authenticator.client_id = "jhub-client"
+c.LTI13Authenticator.authorize_url = "http://host.docker.internal:13150/authorize"
+c.LTI13Authenticator.jwks_endpoint = "http://host.docker.internal:13150/jwks"
+c.LTI13Authenticator.jwks_algorithms = ["RS256"]
+c.LTI13Authenticator.username_key = "email"
+c.Authenticator.allow_all = True
+c.JupyterHub.ip = "0.0.0.0"
+c.JupyterHub.port = 8000
+c.JupyterHub.hub_ip = "127.0.0.1"
+c.JupyterHub.db_url = "sqlite:////tmp/jhub2.sqlite"
+c.JupyterHub.log_level = "DEBUG"
+c.JupyterHub.spawner_class = "jupyterhub.spawner.SimpleLocalProcessSpawner"

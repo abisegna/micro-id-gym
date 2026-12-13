@@ -1,22 +1,20 @@
-# Case 53 - GHSA-xwmw-prc4-v3cr - Obot (A12)
+# Case 53 - GHSA-xwmw-prc4-v3cr - Obot (A12) - NOT-RUN (not reconstructable)
 
-- Product: github.com/obot-platform/obot (Go). Patched-versions field: affected < 0.23.0;
-  first_patched 0.23.0. Pairing: affected v0.22.1 / fixed v0.23.0.
-- Advisory: a chain (unauth dynamic client registration with arbitrary redirect URI + no consent +
-  token minted with the victim's full group set). The token-presentation element: "Obot's JWT
-  verification validated the issuer but not the audience" - a token whose aud is a specific MCP
-  server was accepted across the victim's wider Obot API. v0.23.0 adds audience validation as a
-  fail-safe.
-- Class: A (token presentation). In scope for the aud element: an OAuth access token minted by
-  Obot's own OAuth flow, presented to the Obot API (resource server), accepted despite a foreign aud.
-- Matching requirement: R1 (presented_token.aud must identify the consumer). R6 separates the
-  affected release (serves the API path for a cross-aud token) from v0.23.0 (rejects). The DCR /
-  consent-bypass parts are out of the passive presented-token scope; only the aud acceptance is.
-- Attack: reconstruction (**) - present an Obot access token with aud = another MCP server to an
-  API path the token should not reach. No published PoC.
-- Verdict counts: none (NOT-RUN).
-- Status: NOT-RUN. Cause: requires a full Obot deployment (Go build from source +
-  OBOT_SERVER_ENABLE_AUTHENTICATION=true + database) and a driver that mints a cross-audience token;
-  the Go build module cache plus images exceed the ~2 GiB disk headroom above the 12 GiB hard stop on
-  a shared machine. No ready harness exists.
-- Commit: see tokrest commit. Leftovers: none.
+- Product: github.com/obot-platform/obot (Go). Patched field: first_patched 0.23.0; affected v0.22.1.
+- Advisory: a chain (unauth dynamic client registration + no consent + token minted with the victim's
+  full group set); the token element is "Obot's JWT verification validated the issuer but not the
+  audience" - an access token with aud = one MCP server was accepted across the victim's wider Obot API.
+  Requirement R1 (presented_token.aud).
+- Reassessment this pass (sharper than disk): the discriminating token is minted by OBOT'S OWN OAuth
+  flow and signed with OBOT'S OWN key; the Obot API verifies the signature under its own issuer. There is
+  no external-IdP federation for these API bearer tokens, so I cannot forge or mint a cross-audience token
+  that the Obot API will accept using my own IdP (unlike the ZITADEL JWT-IdP and vault cases, where the
+  product trusts an external JWKS I control). Producing the advisory's token requires exercising the full
+  DCR + consent-bypass chain to have Obot itself mint a wrong-audience token - that is request-side, out
+  of the passive presented-token scope, and is the vulnerability's own exploit path, not a token
+  presentation reconstruction.
+- Status: NOT-RUN (cause: the discriminating token exists only as output of Obot's internal mint; it
+  cannot be reconstructed as an externally-presented forged token within the passive scope). Requirement
+  mapping (R1 aud) confirmed in scope; the aud-acceptance is real but not reproducible as a passive
+  presentation here.
+- Leftovers: none (not deployed).
