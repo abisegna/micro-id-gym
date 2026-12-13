@@ -440,9 +440,26 @@ final class Saml {
         out.put("AssertionCount", String.valueOf(d.getElementsByTagNameNS(ASSERTION_NS, "Assertion").getLength()));
         Element rs = child(root, DSIG_NS, "Signature");
         if (rs != null) verify(rs, root, "Response", out);
-        Element assertion = child(root, ASSERTION_NS, "Assertion");
-        Element as = assertion == null ? null : child(assertion, DSIG_NS, "Signature");
-        if (as != null) verify(as, assertion, "Assertion", out);
+        // The Assertion the analysis is about is the one a valid signature covers, which under XML signature
+        // wrapping need not be the first in the document (the forged Assertion is placed first, the signed one
+        // elsewhere: Apache CXF GHSA-3336, samlify GHSA-r683). Search every Assertion for one whose own direct-child
+        // Signature validly covers it, exactly as wsFedSignatures does; record that Assertion's signature fields. If
+        // none self-signs, keep the first Assertion's signature status, and leave the principal to the Response
+        // signature: a valid signature over the whole root covers every Assertion, so the first names it.
+        NodeList all = d.getElementsByTagNameNS(ASSERTION_NS, "Assertion");
+        Element signed = null;
+        for (int i = 0; i < all.getLength(); i++) {
+            Element a = (Element) all.item(i);
+            Element sig = child(a, DSIG_NS, "Signature");
+            if (sig == null) continue;
+            Map<String, String> probe = new LinkedHashMap<>();
+            verify(sig, a, "Assertion", probe);
+            if ("valid".equals(probe.get("AssertionSignatureStatus")) && "assertion".equals(probe.get("AssertionSignatureCovers"))) {
+                out.putAll(probe); signed = a; break;
+            }
+            if (!out.containsKey("AssertionSignatureStatus")) out.putAll(probe);
+        }
+        Element assertion = signed != null ? signed : child(root, ASSERTION_NS, "Assertion");
         coverage(d, root, assertion, out);
     }
 

@@ -221,6 +221,17 @@ public final class SamlTest {
         f = Saml.fields(postEncode(UNSIGNED), false);
         check("done".equals(f.get("SignatureAnalysis")) && !f.containsKey("ResponseSignatureStatus") && !f.containsKey("AssertionSignatureStatus"),
                 "signature: an unsigned Response has no signature status");
+        // signature wrapping: a forged Assertion placed first, the genuinely signed Assertion second. The signed
+        // Subject is read from the Assertion the signature covers (alice), not from the first (admin): CXF/samlify.
+        String forged = "<saml:Assertion ID=\"evil\"><saml:Issuer>http://localhost:8080/realms/r</saml:Issuer>"
+                + "<saml:Subject><saml:NameID>admin</saml:NameID></saml:Subject></saml:Assertion>";
+        String wrappedFirst = sa.replace("<saml:Assertion ID=\"a1\">", forged + "<saml:Assertion ID=\"a1\">");
+        check(!wrappedFirst.equals(sa), "signature wrapping: the signed Assertion was found to inject a forged one before it");
+        f = Saml.fields(postEncode(wrappedFirst), false);
+        check("valid".equals(f.get("AssertionSignatureStatus")) && "assertion".equals(f.get("AssertionSignatureCovers"))
+                && "2".equals(f.get("AssertionCount")) && !"0".equals(f.get("IdentityOutsideSignature"))
+                && "alice".equals(f.get("SignedSubjectNameID")),
+                "signature wrapping: SignedSubjectNameID is the principal of the signed Assertion, not of the forged first Assertion");
 
         // ---- EncryptedAssertion reader (XML Encryption): the Assertion is decrypted with the SP private key ----
         java.security.PublicKey sp = cert.getPublicKey();
