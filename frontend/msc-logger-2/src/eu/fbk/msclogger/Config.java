@@ -86,6 +86,11 @@ public final class Config {
     // then decides whether the signer is trusted for the Issuer, from the fingerprints of the reference model.
     public List<java.security.cert.X509Certificate> samlSignerCertificates = new ArrayList<>();
 
+    // PKCS#8 PEM RSA private keys of the SP (files relative to the configuration file), used only to decrypt an
+    // EncryptedAssertion addressed to the SP (XML Encryption). Supplied for a test deployment only; empty by default,
+    // so a message without an EncryptedAssertion, or any deployment without this list, is analysed exactly as before.
+    public List<java.security.PrivateKey> samlDecryptionKeys = new ArrayList<>();
+
     @SuppressWarnings("unchecked")
     public static Config load(Path file) throws java.io.IOException {
         Map<String, Object> j = (Map<String, Object>) Json.parse(new String(Files.readAllBytes(file), StandardCharsets.UTF_8));
@@ -134,6 +139,16 @@ public final class Config {
                         java.security.cert.CertificateFactory.getInstance("X.509").generateCertificate(in));
             } catch (java.security.cert.CertificateException ex) {
                 throw new java.io.IOException("not an X.509 certificate: " + p, ex);
+            }
+        }
+        for (String p : strings(j, "samlDecryptionKeys")) {
+            try {
+                String pem = new String(Files.readAllBytes(dir.resolve(p)), java.nio.charset.StandardCharsets.US_ASCII);
+                byte[] der = java.util.Base64.getMimeDecoder().decode(pem.replaceAll("-----[A-Z ]+-----", "").replaceAll("\\s", ""));
+                c.samlDecryptionKeys.add(java.security.KeyFactory.getInstance("RSA")
+                        .generatePrivate(new java.security.spec.PKCS8EncodedKeySpec(der)));
+            } catch (Exception ex) {
+                throw new java.io.IOException("not a PKCS#8 PEM RSA private key: " + p, ex);
             }
         }
         if (j.get("http2") instanceof Boolean) c.http2 = (Boolean) j.get("http2");

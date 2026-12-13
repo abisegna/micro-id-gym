@@ -224,7 +224,7 @@ public final class Pipeline {
             if (p.getKey().equals("id_token") && cfg.metadata.contains("id_token")) addIdTokenClaims(e, p.getValue());
             // SAML: the fields of the decoded message; a Response in the query is handled by addRedirect (detached signature)
             if (Saml.isSamlParameter(p.getKey()) && !(location.equals("query") && p.getKey().equals("SAMLResponse")))
-                for (Map.Entry<String, String> f : Saml.validity(Saml.fields(p.getValue(), location.endsWith("query")), now(e)).entrySet()) {
+                for (Map.Entry<String, String> f : Saml.validity(Saml.fields(p.getValue(), location.endsWith("query"), null, cfg.samlDecryptionKeys), now(e)).entrySet()) {
                     e.payload.add(new String[]{location + " " + p.getKey(), f.getKey(), f.getValue()});
                     // the signature analysis is derived by the Logger and carries no secret: always recorded
                     if (cfg.metadata.contains(f.getKey()) || Saml.SIGNATURE_FIELDS.contains(f.getKey()))

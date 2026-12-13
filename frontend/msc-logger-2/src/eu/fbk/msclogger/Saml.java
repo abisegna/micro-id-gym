@@ -139,6 +139,18 @@ final class Saml {
      * only signature that the Response's signature fields then describe; null for any other message.
      */
     static Map<String, String> fields(String encoded, boolean redirectBinding, Redirect redirect) {
+        return fields(encoded, redirectBinding, redirect, null);
+    }
+
+    /**
+     * Fields of the encoded SAML message, as {@link #fields(String, boolean, Redirect)}. When {@code decryptionKeys}
+     * is non-empty, each EncryptedAssertion in the message is replaced by the Assertion it carries, decrypted with the
+     * first matching SP private key (XML Encryption, see {@link #decryptAssertions}); the message is then analysed as
+     * if the Assertion had arrived in the clear. A key is supplied only for a test deployment; an EncryptedAssertion
+     * left undecrypted keeps Assertion = encrypted, exactly as before this reader existed.
+     */
+    static Map<String, String> fields(String encoded, boolean redirectBinding, Redirect redirect,
+            java.util.List<java.security.PrivateKey> decryptionKeys) {
         Map<String, String> out = new LinkedHashMap<>();
         byte[] raw;
         try {
@@ -154,6 +166,7 @@ final class Saml {
             out.put("SAMLMessage", "undecodable");
             return out;
         }
+        if (decryptionKeys != null && !decryptionKeys.isEmpty()) decryptAssertions(d, decryptionKeys);
         messageFields(d, d.getDocumentElement(), out, redirect);
         return out;
     }
@@ -480,6 +493,117 @@ final class Saml {
     private static boolean isDescendant(Element ancestor, Node node) {
         for (Node p = node.getParentNode(); p != null; p = p.getParentNode()) if (p == ancestor) return true;
         return false;
+    }
+
+    static final String XENC_NS = "http://www.w3.org/2001/04/xmlenc#";
+    static final String XENC11_NS = "http://www.w3.org/2009/xmlenc11#";
+
+    /**
+     * Replaces every EncryptedAssertion in the document with the Assertion it carries, so the rest of the analysis
+     * (signatures, coverage, Audience, validity) sees it as a cleartext Assertion. XML Encryption (W3C, 2002): a
+     * one-time content key is wrapped for the SP under its RSA public key (RSA-OAEP or RSA-1_5), and the Assertion is
+     * encrypted under that content key with AES-CBC, AES-GCM or Triple-DES-CBC. {@code keys} are the SP private keys
+     * of the Logger configuration; the first that unwraps the content key is used. An EncryptedAssertion that no key
+     * opens, or whose algorithms are not supported, is left in place and stays Assertion = encrypted.
+     */
+    private static void decryptAssertions(Document d, java.util.List<java.security.PrivateKey> keys) {
+        NodeList enc = d.getElementsByTagNameNS(ASSERTION_NS, "EncryptedAssertion");
+        java.util.List<Element> targets = new java.util.ArrayList<>();
+        for (int i = 0; i < enc.getLength(); i++) targets.add((Element) enc.item(i));
+        for (Element ea : targets) {
+            try {
+                Element data = child(ea, XENC_NS, "EncryptedData");
+                if (data == null) continue;
+                byte[] cek = unwrapKey(ea, keys);
+                if (cek == null) continue;
+                byte[] plain = decryptData(data, cek);
+                if (plain == null) continue;
+                Document a = parseXml(plain);
+                if (a == null) continue;
+                Element assertion = a.getDocumentElement();
+                if (!ASSERTION_NS.equals(assertion.getNamespaceURI()) || !"Assertion".equals(assertion.getLocalName())) continue;
+                ea.getParentNode().replaceChild(d.importNode(assertion, true), ea);
+            } catch (Exception ex) {
+                // the EncryptedAssertion is left untouched and reported as encrypted
+            }
+        }
+    }
+
+    /** The content key of an EncryptedAssertion: its EncryptedKey unwrapped with the first private key that succeeds. */
+    private static byte[] unwrapKey(Element ea, java.util.List<java.security.PrivateKey> keys) {
+        NodeList eks = ea.getElementsByTagNameNS(XENC_NS, "EncryptedKey");
+        if (eks.getLength() == 0) return null;
+        Element ek = (Element) eks.item(0);
+        Element em = child(ek, XENC_NS, "EncryptionMethod");
+        String alg = em == null ? "" : em.getAttribute("Algorithm");
+        byte[] wrapped = cipherValue(ek);
+        if (wrapped == null) return null;
+        for (java.security.PrivateKey key : keys) {
+            try {
+                javax.crypto.Cipher c;
+                if (alg.endsWith("#rsa-1_5")) {
+                    c = javax.crypto.Cipher.getInstance("RSA/ECB/PKCS1Padding");
+                    c.init(javax.crypto.Cipher.DECRYPT_MODE, key);
+                } else {   // RSA-OAEP: SHA-1/MGF1-SHA1 by default (xmlenc#rsa-oaep-mgf1p), or the DigestMethod and MGF given (xmlenc11)
+                    String digest = "SHA-1";
+                    java.security.spec.MGF1ParameterSpec mgf = java.security.spec.MGF1ParameterSpec.SHA1;
+                    if (em != null) {
+                        Element dm = first(em, DSIG_NS, "DigestMethod");
+                        if (dm != null) digest = digestName(dm.getAttribute("Algorithm"));
+                        Element mg = first(em, XENC11_NS, "MGF");
+                        if (mg != null) mgf = new java.security.spec.MGF1ParameterSpec(digestName(mg.getAttribute("Algorithm")));
+                    }
+                    c = javax.crypto.Cipher.getInstance("RSA/ECB/OAEPPadding");
+                    c.init(javax.crypto.Cipher.DECRYPT_MODE, key, new javax.crypto.spec.OAEPParameterSpec(
+                            digest, "MGF1", mgf, javax.crypto.spec.PSource.PSpecified.DEFAULT));
+                }
+                return c.doFinal(wrapped);
+            } catch (Exception ex) {
+                // try the next key
+            }
+        }
+        return null;
+    }
+
+    /** The plaintext of an EncryptedData decrypted with the content key: AES-CBC, AES-GCM or Triple-DES-CBC. */
+    private static byte[] decryptData(Element data, byte[] cek) throws Exception {
+        Element em = child(data, XENC_NS, "EncryptionMethod");
+        String alg = em == null ? "" : em.getAttribute("Algorithm");
+        byte[] ct = cipherValue(data);
+        if (ct == null) return null;
+        if (alg.endsWith("-gcm")) {   // AES-GCM: 12-byte IV, 128-bit tag at the end of the ciphertext
+            javax.crypto.Cipher c = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+            c.init(javax.crypto.Cipher.DECRYPT_MODE, new javax.crypto.spec.SecretKeySpec(cek, "AES"),
+                    new javax.crypto.spec.GCMParameterSpec(128, ct, 0, 12));
+            return c.doFinal(ct, 12, ct.length - 12);
+        }
+        String transform, keyAlg; int ivLen;
+        if (alg.endsWith("#tripledes-cbc")) { transform = "DESede/CBC/NoPadding"; keyAlg = "DESede"; ivLen = 8; }
+        else { transform = "AES/CBC/NoPadding"; keyAlg = "AES"; ivLen = 16; }   // aes128-cbc, aes192-cbc, aes256-cbc
+        javax.crypto.Cipher c = javax.crypto.Cipher.getInstance(transform);
+        c.init(javax.crypto.Cipher.DECRYPT_MODE, new javax.crypto.spec.SecretKeySpec(cek, keyAlg),
+                new javax.crypto.spec.IvParameterSpec(ct, 0, ivLen));
+        byte[] padded = c.doFinal(ct, ivLen, ct.length - ivLen);
+        int pad = padded.length == 0 ? 0 : padded[padded.length - 1] & 0xff;   // XML Encryption: the last octet is the padding length
+        if (pad < 1 || pad > padded.length) return padded;
+        byte[] plain = new byte[padded.length - pad];
+        System.arraycopy(padded, 0, plain, 0, plain.length);
+        return plain;
+    }
+
+    /** The bytes of the single direct CipherData/CipherValue of an element, Base64-decoded, or null. */
+    private static byte[] cipherValue(Element parent) {
+        Element cd = child(parent, XENC_NS, "CipherData");
+        Element cv = cd == null ? null : child(cd, XENC_NS, "CipherValue");
+        return cv == null ? null : Base64.getMimeDecoder().decode(cv.getTextContent().trim());
+    }
+
+    private static String digestName(String uri) {
+        if (uri == null) return "SHA-1";
+        if (uri.endsWith("#sha256") || uri.endsWith("sha256")) return "SHA-256";
+        if (uri.endsWith("#sha384") || uri.endsWith("sha384")) return "SHA-384";
+        if (uri.endsWith("#sha512") || uri.endsWith("sha512")) return "SHA-512";
+        return "SHA-1";
     }
 
     private static void markIds(Element e) {

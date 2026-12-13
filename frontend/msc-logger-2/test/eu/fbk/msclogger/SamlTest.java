@@ -159,6 +159,37 @@ public final class SamlTest {
         return w.toString();
     }
 
+    /** Wraps the Assertion as an EncryptedAssertion: a one-time AES-128 key wrapped with RSA-OAEP-MGF1(SHA-1) for the SP, the Assertion under AES-128-CBC. */
+    static String encryptAssertion(String assertionXml, java.security.PublicKey sp) throws Exception {
+        byte[] plain = assertionXml.getBytes(StandardCharsets.UTF_8);
+        int pad = 16 - (plain.length % 16);   // XML Encryption padding: 1..16 octets, the last one the count
+        byte[] padded = java.util.Arrays.copyOf(plain, plain.length + pad);
+        padded[padded.length - 1] = (byte) pad;
+        javax.crypto.KeyGenerator kg = javax.crypto.KeyGenerator.getInstance("AES");
+        kg.init(128);
+        javax.crypto.SecretKey cek = kg.generateKey();
+        byte[] iv = new byte[16];
+        java.security.SecureRandom.getInstanceStrong().nextBytes(iv);
+        javax.crypto.Cipher data = javax.crypto.Cipher.getInstance("AES/CBC/NoPadding");
+        data.init(javax.crypto.Cipher.ENCRYPT_MODE, cek, new javax.crypto.spec.IvParameterSpec(iv));
+        byte[] body = data.doFinal(padded);
+        byte[] ct = java.util.Arrays.copyOf(iv, iv.length + body.length);
+        System.arraycopy(body, 0, ct, iv.length, body.length);
+        javax.crypto.Cipher wrap = javax.crypto.Cipher.getInstance("RSA/ECB/OAEPWithSHA-1AndMGF1Padding");
+        wrap.init(javax.crypto.Cipher.ENCRYPT_MODE, sp);
+        String wrapped = Base64.getEncoder().encodeToString(wrap.doFinal(cek.getEncoded()));
+        String cipher = Base64.getEncoder().encodeToString(ct);
+        return "<saml:EncryptedAssertion xmlns:saml=\"" + Saml.ASSERTION_NS + "\">"
+                + "<xenc:EncryptedData xmlns:xenc=\"" + Saml.XENC_NS + "\" Type=\"http://www.w3.org/2001/04/xmlenc#Element\">"
+                + "<xenc:EncryptionMethod Algorithm=\"http://www.w3.org/2001/04/xmlenc#aes128-cbc\"/>"
+                + "<ds:KeyInfo xmlns:ds=\"" + Saml.DSIG_NS + "\"><xenc:EncryptedKey>"
+                + "<xenc:EncryptionMethod Algorithm=\"http://www.w3.org/2001/04/xmlenc#rsa-oaep-mgf1p\"/>"
+                + "<xenc:CipherData><xenc:CipherValue>" + wrapped + "</xenc:CipherValue></xenc:CipherData>"
+                + "</xenc:EncryptedKey></ds:KeyInfo>"
+                + "<xenc:CipherData><xenc:CipherValue>" + cipher + "</xenc:CipherValue></xenc:CipherData>"
+                + "</xenc:EncryptedData></saml:EncryptedAssertion>";
+    }
+
     static void signatureTests(String keystore) throws Exception {
         java.security.KeyStore ks = java.security.KeyStore.getInstance("PKCS12");
         ks.load(new java.io.FileInputStream(keystore), "changeit".toCharArray());
@@ -190,6 +221,32 @@ public final class SamlTest {
         f = Saml.fields(postEncode(UNSIGNED), false);
         check("done".equals(f.get("SignatureAnalysis")) && !f.containsKey("ResponseSignatureStatus") && !f.containsKey("AssertionSignatureStatus"),
                 "signature: an unsigned Response has no signature status");
+
+        // ---- EncryptedAssertion reader (XML Encryption): the Assertion is decrypted with the SP private key ----
+        java.security.PublicKey sp = cert.getPublicKey();
+        String assertion = "<saml:Assertion xmlns:saml=\"" + Saml.ASSERTION_NS + "\" ID=\"a1\">"
+                + "<saml:Issuer>http://localhost:8080/realms/r</saml:Issuer>"
+                + "<saml:Subject><saml:NameID>alice</saml:NameID>"
+                + "<saml:SubjectConfirmation Method=\"urn:oasis:names:tc:SAML:2.0:cm:bearer\">"
+                + "<saml:SubjectConfirmationData Recipient=\"http://localhost:5060/acs\" InResponseTo=\"id-req-1\"/>"
+                + "</saml:SubjectConfirmation></saml:Subject>"
+                + "<saml:Conditions><saml:AudienceRestriction><saml:Audience>msc-sp</saml:Audience></saml:AudienceRestriction>"
+                + "</saml:Conditions></saml:Assertion>";
+        String encResponse = "<samlp:Response xmlns:samlp=\"" + Saml.PROTOCOL_NS + "\" xmlns:saml=\"" + Saml.ASSERTION_NS + "\" "
+                + "ID=\"id-res-1\" InResponseTo=\"id-req-1\" Version=\"2.0\">"
+                + "<saml:Issuer>http://localhost:8080/realms/r</saml:Issuer>"
+                + "<samlp:Status><samlp:StatusCode Value=\"urn:oasis:names:tc:SAML:2.0:status:Success\"/></samlp:Status>"
+                + encryptAssertion(assertion, sp) + "</samlp:Response>";
+        f = Saml.fields(postEncode(encResponse), false);
+        check("encrypted".equals(f.get("Assertion")) && !f.containsKey("Audience"),
+                "EncryptedAssertion without a key: recorded as encrypted, no Assertion fields");
+        f = Saml.fields(postEncode(encResponse), false, null, List.of(key));
+        check("present".equals(f.get("Assertion")) && "msc-sp".equals(f.get("Audience"))
+                && "http://localhost:5060/acs".equals(f.get("Recipient")) && "id-req-1".equals(f.get("SubjectInResponseTo")),
+                "EncryptedAssertion with the SP key: decrypted, Audience and Recipient read from the Assertion");
+        java.security.KeyPair other = java.security.KeyPairGenerator.getInstance("RSA").genKeyPair();
+        f = Saml.fields(postEncode(encResponse), false, null, List.of(other.getPrivate()));
+        check("encrypted".equals(f.get("Assertion")), "EncryptedAssertion with a key that does not match: left encrypted");
 
         // ---- subject confirmation and validity of the Assertion (SAML Profiles 4.1.4.2-4.1.4.3; SAML Core 2.5.1.2) ----
         long at = java.time.Instant.parse("2026-06-01T10:00:00Z").toEpochMilli();
