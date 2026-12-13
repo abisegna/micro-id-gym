@@ -1,0 +1,138 @@
+{
+ "protocol": "SAML",
+ "sessionId": "c3m2-2026.2.4-attack-4",
+ "webapp": "",
+ "eventLog": "events.jsonl",
+ "keepAnomalous": true,
+ "defaultSource": "User-Agent",
+ "listeners": {
+  "13030": "User-Agent"
+ },
+ "endpoints": [
+  {
+   "actor": "IdP",
+   "host": "localhost:8080",
+   "path": "/realms/msc-rs-c3m2/protocol/saml",
+   "methods": [
+    "GET",
+    "POST"
+   ]
+  },
+  {
+   "actor": "IdP",
+   "host": "localhost:8080",
+   "path": "/realms/msc-rs-c3m2/login-actions/authenticate",
+   "methods": [
+    "POST"
+   ],
+   "contentTypes": [
+    "application/x-www-form-urlencoded"
+   ]
+  },
+  {
+   "actor": "SP",
+   "host": "localhost:13010",
+   "path": "/source/saml/kc/",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "SP",
+   "host": "localhost:13010",
+   "path": "/source/saml/kc/acs/",
+   "methods": [
+    "POST"
+   ],
+   "contentTypes": [
+    "application/x-www-form-urlencoded"
+   ]
+  },
+  {
+   "actor": "SP",
+   "host": "localhost:13020",
+   "path": "/app",
+   "methods": [
+    "GET"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "label": "AuthnRequest",
+   "generic": "Request",
+   "path": "/realms/msc-rs-c3m2/protocol/saml",
+   "requiredParams": [
+    "SAMLRequest"
+   ],
+   "mandatoryParams": [
+    "ID",
+    "Issuer"
+   ]
+  },
+  {
+   "label": "SAMLResponse",
+   "generic": "Response",
+   "path": "/realms/msc-rs-c3m2/login-actions/authenticate",
+   "requiredParams": [
+    "SAMLResponse"
+   ]
+  },
+  {
+   "label": "SAMLResponse",
+   "generic": "Response",
+   "path": "/realms/msc-rs-c3m2/protocol/saml",
+   "requiredParams": [
+    "SAMLResponse"
+   ]
+  },
+  {
+   "label": "ACS",
+   "generic": "Request",
+   "path": "/source/saml/kc/acs/",
+   "mandatoryParams": [
+    "SAMLResponse"
+   ]
+  },
+  {
+   "label": "AppAccess",
+   "generic": "Request",
+   "path": "/app"
+  },
+  {
+   "label": "LoginInit",
+   "generic": "Request",
+   "path": "/source/saml/kc/"
+  },
+  {
+   "label": "AuthnRedirect",
+   "generic": "Response",
+   "path": "/source/saml/kc/",
+   "requiredParams": [
+    "SAMLRequest"
+   ]
+  }
+ ],
+ "metadata": [
+  "SAMLRequest",
+  "SAMLResponse",
+  "RelayState",
+  "SAMLMessage",
+  "ID",
+  "InResponseTo",
+  "Destination",
+  "AssertionConsumerServiceURL",
+  "ProtocolBinding",
+  "Issuer",
+  "StatusCode",
+  "Assertion",
+  "Audience",
+  "Recipient",
+  "SubjectInResponseTo",
+  "ResponseSignature",
+  "AssertionSignature",
+  "SignedSubjectNameID",
+  "username",
+  "authenticated"
+ ]
+}
