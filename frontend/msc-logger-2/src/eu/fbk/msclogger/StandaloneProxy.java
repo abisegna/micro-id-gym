@@ -35,9 +35,11 @@ public final class StandaloneProxy {
 
     private static SSLContext serverTls;   // presented to the clients after CONNECT
     private static SSLSocketFactory upstreamTls;
+    private static Config config;
 
     public static void main(String[] args) throws Exception {
         Config cfg = Config.load(Paths.get(args[0]));
+        config = cfg;
         if (!cfg.tlsKeystore.isEmpty()) initTls(cfg);
         Pipeline p = new Pipeline(cfg).addSink(Sinks.webApp(cfg, System.err)).addSink(Sinks.eventLog(cfg, System.err));
         for (String listener : cfg.listeners.keySet()) {
@@ -87,9 +89,18 @@ public final class StandaloneProxy {
             InputStream in = c.getInputStream();
             byte[] head = readHead(in);
             if (head.length == 0) return;
+            if (config != null && config.http2 && Http2.isPrefaceHead(head)) {
+                // HTTP/2 in cleartext with prior knowledge, sent directly to the listener (RFC 9113, Section 3.3)
+                String upstream = config.upstreams.get(listener);
+                if (upstream == null || !readPrefaceRest(in)) return;
+                c.setSoTimeout(0);
+                http2(in, c.getOutputStream(), listener, p, upstream, false, false);
+                return;
+            }
             String[] reqLine = new String(head, StandardCharsets.ISO_8859_1).split("\r\n")[0].split(" ");
             if (reqLine.length >= 3 && reqLine[0].equals("CONNECT")) {
-                if (serverTls == null) {
+                boolean h2 = config != null && config.http2;
+                if (serverTls == null && !h2) {
                     c.getOutputStream().write("HTTP/1.1 501 Not Implemented\r\nConnection: close\r\n\r\n".getBytes(StandardCharsets.ISO_8859_1));
                     return;
                 }
@@ -97,6 +108,40 @@ public final class StandaloneProxy {
                 c.getOutputStream().write("HTTP/1.1 200 Connection Established\r\n\r\n".getBytes(StandardCharsets.ISO_8859_1));
                 c.getOutputStream().flush();
                 String h = authority.substring(0, authority.lastIndexOf(':'));
+                if (h2) {
+                    // the tunnel carries TLS (first octet 0x16, a handshake record) or a cleartext connection
+                    int first = in.read();
+                    if (first < 0) return;
+                    if (first != 0x16) {
+                        java.io.PushbackInputStream pin = new java.io.PushbackInputStream(in, 1);
+                        pin.unread(first);
+                        byte[] innerHead = readHead(pin);
+                        if (Http2.isPrefaceHead(innerHead)) {
+                            if (readPrefaceRest(pin)) { c.setSoTimeout(0); http2(pin, c.getOutputStream(), listener, p, authority, false, true); }
+                        } else if (innerHead.length > 0) exchange(innerHead, pin, c.getOutputStream(), listener, p, authority, false);
+                        return;
+                    }
+                    if (serverTls == null) return;
+                    SSLSocket tls = (SSLSocket) serverTls.getSocketFactory().createSocket(c,
+                            new java.io.ByteArrayInputStream(new byte[]{(byte) first}), false);
+                    javax.net.ssl.SSLParameters sp = tls.getSSLParameters();
+                    sp.setApplicationProtocols(new String[]{"h2", "http/1.1"});     // ALPN (RFC 9113, Section 3.2)
+                    tls.setSSLParameters(sp);
+                    tls.startHandshake();
+                    try (SSLSocket t = tls) {
+                        if ("h2".equals(t.getApplicationProtocol())) {
+                            byte[] innerHead = readHead(t.getInputStream());
+                            if (Http2.isPrefaceHead(innerHead) && readPrefaceRest(t.getInputStream())) {
+                                c.setSoTimeout(0);
+                                http2(t.getInputStream(), t.getOutputStream(), listener, p, authority, true, true);
+                            }
+                        } else {
+                            byte[] innerHead = readHead(t.getInputStream());
+                            if (innerHead.length > 0) exchange(innerHead, t.getInputStream(), t.getOutputStream(), listener, p, authority, true);
+                        }
+                    }
+                    return;
+                }
                 SSLSocket tls = (SSLSocket) serverTls.getSocketFactory().createSocket(c, h, c.getPort(), false);
                 tls.setUseClientMode(false);
                 tls.startHandshake();
@@ -110,6 +155,33 @@ public final class StandaloneProxy {
             exchange(head, in, c.getOutputStream(), listener, p, null, false);
         } catch (Exception e) {
             System.err.println("MSC Logger proxy: " + e);
+        }
+    }
+
+    /** Reads the last 6 octets of the HTTP/2 client connection preface ("SM" and an empty line). */
+    private static boolean readPrefaceRest(InputStream in) throws IOException {
+        byte[] rest = in.readNBytes(6);
+        return rest.length == 6 && new String(rest, StandardCharsets.ISO_8859_1).equals("SM\r\n\r\n");
+    }
+
+    /**
+     * Relays an HTTP/2 connection, whose preface has been read, to its server (over TLS with ALPN h2 if tls is true)
+     * and feeds the pipeline with its exchanges (see {@link Http2}).
+     */
+    private static void http2(InputStream in, OutputStream out, String listener, Pipeline p, String host, boolean tls,
+                              boolean hostFromAuthority) throws Exception {
+        String h = host.contains(":") ? host.substring(0, host.lastIndexOf(':')) : host;
+        int port = host.contains(":") ? Integer.parseInt(host.substring(host.lastIndexOf(':') + 1)) : (tls ? 443 : 80);
+        try (Socket up = tls ? upstreamTls.createSocket(h, port) : new Socket(h, port)) {
+            if (up instanceof SSLSocket) {
+                javax.net.ssl.SSLParameters sp = ((SSLSocket) up).getSSLParameters();
+                sp.setEndpointIdentificationAlgorithm("HTTPS");
+                sp.setApplicationProtocols(new String[]{"h2"});
+                ((SSLSocket) up).setSSLParameters(sp);
+                ((SSLSocket) up).startHandshake();
+                if (!"h2".equals(((SSLSocket) up).getApplicationProtocol())) throw new IOException("the server did not select h2: " + host);
+            }
+            Http2.relay(in, out, up.getInputStream(), up.getOutputStream(), new Http2.Session(listener, host, hostFromAuthority, p));
         }
     }
 

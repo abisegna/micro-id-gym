@@ -166,7 +166,9 @@ public final class Checker {
      * '*'; absent = any), "required" (true: a capture without a presentation is reported, "missing:presentation"),
      * and when a response serves the resource: "servedStatus" (regular expression on the status, default 2xx),
      * "deniedLocation" (a response whose Location matches it is a denial, e.g. a redirection to the login page) and
-     * "deniedFields" (a response carrying one of them is a denial; default: error).
+     * "deniedFields" (a response carrying one of them is a denial; default: error) and "deniedValues" (a map from a
+     * response field to a regular expression: a response in which the field matches is a denial, e.g.
+     * {"grpc-status": "[1-9]\\d*"} for a gRPC call, whose HTTP status is 200 also when the call is refused).
      *
      * Constraints, evaluated on every presentation (fail if one presentation fails):
      *   "presented": the "field" of the token ("presented_token.aud", ...) has one of the "values" (with
@@ -259,6 +261,7 @@ public final class Checker {
         }
         String servedStatus = p.get("servedStatus") == null ? "2\\d\\d" : String.valueOf(p.get("servedStatus"));
         List<Object> deniedFields = p.get("deniedFields") instanceof List ? (List<Object>) p.get("deniedFields") : List.of("error");
+        Map<String, Object> deniedValues = p.get("deniedValues") instanceof Map ? (Map<String, Object>) p.get("deniedValues") : null;
         for (Map<String, Object> c : constraints) {
             if (!"notServedIfViolated".equals(c.get("type"))) continue;
             String id = (String) c.get("id");
@@ -281,6 +284,11 @@ public final class Checker {
                 if (ok && p.get("deniedLocation") != null && loc != null
                         && java.util.regex.Pattern.compile(String.valueOf(p.get("deniedLocation"))).matcher(loc).find()) ok = false;
                 for (Object df : deniedFields) if (value(r, String.valueOf(df)) != null) ok = false;
+                if (deniedValues != null)
+                    for (Map.Entry<String, Object> dv : deniedValues.entrySet()) {
+                        String fv = value(r, dv.getKey());
+                        if (fv != null && fv.matches(String.valueOf(dv.getValue()))) ok = false;
+                    }
                 if (!ok) { denied++; continue; }
                 served++;
                 String detail = "expected no resource served after a presentation that violates " + which + "; observed the response "

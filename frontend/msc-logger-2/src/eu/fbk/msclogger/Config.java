@@ -73,6 +73,13 @@ public final class Config {
     public PresentedToken presentedTokens;
     public String tlsKeystore = "";
     public String tlsTrust = "";
+    // HTTP/2 capture in the standalone proxy (see Http2), off by default so that HTTP/1.1 clients are served as before.
+    // "http2": true accepts a tunnel (CONNECT) that carries HTTP/2 in cleartext with prior knowledge, or over TLS with
+    // the ALPN identifier h2 (with a "tls" section). "upstreams" maps a listener port to the host:port of the server
+    // to which a cleartext HTTP/2 connection made directly to that listener is relayed (e.g. a gRPC client that has
+    // no proxy setting and is given the listener as the address of the server).
+    public boolean http2 = false;
+    public Map<String, String> upstreams = new LinkedHashMap<>();
     // X.509 certificates (PEM or DER files, relative to the configuration file) of the IdPs that the deployment trusts
     // to sign SAML messages of the HTTP-Redirect binding. That binding carries the signature as a query parameter, and
     // the key that verifies it is not in the message, so the Logger verifies it with these certificates. The Checker
@@ -129,6 +136,10 @@ public final class Config {
                 throw new java.io.IOException("not an X.509 certificate: " + p, ex);
             }
         }
+        if (j.get("http2") instanceof Boolean) c.http2 = (Boolean) j.get("http2");
+        if (j.get("upstreams") instanceof Map)
+            for (Map.Entry<String, Object> e : ((Map<String, Object>) j.get("upstreams")).entrySet())
+                c.upstreams.put(e.getKey(), String.valueOf(e.getValue()));
         if (j.get("tls") instanceof Map) {
             Map<String, Object> t = (Map<String, Object>) j.get("tls");
             c.tlsKeystore = str(t, "keystore", "");
