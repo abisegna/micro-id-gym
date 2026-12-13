@@ -276,6 +276,25 @@ public final class PresentationTest {
         ev = p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + logout9 + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
         check("logout".equals(v(ev.get(0), "presented_token.kind")) && codes(ck9, ev).equals(List.of("constraint:R6", "constraint:R9")), "a logout token served: R9 and R6: " + codes(ck9, ev));
 
+        // ---- R10, R10b: the token was issued to a client the consumer accepts (OIDC Core azp, RFC 9068 client_id) ----
+        Map<String, Object> m10 = (Map<String, Object>) Json.parse(new String(Files.readAllBytes(Paths.get(args[1])), StandardCharsets.UTF_8));
+        String own10 = jwt("{\"alg\":\"RS256\",\"typ\":\"JWT\",\"kid\":\"k1\"}", "{\"iss\":\"http://idp\",\"aud\":\"rp\",\"azp\":\"rp\"," + exp9 + "}", "SHA256withRSA", rsa.getPrivate());
+        String other10 = jwt("{\"alg\":\"RS256\",\"typ\":\"JWT\",\"kid\":\"k1\"}", "{\"iss\":\"http://idp\",\"aud\":\"rp\",\"azp\":\"other-app\"," + exp9 + "}", "SHA256withRSA", rsa.getPrivate());
+        String cid10 = jwt("{\"alg\":\"RS256\",\"typ\":\"at+jwt\",\"kid\":\"k1\"}", "{\"iss\":\"http://idp\",\"aud\":\"rp\",\"client_id\":\"other-app\"," + exp9 + "}", "SHA256withRSA", rsa.getPrivate());
+        ev = p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + other10 + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check(codes(ck, ev).isEmpty() && "not evaluable".equals(status(ck, "R10")) && "not evaluable".equals(status(ck, "R10b")), "R10 empty-safe: no authorizedParties configured, not evaluable: " + codes(ck, ev));
+        ((Map<String, Object>) m10.get("presentation")).put("authorizedParties", List.of("rp"));
+        Checker ck10 = new Checker(m10);
+        check(codes(ck10, ev).equals(List.of("constraint:R10", "constraint:R6")) && "not evaluable".equals(status(ck10, "R10b")), "a token issued to another client, served: R10 and R6: " + codes(ck10, ev));
+        ev = p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + other10 + "\n\n"), b("HTTP/1.1 401 Unauthorized\n\n"), "localhost:5050"));
+        check(codes(ck10, ev).equals(List.of("constraint:R10")) && "pass".equals(status(ck10, "R6")), "the same token refused: R10 only, R6 passes: " + codes(ck10, ev));
+        ev = p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + own10 + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check(codes(ck10, ev).isEmpty() && "pass".equals(status(ck10, "R10")), "a token issued to the consumer: R10 passes: " + codes(ck10, ev));
+        ev = p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + cid10 + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check(codes(ck10, ev).equals(List.of("constraint:R10b", "constraint:R6")) && "not evaluable".equals(status(ck10, "R10")), "a token with client_id of another client, served: R10b and R6: " + codes(ck10, ev));
+        ev = p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + at9 + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check(codes(ck10, ev).isEmpty() && "not evaluable".equals(status(ck10, "R10")) && "not evaluable".equals(status(ck10, "R10b")), "a token without azp and client_id: R10 and R10b not evaluable, not violated: " + codes(ck10, ev));
+
         System.out.println(failures == 0 ? "ALL TESTS PASSED" : failures + " TEST(S) FAILED");
         if (failures > 0) System.exit(1);
     }
