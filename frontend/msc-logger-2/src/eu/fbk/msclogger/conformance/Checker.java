@@ -839,14 +839,17 @@ public final class Checker {
         Map<String, Object> trust = (Map<String, Object>) model.get("trustedSigners");
         if (trust == null) return "not evaluable: the model declares no trusted signer";
         String issuer = value(e, "Issuer"), count = value(e, "AssertionCount");
-        if (!"1".equals(count) && !"encrypted".equals(value(e, "Assertion")))
+        // "scope": "response" (SAML 1.1 Browser/POST profile): the Response itself has to be signed and may hold several
+        // Assertions, all inside the signed root; a signature of an Assertion alone does not satisfy the requirement
+        boolean responseOnly = "response".equals(c.get("scope"));
+        if (!responseOnly && !"1".equals(count) && !"encrypted".equals(value(e, "Assertion")))
             return "fail: the Response holds " + count + " Assertion elements, expected one";
         List<Object> fps = issuer == null || !(trust.get(issuer) instanceof List) ? new ArrayList<>() : (List<Object>) trust.get(issuer);
         // HTTP-Redirect (SAML Bindings, Section 3.4.4.1): the only signature of the Response is the detached one, over the
         // whole message; an XML-DSig element inside the message does not count for this binding
         boolean redirect = "HTTP-Redirect".equals(value(e, "SAMLBinding"));
         for (String[] p : new String[][]{{"Response", "root"}, {"Assertion", "assertion"}}) {
-            if (redirect && p[0].equals("Assertion")) continue;
+            if ((redirect || responseOnly) && p[0].equals("Assertion")) continue;
             if ("valid".equals(value(e, p[0] + "SignatureStatus")) && p[1].equals(value(e, p[0] + "SignatureCovers"))
                     && fps.contains(value(e, p[0] + "SignatureSigner"))) {
                 String outside = value(e, "IdentityOutsideSignature");
@@ -857,6 +860,9 @@ public final class Checker {
                         + " by a certificate trusted for " + issuer;
             }
         }
+        if (responseOnly)
+            return "fail: no valid signature of the whole Response by a certificate trusted for Issuer '" + issuer
+                    + "' (Response: " + value(e, "ResponseSignatureStatus") + ", covers " + value(e, "ResponseSignatureCovers") + ")";
         return "fail: no valid signature of the Response or of its Assertion by a certificate trusted for Issuer '" + issuer
                 + "' (Response: " + value(e, "ResponseSignatureStatus") + ", Assertion: " + value(e, "AssertionSignatureStatus") + ")";
     }

@@ -114,11 +114,16 @@ public final class SamlTest {
 
     /** Signs the Response with an enveloped signature of the root, Exclusive C14N, RSA-SHA256, certificate in KeyInfo. */
     static String sign(String xml, java.security.PrivateKey key, java.security.cert.X509Certificate cert) throws Exception {
+        return sign(xml, key, cert, "ID", Saml.PROTOCOL_NS);
+    }
+
+    /** As sign, for a root identified by the attribute idAttr (ResponseID in SAML 1.x) in the protocol namespace ns. */
+    static String sign(String xml, java.security.PrivateKey key, java.security.cert.X509Certificate cert, String idAttr, String ns) throws Exception {
         javax.xml.parsers.DocumentBuilderFactory f = javax.xml.parsers.DocumentBuilderFactory.newInstance();
         f.setNamespaceAware(true);
         org.w3c.dom.Document d = f.newDocumentBuilder().parse(new java.io.ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
         org.w3c.dom.Element root = d.getDocumentElement();
-        root.setIdAttribute("ID", true);
+        root.setIdAttribute(idAttr, true);
         javax.xml.crypto.dsig.XMLSignatureFactory x = javax.xml.crypto.dsig.XMLSignatureFactory.getInstance("DOM");
         javax.xml.crypto.dsig.Reference ref = x.newReference("#id-res-1", x.newDigestMethod(javax.xml.crypto.dsig.DigestMethod.SHA256, null),
                 java.util.List.of(x.newTransform(javax.xml.crypto.dsig.Transform.ENVELOPED, (javax.xml.crypto.dsig.spec.TransformParameterSpec) null),
@@ -128,7 +133,7 @@ public final class SamlTest {
                 x.newSignatureMethod("http://www.w3.org/2001/04/xmldsig-more#rsa-sha256", null), java.util.List.of(ref));
         javax.xml.crypto.dsig.keyinfo.KeyInfoFactory kif = x.getKeyInfoFactory();
         javax.xml.crypto.dsig.keyinfo.KeyInfo ki = kif.newKeyInfo(java.util.List.of(kif.newX509Data(java.util.List.of(cert))));
-        org.w3c.dom.Node status = root.getElementsByTagNameNS(Saml.PROTOCOL_NS, "Status").item(0);
+        org.w3c.dom.Node status = root.getElementsByTagNameNS(ns, "Status").item(0);
         javax.xml.crypto.dsig.dom.DOMSignContext ctx = new javax.xml.crypto.dsig.dom.DOMSignContext(key, root, status);
         x.newXMLSignature(si, ki).sign(ctx);
         java.io.StringWriter w = new java.io.StringWriter();
@@ -247,6 +252,34 @@ public final class SamlTest {
                 && "2".equals(f.get("AssertionCount")) && !"0".equals(f.get("IdentityOutsideSignature"))
                 && "alice".equals(f.get("SignedSubjectNameID")),
                 "signature wrapping: SignedSubjectNameID is the principal of the signed Assertion, not of the forged first Assertion");
+
+        // ---- SAML 1.x reader (Browser/POST profile): ResponseID / AssertionID, signature of the Response ----
+        String a1 = "<saml:Assertion xmlns:saml=\"" + Saml.SAML1_NS + "\" MajorVersion=\"1\" MinorVersion=\"1\" AssertionID=\"as1\" Issuer=\"idp1\" IssueInstant=\"2026-06-01T10:00:00Z\">"
+                + "<saml:Conditions NotBefore=\"2026-06-01T10:00:00Z\" NotOnOrAfter=\"2026-06-01T10:05:00Z\"><saml:AudienceRestrictionCondition><saml:Audience>sp1</saml:Audience></saml:AudienceRestrictionCondition></saml:Conditions>"
+                + "<saml:AuthenticationStatement AuthenticationMethod=\"urn:oasis:names:tc:SAML:1.0:am:password\" AuthenticationInstant=\"2026-06-01T10:00:00Z\">"
+                + "<saml:Subject><saml:NameIdentifier>alice</saml:NameIdentifier></saml:Subject></saml:AuthenticationStatement></saml:Assertion>";
+        String r11 = "<samlp:Response xmlns:samlp=\"" + Saml.SAML1P_NS + "\" MajorVersion=\"1\" MinorVersion=\"1\" ResponseID=\"id-res-1\" Recipient=\"http://sp/acs\" IssueInstant=\"2026-06-01T10:00:00Z\">"
+                + "<samlp:Status><samlp:StatusCode Value=\"samlp:Success\"/></samlp:Status>" + a1 + "</samlp:Response>";
+        f = Saml.fields(postEncode(r11), false);
+        check("Response".equals(f.get("SAMLMessage")) && "1.x".equals(f.get("SAMLVersion")) && "id-res-1".equals(f.get("ID"))
+                && "http://sp/acs".equals(f.get("Recipient")) && "Success".equals(f.get("StatusCode")) && "idp1".equals(f.get("Issuer"))
+                && "sp1".equals(f.get("Audience")) && "1".equals(f.get("AssertionCount")) && !f.containsKey("ResponseSignatureStatus")
+                && !f.containsKey("SignedSubjectNameID"),
+                "SAML 1.1 unsigned Response: fields read, no signature status, no signed Subject");
+        String s11 = sign(r11, key, cert, "ResponseID", Saml.SAML1P_NS);
+        f = Saml.validity(Saml.fields(postEncode(s11), false), java.time.Instant.parse("2026-06-01T10:01:00Z").toEpochMilli());
+        check("valid".equals(f.get("ResponseSignatureStatus")) && "root".equals(f.get("ResponseSignatureCovers"))
+                && Saml.fingerprint(cert).equals(f.get("ResponseSignatureSigner")) && "alice".equals(f.get("SignedSubjectNameID"))
+                && "0".equals(f.get("IdentityOutsideSignature")) && "valid".equals(f.get("AssertionTime")),
+                "SAML 1.1 signed Response: valid, covers the root, signer recorded, signed Subject alice, within its validity");
+        f = Saml.fields(postEncode(s11.replace(">alice<", ">admin<")), false);
+        check("invalid".equals(f.get("ResponseSignatureStatus")) && !f.containsKey("SignedSubjectNameID"),
+                "SAML 1.1 Response changed after signing: invalid, no signed Subject");
+        String two = r11.replace("<saml:Assertion ", "<saml:Assertion xmlns:saml=\"" + Saml.SAML1_NS + "\" AssertionID=\"evil\" Issuer=\"idp1\"><saml:AuthenticationStatement>"
+                + "<saml:Subject><saml:NameIdentifier>admin</saml:NameIdentifier></saml:Subject></saml:AuthenticationStatement></saml:Assertion><saml:Assertion ");
+        f = Saml.fields(postEncode(two), false);
+        check("2".equals(f.get("AssertionCount")) && !f.containsKey("ResponseSignatureStatus") && !f.containsKey("SignedSubjectNameID"),
+                "SAML 1.1 unsigned Response with two Assertions: counted, nothing signed");
 
         // ---- EncryptedAssertion reader (XML Encryption): the Assertion is decrypted with the SP private key ----
         java.security.PublicKey sp = cert.getPublicKey();

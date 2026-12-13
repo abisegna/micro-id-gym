@@ -17,7 +17,8 @@ rm -rf build && mkdir -p build/api build/classes build/test
 "$JAVA_HOME/bin/java" -cp build/classes:build/test eu.fbk.msclogger.RedirectTest build/test-idp.p12
 "$JAVA_HOME/bin/java" -cp build/classes:build/test eu.fbk.msclogger.HarImportTest config/oidc-example.json
 "$JAVA_HOME/bin/java" -cp build/classes:build/test eu.fbk.msclogger.conformance.CheckerTest config/reference-oidc-code-confidential.json \
-    config/reference-oidc-code-confidential-nonce-appaccess.json config/reference-saml-sso.json
+    config/reference-oidc-code-confidential-nonce-appaccess.json config/reference-saml-sso.json \
+    config/reference-saml1-post.json
 "$JAVA_HOME/bin/java" -cp build/classes:build/test eu.fbk.msclogger.PresentationTest config/oidc-example.json \
     config/reference-token-presentation.json build
 "$JAVA_HOME/bin/java" -cp build/classes:build/test eu.fbk.msclogger.WsFedWctxTest config/reference-wsfed-sso.json build

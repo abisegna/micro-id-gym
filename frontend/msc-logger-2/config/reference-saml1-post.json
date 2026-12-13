@@ -1,0 +1,81 @@
+{
+ "name": "SAML 1.1 Web Browser SSO, Browser/POST profile: the Response posted to the destination site (SP)",
+ "transitions": [
+  {
+   "id": "T1",
+   "label": "ACS",
+   "src": "User-Agent",
+   "dst": "SP",
+   "required": [
+    "SAMLResponse",
+    "ID",
+    "Recipient"
+   ],
+   "values": {
+    "SAMLMessage": "Response",
+    "SAMLVersion": "1.x"
+   },
+   "locations": {
+    "SAMLResponse": "body"
+   }
+  },
+  {
+   "id": "T2",
+   "label": "AppAccess",
+   "src": "User-Agent",
+   "dst": "SP",
+   "required": []
+  }
+ ],
+ "auxiliary": [
+  "LoginInit",
+  "SAMLResponse",
+  "Request",
+  "Response"
+ ],
+ "notes": [
+  "Only the leg that the destination site receives is modelled: the inter-site transfer service of the source site is not part of the requirements below.",
+  "Signatures: the Logger verifies each XML signature with the certificate of its KeyInfo; Q1 trusts only the certificates listed in trustedSigners for the Issuer attribute of the Assertion (deployment value).",
+  "T2 (the first request to the application after the posted Response) is observed only if the SP accepted the Response."
+ ],
+ "constraints": [
+  {
+   "id": "Q1",
+   "type": "signedByTrusted",
+   "field": "T1",
+   "scope": "response",
+   "description": "the Response posted to the SP is signed as a whole by a certificate trusted for its issuer (SAML 1.1 Bindings and Profiles, Section 4.1.2.4: 'The SAML response MUST be digitally signed following the guidelines given in [SAMLCore]. Assertions included in the SAML response MAY be digitally signed.'; Section 4.1.2.7.3: 'The destination site MUST verify the signature and authenticate the issuer.'). The Response may hold several Assertions (Section 4.1.2.5); a signature of an Assertion alone does not satisfy the requirement"
+  },
+  {
+   "id": "Q2",
+   "type": "absentIfViolated",
+   "transition": "T2",
+   "violated": "Q1",
+   "description": "no access to the application after a posted Response without a trusted signature of the whole Response"
+  },
+  {
+   "id": "Q3",
+   "type": "subsetOf",
+   "field": "T1.Recipient",
+   "ifEmpty": "notEvaluable",
+   "description": "the Recipient of the posted Response is the assertion consumer URL of the SP (SAML 1.1 Bindings and Profiles, Section 4.1.2.5: 'The SAML response MUST include the Recipient attribute [SAMLCore] with its value set to https://<assertion consumer host name and path>'; Section 4.1.2.7.2: 'The destination site MUST check the Recipient attribute of the SAML response'); the values are the deployment ones; not evaluable where the model lists none",
+   "values": []
+  },
+  {
+   "id": "Q4",
+   "type": "absentIfViolated",
+   "transition": "T2",
+   "violated": "Q3",
+   "description": "no access to the application after a posted Response addressed to another Recipient"
+  },
+  {
+   "id": "Q5",
+   "type": "equal",
+   "field": "T2.@response.username",
+   "other": "T1.SignedSubjectNameID",
+   "optional": true,
+   "description": "the account that the SP serves after the login is the principal that the signed content names: the NameIdentifier of the Subject of the Assertion that a valid signature covers (SAML 1.1 Bindings and Profiles, Section 4.1.2.7.3); evaluated where the response to the access to the application names the account"
+  }
+ ],
+ "trustedSigners": {}
+}

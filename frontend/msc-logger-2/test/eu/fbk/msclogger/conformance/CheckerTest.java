@@ -446,6 +446,36 @@ public final class CheckerTest {
             expect(s, sr, "SAML Response by HTTP-Redirect without Signature refused -> S22 and S31, no S23 or S32", "constraint:S22", "constraint:S31", "location:T3.SAMLResponse", "missing:T4");
         }
 
+        if (args.length > 3) {
+            // ---- SAML 1.1 Browser/POST profile: the Response itself must be signed (Q1/Q2), served account (Q5) ----
+            String shipped = new String(java.nio.file.Files.readAllBytes(Paths.get(args[3])), java.nio.charset.StandardCharsets.UTF_8);
+            String fitted = shipped.replace("\"trustedSigners\": {}", "\"trustedSigners\": {\"idp1\": [\"aa11\"]}");   // deployment value
+            if (fitted.equals(shipped)) { System.out.println("FAIL the SAML 1.1 model has no empty trustedSigners to fit"); failures++; }
+            java.nio.file.Path tmp = java.nio.file.Files.createTempFile("saml1", ".json");
+            java.nio.file.Files.write(tmp, fitted.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            Checker q = Checker.load(tmp);
+            java.nio.file.Files.delete(tmp);
+            List<Map<String, Object>> r1 = new ArrayList<>();
+            Map<String, Object> acs1 = ev("ACS", "User-Agent", "SP", "SAMLResponse", "y", "body", "SAMLMessage", "Response", "body SAMLResponse",
+                    "SAMLVersion", "1.x", "body SAMLResponse", "ID", "R1", "body SAMLResponse", "Recipient", "http://sp/acs", "body SAMLResponse",
+                    "Issuer", "idp1", "body SAMLResponse", "SignatureAnalysis", "done", "body SAMLResponse", "AssertionCount", "2", "body SAMLResponse",
+                    "ResponseSignatureStatus", "valid", "body SAMLResponse", "ResponseSignatureCovers", "root", "body SAMLResponse",
+                    "ResponseSignatureSigner", "aa11", "body SAMLResponse", "IdentityOutsideSignature", "0", "body SAMLResponse",
+                    "AssertionSignatureStatus", "valid", "body SAMLResponse", "AssertionSignatureCovers", "assertion", "body SAMLResponse",
+                    "AssertionSignatureSigner", "aa11", "body SAMLResponse");
+            r1.add(acs1);
+            r1.add(ev("AppAccess", "User-Agent", "SP"));
+            expect(q, r1, "SAML 1.1 signed Response with two Assertions, trusted signer -> no deviation");
+            set(acs1, "ResponseSignatureStatus", "invalid");
+            expect(q, r1, "SAML 1.1 Response with an invalid signature accepted (a signed Assertion does not count) -> Q1 and Q2", "constraint:Q1", "constraint:Q2");
+            set(acs1, "ResponseSignatureStatus", "valid"); set(acs1, "ResponseSignatureCovers", "other");
+            expect(q, r1, "SAML 1.1 Response whose signature covers another element accepted -> Q1 and Q2", "constraint:Q1", "constraint:Q2");
+            set(acs1, "ResponseSignatureCovers", "root"); set(acs1, "ResponseSignatureSigner", "ffff");
+            expect(q, r1, "SAML 1.1 Response signed by an untrusted certificate accepted -> Q1 and Q2", "constraint:Q1", "constraint:Q2");
+            r1.remove(1);
+            expect(q, r1, "SAML 1.1 Response without a trusted signature refused -> Q1 only", "constraint:Q1", "missing:T2");
+        }
+
         System.out.println(failures == 0 ? "ALL CHECKER TESTS PASSED" : failures + " CHECKER TEST(S) FAILED");
         System.exit(failures == 0 ? 0 : 1);
     }

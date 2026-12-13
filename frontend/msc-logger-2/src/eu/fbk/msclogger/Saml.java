@@ -163,6 +163,11 @@ final class Saml {
         if (d == null) d = parse(raw);
         if (d == null && !redirectBinding) d = parse(inflate(raw));
         if (d == null) {
+            Document one = parseXml(raw);                          // SAML 1.x (Browser/POST profile): its own namespaces
+            if (one != null && SAML1P_NS.equals(one.getDocumentElement().getNamespaceURI())) {
+                saml1Fields(one, out);
+                return out;
+            }
             out.put("SAMLMessage", "undecodable");
             return out;
         }
@@ -550,6 +555,79 @@ final class Saml {
         return false;
     }
 
+    static final String SAML1P_NS = "urn:oasis:names:tc:SAML:1.0:protocol";
+    static final String SAML1_NS = "urn:oasis:names:tc:SAML:1.0:assertion";
+
+    /**
+     * Fields of a SAML 1.x protocol message (SAML 1.1 Bindings and Profiles, Browser/POST profile, Section 4.1.2; SAML
+     * 1.1 Core). The names are those of the SAML 2.0 reader, so the same requirement types apply: SAMLMessage,
+     * SAMLVersion = 1.x, ID (ResponseID), InResponseTo, Recipient, StatusCode, and, from the Assertion that the analysis
+     * is about, Issuer (its Issuer attribute), Audience and ConditionsNotOnOrAfter; the signature analysis is the one of
+     * {@link #signatures}: the signature of the Response, the Assertion whose own signature validly covers it,
+     * AssertionCount, the identity content outside the signed element, and SignedSubjectNameID (the NameIdentifier of
+     * the Subject of the covered Assertion). The identifying attributes are ResponseID and AssertionID.
+     */
+    private static void saml1Fields(Document d, Map<String, String> out) {
+        Element root = d.getDocumentElement();
+        out.put("SAMLMessage", root.getLocalName());
+        out.put("SAMLVersion", "1.x");
+        if (root.hasAttribute("ResponseID")) out.put("ID", root.getAttribute("ResponseID"));
+        if (root.hasAttribute("RequestID")) out.put("ID", root.getAttribute("RequestID"));
+        for (String a : new String[]{"InResponseTo", "Recipient"}) if (root.hasAttribute(a)) out.put(a, root.getAttribute(a));
+        Element status = child(root, SAML1P_NS, "Status");
+        Element code = status == null ? null : child(status, SAML1P_NS, "StatusCode");
+        if (code != null) {
+            String v = code.getAttribute("Value");
+            out.put("StatusCode", v.substring(v.lastIndexOf(':') + 1));
+        }
+        if (!"Response".equals(root.getLocalName())) return;
+        NodeList every = d.getElementsByTagName("*");
+        for (int i = 0; i < every.getLength(); i++) {
+            Element e = (Element) every.item(i);
+            if (SAML1P_NS.equals(e.getNamespaceURI()) && e.hasAttribute("ResponseID")) e.setIdAttribute("ResponseID", true);
+            if (SAML1_NS.equals(e.getNamespaceURI()) && e.hasAttribute("AssertionID")) e.setIdAttribute("AssertionID", true);
+        }
+        out.put("SignatureAnalysis", "done");
+        NodeList all = d.getElementsByTagNameNS(SAML1_NS, "Assertion");
+        out.put("AssertionCount", String.valueOf(all.getLength()));
+        Element rs = child(root, DSIG_NS, "Signature");
+        if (rs != null) { out.put("ResponseSignature", "present"); verify(rs, root, "Response", out, "ResponseID"); }
+        Element signed = null;
+        for (int i = 0; i < all.getLength(); i++) {
+            Element a = (Element) all.item(i);
+            Element sig = child(a, DSIG_NS, "Signature");
+            if (sig == null) continue;
+            Map<String, String> probe = new LinkedHashMap<>();
+            verify(sig, a, "Assertion", probe, "AssertionID");
+            if ("valid".equals(probe.get("AssertionSignatureStatus")) && "assertion".equals(probe.get("AssertionSignatureCovers"))) {
+                out.putAll(probe); signed = a; break;
+            }
+            if (!out.containsKey("AssertionSignatureStatus")) out.putAll(probe);
+        }
+        boolean rootCovered = "valid".equals(out.get("ResponseSignatureStatus")) && "root".equals(out.get("ResponseSignatureCovers"));
+        Element assertion = signed != null ? signed : child(root, SAML1_NS, "Assertion");
+        int outside = 0;
+        if (!rootCovered && signed != null)
+            for (String name : new String[]{"Assertion", "Subject", "NameIdentifier", "AttributeStatement", "AuthenticationStatement"}) {
+                NodeList nl = d.getElementsByTagNameNS(SAML1_NS, name);
+                for (int i = 0; i < nl.getLength(); i++) {
+                    Element el = (Element) nl.item(i);
+                    if (el != signed && !isDescendant(signed, el)) outside++;
+                }
+            }
+        out.put("IdentityOutsideSignature", String.valueOf(outside));
+        if (assertion == null) return;
+        out.put("Assertion", "present");
+        if (child(assertion, DSIG_NS, "Signature") != null) out.put("AssertionSignature", "present");
+        if (assertion.hasAttribute("Issuer")) out.put("Issuer", assertion.getAttribute("Issuer"));
+        Element audience = first(assertion, SAML1_NS, "Audience");
+        if (audience != null) out.put("Audience", audience.getTextContent().trim());
+        Element conditions = child(assertion, SAML1_NS, "Conditions");
+        if (conditions != null && conditions.hasAttribute("NotOnOrAfter")) out.put("ConditionsNotOnOrAfter", conditions.getAttribute("NotOnOrAfter"));
+        Element nameId = first(assertion, SAML1_NS, "NameIdentifier");
+        if ((rootCovered || signed != null) && nameId != null) out.put("SignedSubjectNameID", nameId.getTextContent().trim());
+    }
+
     static final String XENC_NS = "http://www.w3.org/2001/04/xmlenc#";
     static final String XENC11_NS = "http://www.w3.org/2009/xmlenc11#";
 
@@ -668,6 +746,11 @@ final class Saml {
 
     /** Verifies {@code sig}; records Status (valid / invalid / no key), Covers (the signed element or "other") and Signer. */
     private static void verify(Element sig, Element parent, String prefix, Map<String, String> out) {
+        verify(sig, parent, prefix, out, "ID");
+    }
+
+    /** As {@link #verify(Element, Element, String, Map)}, with the name of the attribute that identifies the parent. */
+    private static void verify(Element sig, Element parent, String prefix, Map<String, String> out, String idAttr) {
         String status = "invalid", covers = "other", signer = null;
         try {
             java.security.cert.X509Certificate cert = null;
@@ -676,8 +759,8 @@ final class Saml {
                 cert = (java.security.cert.X509Certificate) java.security.cert.CertificateFactory.getInstance("X.509")
                         .generateCertificate(new ByteArrayInputStream(Base64.getMimeDecoder().decode(certs.item(0).getTextContent().trim())));
             NodeList refs = sig.getElementsByTagNameNS(DSIG_NS, "Reference");
-            if (refs.getLength() == 1 && ("#" + parent.getAttribute("ID")).equals(((Element) refs.item(0)).getAttribute("URI"))
-                    && !parent.getAttribute("ID").isEmpty())
+            if (refs.getLength() == 1 && ("#" + parent.getAttribute(idAttr)).equals(((Element) refs.item(0)).getAttribute("URI"))
+                    && !parent.getAttribute(idAttr).isEmpty())
                 covers = prefix.equals("Response") ? "root" : "assertion";
             if (cert == null) status = "no key";
             else {
