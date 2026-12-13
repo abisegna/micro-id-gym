@@ -13,45 +13,63 @@ Class A: no shipped model, Logger, Checker or jar changed.
   The jar at HEAD is a legitimate committed artifact and a superset of the briefed one, so it
   was pinned and recorded as-is. Not a missing requirement; a stale SHA in the brief/task.
 
-## Blocking condition: disk below floor
+## Disk note (not the blocker in the end)
 
-Before any case (BRIEF "Disk" rule / task rule): `df -k /System/Volumes/Data` = **11.83 GiB free**,
-below the 12 GiB floor. Machine shared with many active agents (race7w, heavy1, heavy2, c3m2,
-tokrest, a9rest, zitadel, authentik, mariadb, postgres x3). Docker system df: 28.96 GB images.
-The brief notes Docker already crashed once when the disk filled. All four cases require pulling
-new heavy images (SAML federation stacks; fleet and sentry multi-service). Starting any of them
-would push the disk further below the floor. Per the stop rule, no case was run.
+The first pre-case check read 11.83 GiB free (below the 12 GiB floor), so work paused. The shared disk
+then recovered to 17-22 GiB as other agents freed space, so the dex case below WAS attempted. Disk was
+re-checked before each pull and stayed 17-22 GiB throughout. Final free: ~21.8 GiB.
 
-## Per-advisory assessment (from advisory text only; nothing run)
+## Per-advisory assessment
 
-### 1. GHSA-m9hp-7r99-94h5 — dex (+ goxmldsig) ** reconstruction
+### 1. GHSA-m9hp-7r99-94h5 — dex (+ goxmldsig) ** reconstruction  [ATTEMPTED]
 - Product: github.com/dexidp/dex. Affected < 2.27.0; fixed 2.27.0 (also goxmldsig < 1.1.0 / 1.1.0).
 - Advisory flaw: SAML connector signature-validation bypass (CVE-2020-15216 in goxmldsig) plus
   encoding/xml namespace-prefix and directive-comment instabilities (CVE-2020-29509/10/11).
-- Reconstruction (**) that WOULD be built: a forged SAML response whose signed element is swapped
-  for an unsigned/injected one (signature-wrapping / comment-truncation) accepted by the vulnerable
-  SAML connector. Maps to MSC Drawer SAML S22/S23 (signature & wrapping) and S26 (account served =
-  signed subject).
-- Status: NOT-RUN. Cause: disk below 12 GiB floor. Feasibility otherwise moderate (dex official
-  image + one upstream SAML IdP).
+- Reconstruction (**) built: a SAML Response carrying the genuine signed assertion plus a prepended
+  FORGED unsigned assertion with a different NameID (XML signature-wrapping), the class of attack the
+  goxmldsig bypass + encoding/xml instabilities enable. Signing script (signxml) and a conforming
+  assertion template were written; see scratchpad.
+- What ran: official images ghcr.io/dexidp/dex:v2.26.0 (affected) and v2.27.0 (fixed) both start and
+  serve. The SP-initiated flow was driven to the point where dex emits its AuthnRequest and expects a
+  SAML Response at its callback. Captured: dex uses the HTTP-POST binding for the AuthnRequest;
+  ACS/Audience = http://localhost:13350/dex/callback; it federates SAML into OIDC (consumes the
+  assertion, then issues an OIDC authorization code to the downstream client).
+- BLOCKER (class C — requirement missing): the shipped SAML SP model
+  (config/reference-saml-sso.json) cannot bind to dex's flow and I may not change it (class A):
+    * T1 requires the AuthnRequest in the query (HTTP-Redirect binding); dex uses HTTP-POST binding.
+    * trustedSigners is pinned to the shared Keycloak realm msc-study cert, and S1 pins the ACS to
+      http://localhost:5060/acs; dex's ACS is /dex/callback and it trusts a different signer. These
+      are value edits, but dex cannot be pointed at the msc-study realm either (reconfiguring the
+      shared Keycloak's realms/clients is forbidden by the brief).
+    * S26 (the requirement that discriminates affected vs fixed: account served = signed subject)
+      needs T4 app-access whose response names the account; dex serves no SP app-access, it returns
+      an OIDC code, so T4/S26 never bind. A passive, message-level S22/S23 check on the forged
+      Response would fire identically on both versions and so cannot discriminate affected from fixed.
+  A model matching dex's POST-binding, SAML->OIDC-federating flow would have to be built; class A
+  forbids it.
+- Status: NOT-DETECTED — cause: class C, shipped SAML model does not fit dex's flow; measurement not
+  possible without a new model. The goxmldsig bypass was NOT independently reproduced (out of scope
+  for a checker verdict once the model-fit gap was established). No verdict counts (checker not run).
 
 ### 2. GHSA-j2hr-q93x-gxvh — ssoready ** reconstruction
 - Product: github.com/ssoready/ssoready. Affected < 0.0.0-20241009153838-7f92a0630439;
   fixed that pseudo-version (Docker tag sha-7f92a06).
 - Advisory flaw: XML signature bypass via differential XML parsing. CAVEAT: reporter and maintainer
   explicitly withheld the precise mechanism ("agreed to not disclose it in detail publicly"), so any
-  reconstruction is a best-guess differential-parsing / wrapping payload, not the disclosed one.
-- Status: NOT-RUN. Cause: disk below 12 GiB floor. Secondary caveat: undisclosed mechanism weakens
-  reconstruction fidelity even if run.
+  reconstruction is a best-guess payload, not the disclosed one.
+- Status: NOT-VERIFIABLE. Primary cause: the attack mechanism is undisclosed, so a faithful
+  reconstruction of the advisory's attack cannot be built (a guessed payload could not be told apart
+  from a tool miss). Secondary: ssoready is a SAML middleware with the same shipped-model-fit gap as
+  dex (class C) — not measurable with reference-saml-sso.json under class A. Not run.
 
 ### 3. GHSA-52jx-g6m5-h735 — fleet ** reconstruction
 - Product: github.com/fleetdm/fleet/v4. Affected (multiple ranges) < 4.53.2, 4.54.0-4.58.0,
   4.62.0-4.62.3, 4.63.0-4.63.1, 4.64.0-4.64.1; fixed 4.53.2 / 4.58.1 / 4.62.4 / 4.63.2 / 4.64.2.
 - Advisory flaw: improper SAML response validation; forged assertions grant access (JIT can create
   admin). No wire payload given in the advisory (named flaw only).
-- Status: NOT-VERIFIABLE. Cause: full stack is heavy (fleet server + MySQL + Redis + SAML IdP) and
-  disk is below floor; advisory gives no payload to reproduce. Both causes independently block it,
-  as the task anticipated.
+- Status: NOT-VERIFIABLE. Cause: the advisory gives no wire payload to reproduce, the full stack is
+  heavy (fleet server + MySQL + Redis + SAML IdP), and it carries the same shipped-model-fit gap as
+  dex (class C). As the task anticipated for this case. Not run.
 
 ### 4. GHSA-hgj4-h2x3-rfx4 — sentry ** reconstruction
 - Product: pip `sentry`. Affected >= 10.0.0, < 23.7.2; fixed 23.7.2.
@@ -66,10 +84,15 @@ would push the disk further below the floor. Per the stop rule, no case was run.
   endpoint; MSC Drawer's shipped requirements (SAML S, WS-Fed W, presented-token R, ID-token iss/aud,
   device-grant D) do not include a token-endpoint client-authentication requirement, so even if run
   this is likely class B/C (requirement missing).
-- Status: NOT-RUN. Cause (primary): out of scope — commercial BSL licence. Secondary: self-hosted
-  Sentry is an extremely heavy multi-service stack and disk is below floor.
+- Status: OUT OF SCOPE (not run). Primary cause: the component is under a commercial, source-available
+  licence (BSL 1.1), not open source, so it fails brief selection condition 3. Secondary: no shipped
+  requirement covers token-endpoint client-authentication (class C), and self-hosted Sentry is an
+  extremely heavy multi-service stack.
 
 ## Leftovers
 
-None. No containers, images, networks, volumes, or realms created. No files deleted. No git state
-changed. Scratchpad: /private/tmp/claude-501/s/326614501222/scratchpad/dgrp2/ (pinned jar + advisory JSON).
+None running. Created and then removed: dex containers and images (ghcr.io/dexidp/dex:v2.26.0,
+v2.27.0) and a signing image (msc-dgrp2-signer). Pre-existing dex images (v2.34.0, v2.35.0, another
+agent's) were left untouched. No networks/volumes/realms created; the shared Keycloak was not touched.
+No files deleted; no tracked file changed. Scratchpad (jar, advisory JSON, dex config + signing
+script): /private/tmp/claude-501/s/326614501222/scratchpad/dgrp2/ .
