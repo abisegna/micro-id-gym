@@ -1,0 +1,42 @@
+node-saml CVE-2025-54369/54419 vector replay (located v5.1.0 fix-test fixtures)
+date: 2026-12-13T13:35:54Z
+affected cell = @node-saml/node-saml@5.0.1 ; fixed cell = @node-saml/node-saml@5.1.0
+config: idpCert=fixture signer, audience:false, wantAuthnResponseSigned:false, validateInResponseTo:never, acceptedClockSkewMs:1e12
+
+### AFFECTED 5.0.1 (xml-crypto pinned 6.0.1, the pre-fix dependency) ###
+  [node-saml 5.0.1 + xml-crypto 6.0.1]
+   conf: ACCEPT nameID=ploer@subspacesw.com
+   extra-unsigned: REJECT [Invalid signature: multiple assertions]
+   nested-dsObject: REJECT [Invalid signature]
+   response.root-resigned-by-attacker-asser: REJECT [Invalid document signature]
+   response.root-signed.assertion-unsigned.: ACCEPT nameID=vincent.vega@evil-corp.com
+            
+### AFFECTED 5.0.1 (xml-crypto pinned 6.1.0, the pre-fix dependency) ###
+  [node-saml 5.0.1 + xml-crypto 6.1.0]
+   conf: ACCEPT nameID=ploer@subspacesw.com
+   extra-unsigned: REJECT [Invalid signature: multiple assertions]
+   nested-dsObject: REJECT [Invalid signature]
+   response.root-resigned-by-attacker-asser: REJECT [Invalid document signature]
+   response.root-signed.assertion-unsigned.: ACCEPT nameID=vincent.vega@evil-corp.com
+            
+(node:93) DeprecationWarning: getReferences() is deprecated. Use `.getSignedReferences()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:93) DeprecationWarning: getReferences() is deprecated. Use `.getSignedReferences()` instead.
+(node:93) DeprecationWarning: getReferences() is deprecated. Use `.getSignedReferences()` instead.
+(node:93) DeprecationWarning: getReferences() is deprecated. Use `.getSignedReferences()` instead.
+### AFFECTED 5.0.1 (xml-crypto pinned 6.1.1, the pre-fix dependency) ###
+  [node-saml 5.0.1 + xml-crypto 6.1.1]
+   conf: ACCEPT nameID=ploer@subspacesw.com
+   extra-unsigned: REJECT [Invalid signature: multiple assertions]
+   nested-dsObject: REJECT [Invalid signature]
+   response.root-resigned-by-attacker-asser: REJECT [Invalid document signature]
+   response.root-signed.assertion-unsigned.: ACCEPT nameID=vincent.vega@evil-corp.com
+            
+### FIXED 5.1.0 (ships xml-crypto ^6.1.2) ###
+  [node-saml 5.1.0 + xml-crypto 6.4.0]
+   conf: ACCEPT nameID=ploer@subspacesw.com
+   extra-unsigned: REJECT [Invalid signature: multiple assertions]
+   nested-dsObject: REJECT [Invalid signature: ID cannot refer to more than one element]
+   response.root-resigned-by-attacker-asser: REJECT [Invalid document signature]
+   response.root-signed.assertion-unsigned.: ACCEPT nameID=vincent.vega@evil-corp.com
+            

@@ -1,0 +1,134 @@
+{
+ "protocol": "SAML",
+ "sessionId": "rs-4.5.4-conforming-1",
+ "webapp": "",
+ "eventLog": "events.jsonl",
+ "keepAnomalous": true,
+ "defaultSource": "User-Agent",
+ "listeners": {
+  "12670": "User-Agent"
+ },
+ "endpoints": [
+  {
+   "actor": "IdP",
+   "host": "localhost:12650",
+   "path": "/sso",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "SP",
+   "host": "localhost:12660",
+   "path": "/login",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "SP",
+   "host": "localhost:12660",
+   "path": "/login/saml/",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "SP",
+   "host": "localhost:12660",
+   "path": "/complete/saml/",
+   "methods": [
+    "POST"
+   ],
+   "contentTypes": [
+    "application/x-www-form-urlencoded"
+   ]
+  },
+  {
+   "actor": "SP",
+   "host": "localhost:12660",
+   "path": "/app",
+   "methods": [
+    "GET"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "label": "AuthnRequest",
+   "generic": "Request",
+   "path": "/sso",
+   "requiredParams": [
+    "SAMLRequest"
+   ],
+   "mandatoryParams": [
+    "ID",
+    "Issuer"
+   ]
+  },
+  {
+   "label": "SAMLResponse",
+   "generic": "Response",
+   "path": "/sso",
+   "requiredParams": [
+    "SAMLResponse"
+   ]
+  },
+  {
+   "label": "ACS",
+   "generic": "Request",
+   "path": "/complete/saml/",
+   "mandatoryParams": [
+    "SAMLResponse"
+   ]
+  },
+  {
+   "label": "AppAccess",
+   "generic": "Request",
+   "path": "/app"
+  },
+  {
+   "label": "LoginInit",
+   "generic": "Request",
+   "path": "/login"
+  },
+  {
+   "label": "AuthnRedirect",
+   "generic": "Response",
+   "path": "/login/saml/",
+   "requiredParams": [
+    "SAMLRequest"
+   ]
+  }
+ ],
+ "metadata": [
+  "SAMLRequest",
+  "SAMLResponse",
+  "RelayState",
+  "SAMLMessage",
+  "ID",
+  "InResponseTo",
+  "Destination",
+  "AssertionConsumerServiceURL",
+  "ProtocolBinding",
+  "Issuer",
+  "StatusCode",
+  "Assertion",
+  "Audience",
+  "Recipient",
+  "SubjectInResponseTo",
+  "ResponseSignature",
+  "AssertionSignature",
+  "SignedSubjectNameID",
+  "username",
+  "AssertionCount",
+  "IdentityOutsideSignature",
+  "ResponseSignatureStatus",
+  "AssertionSignatureStatus",
+  "ResponseSignatureSigner",
+  "AssertionSignatureSigner",
+  "ResponseSignatureCovers",
+  "AssertionSignatureCovers",
+  "AssertionTime"
+ ]
+}
