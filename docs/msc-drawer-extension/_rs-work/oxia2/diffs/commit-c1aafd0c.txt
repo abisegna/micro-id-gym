@@ -1,0 +1,60 @@
+c1aafd0cc797da44fcfaa1910c7c625e233d5481
+Author: Matteo Merli
+Date: Sun Apr 12 16:28:07 2026 -0700
+
+security: fix OIDC audience validation bypass (#1024)
+
+## Summary
+- Remove unconditional `SkipClientIDCheck: true` from OIDC verifier
+configuration
+- When `AllowedAudiences` is configured, set `ClientID` to the first
+audience so `go-oidc` enforces the standard `aud` claim validation
+- Fall back to `SkipClientIDCheck` only when no audiences are
+configured, for backward compatibility
+- Add `firstAudience()` helper to extract the primary audience from
+comma-separated strings
+
+Previously, tokens issued for **any** client by the same OIDC issuer
+were accepted, allowing cross-service token reuse.
+
+**GHSA:**
+[GHSA-fhvp-9hcj-6m33](https://github.com/oxia-db/oxia/security/advisories/GHSA-fhvp-9hcj-6m33)
+
+## Test plan
+- [ ] Existing OIDC tests pass (`go test -v
+./oxiad/common/rpc/auth/...`)
+- [ ] Verify tokens with wrong audience are rejected by the library
+verifier
+- [ ] Verify tokens with correct audience continue to work
+- [ ] Verify backward compatibility when `AllowedAudiences` is empty
+
+---------
+
+Signed-off-by: Matteo Merli <mmerli@apache.org>
+
+diff --git a/oxiad/common/rpc/auth/oidc.go b/oxiad/common/rpc/auth/oidc.go
+index 027e4b4d..73ca326a 100644
+--- a/oxiad/common/rpc/auth/oidc.go
++++ b/oxiad/common/rpc/auth/oidc.go
+@@ -255,6 +255,11 @@ func parseAllowedAudiences(audiences string) map[string]string {
+ }
+ 
+ // createStaticKeyVerifier creates a verifier using static keys from a file.
++// Note: SkipClientIDCheck is set because go-oidc only supports validating against
++// a single ClientID, but Oxia supports multiple allowed audiences. Audience validation
++// is enforced by the custom multi-audience check in Authenticate() which verifies that
++// at least one token audience matches the configured AllowedAudiences. The Validate()
++// method on OIDCOptions ensures AllowedAudiences is always non-empty.
+ func createStaticKeyVerifier(issuerURL, keyFile string) (*oidc.IDTokenVerifier, error) {
+ 	publicKeys, err := loadPublicKeysFromFile(keyFile)
+ 	if err != nil {
+@@ -271,6 +276,9 @@ func createStaticKeyVerifier(issuerURL, keyFile string) (*oidc.IDTokenVerifier,
+ }
+ 
+ // createRemoteVerifier creates a verifier using remote JWKS.
++// Note: SkipClientIDCheck is set because go-oidc only supports validating against
++// a single ClientID, but Oxia supports multiple allowed audiences. Audience validation
++// is enforced by the custom multi-audience check in Authenticate().
+ func createRemoteVerifier(ctx context.Context, issuerURL string) (*oidc.Provider, *oidc.IDTokenVerifier, error) {
+ 	provider, err := oidc.NewProvider(ctx, issuerURL)
+ 	if err != nil {

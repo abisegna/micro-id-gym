@@ -1,0 +1,189 @@
+diff --git a/oxiad/common/rpc/auth/authentication.go b/oxiad/common/rpc/auth/authentication.go
+index 23ba5e13..2903f6ff 100644
+--- a/oxiad/common/rpc/auth/authentication.go
++++ b/oxiad/common/rpc/auth/authentication.go
+@@ -16,8 +16,9 @@ package auth
+ 
+ import (
+ 	"context"
++	"fmt"
+ 
+-	"github.com/pkg/errors"
++	"github.com/oxia-db/oxia/oxiad/common/errs"
+ )
+ 
+ const (
+@@ -48,13 +49,6 @@ func (op *Options) IsEnabled() bool {
+ 	return *op.Enabled
+ }
+ 
+-var (
+-	ErrUnsupportedProvider              = errors.New("unsupported authentication provider")
+-	ErrUnMatchedAuthenticationParamType = errors.New("unmatched authentication parameter type")
+-	ErrEmptyToken                       = errors.New("empty token")
+-	ErrMalformedToken                   = errors.New("malformed token")
+-)
+-
+ // todo: add metrics
+ type AuthenticationProvider interface {
+ 	Authenticate(ctx context.Context, param any) (string, error)
+@@ -65,6 +59,6 @@ func NewAuthenticationProvider(ctx context.Context, options Options) (Authentica
+ 	case ProviderOIDC:
+ 		return NewOIDCProvider(ctx, options.ProviderParams)
+ 	default:
+-		return nil, ErrUnsupportedProvider
++		return nil, fmt.Errorf("%w: authentication provider", errs.ErrNotImplemented)
+ 	}
+ }
+diff --git a/oxiad/common/rpc/auth/interceptor.go b/oxiad/common/rpc/auth/interceptor.go
+index 9425c61c..fa7be19b 100644
+--- a/oxiad/common/rpc/auth/interceptor.go
++++ b/oxiad/common/rpc/auth/interceptor.go
+@@ -16,10 +16,12 @@ package auth
+ 
+ import (
+ 	"context"
+-	"errors"
++	"fmt"
+ 	"log/slog"
+ 	"strings"
+ 
++	"github.com/oxia-db/oxia/oxiad/common/errs"
++
+ 	"google.golang.org/grpc"
+ 	"google.golang.org/grpc/codes"
+ 	"google.golang.org/grpc/metadata"
+@@ -32,10 +34,6 @@ const (
+ 	TokenPrefix              = "Bearer "
+ )
+ 
+-var (
+-	ErrMetadataFetchFailed = errors.New("metadata fetch failed")
+-)
+-
+ type GrpcAuthenticationDelegator struct {
+ 	provider AuthenticationProvider
+ }
+@@ -71,13 +69,13 @@ func NewGrpcAuthenticationDelegator(provider AuthenticationProvider) *GrpcAuthen
+ func validateTokenWithContext(ctx context.Context, provider AuthenticationProvider) (string, error) {
+ 	peerMeta, ok := peer.FromContext(ctx)
+ 	if !ok {
+-		return "", ErrMetadataFetchFailed
++		return "", fmt.Errorf("%w: metadata fetch failed", errs.ErrUnauthenticated)
+ 	}
+ 	val := metadata.ValueFromIncomingContext(ctx, MetadataAuthorizationKey)
+ 	if len(val) < 1 {
+ 		slog.Debug("Receive empty token from the client",
+ 			slog.String("peer", peerMeta.Addr.String()))
+-		return "", ErrEmptyToken
++		return "", fmt.Errorf("%w: empty token", errs.ErrUnauthenticated)
+ 	}
+ 	token := strings.TrimPrefix(val[0], TokenPrefix)
+ 	var userName string
+diff --git a/oxiad/common/rpc/auth/oidc.go b/oxiad/common/rpc/auth/oidc.go
+index ce1c9857..654880ea 100644
+--- a/oxiad/common/rpc/auth/oidc.go
++++ b/oxiad/common/rpc/auth/oidc.go
+@@ -27,6 +27,8 @@ import (
+ 	"strings"
+ 	"time"
+ 
++	"github.com/oxia-db/oxia/oxiad/common/errs"
++
+ 	"github.com/coreos/go-oidc/v3/oidc"
+ 	"github.com/pkg/errors"
+ )
+@@ -36,15 +38,6 @@ const (
+ 	AllowedAudienceDefaultValue = ""
+ )
+ 
+-var (
+-	ErrEmptyIssueURL         = errors.New("empty issue URL")
+-	ErrEmptyAllowedAudiences = errors.New("empty allowed audiences")
+-	ErrUnknownIssuer         = errors.New("unknown issuer")
+-	ErrUserNameNotFound      = errors.New("username not found")
+-	ErrForbiddenAudience     = errors.New("forbidden audience")
+-	ErrNoPublicKeysFound     = errors.New("no public keys found in file")
+-)
+-
+ // IssuerConfig holds per-issuer OIDC configuration.
+ type IssuerConfig struct {
+ 	AllowedAudiences string `json:"allowedAudiences,omitempty"`
+@@ -65,19 +58,19 @@ type OIDCOptions struct {
+ func (op *OIDCOptions) Validate() error {
+ 	// Support both old and new formats
+ 	if len(op.Issuers) == 0 && op.AllowedIssueURLs == "" {
+-		return ErrEmptyIssueURL
++		return errors.Wrap(errs.ErrInvalidArgument, "empty issuer URL")
+ 	}
+ 	// If using legacy format, validate it
+ 	if op.AllowedIssueURLs != "" && op.AllowedAudiences == "" {
+-		return ErrEmptyAllowedAudiences
++		return errors.Wrap(errs.ErrInvalidArgument, "empty allowed audiences")
+ 	}
+ 	// If using new format, validate each issuer config
+ 	for issuerURL, config := range op.Issuers {
+ 		if issuerURL == "" {
+-			return ErrEmptyIssueURL
++			return errors.Wrap(errs.ErrInvalidArgument, "empty issuer URL")
+ 		}
+ 		if config.AllowedAudiences == "" {
+-			return errors.Wrapf(ErrEmptyAllowedAudiences, "for issuer %s", issuerURL)
++			return errors.Wrapf(errs.ErrInvalidArgument, "empty allowed audiences for issuer %s", issuerURL)
+ 		}
+ 	}
+ 	return nil
+@@ -116,7 +109,7 @@ type OIDCProvider struct {
+ func (p *OIDCProvider) Authenticate(ctx context.Context, param any) (string, error) {
+ 	token, ok := param.(string)
+ 	if !ok {
+-		return "", ErrUnMatchedAuthenticationParamType
++		return "", errors.Wrap(errs.ErrInvalidArgument, "unmatched authentication parameter type")
+ 	}
+ 	now := time.Now()
+ 	if userName, ok := p.verifiedTokens.get(token, now); ok {
+@@ -124,7 +117,7 @@ func (p *OIDCProvider) Authenticate(ctx context.Context, param any) (string, err
+ 	}
+ 	tokenParts := strings.Split(token, ".")
+ 	if len(tokenParts) != 3 {
+-		return "", ErrMalformedToken
++		return "", errors.Wrap(errs.ErrUnauthenticated, "malformed token")
+ 	}
+ 	payload, err := base64.RawURLEncoding.DecodeString(tokenParts[1])
+ 	if err != nil {
+@@ -144,7 +137,7 @@ func (p *OIDCProvider) Authenticate(ctx context.Context, param any) (string, err
+ 	}
+ 	oidcProvider, exist := p.providers[issuer]
+ 	if !exist {
+-		return "", ErrUnknownIssuer
++		return "", errors.Wrap(errs.ErrUnauthenticated, "unknown issuer")
+ 	}
+ 	idToken, err := oidcProvider.verifier.Verify(ctx, token)
+ 	if err != nil {
+@@ -159,7 +152,7 @@ func (p *OIDCProvider) Authenticate(ctx context.Context, param any) (string, err
+ 
+ 	rawMessage, ok := rawClaims[userNameClaim]
+ 	if !ok {
+-		return "", ErrUserNameNotFound
++		return "", errors.Wrap(errs.ErrUnauthenticated, "username not found")
+ 	}
+ 	var userName string
+ 	if err = json.Unmarshal(rawMessage, &userName); err != nil {
+@@ -181,7 +174,7 @@ func (p *OIDCProvider) Authenticate(ctx context.Context, param any) (string, err
+ 		}
+ 	}
+ 	if !audienceAllowed {
+-		return "", ErrForbiddenAudience
++		return "", errors.Wrap(errs.ErrUnauthenticated, "forbidden audience")
+ 	}
+ 	p.verifiedTokens.put(token, userName, idToken.Expiry, now)
+ 	return userName, nil
+@@ -241,7 +234,7 @@ func loadPublicKeysFromFile(filePath string) ([]crypto.PublicKey, error) {
+ 	}
+ 
+ 	if len(publicKeys) == 0 {
+-		return nil, ErrNoPublicKeysFound
++		return nil, errors.Wrap(errs.ErrInvalidArgument, "no public keys found in file")
+ 	}
+ 
+ 	return publicKeys, nil
