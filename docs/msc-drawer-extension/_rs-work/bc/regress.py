@@ -95,8 +95,20 @@ if __name__ == '__main__':
                     status[k] = status.get(k, 0) + 1
                     if c.get('status') == 'fail' and rel(f) not in viol[c['id']]:
                         viol[c['id']].append(rel(f))
+        # a capture that another process was still writing differs between the two passes: check it again, both sides
+        # back to back; if the two reports now agree, the difference came from the file, not from the jar or the model
+        still, rewritten = [], []
+        for u in unexpl:
+            f = os.path.join(EXT, u[0])
+            a2 = run(OLD, old_model, [f], os.path.join(TMP, 'old1.json'))[f]
+            b2 = run(NEW, m, [f], os.path.join(TMP, 'new1.json'))[f]
+            if 'error' not in a2 and 'error' not in b2 and strip(a2) == strip(b2):
+                rewritten.append(u[0])
+            else:
+                still.append(u)
+        unexpl = still
         summary['models'][name] = {'compared': len(files), 'same_error_both_sides': errors_both, 'differ': len(raw),
-                                   'unexplained': len(unexpl), 'unexplained_list': unexpl, 'new_rows': status,
+                                   'unexplained': len(unexpl), 'unexplained_list': unexpl, 'changed_during_run_rechecked_identical': rewritten, 'new_rows': status,
                                    'new_violations': viol, 'differing_captures': raw}
         tot[0] += len(files); tot[1] += len(raw); tot[2] += len(unexpl)
         print(name, 'compared', len(files), 'differ', len(raw), 'unexplained', len(unexpl), status, flush=True)

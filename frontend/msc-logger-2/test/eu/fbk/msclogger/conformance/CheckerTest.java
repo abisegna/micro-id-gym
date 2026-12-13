@@ -358,6 +358,20 @@ public final class CheckerTest {
             ((Map<String, Object>) r.get(6).get("metadata")).remove("id_token.email");
             ((Map<String, Object>) r.get(6).get("metadata")).remove("id_token.email_verified");
             expect(ca, r, "no email in the ID Token -> no deviation");
+            // ---- C40, C41: no login on a token response without access_token (RFC 6749, Section 5.1; OIDC Core 3.1.3.5) ----
+            Map<String, Object> ok5 = r.get(6);
+            Map<String, Object> err5 = ev("TokenResponse", "AS", "Client", "error", "invalid_grant", "json body", "Cache-Control", "no-store", "header", "Pragma", "no-cache", "header");
+            r.set(6, err5);
+            Set<String> got = codes(ca, r);
+            boolean both = got.contains("constraint:C40") && got.contains("constraint:C41");
+            System.out.println((both ? "PASS " : "FAIL ") + "token response with error and no access_token, access -> C40 and C41: " + got);
+            if (!both) failures++;
+            r.remove(7);
+            got = codes(ca, r);
+            boolean only = got.contains("constraint:C40") && !got.contains("constraint:C41");
+            System.out.println((only ? "PASS " : "FAIL ") + "the same token response, no access -> C40 only, C41 passes: " + got);
+            if (!only) failures++;
+            r.set(6, ok5);
         }
         if (args.length > 2) {
             // ---- M6/M7 for SAML: Issuer of the IdP that received the AuthnRequest; trusted signature -------------------
