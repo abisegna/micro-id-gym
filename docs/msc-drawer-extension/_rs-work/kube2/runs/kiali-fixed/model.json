@@ -1,0 +1,76 @@
+{
+ "name": "kiali CVE-2021-20278",
+ "transitions": [],
+ "presentation": {
+  "to": "Client",
+  "required": true,
+  "paths": [
+   "/api/*"
+  ],
+  "servedStatus": "2\\d\\d",
+  "deniedFields": [
+   "error"
+  ]
+ },
+ "constraints": [
+  {
+   "id": "R1",
+   "type": "presented",
+   "field": "presented_token.aud",
+   "values": [
+    "kiali-client"
+   ],
+   "multiValued": true,
+   "missing": "fail"
+  },
+  {
+   "id": "R2",
+   "type": "presented",
+   "field": "presented_token.iss",
+   "values": [
+    "http://oidc-idp.argocd.svc.cluster.local:5556"
+   ],
+   "missing": "fail"
+  },
+  {
+   "id": "R3",
+   "type": "presented",
+   "field": "presented_token.time",
+   "values": [
+    "valid"
+   ]
+  },
+  {
+   "id": "R4",
+   "type": "presented",
+   "field": "presented_token.alg",
+   "not": [
+    "none",
+    ""
+   ],
+   "missing": "fail"
+  },
+  {
+   "id": "R5",
+   "type": "presented",
+   "field": "presented_token.signature",
+   "values": [
+    "valid"
+   ],
+   "notEvaluable": [
+    "unverifiable"
+   ]
+  },
+  {
+   "id": "R6",
+   "type": "notServedIfViolated",
+   "violated": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5"
+   ]
+  }
+ ]
+}

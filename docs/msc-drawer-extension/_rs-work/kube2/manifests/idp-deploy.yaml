@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: oidc-idp, namespace: argocd}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: oidc-idp}}
+  template:
+    metadata: {labels: {app: oidc-idp}}
+    spec:
+      containers:
+      - name: idp
+        image: python:3.12-slim
+        command: ["python","/idp/serve.py"]
+        env: [{name: D, value: /idp}]
+        ports: [{containerPort: 5556}]
+        volumeMounts: [{name: files, mountPath: /idp}]
+      volumes:
+      - name: files
+        configMap: {name: oidc-idp-files}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: oidc-idp, namespace: argocd}
+spec:
+  selector: {app: oidc-idp}
+  ports: [{port: 5556, targetPort: 5556}]

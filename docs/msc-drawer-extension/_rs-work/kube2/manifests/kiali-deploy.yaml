@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: kiali, namespace: kiali}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: kiali}}
+  template:
+    metadata: {labels: {app: kiali}}
+    spec:
+      serviceAccountName: kiali-sa
+      containers:
+      - name: kiali
+        image: quay.io/kiali/kiali:v1.30.0
+        command: ["/opt/kiali/kiali","-config","/kiali-configuration/config.yaml"]
+        ports: [{containerPort: 20001}]
+        volumeMounts: [{name: cfg, mountPath: /kiali-configuration}]
+      volumes:
+      - name: cfg
+        configMap: {name: kiali}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: kiali-np, namespace: kiali}
+spec:
+  type: NodePort
+  selector: {app: kiali}
+  ports: [{port: 20001, targetPort: 20001, nodePort: 30081}]

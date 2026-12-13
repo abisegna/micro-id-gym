@@ -1,0 +1,16 @@
+istio_namespace: istio-system
+auth:
+  strategy: openid
+  openid:
+    issuer_uri: "http://oidc-idp.argocd.svc.cluster.local:5556"
+    client_id: "kiali-client"
+    disable_rbac: true
+    username_claim: "sub"
+    scopes: ["openid"]
+login_token:
+  signing_key: "<THROWAWAY_SIGNING_KEY>"
+deployment:
+  accessible_namespaces: ["**"]
+server:
+  web_root: /
+  port: 20001
