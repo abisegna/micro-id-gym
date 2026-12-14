@@ -13,6 +13,10 @@ import java.nio.file.Paths;
 import java.security.KeyStore;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
+import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLSocket;
@@ -29,7 +33,18 @@ import javax.net.ssl.TrustManagerFactory;
  * a TLS connection to the server, trusting the configured CA certificate. Without the "tls" section, CONNECT is
  * refused and the Burp extension can be used for TLS traffic.
  *
- * Usage: java -cp msc-logger-2.jar eu.fbk.msclogger.StandaloneProxy config.json
+ * Usage: java -cp msc-logger-2.jar eu.fbk.msclogger.StandaloneProxy config.json [--no-serialize]
+ *
+ * By default (no option) each HTTP/1.1 request is logged before it is forwarded, and the logging step is the
+ * synchronized {@link Pipeline#process}: concurrent requests therefore leave the proxy one at a time.
+ *
+ * "--no-serialize" selects the opt-in NON-SERIALIZED PROXY MODE, meant for observing behaviour that depends on
+ * requests reaching the server concurrently (e.g. a race on a single-use authorization code). In this mode an
+ * HTTP/1.1 request is forwarded without waiting for the pipeline: its events are handed, in the order in which the
+ * proxy sees the messages, to one recording thread that feeds the pipeline. The events have the same schema and each
+ * message is still handed over before it is forwarded, so the recorded order is the order in which the proxy saw the
+ * messages; what changes is that the proxy no longer delays a request until the earlier ones have been logged.
+ * The HTTP/2 relay is not affected by the option.
  */
 public final class StandaloneProxy {
 
@@ -37,11 +52,45 @@ public final class StandaloneProxy {
     private static SSLSocketFactory upstreamTls;
     private static Config config;
 
+    /** Command-line option that selects the non-serialized proxy mode (off by default). */
+    public static final String NO_SERIALIZE = "--no-serialize";
+
     public static void main(String[] args) throws Exception {
         Config cfg = Config.load(Paths.get(args[0]));
-        config = cfg;
         if (!cfg.tlsKeystore.isEmpty()) initTls(cfg);
         Pipeline p = new Pipeline(cfg).addSink(Sinks.webApp(cfg, System.err)).addSink(Sinks.eventLog(cfg, System.err));
+        boolean serialize = true;
+        for (int i = 1; i < args.length; i++) if (args[i].equals(NO_SERIALIZE)) serialize = false;
+        start(cfg, p, serialize);
+    }
+
+    /**
+     * Opens the listeners of the configuration and feeds the pipeline. With serialize = true (the default of
+     * {@link #main}) the pipeline is called by the thread that relays the exchange, before each message is forwarded;
+     * with serialize = false (non-serialized proxy mode) it is called by one recording thread, see the class comment.
+     */
+    static void start(Config cfg, Pipeline p, boolean serialize) throws IOException {
+        config = cfg;
+        final Executor rec;
+        if (serialize) {
+            rec = Runnable::run;
+        } else {
+            ExecutorService one = Executors.newSingleThreadExecutor(r -> {
+                Thread t = new Thread(r, "msc-logger-recorder");
+                t.setDaemon(true);
+                return t;
+            });
+            rec = task -> one.execute(() -> {
+                try { task.run(); } catch (RuntimeException e) { System.err.println("MSC Logger proxy: " + e); }
+            });
+            // the events still queued when the proxy is stopped are recorded before it exits
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                one.shutdown();
+                try { one.awaitTermination(30, TimeUnit.SECONDS); } catch (InterruptedException ignored) { }
+            }));
+            System.out.println("MSC Logger proxy: NON-SERIALIZED PROXY MODE (" + NO_SERIALIZE + "): HTTP/1.1 requests are"
+                    + " forwarded without waiting for the logging pipeline");
+        }
         for (String listener : cfg.listeners.keySet()) {
             int port = Integer.parseInt(listener);
             ServerSocket ss = new ServerSocket(port, 50, InetAddress.getLoopbackAddress());
@@ -51,7 +100,7 @@ public final class StandaloneProxy {
                 while (true) {
                     try {
                         Socket s = ss.accept();
-                        new Thread(() -> handle(s, listener, p)).start();
+                        new Thread(() -> handle(s, listener, p, rec)).start();
                     } catch (IOException e) {
                         System.err.println(e.getMessage());
                     }
@@ -83,7 +132,7 @@ public final class StandaloneProxy {
         upstreamTls = up.getSocketFactory();
     }
 
-    private static void handle(Socket client, String listener, Pipeline p) {
+    private static void handle(Socket client, String listener, Pipeline p, Executor rec) {
         try (Socket c = client) {
             c.setSoTimeout(30000);
             InputStream in = c.getInputStream();
@@ -118,7 +167,7 @@ public final class StandaloneProxy {
                         byte[] innerHead = readHead(pin);
                         if (Http2.isPrefaceHead(innerHead)) {
                             if (readPrefaceRest(pin)) { c.setSoTimeout(0); http2(pin, c.getOutputStream(), listener, p, authority, false, true); }
-                        } else if (innerHead.length > 0) exchange(innerHead, pin, c.getOutputStream(), listener, p, authority, false);
+                        } else if (innerHead.length > 0) exchange(innerHead, pin, c.getOutputStream(), listener, p, rec, authority, false);
                         return;
                     }
                     if (serverTls == null) return;
@@ -137,7 +186,7 @@ public final class StandaloneProxy {
                             }
                         } else {
                             byte[] innerHead = readHead(t.getInputStream());
-                            if (innerHead.length > 0) exchange(innerHead, t.getInputStream(), t.getOutputStream(), listener, p, authority, true);
+                            if (innerHead.length > 0) exchange(innerHead, t.getInputStream(), t.getOutputStream(), listener, p, rec, authority, true);
                         }
                     }
                     return;
@@ -147,12 +196,12 @@ public final class StandaloneProxy {
                 tls.startHandshake();
                 try (SSLSocket t = tls) {
                     byte[] innerHead = readHead(t.getInputStream());
-                    if (innerHead.length > 0) exchange(innerHead, t.getInputStream(), t.getOutputStream(), listener, p, authority, true);
+                    if (innerHead.length > 0) exchange(innerHead, t.getInputStream(), t.getOutputStream(), listener, p, rec, authority, true);
                 }
                 return;
             }
             if (reqLine.length < 3) return;
-            exchange(head, in, c.getOutputStream(), listener, p, null, false);
+            exchange(head, in, c.getOutputStream(), listener, p, rec, null, false);
         } catch (Exception e) {
             System.err.println("MSC Logger proxy: " + e);
         }
@@ -187,7 +236,7 @@ public final class StandaloneProxy {
 
     /** Forwards one request to its server (over TLS if tls is true), returns the response, and feeds the pipeline. */
     private static void exchange(byte[] head, InputStream in, OutputStream out, String listener, Pipeline p,
-                                 String authority, boolean tls) throws Exception {
+                                 Executor rec, String authority, boolean tls) throws Exception {
         String[] lines = new String(head, StandardCharsets.ISO_8859_1).split("\r\n");
         String[] reqLine = lines[0].split(" ");
         int len = 0;
@@ -219,7 +268,7 @@ public final class StandaloneProxy {
         request.write(fwd.getBytes(StandardCharsets.ISO_8859_1));
         request.write(body);
         HttpExchange seen = new HttpExchange(listener, System.currentTimeMillis(), request.toByteArray(), null, host);
-        p.process(seen, Pipeline.Emit.REQUEST);
+        rec.execute(() -> p.process(seen, Pipeline.Emit.REQUEST));
         byte[] response;
         try (Socket up = tls ? upstreamTls.createSocket(h, port) : new Socket(h, port)) {
             if (up instanceof SSLSocket) {   // verify that the server certificate matches the host
@@ -234,10 +283,11 @@ public final class StandaloneProxy {
             response = up.getInputStream().readAllBytes();
         }
         // Each event is logged before its message is forwarded (the request above, the response here), so a message
-        // that a party sends after receiving another one through the proxy is always logged after it.
+        // that a party sends after receiving another one through the proxy is always logged after it. In the
+        // non-serialized proxy mode "logged" means handed to the recording thread, which keeps that order.
         HttpExchange done = new HttpExchange(listener, System.currentTimeMillis(), request.toByteArray(), response, host);
         done.exchangeId = seen.exchangeId;
-        p.process(done, Pipeline.Emit.RESPONSE);
+        rec.execute(() -> p.process(done, Pipeline.Emit.RESPONSE));
         out.write(response);
         out.flush();
     }

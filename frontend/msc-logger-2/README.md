@@ -99,4 +99,16 @@ name. The keystore password is read from the environment variable `MSC_LOGGER_TL
 java -cp msc-logger-2.jar eu.fbk.msclogger.StandaloneProxy config/oidc-example.json
 ```
 
+**Non-serialized proxy mode (opt-in, `--no-serialize`).** By default the proxy logs each HTTP/1.1 request before it
+forwards it, and the logging step is synchronized: concurrent requests leave the proxy one at a time, so a behaviour
+that needs requests to reach the server together (e.g. a race on a single-use authorization code, RFC 6749,
+Section 4.1.2) cannot occur through it. With the option, a request is forwarded without waiting for the logging
+pipeline; its events are handed, in the order in which the proxy sees the messages, to one recording thread. The
+events have the same schema. Without the option the proxy behaves as before. Results obtained with the option must be
+labelled "non-serialized proxy mode". The HTTP/2 relay is not affected by the option.
+
+```
+java -cp msc-logger-2.jar eu.fbk.msclogger.StandaloneProxy config/oidc-example.json --no-serialize
+```
+
 The Burp adapter has been compiled against the Extender API but not yet run inside Burp.

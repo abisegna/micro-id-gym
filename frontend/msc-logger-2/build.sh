@@ -28,3 +28,5 @@ rm -rf build && mkdir -p build/api build/classes build/test
     config/reference-token-presentation.json build
 "$JAVA_HOME/bin/java" -cp build/classes:build/test eu.fbk.msclogger.conformance.GrantRuleTest config/reference-oidc-idp-code.json \
     config/reference-oauth-device-grant.json config/reference-oauth-introspection.json
+# non-serialized proxy mode (--no-serialize); loopback ports 13990-13992
+"$JAVA_HOME/bin/java" -cp build/classes:build/test eu.fbk.msclogger.NoSerializeTest config/oidc-example.json 13990
