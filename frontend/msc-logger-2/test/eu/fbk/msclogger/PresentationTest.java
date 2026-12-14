@@ -40,6 +40,8 @@ public final class PresentationTest {
     }
 
     private static String jwt(String header, String claims, String jca, java.security.PrivateKey key) throws Exception {
+        // Test tokens carry iat (required by R11) unless the claims already set it.
+        if (!claims.contains("\"iat\"") && claims.endsWith("}")) claims = claims.substring(0, claims.length() - 1) + ",\"iat\":" + (System.currentTimeMillis() / 1000) + "}";
         String signed = u(header) + "." + u(claims);
         if (key == null) return signed + ".";
         Signature s = Signature.getInstance(jca);
@@ -148,7 +150,7 @@ public final class PresentationTest {
         String es = jwt("{\"alg\":\"ES256\",\"kid\":\"e1\"}", "{\"iss\":\"http://idp\",\"aud\":\"rp\",\"exp\":" + (now / 1000 + 300) + "}", "SHA256withECDSAinP1363Format", ec.getPrivate());
         ev = p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + es + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
         check("valid".equals(v(ev.get(0), "presented_token.signature")) && codes(ck, ev).isEmpty(), "ES256 signature verified");
-        String hs = u("{\"alg\":\"HS256\"}") + "." + u("{\"iss\":\"http://idp\",\"aud\":\"rp\",\"exp\":" + (now / 1000 + 300) + "}") + ".AAAA";
+        String hs = u("{\"alg\":\"HS256\"}") + "." + u("{\"iss\":\"http://idp\",\"aud\":\"rp\",\"exp\":" + (now / 1000 + 300) + ",\"iat\":" + (now / 1000) + "}") + ".AAAA";
         ev = p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + hs + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
         check("unverifiable".equals(v(ev.get(0), "presented_token.signature")) && codes(ck, ev).isEmpty() && "not evaluable".equals(status(ck, "R5")), "HS256: signature unverifiable, R5 not evaluable");
         check("HS256".equals(v(ev.get(0), "presented_token.alg")), "HS256: the alg of the header is recorded (public header, not the signature)");

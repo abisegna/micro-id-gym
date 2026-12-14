@@ -134,8 +134,8 @@ public final class Http2Test {
         List<Event> events = Collections.synchronizedList(new ArrayList<>());
         Pipeline p = new Pipeline(cfg).addSink(events::add);
         long now = System.currentTimeMillis() / 1000;
-        String foreign = u("{\"alg\":\"RS256\",\"typ\":\"JWT\"}") + "." + u("{\"iss\":\"http://idp\",\"aud\":\"other\",\"sub\":\"u1\",\"exp\":" + (now + 300) + "}") + ".c2lnbmF0dXJl";
-        String own = u("{\"alg\":\"RS256\",\"typ\":\"JWT\"}") + "." + u("{\"iss\":\"http://idp\",\"aud\":[\"rp\",\"account\"],\"sub\":\"u1\",\"exp\":" + (now + 300) + "}") + ".c2lnbmF0dXJl";
+        String foreign = u("{\"alg\":\"RS256\",\"typ\":\"JWT\"}") + "." + u("{\"iss\":\"http://idp\",\"aud\":\"other\",\"sub\":\"u1\",\"exp\":" + (now + 300) + ",\"iat\":" + now + "}") + ".c2lnbmF0dXJl";
+        String own = u("{\"alg\":\"RS256\",\"typ\":\"JWT\"}") + "." + u("{\"iss\":\"http://idp\",\"aud\":[\"rp\",\"account\"],\"sub\":\"u1\",\"exp\":" + (now + 300) + ",\"iat\":" + now + "}") + ".c2lnbmF0dXJl";
 
         // The server answers every stream when the request ends: stream 1 with grpc-status 0 (header section, DATA,
         // trailer section), the others with a trailers-only response carrying grpc-status 16 (UNAUTHENTICATED).
