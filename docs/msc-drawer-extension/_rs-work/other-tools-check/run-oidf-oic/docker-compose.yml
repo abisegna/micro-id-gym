@@ -1,0 +1,34 @@
+# OpenID Foundation conformance suite, release v5.3.5 (official images, development mode), for the RP (Client) run on
+# oic 1.2.0 / 1.2.1. No host port is published: the Client and the driver run in a container of this network and reach
+# the suite as https://oidf.localhost:8443. SCRATCH is a directory outside the repository (self-signed certificate
+# generated for the run, MongoDB data).
+name: msc-otc2-oidf
+services:
+  mongodb:
+    image: mongo:6.0.13
+    volumes:
+     - ${SCRATCH}/mongo:/data/db
+  nginx:
+    image: registry.gitlab.com/openid/conformance-suite/nginx:release-v5.3.5
+    volumes:
+     - ${SCRATCH}/certs/fullchain.crt:/etc/ssl/certs/nginx-selfsigned.crt:ro
+     - ${SCRATCH}/certs/server.key:/etc/ssl/private/nginx-selfsigned.key:ro
+    networks:
+      default:
+        aliases:
+         - oidf.localhost
+    depends_on:
+     - server
+  server:
+    image: registry.gitlab.com/openid/conformance-suite:release-v5.3.5
+    environment:
+      BASE_URL: https://oidf.localhost:8443
+      BASE_MTLS_URL: https://oidf.localhost:8444
+      MONGODB_HOST: mongodb
+      SPRING_PROFILES_ACTIVE: dev
+      OIDC_GOOGLE_CLIENTID: google-client
+      OIDC_GOOGLE_SECRET: google-secret
+      OIDC_GITLAB_CLIENTID: gitlab-client
+      OIDC_GITLAB_SECRET: gitlab-secret
+    depends_on:
+     - mongodb
