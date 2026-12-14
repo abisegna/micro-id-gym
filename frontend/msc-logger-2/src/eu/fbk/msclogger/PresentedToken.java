@@ -25,7 +25,8 @@ import java.util.Map;
  * RFC 9068, Section 4): a request that carries a token as "Authorization: Bearer", in a configured cookie or header,
  * or in a configured query or form parameter. The Logger records, as the fields "presented_token.*", how the token
  * is carried, whether it is a JWT, the header fields alg, typ and kid, the claims iss, aud, azp, client_id, exp, iat,
- * nbf, scope, typ and token_use, the presence of sub, nonce and jti, whether the token is within its validity at the
+ * nbf, scope, typ and token_use, the kind of the token (access, refresh, id, logout or other) with the source that
+ * decided it, the presence of sub, nonce and jti, whether the token is within its validity at the
  * time of capture, and, if the configuration gives the keys of the issuer (JWKS), whether the signature verifies
  * under them. The token itself is never recorded: only an HMAC tag (see {@link Pipeline#tag}) that equals the tag of
  * the same token in another message of the capture.
@@ -125,20 +126,24 @@ public final class PresentedToken {
      * presented to a protected resource; RFC 8693, Section 3: token_use; OIDC Core logout tokens). "access" if the
      * header typ is at+jwt, or token_use / the typ claim name an access token; "refresh", "id" or "logout" for those;
      * "other" otherwise (an opaque token has no kind field, it is recorded elsewhere).
+     *
+     * Returns {kind, source}: the source is the field that decided the kind ("header typ", "claim token_use",
+     * "claim typ"), or "none" if the token carries no field that tells its kind. In that case only, the Pipeline
+     * looks at the role the token had when it was issued ({@link Pipeline#issuedRole}).
      */
-    private static String kind(Object headerTyp, Object tokenUse, Object claimTyp) {
+    private static String[] kind(Object headerTyp, Object tokenUse, Object claimTyp) {
         String typ = headerTyp == null ? "" : text(headerTyp).toLowerCase();
-        if (typ.equals("at+jwt") || typ.equals("application/at+jwt")) return "access";
+        if (typ.equals("at+jwt") || typ.equals("application/at+jwt")) return new String[]{"access", "header typ"};
         String use = tokenUse == null ? "" : text(tokenUse).toLowerCase();
-        if (use.equals("access_token") || use.equals("access") || use.equals("at+jwt")) return "access";
-        if (use.equals("refresh_token") || use.equals("refresh")) return "refresh";
-        if (use.equals("id_token") || use.equals("id")) return "id";
+        if (use.equals("access_token") || use.equals("access") || use.equals("at+jwt")) return new String[]{"access", "claim token_use"};
+        if (use.equals("refresh_token") || use.equals("refresh")) return new String[]{"refresh", "claim token_use"};
+        if (use.equals("id_token") || use.equals("id")) return new String[]{"id", "claim token_use"};
         String ct = claimTyp == null ? "" : text(claimTyp).toLowerCase();
-        if (ct.equals("bearer") || ct.equals("serializedaccesstoken") || ct.equals("access")) return "access";
-        if (ct.equals("refresh")) return "refresh";
-        if (ct.equals("id")) return "id";
-        if (ct.contains("logout")) return "logout";
-        return "other";
+        if (ct.equals("bearer") || ct.equals("serializedaccesstoken") || ct.equals("access")) return new String[]{"access", "claim typ"};
+        if (ct.equals("refresh")) return new String[]{"refresh", "claim typ"};
+        if (ct.equals("id")) return new String[]{"id", "claim typ"};
+        if (ct.contains("logout")) return new String[]{"logout", "claim typ"};
+        return new String[]{"other", "none"};
     }
 
     private static void put(Map<String, String[]> out, String name, String value, String via) {
@@ -168,7 +173,9 @@ public final class PresentedToken {
         for (String name : new String[]{"iss", "aud", "azp", "client_id", "exp", "iat", "nbf", "scope", "token_use"})
             if (claims.get(name) != null) put(out, name, text(claims.get(name)), via);
         if (claims.get("typ") != null) put(out, "claim_typ", text(claims.get("typ")), via);   // e.g. Keycloak: Bearer, ID, Refresh
-        put(out, "kind", kind(header.get("typ"), claims.get("token_use"), claims.get("typ")), via);   // access / refresh / id / logout / other
+        String[] kind = kind(header.get("typ"), claims.get("token_use"), claims.get("typ"));
+        put(out, "kind", kind[0], via);                // access / refresh / id / logout / other
+        put(out, "kind_source", kind[1], via);         // the field that decided it; "none" for other
         for (String name : new String[]{"sub", "nonce", "jti"})                               // presence only
             if (claims.get(name) != null) put(out, name, "present", via);
         String time = "valid";

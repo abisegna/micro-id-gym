@@ -278,6 +278,55 @@ public final class PresentationTest {
         ev = p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + logout9 + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
         check("logout".equals(v(ev.get(0), "presented_token.kind")) && codes(ck9, ev).equals(List.of("constraint:R6", "constraint:R9")), "a logout token served: R9 and R6: " + codes(ck9, ev));
 
+        // ---- R9, kind from the role at issuance (RFC 6749, Section 5.1) for tokens that carry no kind field ----------
+        check("header typ".equals(v(p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + at9 + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050")).get(0), "presented_token.kind_source")),
+                "kind_source names the field that decided the kind (header typ)");
+        Pipeline pi9 = new Pipeline(cfg);
+        String plainA = jwt("{\"alg\":\"RS256\",\"typ\":\"JWT\",\"kid\":\"k1\"}", "{\"iss\":\"http://idp\",\"aud\":\"rp\",\"jti\":\"a\",\"iat\":" + (now / 1000) + "," + exp9 + "}", "SHA256withRSA", rsa.getPrivate());
+        String plainR = jwt("{\"alg\":\"RS256\",\"typ\":\"JWT\",\"kid\":\"k1\"}", "{\"iss\":\"http://idp\",\"aud\":\"rp\",\"jti\":\"r\",\"iat\":" + (now / 1000) + "," + exp9 + "}", "SHA256withRSA", rsa.getPrivate());
+        String plainX = jwt("{\"alg\":\"RS256\",\"typ\":\"JWT\",\"kid\":\"k1\"}", "{\"iss\":\"http://idp\",\"aud\":\"rp\",\"jti\":\"x\",\"iat\":" + (now / 1000) + "," + exp9 + "}", "SHA256withRSA", rsa.getPrivate());
+        ev = pi9.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + plainA + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check("other".equals(v(ev.get(0), "presented_token.kind")) && "none".equals(v(ev.get(0), "presented_token.kind_source")),
+                "a token with no kind field and no token response in the capture: kind other, source none");
+        String tokenResponse = "{\"access_token\":\"" + plainA + "\",\"token_type\":\"bearer\",\"refresh_token\":\"" + plainR + "\",\"expires_in\":300}";
+        pi9.process(new HttpExchange("8081", now, b("POST /app/token HTTP/1.1\nHost: localhost:5050\nContent-Type: application/x-www-form-urlencoded\nContent-Length: 29\n\ngrant_type=client_credentials"),
+                b("HTTP/1.1 200 OK\nContent-Type: application/json\n\n" + tokenResponse), "localhost:5050"));
+        ev = pi9.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + plainA + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check("access".equals(v(ev.get(0), "presented_token.kind")) && "issuance".equals(v(ev.get(0), "presented_token.kind_source")) && codes(ck9, ev).isEmpty(),
+                "the value issued as access_token: kind access, source issuance, R9 passes: " + codes(ck9, ev));
+        ev = pi9.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + plainR + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check("refresh".equals(v(ev.get(0), "presented_token.kind")) && "issuance".equals(v(ev.get(0), "presented_token.kind_source")) && codes(ck9, ev).equals(List.of("constraint:R6", "constraint:R9")),
+                "the value issued as refresh_token, served: kind refresh, R9 and R6: " + codes(ck9, ev));
+        ev = pi9.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + plainR + "\n\n"), b("HTTP/1.1 401 Unauthorized\n\n"), "localhost:5050"));
+        check(codes(ck9, ev).equals(List.of("constraint:R9")), "the same refresh token refused: R9 only: " + codes(ck9, ev));
+        ev = pi9.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + plainX + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check("other".equals(v(ev.get(0), "presented_token.kind")) && "none".equals(v(ev.get(0), "presented_token.kind_source")),
+                "a token that no token response of the capture issued: kind other");
+        // the header and the claims decide when they tell the kind: an at+jwt returned as refresh_token stays access
+        pi9.process(new HttpExchange("8081", now, b("POST /app/token HTTP/1.1\nHost: localhost:5050\nContent-Length: 0\n\n"),
+                b("HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"access_token\":\"" + plainX + "\",\"refresh_token\":\"" + at9 + "\"}"), "localhost:5050"));
+        ev = pi9.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + at9 + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check("access".equals(v(ev.get(0), "presented_token.kind")) && "header typ".equals(v(ev.get(0), "presented_token.kind_source")),
+                "the typ header decides over the role at issuance");
+        // a value carried in both roles decides nothing; an error response and a non-JSON body issue nothing
+        pi9.process(new HttpExchange("8081", now, b("POST /app/token HTTP/1.1\nHost: localhost:5050\nContent-Length: 0\n\n"),
+                b("HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"access_token\":\"" + plainR + "\"}"), "localhost:5050"));
+        ev = pi9.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + plainR + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check("other".equals(v(ev.get(0), "presented_token.kind")) && "none".equals(v(ev.get(0), "presented_token.kind_source")),
+                "a value issued in both roles: kind other");
+        Pipeline pj9 = new Pipeline(cfg);
+        pj9.process(new HttpExchange("8081", now, b("POST /app/token HTTP/1.1\nHost: localhost:5050\nContent-Length: 0\n\n"),
+                b("HTTP/1.1 400 Bad Request\nContent-Type: application/json\n\n" + tokenResponse), "localhost:5050"));
+        pj9.process(new HttpExchange("8081", now, b("POST /app/token HTTP/1.1\nHost: localhost:5050\nContent-Length: 0\n\n"),
+                b("HTTP/1.1 200 OK\nContent-Type: text/plain\n\n" + tokenResponse), "localhost:5050"));
+        ev = pj9.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + plainA + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check("other".equals(v(ev.get(0), "presented_token.kind")), "an error response or a non-JSON body issues no token: kind other");
+        // an opaque token keeps no kind field (R9 not evaluated), whatever its role at issuance
+        pj9.process(new HttpExchange("8081", now, b("POST /app/token HTTP/1.1\nHost: localhost:5050\nContent-Length: 0\n\n"),
+                b("HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"access_token\":\"opaque-0123456789abcdef\"}"), "localhost:5050"));
+        ev = pj9.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer opaque-0123456789abcdef\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+        check(v(ev.get(0), "presented_token.kind") == null && v(ev.get(0), "presented_token.kind_source") == null, "an opaque token has no kind field");
+
         // ---- R10, R10b: the token was issued to a client the consumer accepts (OIDC Core azp, RFC 9068 client_id) ----
         Map<String, Object> m10 = (Map<String, Object>) Json.parse(new String(Files.readAllBytes(Paths.get(args[1])), StandardCharsets.UTF_8));
         String own10 = jwt("{\"alg\":\"RS256\",\"typ\":\"JWT\",\"kid\":\"k1\"}", "{\"iss\":\"http://idp\",\"aud\":\"rp\",\"azp\":\"rp\"," + exp9 + "}", "SHA256withRSA", rsa.getPrivate());

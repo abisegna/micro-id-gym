@@ -39,6 +39,7 @@ public final class Pipeline {
         String dstActor = cfg.actorOfHost(x.host);
         if (dstActor == null) return out;                                           // not part of the deployment
         String srcActor = cfg.listeners.getOrDefault(x.listener, cfg.defaultSource);
+        noteIssuedTokens(x);
         Config.Endpoint ep = null;
         for (Config.Endpoint e : cfg.endpoints) if (e.matches(x.host, x.path)) { ep = e; break; }
         List<String> anomalies = new ArrayList<>();
@@ -82,6 +83,16 @@ public final class Pipeline {
                     cfg.presentedTokens.jsonValues(x.requestBody),
                     x.timestamp > 0 ? x.timestamp : System.currentTimeMillis(), presented);
             req.metadata.putAll(pt);
+            // a token whose header and claims do not tell its kind: the role it had when it was issued, if the
+            // capture holds the token response that issued it (RFC 6749, Section 5.1)
+            if (!presented.isEmpty() && pt.get("presented_token.kind") != null && "none".equals(pt.get("presented_token.kind_source")[0])) {
+                String role = issuedRole(presented.get(0));
+                if (role != null) {
+                    String loc = pt.get("presented_token.kind")[1];
+                    req.metadata.put("presented_token.kind", new String[]{role, loc});
+                    req.metadata.put("presented_token.kind_source", new String[]{"issuance", loc});
+                }
+            }
             if (!presented.isEmpty()) req.metadata.put("presented_token", new String[]{tag(presented.get(0)), pt.get("presented_token.via")[0]});
         }
         req.genericLabel = req.metadata.containsKey("error") ? "Error" : (ep != null && ep.notification ? "Notification" : "Request");
@@ -155,6 +166,54 @@ public final class Pipeline {
             e.anomalies.addAll(anomalies);
             if (!knownEndpoint) e.label = "Unclassified";
         }
+    }
+
+    // ---- the role of a token at issuance (RFC 6749, Section 5.1) ----------------------------------------------
+
+    private static final int ISSUED_MAX = 4096;
+    private static final String AMBIGUOUS = "ambiguous";
+    // tag of a token value -> the parameter of the token response that carried it ("access" or "refresh"); the
+    // values themselves are not kept. Bounded: the oldest entries are dropped.
+    private final Map<String, String> issued = new java.util.LinkedHashMap<String, String>(256, 0.75f, false) {
+        @Override protected boolean removeEldestEntry(Map.Entry<String, String> eldest) { return size() > ISSUED_MAX; }
+    };
+
+    /**
+     * Records the role of the tokens issued by a successful token response: RFC 6749, Section 5.1, defines the
+     * parameters of the response, "access_token" ("The access token issued by the authorization server") and
+     * "refresh_token" ("The refresh token, which can be used to obtain new access tokens"), carried in a JSON body.
+     * A 2xx response of an actor of the deployment whose JSON body has a string "access_token" is taken as such a
+     * response; the string values of its "access_token" and "refresh_token" members are remembered, by tag, as
+     * "access" and "refresh". A value seen in both roles is ambiguous and decides nothing.
+     */
+    @SuppressWarnings("unchecked")
+    private void noteIssuedTokens(HttpExchange x) {
+        if (x.status < 200 || x.status > 299 || x.responseBody == null || !x.responseContentType().contains("json")) return;
+        Object o;
+        try { o = Json.parse(x.responseBody); }
+        catch (RuntimeException notJson) { return; }
+        if (!(o instanceof Map)) return;
+        Map<String, Object> body = (Map<String, Object>) o;
+        if (!(body.get("access_token") instanceof String) || ((String) body.get("access_token")).isEmpty()) return;
+        noteIssued((String) body.get("access_token"), "access");
+        if (body.get("refresh_token") instanceof String && !((String) body.get("refresh_token")).isEmpty())
+            noteIssued((String) body.get("refresh_token"), "refresh");
+    }
+
+    private void noteIssued(String value, String role) {
+        String t = tag(value), before = issued.get(t);
+        issued.put(t, before == null || before.equals(role) ? role : AMBIGUOUS);
+    }
+
+    /**
+     * The role a presented token had when it was issued: "access" or "refresh" if a token response seen earlier by
+     * this pipeline (the same capture) carried the same value as "access_token" or "refresh_token"; null if no
+     * response carried it, or if it was carried in both roles. Used only for a token whose header and claims do
+     * not tell its kind (RFC 9068, Section 4, typ; token_use; the typ claim): those fields, when present, decide.
+     */
+    String issuedRole(String token) {
+        String role = issued.get(tag(token));
+        return role == null || role.equals(AMBIGUOUS) ? null : role;
     }
 
     // key of the HMAC that pseudonymizes secrets: random, kept in memory for the lifetime of this pipeline, and never
