@@ -1,0 +1,217 @@
+diff --git a/frontend/msc-logger-2/README.md b/frontend/msc-logger-2/README.md
+index 81f624ba..82566f7a 100644
+--- a/frontend/msc-logger-2/README.md
++++ b/frontend/msc-logger-2/README.md
+@@ -47,7 +47,7 @@ Requirement identifiers carry the party and the protocol they constrain: `C` the
+ 
+ **Signed subject (SAML, WS-Federation).** With `SignedSubjectNameID` in the configured metadata, the Logger records the `NameID` of the Subject of the Assertion that a valid signature covers; S26 and W7 compare it with the account that the application serves.
+ 
+-**Presented tokens.** With a `presentedTokens` section in the configuration (`bearer`, `cookies`, `headers`, `params`, `json`, `actors`, `jwks`), the Logger records, for a request that presents a JWT to one of the actors, the claims and header fields of the token (`presented_token.*`: `aud`, `iss`, validity, `alg`, signature status under the keys of `jwks`), never its value. A model with a `presentation` block (`config/reference-token-presentation.json`, R1 to R6) is checked on every presentation and its response, also in a capture that contains no login. Opaque and encrypted tokens are recorded as such and their requirements are not evaluable. The `json` list gives the fields (dotted paths) of a JSON request body whose string value is the token, e.g. `"json": ["token"]` for a body `{"token": "..."}`; the body is parsed only when this list is not empty, and a body that is not JSON records nothing.
++**Presented tokens.** With a `presentedTokens` section in the configuration (`bearer`, `cookies`, `headers`, `params`, `json`, `actors`, `jwks`), the Logger records, for a request that presents a JWT to one of the actors, the claims and header fields of the token (`presented_token.*`: `aud`, `iss`, validity, `alg`, signature status under the keys of `jwks`), never its value. A model with a `presentation` block (`config/reference-token-presentation.json`, R1 to R6) is checked on every presentation and its response, also in a capture that contains no login. Opaque and encrypted tokens are recorded as such and their requirements are not evaluable. The kind of the token (`presented_token.kind`: access, refresh, id, logout, other) is read from the `typ` header (RFC 9068, Section 4), the `token_use` claim or the `typ` claim; for a JWT that carries none of them, it is the role the token had at issuance, if a token response of the same capture returned the same value as `access_token` or `refresh_token` (RFC 6749, Section 5.1). `presented_token.kind_source` records what decided it (`header typ`, `claim token_use`, `claim typ`, `issuance`, `none`). The `json` list gives the fields (dotted paths) of a JSON request body whose string value is the token, e.g. `"json": ["token"]` for a body `{"token": "..."}`; the body is parsed only when this list is not empty, and a body that is not JSON records nothing.
+ 
+ **Use of a grant at the authorization server.** The IdP model of the code flow (`config/reference-oidc-idp-code.json`) checks every token request of a session with its response, also the repeated ones: I14 (`singleUse`) fails if a code already redeemed is answered with tokens again; I15 (`maxAge`) fails if a code presented more than `seconds` (600, the maximum that RFC 6749, Section 4.1.2 recommends) after the authorization response that issued it is answered with tokens, using the times of the capture; I16 (`clientAuthenticated`) fails if a refresh request without client authentication is answered with tokens although the client authenticated in T4 (not evaluable for a public client or without a refresh request). The model accepts a refresh request after T5 as a follow-up. The Logger replaces a secret also where it occurs inside the value of another recorded field, such as the authorization code in the URL of a recorded `Location`.
+ 
+diff --git a/frontend/msc-logger-2/src/eu/fbk/msclogger/Pipeline.java b/frontend/msc-logger-2/src/eu/fbk/msclogger/Pipeline.java
+index 35c9b271..6ee07480 100644
+--- a/frontend/msc-logger-2/src/eu/fbk/msclogger/Pipeline.java
++++ b/frontend/msc-logger-2/src/eu/fbk/msclogger/Pipeline.java
+@@ -39,6 +39,7 @@ public final class Pipeline {
+         String dstActor = cfg.actorOfHost(x.host);
+         if (dstActor == null) return out;                                           // not part of the deployment
+         String srcActor = cfg.listeners.getOrDefault(x.listener, cfg.defaultSource);
++        noteIssuedTokens(x);
+         Config.Endpoint ep = null;
+         for (Config.Endpoint e : cfg.endpoints) if (e.matches(x.host, x.path)) { ep = e; break; }
+         List<String> anomalies = new ArrayList<>();
+@@ -82,6 +83,16 @@ public final class Pipeline {
+                     cfg.presentedTokens.jsonValues(x.requestBody),
+                     x.timestamp > 0 ? x.timestamp : System.currentTimeMillis(), presented);
+             req.metadata.putAll(pt);
++            // a token whose header and claims do not tell its kind: the role it had when it was issued, if the
++            // capture holds the token response that issued it (RFC 6749, Section 5.1)
++            if (!presented.isEmpty() && pt.get("presented_token.kind") != null && "none".equals(pt.get("presented_token.kind_source")[0])) {
++                String role = issuedRole(presented.get(0));
++                if (role != null) {
++                    String loc = pt.get("presented_token.kind")[1];
++                    req.metadata.put("presented_token.kind", new String[]{role, loc});
++                    req.metadata.put("presented_token.kind_source", new String[]{"issuance", loc});
++                }
++            }
+             if (!presented.isEmpty()) req.metadata.put("presented_token", new String[]{tag(presented.get(0)), pt.get("presented_token.via")[0]});
+         }
+         req.genericLabel = req.metadata.containsKey("error") ? "Error" : (ep != null && ep.notification ? "Notification" : "Request");
+@@ -157,6 +168,54 @@ public final class Pipeline {
+         }
+     }
+ 
++    // ---- the role of a token at issuance (RFC 6749, Section 5.1) ----------------------------------------------
++
++    private static final int ISSUED_MAX = 4096;
++    private static final String AMBIGUOUS = "ambiguous";
++    // tag of a token value -> the parameter of the token response that carried it ("access" or "refresh"); the
++    // values themselves are not kept. Bounded: the oldest entries are dropped.
++    private final Map<String, String> issued = new java.util.LinkedHashMap<String, String>(256, 0.75f, false) {
++        @Override protected boolean removeEldestEntry(Map.Entry<String, String> eldest) { return size() > ISSUED_MAX; }
++    };
++
++    /**
++     * Records the role of the tokens issued by a successful token response: RFC 6749, Section 5.1, defines the
++     * parameters of the response, "access_token" ("The access token issued by the authorization server") and
++     * "refresh_token" ("The refresh token, which can be used to obtain new access tokens"), carried in a JSON body.
++     * A 2xx response of an actor of the deployment whose JSON body has a string "access_token" is taken as such a
++     * response; the string values of its "access_token" and "refresh_token" members are remembered, by tag, as
++     * "access" and "refresh". A value seen in both roles is ambiguous and decides nothing.
++     */
++    @SuppressWarnings("unchecked")
++    private void noteIssuedTokens(HttpExchange x) {
++        if (x.status < 200 || x.status > 299 || x.responseBody == null || !x.responseContentType().contains("json")) return;
++        Object o;
++        try { o = Json.parse(x.responseBody); }
++        catch (RuntimeException notJson) { return; }
++        if (!(o instanceof Map)) return;
++        Map<String, Object> body = (Map<String, Object>) o;
++        if (!(body.get("access_token") instanceof String) || ((String) body.get("access_token")).isEmpty()) return;
++        noteIssued((String) body.get("access_token"), "access");
++        if (body.get("refresh_token") instanceof String && !((String) body.get("refresh_token")).isEmpty())
++            noteIssued((String) body.get("refresh_token"), "refresh");
++    }
++
++    private void noteIssued(String value, String role) {
++        String t = tag(value), before = issued.get(t);
++        issued.put(t, before == null || before.equals(role) ? role : AMBIGUOUS);
++    }
++
++    /**
++     * The role a presented token had when it was issued: "access" or "refresh" if a token response seen earlier by
++     * this pipeline (the same capture) carried the same value as "access_token" or "refresh_token"; null if no
++     * response carried it, or if it was carried in both roles. Used only for a token whose header and claims do
++     * not tell its kind (RFC 9068, Section 4, typ; token_use; the typ claim): those fields, when present, decide.
++     */
++    String issuedRole(String token) {
++        String role = issued.get(tag(token));
++        return role == null || role.equals(AMBIGUOUS) ? null : role;
++    }
++
+     // key of the HMAC that pseudonymizes secrets: random, kept in memory for the lifetime of this pipeline, and never
+     // written, so that tags cannot be recomputed offline from guessed values or linked across captures
+     private final byte[] tagKey = new byte[32];
+diff --git a/frontend/msc-logger-2/src/eu/fbk/msclogger/PresentedToken.java b/frontend/msc-logger-2/src/eu/fbk/msclogger/PresentedToken.java
+index c34c6731..c45f40c2 100644
+--- a/frontend/msc-logger-2/src/eu/fbk/msclogger/PresentedToken.java
++++ b/frontend/msc-logger-2/src/eu/fbk/msclogger/PresentedToken.java
+@@ -25,7 +25,8 @@ import java.util.Map;
+  * RFC 9068, Section 4): a request that carries a token as "Authorization: Bearer", in a configured cookie or header,
+  * or in a configured query or form parameter. The Logger records, as the fields "presented_token.*", how the token
+  * is carried, whether it is a JWT, the header fields alg, typ and kid, the claims iss, aud, azp, client_id, exp, iat,
+- * nbf, scope, typ and token_use, the presence of sub, nonce and jti, whether the token is within its validity at the
++ * nbf, scope, typ and token_use, the kind of the token (access, refresh, id, logout or other) with the source that
++ * decided it, the presence of sub, nonce and jti, whether the token is within its validity at the
+  * time of capture, and, if the configuration gives the keys of the issuer (JWKS), whether the signature verifies
+  * under them. The token itself is never recorded: only an HMAC tag (see {@link Pipeline#tag}) that equals the tag of
+  * the same token in another message of the capture.
+@@ -125,20 +126,24 @@ public final class PresentedToken {
+      * presented to a protected resource; RFC 8693, Section 3: token_use; OIDC Core logout tokens). "access" if the
+      * header typ is at+jwt, or token_use / the typ claim name an access token; "refresh", "id" or "logout" for those;
+      * "other" otherwise (an opaque token has no kind field, it is recorded elsewhere).
++     *
++     * Returns {kind, source}: the source is the field that decided the kind ("header typ", "claim token_use",
++     * "claim typ"), or "none" if the token carries no field that tells its kind. In that case only, the Pipeline
++     * looks at the role the token had when it was issued ({@link Pipeline#issuedRole}).
+      */
+-    private static String kind(Object headerTyp, Object tokenUse, Object claimTyp) {
++    private static String[] kind(Object headerTyp, Object tokenUse, Object claimTyp) {
+         String typ = headerTyp == null ? "" : text(headerTyp).toLowerCase();
+-        if (typ.equals("at+jwt") || typ.equals("application/at+jwt")) return "access";
++        if (typ.equals("at+jwt") || typ.equals("application/at+jwt")) return new String[]{"access", "header typ"};
+         String use = tokenUse == null ? "" : text(tokenUse).toLowerCase();
+-        if (use.equals("access_token") || use.equals("access") || use.equals("at+jwt")) return "access";
+-        if (use.equals("refresh_token") || use.equals("refresh")) return "refresh";
+-        if (use.equals("id_token") || use.equals("id")) return "id";
++        if (use.equals("access_token") || use.equals("access") || use.equals("at+jwt")) return new String[]{"access", "claim token_use"};
++        if (use.equals("refresh_token") || use.equals("refresh")) return new String[]{"refresh", "claim token_use"};
++        if (use.equals("id_token") || use.equals("id")) return new String[]{"id", "claim token_use"};
+         String ct = claimTyp == null ? "" : text(claimTyp).toLowerCase();
+-        if (ct.equals("bearer") || ct.equals("serializedaccesstoken") || ct.equals("access")) return "access";
+-        if (ct.equals("refresh")) return "refresh";
+-        if (ct.equals("id")) return "id";
+-        if (ct.contains("logout")) return "logout";
+-        return "other";
++        if (ct.equals("bearer") || ct.equals("serializedaccesstoken") || ct.equals("access")) return new String[]{"access", "claim typ"};
++        if (ct.equals("refresh")) return new String[]{"refresh", "claim typ"};
++        if (ct.equals("id")) return new String[]{"id", "claim typ"};
++        if (ct.contains("logout")) return new String[]{"logout", "claim typ"};
++        return new String[]{"other", "none"};
+     }
+ 
+     private static void put(Map<String, String[]> out, String name, String value, String via) {
+@@ -168,7 +173,9 @@ public final class PresentedToken {
+         for (String name : new String[]{"iss", "aud", "azp", "client_id", "exp", "iat", "nbf", "scope", "token_use"})
+             if (claims.get(name) != null) put(out, name, text(claims.get(name)), via);
+         if (claims.get("typ") != null) put(out, "claim_typ", text(claims.get("typ")), via);   // e.g. Keycloak: Bearer, ID, Refresh
+-        put(out, "kind", kind(header.get("typ"), claims.get("token_use"), claims.get("typ")), via);   // access / refresh / id / logout / other
++        String[] kind = kind(header.get("typ"), claims.get("token_use"), claims.get("typ"));
++        put(out, "kind", kind[0], via);                // access / refresh / id / logout / other
++        put(out, "kind_source", kind[1], via);         // the field that decided it; "none" for other
+         for (String name : new String[]{"sub", "nonce", "jti"})                               // presence only
+             if (claims.get(name) != null) put(out, name, "present", via);
+         String time = "valid";
+diff --git a/frontend/msc-logger-2/test/eu/fbk/msclogger/PresentationTest.java b/frontend/msc-logger-2/test/eu/fbk/msclogger/PresentationTest.java
+index f010025d..d8902108 100644
+--- a/frontend/msc-logger-2/test/eu/fbk/msclogger/PresentationTest.java
++++ b/frontend/msc-logger-2/test/eu/fbk/msclogger/PresentationTest.java
+@@ -276,6 +276,55 @@ public final class PresentationTest {
+         ev = p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + logout9 + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
+         check("logout".equals(v(ev.get(0), "presented_token.kind")) && codes(ck9, ev).equals(List.of("constraint:R6", "constraint:R9")), "a logout token served: R9 and R6: " + codes(ck9, ev));
+ 
++        // ---- R9, kind from the role at issuance (RFC 6749, Section 5.1) for tokens that carry no kind field ----------
++        check("header typ".equals(v(p.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + at9 + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050")).get(0), "presented_token.kind_source")),
++                "kind_source names the field that decided the kind (header typ)");
++        Pipeline pi9 = new Pipeline(cfg);
++        String plainA = jwt("{\"alg\":\"RS256\",\"typ\":\"JWT\",\"kid\":\"k1\"}", "{\"iss\":\"http://idp\",\"aud\":\"rp\",\"jti\":\"a\",\"iat\":" + (now / 1000) + "," + exp9 + "}", "SHA256withRSA", rsa.getPrivate());
++        String plainR = jwt("{\"alg\":\"RS256\",\"typ\":\"JWT\",\"kid\":\"k1\"}", "{\"iss\":\"http://idp\",\"aud\":\"rp\",\"jti\":\"r\",\"iat\":" + (now / 1000) + "," + exp9 + "}", "SHA256withRSA", rsa.getPrivate());
++        String plainX = jwt("{\"alg\":\"RS256\",\"typ\":\"JWT\",\"kid\":\"k1\"}", "{\"iss\":\"http://idp\",\"aud\":\"rp\",\"jti\":\"x\",\"iat\":" + (now / 1000) + "," + exp9 + "}", "SHA256withRSA", rsa.getPrivate());
++        ev = pi9.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + plainA + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
++        check("other".equals(v(ev.get(0), "presented_token.kind")) && "none".equals(v(ev.get(0), "presented_token.kind_source")),
++                "a token with no kind field and no token response in the capture: kind other, source none");
++        String tokenResponse = "{\"access_token\":\"" + plainA + "\",\"token_type\":\"bearer\",\"refresh_token\":\"" + plainR + "\",\"expires_in\":300}";
++        pi9.process(new HttpExchange("8081", now, b("POST /app/token HTTP/1.1\nHost: localhost:5050\nContent-Type: application/x-www-form-urlencoded\nContent-Length: 29\n\ngrant_type=client_credentials"),
++                b("HTTP/1.1 200 OK\nContent-Type: application/json\n\n" + tokenResponse), "localhost:5050"));
++        ev = pi9.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + plainA + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
++        check("access".equals(v(ev.get(0), "presented_token.kind")) && "issuance".equals(v(ev.get(0), "presented_token.kind_source")) && codes(ck9, ev).isEmpty(),
++                "the value issued as access_token: kind access, source issuance, R9 passes: " + codes(ck9, ev));
++        ev = pi9.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + plainR + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
++        check("refresh".equals(v(ev.get(0), "presented_token.kind")) && "issuance".equals(v(ev.get(0), "presented_token.kind_source")) && codes(ck9, ev).equals(List.of("constraint:R6", "constraint:R9")),
++                "the value issued as refresh_token, served: kind refresh, R9 and R6: " + codes(ck9, ev));
++        ev = pi9.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + plainR + "\n\n"), b("HTTP/1.1 401 Unauthorized\n\n"), "localhost:5050"));
++        check(codes(ck9, ev).equals(List.of("constraint:R9")), "the same refresh token refused: R9 only: " + codes(ck9, ev));
++        ev = pi9.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + plainX + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
++        check("other".equals(v(ev.get(0), "presented_token.kind")) && "none".equals(v(ev.get(0), "presented_token.kind_source")),
++                "a token that no token response of the capture issued: kind other");
++        // the header and the claims decide when they tell the kind: an at+jwt returned as refresh_token stays access
++        pi9.process(new HttpExchange("8081", now, b("POST /app/token HTTP/1.1\nHost: localhost:5050\nContent-Length: 0\n\n"),
++                b("HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"access_token\":\"" + plainX + "\",\"refresh_token\":\"" + at9 + "\"}"), "localhost:5050"));
++        ev = pi9.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + at9 + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
++        check("access".equals(v(ev.get(0), "presented_token.kind")) && "header typ".equals(v(ev.get(0), "presented_token.kind_source")),
++                "the typ header decides over the role at issuance");
++        // a value carried in both roles decides nothing; an error response and a non-JSON body issue nothing
++        pi9.process(new HttpExchange("8081", now, b("POST /app/token HTTP/1.1\nHost: localhost:5050\nContent-Length: 0\n\n"),
++                b("HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"access_token\":\"" + plainR + "\"}"), "localhost:5050"));
++        ev = pi9.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + plainR + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
++        check("other".equals(v(ev.get(0), "presented_token.kind")) && "none".equals(v(ev.get(0), "presented_token.kind_source")),
++                "a value issued in both roles: kind other");
++        Pipeline pj9 = new Pipeline(cfg);
++        pj9.process(new HttpExchange("8081", now, b("POST /app/token HTTP/1.1\nHost: localhost:5050\nContent-Length: 0\n\n"),
++                b("HTTP/1.1 400 Bad Request\nContent-Type: application/json\n\n" + tokenResponse), "localhost:5050"));
++        pj9.process(new HttpExchange("8081", now, b("POST /app/token HTTP/1.1\nHost: localhost:5050\nContent-Length: 0\n\n"),
++                b("HTTP/1.1 200 OK\nContent-Type: text/plain\n\n" + tokenResponse), "localhost:5050"));
++        ev = pj9.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer " + plainA + "\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
++        check("other".equals(v(ev.get(0), "presented_token.kind")), "an error response or a non-JSON body issues no token: kind other");
++        // an opaque token keeps no kind field (R9 not evaluated), whatever its role at issuance
++        pj9.process(new HttpExchange("8081", now, b("POST /app/token HTTP/1.1\nHost: localhost:5050\nContent-Length: 0\n\n"),
++                b("HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"access_token\":\"opaque-0123456789abcdef\"}"), "localhost:5050"));
++        ev = pj9.process(new HttpExchange("8081", now, b("GET /app HTTP/1.1\nHost: localhost:5050\nAuthorization: Bearer opaque-0123456789abcdef\n\n"), b("HTTP/1.1 200 OK\n\nok"), "localhost:5050"));
++        check(v(ev.get(0), "presented_token.kind") == null && v(ev.get(0), "presented_token.kind_source") == null, "an opaque token has no kind field");
++
+         // ---- R10, R10b: the token was issued to a client the consumer accepts (OIDC Core azp, RFC 9068 client_id) ----
+         Map<String, Object> m10 = (Map<String, Object>) Json.parse(new String(Files.readAllBytes(Paths.get(args[1])), StandardCharsets.UTF_8));
+         String own10 = jwt("{\"alg\":\"RS256\",\"typ\":\"JWT\",\"kid\":\"k1\"}", "{\"iss\":\"http://idp\",\"aud\":\"rp\",\"azp\":\"rp\"," + exp9 + "}", "SHA256withRSA", rsa.getPrivate());
