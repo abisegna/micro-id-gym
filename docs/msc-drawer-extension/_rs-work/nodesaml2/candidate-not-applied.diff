@@ -1,0 +1,24 @@
+--- a/frontend/msc-logger-2/src/eu/fbk/msclogger/Saml.java
++++ b/frontend/msc-logger-2/src/eu/fbk/msclogger/Saml.java
+@@ -519,8 +519,21 @@
+         Element subject = assertion == null ? null : child(assertion, ASSERTION_NS, "Subject");
+         Element nameId = subject == null ? null : child(subject, ASSERTION_NS, "NameID");
+         if (covered && nameId != null) out.put("SignedSubjectNameID", nameId.getTextContent().trim());
++        // CANDIDATE (nodesaml2, experimental, not shipped): when no valid signature covers the Assertion, still record
++        // the NameID of the Assertion that a signature present in the message names through its single same-document
++        // Reference (SAML Core 5.4.2): the Reference of the Signature of the root, or of the Assertion itself. The
++        // value is what a conforming XML reader finds in the referenced element; the signature did not verify.
++        else if (nameId != null && namedByReference(d, root, assertion)) out.put("SignedSubjectNameID", nameId.getTextContent().trim());
+     }
+ 
++    /** Whether the Signature child of the root, or of the Assertion, names that element by its single Reference. */
++    private static boolean namedByReference(Document d, Element root, Element assertion) {
++        Element rs = child(root, DSIG_NS, "Signature");
++        if (rs != null && referenced(d, rs) == root) return true;
++        Element as = assertion == null ? null : child(assertion, DSIG_NS, "Signature");
++        return as != null && referenced(d, as) == assertion;
++    }
++
+     /**
+      * Number of identity-bearing elements (Assertion, Subject, NameID, AttributeStatement) that lie outside every
+      * element whose valid signature covers it. A signature that covers the whole Response leaves nothing outside; a
