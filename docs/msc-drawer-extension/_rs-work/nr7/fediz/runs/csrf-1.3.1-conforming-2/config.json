@@ -1,0 +1,100 @@
+{
+ "protocol": "WSFED",
+ "sessionId": "csrf-1.3.1-conforming-2",
+ "webapp": "",
+ "eventLog": "events.jsonl",
+ "keepAnomalous": true,
+ "defaultSource": "User-Agent",
+ "listeners": {
+  "13905": "User-Agent"
+ },
+ "redact": [
+  "wresult"
+ ],
+ "endpoints": [
+  {
+   "actor": "IdP",
+   "host": "localhost:13903",
+   "path": "/wsfed",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "SP",
+   "host": "localhost:13902",
+   "path": "/fedizhelloworld/secure/fedservlet",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "SP",
+   "host": "localhost:13902",
+   "path": "/fedizhelloworld/j_spring_fediz_security_check",
+   "methods": [
+    "POST"
+   ],
+   "contentTypes": [
+    "application/x-www-form-urlencoded"
+   ]
+  },
+  {
+   "actor": "SP",
+   "host": "localhost:13902",
+   "path": "/fedizhelloworld/secure/user/fedservlet",
+   "methods": [
+    "GET"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "label": "LoginInit",
+   "generic": "Request",
+   "path": "/fedizhelloworld/secure/fedservlet"
+  },
+  {
+   "label": "WsfedRequest",
+   "generic": "Request",
+   "path": "/wsfed",
+   "mandatoryParams": [
+    "wtrealm",
+    "wreply"
+   ]
+  },
+  {
+   "label": "WsfedResponse",
+   "generic": "Response",
+   "path": "/wsfed",
+   "requiredParams": [
+    "wresult"
+   ]
+  },
+  {
+   "label": "WsfedACS",
+   "generic": "Request",
+   "path": "/fedizhelloworld/j_spring_fediz_security_check",
+   "mandatoryParams": [
+    "wresult"
+   ]
+  },
+  {
+   "label": "AppAccess",
+   "generic": "Request",
+   "path": "/fedizhelloworld/secure/user/fedservlet"
+  }
+ ],
+ "metadata": [
+  "wa",
+  "wtrealm",
+  "wctx",
+  "wreply",
+  "wresult",
+  "SAMLMessage",
+  "Issuer",
+  "Audience",
+  "SignedSubjectNameID",
+  "username"
+ ]
+}

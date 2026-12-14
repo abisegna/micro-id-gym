@@ -1,0 +1,106 @@
+{
+ "protocol": "SAML",
+ "sessionId": "nr7-node-saml-5.1.0-attack-2",
+ "webapp": "",
+ "eventLog": "nr7/node-saml/runs/node-saml-5.1.0-attack-2/events.jsonl",
+ "keepAnomalous": true,
+ "defaultSource": "User-Agent",
+ "listeners": {
+  "13910": "User-Agent"
+ },
+ "endpoints": [
+  {
+   "actor": "IdP",
+   "host": "localhost:13901",
+   "path": "/sso",
+   "methods": [
+    "GET",
+    "POST"
+   ]
+  },
+  {
+   "actor": "SP",
+   "host": "localhost:13900",
+   "path": "/login",
+   "methods": [
+    "GET"
+   ]
+  },
+  {
+   "actor": "SP",
+   "host": "localhost:13900",
+   "path": "/acs",
+   "methods": [
+    "POST"
+   ],
+   "contentTypes": [
+    "application/x-www-form-urlencoded"
+   ]
+  },
+  {
+   "actor": "SP",
+   "host": "localhost:13900",
+   "path": "/app",
+   "methods": [
+    "GET"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "label": "LoginInit",
+   "generic": "Request",
+   "path": "/login"
+  },
+  {
+   "label": "AuthnRequest",
+   "generic": "Request",
+   "path": "/sso",
+   "requiredParams": [
+    "SAMLRequest"
+   ]
+  },
+  {
+   "label": "SAMLResponse",
+   "generic": "Response",
+   "path": "/sso",
+   "requiredParams": [
+    "SAMLResponse"
+   ]
+  },
+  {
+   "label": "ACS",
+   "generic": "Request",
+   "path": "/acs",
+   "mandatoryParams": [
+    "SAMLResponse"
+   ]
+  },
+  {
+   "label": "AppAccess",
+   "generic": "Request",
+   "path": "/app"
+  }
+ ],
+ "metadata": [
+  "SAMLRequest",
+  "SAMLResponse",
+  "RelayState",
+  "SAMLMessage",
+  "ID",
+  "InResponseTo",
+  "Destination",
+  "AssertionConsumerServiceURL",
+  "ProtocolBinding",
+  "Issuer",
+  "StatusCode",
+  "Assertion",
+  "Audience",
+  "Recipient",
+  "SubjectInResponseTo",
+  "ResponseSignature",
+  "AssertionSignature",
+  "SignedSubjectNameID",
+  "username"
+ ]
+}
