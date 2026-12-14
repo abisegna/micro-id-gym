@@ -1,0 +1,32 @@
+log:
+  level: error
+  format: json
+serve:
+  proxy:
+    port: 4455
+  api:
+    port: 4456
+access_rules:
+  repositories:
+    - file:///etc/ok/rules.json
+  matching_strategy: regexp
+authenticators:
+  oauth2_introspection:
+    enabled: true
+    config:
+      introspection_url: http://host.docker.internal:13952/introspect
+      scope_strategy: none
+      cache:
+        enabled: true
+        ttl: 300s
+        max_cost: 1000
+authorizers:
+  allow:
+    enabled: true
+mutators:
+  noop:
+    enabled: true
+errors:
+  handlers:
+    json:
+      enabled: true

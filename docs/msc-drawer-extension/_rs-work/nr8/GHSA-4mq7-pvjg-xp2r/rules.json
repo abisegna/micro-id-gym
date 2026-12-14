@@ -1,0 +1,20 @@
+[
+  {
+    "id": "ruleA",
+    "match": { "url": "http://127.0.0.1:13950/a", "methods": ["GET"] },
+    "authenticators": [ { "handler": "oauth2_introspection", "config": { "introspection_url": "http://host.docker.internal:13952/introspect", "scope_strategy": "none", "cache": { "enabled": true, "ttl": "300s" } } } ],
+    "authorizer": { "handler": "allow" },
+    "mutators": [ { "handler": "noop" } ],
+    "errors": [ { "handler": "json" } ],
+    "upstream": { "url": "http://host.docker.internal:13954" }
+  },
+  {
+    "id": "ruleB",
+    "match": { "url": "http://127.0.0.1:13950/b", "methods": ["GET"] },
+    "authenticators": [ { "handler": "oauth2_introspection", "config": { "introspection_url": "http://host.docker.internal:13953/introspect", "scope_strategy": "none", "cache": { "enabled": true, "ttl": "300s" } } } ],
+    "authorizer": { "handler": "allow" },
+    "mutators": [ { "handler": "noop" } ],
+    "errors": [ { "handler": "json" } ],
+    "upstream": { "url": "http://host.docker.internal:13954" }
+  }
+]
