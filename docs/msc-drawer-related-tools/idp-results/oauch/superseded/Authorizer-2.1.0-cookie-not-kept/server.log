@@ -67,15 +67,15 @@ Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-
 {"level":"info","method":"GET","path":"/authorize","status":302,"size":1532,"client_ip":"172.17.0.1","latency":301.907334,"time":"2026-12-11T13:02:53Z","message":"HTTP request"}
 
 2026/12/11 13:02:55 [32mgithub.com/authorizerdev/authorizer/internal/storage/db/sql/session_token.go:24 [33mSLOW SQL >= 200ms
-[0m[31;1m[502.667ms] [33m[rows:1][35m INSERT INTO `authorizer_session_tokens` (`key`,`id`,`user_id`,`key_name`,`token`,`expires_at`,`created_at`,`updated_at`) VALUES ("98d19781-9dfc-4066-bbfc-6a18be43f75f","98d19781-9dfc-4066-bbfc-6a18be43f75f","basic_auth:65bce0ab-87d3-441d-8804-d5e1e18c5226","session_token_oauch_openid_nonce","NxzxJJKmLr_xPmpjgQqg2TXyfLoT5gCdPLnj_Aj6yAMbJLG3tuZ5qZKBtFe2s-dGTM23ApfDubBihHegwQy9XDIyHISfjUZGtQKsLSoxq4lYjavwyP5RZsTXOsS_DlAn0yhTWJi1xOn0vR-njcsEFUaABulybDi4FN25-qdekFZyBms42bcwZq0QM6HmM8hzh-OKjreGjVfHOaPg8zRHPVqc35PHKqNHYIrC955VuuMiKoA4SvsazH3HsTr3ojal1JE2r-oZDlHclSrcNMGo",1828530174,1796994174,1796994174)[0m
+[0m[31;1m[502.667ms] [33m[rows:1][35m INSERT INTO `authorizer_session_tokens` (`key`,`id`,`user_id`,`key_name`,`token`,`expires_at`,`created_at`,`updated_at`) VALUES ("98d19781-9dfc-4066-bbfc-6a18be43f75f","98d19781-9dfc-4066-bbfc-6a18be43f75f","basic_auth:<REDACTED>","session_token_oauch_openid_nonce","NxzxJJKmLr_xPmpjgQqg2TXyfLoT5gCdPLnj_Aj6yAMbJLG3tuZ5qZKBtFe2s-dGTM23ApfDubBihHegwQy9XDIyHISfjUZGtQKsLSoxq4lYjavwyP5RZsTXOsS_DlAn0yhTWJi1xOn0vR-njcsEFUaABulybDi4FN25-qdekFZyBms42bcwZq0QM6HmM8hzh-OKjreGjVfHOaPg8zRHPVqc35PHKqNHYIrC955VuuMiKoA4SvsazH3HsTr3ojal1JE2r-oZDlHclSrcNMGo",1828530174,1796994174,1796994174)[0m
 {"level":"info","method":"GET","path":"/authorize","status":302,"size":122,"client_ip":"172.17.0.1","latency":778.653292,"time":"2026-12-11T13:02:55Z","message":"HTTP request"}
 
 2026/12/11 13:02:55 [32mgithub.com/authorizerdev/authorizer/internal/storage/db/sql/session_token.go:44 [33mSLOW SQL >= 200ms
-[0m[31;1m[828.319ms] [33m[rows:1][35m DELETE FROM `authorizer_session_tokens` WHERE user_id = "basic_auth:65bce0ab-87d3-441d-8804-d5e1e18c5226" AND key_name = "session_token_oauch_openid_nonce"[0m
+[0m[31;1m[828.319ms] [33m[rows:1][35m DELETE FROM `authorizer_session_tokens` WHERE user_id = "basic_auth:<REDACTED>" AND key_name = "session_token_oauch_openid_nonce"[0m
 
 2026/12/11 13:02:55 [31;1mgithub.com/authorizerdev/authorizer/internal/storage/db/sql/session_token.go:30 [35;1mrecord not found
-[0m[33m[1.691ms] [34;1m[rows:0][0m SELECT * FROM `authorizer_session_tokens` WHERE user_id = "basic_auth:65bce0ab-87d3-441d-8804-d5e1e18c5226" AND key_name = "session_token_oauch_openid_nonce" ORDER BY `authorizer_session_tokens`.`id` LIMIT 1
-{"level":"debug","error":"not found","time":"2026-12-11T13:02:55Z","message":"invalid session token: not found, key: basic_auth:65bce0ab-87d3-441d-8804-d5e1e18c5226:session_token_oauch_openid_nonce"}
+[0m[33m[1.691ms] [34;1m[rows:0][0m SELECT * FROM `authorizer_session_tokens` WHERE user_id = "basic_auth:<REDACTED>" AND key_name = "session_token_oauch_openid_nonce" ORDER BY `authorizer_session_tokens`.`id` LIMIT 1
+{"level":"debug","error":"not found","time":"2026-12-11T13:02:55Z","message":"invalid session token: not found, key: basic_auth:<REDACTED>:session_token_oauch_openid_nonce"}
 {"level":"debug","func":"TokenHandler","error":"unauthorized","time":"2026-12-11T13:02:55Z","message":"Error validating session"}
 {"level":"info","method":"POST","path":"/oauth/token","status":401,"size":67,"client_ip":"172.17.0.1","latency":218.933584,"time":"2026-12-11T13:02:55Z","message":"HTTP request"}
 {"level":"info","method":"GET","path":"/authorize","status":400,"size":94,"client_ip":"172.17.0.1","latency":0.444583,"time":"2026-12-11T13:02:55Z","message":"HTTP request"}
@@ -108,8 +108,8 @@ Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-
 {"level":"info","operation":"","query":"session","time":"2026-12-11T13:03:04Z","message":"GraphQL field resolved"}
 
 2026/12/11 13:03:04 [31;1mgithub.com/authorizerdev/authorizer/internal/storage/db/sql/session_token.go:30 [35;1mrecord not found
-[0m[33m[0.947ms] [34;1m[rows:0][0m SELECT * FROM `authorizer_session_tokens` WHERE user_id = "basic_auth:65bce0ab-87d3-441d-8804-d5e1e18c5226" AND key_name = "session_token_oauch_openid_nonce" ORDER BY `authorizer_session_tokens`.`id` LIMIT 1
-{"level":"debug","error":"not found","time":"2026-12-11T13:03:04Z","message":"invalid session token: not found, key: basic_auth:65bce0ab-87d3-441d-8804-d5e1e18c5226:session_token_oauch_openid_nonce"}
+[0m[33m[0.947ms] [34;1m[rows:0][0m SELECT * FROM `authorizer_session_tokens` WHERE user_id = "basic_auth:<REDACTED>" AND key_name = "session_token_oauch_openid_nonce" ORDER BY `authorizer_session_tokens`.`id` LIMIT 1
+{"level":"debug","error":"not found","time":"2026-12-11T13:03:04Z","message":"invalid session token: not found, key: basic_auth:<REDACTED>:session_token_oauch_openid_nonce"}
 {"level":"debug","func":"Session","error":"unauthorized","time":"2026-12-11T13:03:04Z","message":"Failed to validate session token"}
 {"level":"info","method":"POST","path":"/graphql","status":200,"size":70,"client_ip":"172.17.0.1","latency":23.147375,"time":"2026-12-11T13:03:04Z","message":"HTTP request"}
 {"level":"info","method":"GET","path":"/chunk-login-BVvRtk5H.js","status":404,"size":-1,"client_ip":"172.17.0.1","latency":0.264834,"time":"2026-12-11T13:03:04Z","message":"HTTP request"}
