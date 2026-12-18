@@ -1,14 +1,14 @@
 # MSC Drawer
 
 MSC Drawer is the part of the Micro-Id-Gym tool that detects protocol implementation vulnerabilities of Identity
-Management protocols (OAuth 2.0, OpenID Connect, SAML 2.0) by passive conformance testing.
+Management protocols (OAuth 2.0, OpenID Connect, SAML 2.0, WS-Federation) by passive conformance testing.
 
-From one recorded login it captures the browser traffic and the server-to-server messages between Client and
-Identity Provider (IdP), draws the login as a Message Sequence Chart (MSC), and reports which requirements of a
-declared profile the run violates, in which message, and by which party.
+From one live or recorded protocol run it captures the browser traffic and the server-to-server messages between
+Client and Identity Provider (IdP), draws the run as a Message Sequence Chart (MSC), and reports which requirements
+of a declared profile the run violates, in which message, and by which party.
 
-This repository contains the code and the evaluation material of the paper *Detecting Identity Management Protocol
-Implementation Vulnerabilities by Passive Conformance Testing*.
+This repository contains the code and the evaluation material of the paper *Can Passive Conformance Checking Detect
+Identity Management Vulnerabilities? A Retrospective Study of Public Advisories* (A. Bisegna, T. Ahmad, S. Ranise).
 
 Developed at the Center for Cybersecurity, [Fondazione Bruno Kessler](https://www.fbk.eu/en/) (Italy).
 
@@ -20,34 +20,49 @@ violated requirements.*
 
 ## Result
 
-MSC Drawer was run on 36 vulnerabilities of Clients and IdPs, each reproduced on its affected and on its fixed
-release. For all 36, a requirement of the profile is violated on the affected release and not on the fixed one.
+A retrospective study of 102 public advisories of the GitHub Advisory Database (2018-2026) on 74 software components
+acting as Clients, IdPs, or resource servers. For each advisory we ran an attack scenario and a benign scenario five
+times on the affected and on the fixed release (2,040 runs). For all 102, the same requirement is violated in 5/5
+attack runs on the affected release and in 0/5 on the fixed one; the 1,020 benign runs show no false positive for the
+requirements under test.
 
-| Tool | What it tests | Detected / applicable |
+| Tool | In scope | Detected |
 |---|---|---|
-| MSC Drawer | Clients and IdPs; OAuth, OpenID Connect, SAML | 36 / 36 |
-| MoScan | OAuth and OpenID Connect Clients | 5 / 13 |
-| PrOfESSOS | OpenID Connect Clients | 5 / 12 |
-| OpenID Foundation Conformance Suite 5.3.5 | OpenID Connect Clients and IdPs | 0 / 23 |
-| OAuch | OAuth and OpenID Connect IdPs | 3 / 13 |
+| MSC Drawer | 102 | 102 |
+| OAuch | 27 | 6 |
+| PORTA | 11 | 3 |
+| PrOfESSOS | 11 | 1 |
+| OpenID Foundation Conformance Suite | 18 | 0 |
+| OSBT | 16 | 0 |
+| WPSE | 16 | 0 |
+| GÉANT SAML module | 31 | 0 |
+| Bulwark | 43 | 0 |
+| MoScan | 16 | 0 |
+| SSO-MONITOR | 16 | 0 |
 
-The full table, one row per vulnerability, is in
+*In scope*: the tool supports the protocol and the affected party. *Detected*: the verdict of the tool for the flaw
+differs between the affected and the fixed release. None of the comparison tools covers resource servers
+(24 advisories) or WS-Federation (4).
+
+The 102 advisories, with the tested versions, the latest release checked, and the identifiers of the violated
+requirements (REQ-01 to REQ-29, defined in Table A.2 of the paper), are in
+[`docs/msc-drawer-retrospective-102/advisories-102.csv`](docs/msc-drawer-retrospective-102/advisories-102.csv)
+(Table A.1 of the paper). The screening of the 184 candidate advisories and the recorded runs of the 102 cases are in
+`docs/msc-drawer-extension/`; the earlier 36-case study on the advisories of 2025-2026 is summarized in
 [`docs/msc-drawer-full-coverage/FINAL-TABLE.md`](docs/msc-drawer-full-coverage/FINAL-TABLE.md).
 
 ## Repository
 
 | Path | Content |
 |---|---|
-| `frontend/msc-logger-2/` | MSC Logger: the proxy that records a login, and the Checker that reports the violated requirements |
-| `frontend/msc-drawer/` | MSC Web App: draws the MSC of a recorded login |
-| `docs/msc-drawer-unseen/` | 14 Client vulnerabilities: deployments, attack scripts, recorded runs, reports |
-| `docs/msc-drawer-related-tools/spid-cie/` | 2 Client vulnerabilities of SAML (SPID and CIE libraries for ASP.NET Core): models, recorded runs, reports |
-| `docs/msc-drawer-idp/` | the 15 IdP vulnerabilities: deployments, attack scripts, recorded runs, reports |
-| `docs/msc-drawer-known-cves/` | the 5 development cases (fastapi-sso, Authlib, better-auth, python-social-auth, authentik) |
-| `docs/msc-drawer-related-tools/` | runs of MoScan, PrOfESSOS, the OpenID Foundation Conformance Suite, and OAuch on the same releases |
-| `docs/msc-drawer-full-coverage/` | selection of the vulnerabilities, requirements, and final table |
+| `frontend/msc-logger-2/` | MSC Logger: the proxy that records a run, and the MSC Checker that reports the violated requirements |
+| `frontend/msc-drawer/` | MSC Web App: draws the MSC of a recorded run |
+| `docs/msc-drawer-retrospective-102/` | the dataset of the 102 advisories of the paper |
+| `docs/msc-drawer-extension/` | screening of the 184 candidates, deployments, attack scripts, recorded runs, and reports of the 102 cases |
+| `docs/msc-drawer-related-tools/` | runs of the comparison tools on the same releases |
+| `docs/msc-drawer-unseen/`, `docs/msc-drawer-idp/`, `docs/msc-drawer-known-cves/`, `docs/msc-drawer-full-coverage/` | the earlier 36-case study: Client and IdP vulnerabilities of 2025-2026, development cases, selection and final table |
 | `docs/msc-drawer-conformance-keycloak/` | Keycloak deployment used as IdP of the Client cases; test Client; evaluation of the reports |
-| other `docs/msc-drawer-*` directories | conforming logins of unmodified software and the other measurements of the paper |
+| other `docs/msc-drawer-*` directories | conforming logins of unmodified software and the other measurements |
 
 The remaining directories (`backend/`, `dashboard/`, the other folders of `frontend/`) belong to the rest of
 Micro-Id-Gym and are not needed here.
