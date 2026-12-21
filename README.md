@@ -1,3 +1,8 @@
+> **This repository is kept for historical reference.**
+> The official repository of the paper *Security observability in identity management protocols: The limits of
+> browser-only monitoring* is **[abisegna/msc-drawer](https://github.com/abisegna/msc-drawer)**: MSC Logger, MSC Checker,
+> the evaluation dataset and the scripts that recompute the statistics of the paper are maintained there.
+
 # MSC Drawer
 
 MSC Drawer is the part of the Micro-Id-Gym tool that detects protocol implementation vulnerabilities of Identity
